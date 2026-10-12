@@ -197,8 +197,11 @@ MonoBehaviour:
   acceleration: 30
   deceleration: 22
   animationSpeed: 1
+  enterHostDuration: 1.083
+  exitHostDuration: 1.167
   animator: {fileID: 561525518210708521}
   spriteRenderer: {fileID: 5200961205109749096}
   rb: {fileID: 8212587588499689348}
+  soulCollider: {fileID: 1970087063009541505}
   currentStateName: 
   currentSpeedX: 0

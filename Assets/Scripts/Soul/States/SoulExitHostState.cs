@@ -8,23 +8,35 @@ namespace HollowHost.Soul.States
     /// </summary>
     public class SoulExitHostState : SoulBaseState
     {
+        private float timer = 0f;
+
         public SoulExitHostState(SoulController soul) : base(soul) { }
 
         public override void Enter()
         {
-            Debug.Log("[SoulState] Ejecting from Host Body...");
-            // TODO: In subsequent steps, trigger world freeze, camera zoom, spawn soul at host pos.
+            Debug.Log("[SoulState] Ejecting / Exiting Host Body - Starting ExitHost animation...");
+            Soul.SetTransitioning(true);
+            Soul.ResetVelocity();
+            Soul.SetInputEnabled(false);
+            Soul.SetVisible(true);
+            Soul.PlayAnimation(SoulController.AnimExitHost, force: true);
+            timer = 0f;
         }
 
         public override void Update()
         {
-            // Transition immediately to Idle once spawned in world
-            Soul.StateMachine.ChangeState(Soul.IdleState);
+            timer += Time.deltaTime;
+            float duration = Soul.ExitHostDuration / Mathf.Max(0.1f, Soul.AnimationSpeed);
+
+            if (timer >= duration)
+            {
+                Soul.OnExitHostComplete();
+            }
         }
 
         public override void Exit()
         {
-            Debug.Log("[SoulState] Soul fully materialized in world.");
+            Debug.Log("[SoulState] Exited ExitHostState.");
         }
     }
 }

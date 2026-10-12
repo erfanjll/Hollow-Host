@@ -30,14 +30,32 @@ namespace HollowHost.Soul
         [Range(0.2f, 2.5f)]
         [SerializeField] private float animationSpeed = 1f;
 
+        [Header("Transformation Settings (تنظیمات ورود و خروج)")]
+        [Tooltip("مدت زمان انیمیشن ورود به هاست به ثانیه")]
+        [Range(0.3f, 3f)]
+        [SerializeField] private float enterHostDuration = 1.083f;
+
+        [Tooltip("مدت زمان انیمیشن خروج از هاست به ثانیه")]
+        [Range(0.3f, 3f)]
+        [SerializeField] private float exitHostDuration = 1.167f;
+
         [Header("Components")]
         [SerializeField] private Animator animator;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private Rigidbody2D rb;
+        [SerializeField] private Collider2D soulCollider;
 
         [Header("Debug Info")]
         [SerializeField] private string currentStateName;
         [SerializeField] private float currentSpeedX;
+        [SerializeField] private bool isPossessing = false;
+        [SerializeField] private bool isTransitioning = false;
+
+        public static readonly int AnimIdle = Animator.StringToHash("Soul_Idle");
+        public static readonly int AnimWalk = Animator.StringToHash("Soul_Walk");
+        public static readonly int AnimEnterHost = Animator.StringToHash("Soul_EnterHost");
+        public static readonly int AnimExitHost = Animator.StringToHash("Soul_ExitHost");
+        public static readonly int AnimDie = Animator.StringToHash("Soul_Die");
 
         public StateMachine StateMachine { get; private set; }
         public SoulIdleState IdleState { get; private set; }
@@ -48,12 +66,16 @@ namespace HollowHost.Soul
 
         public Vector2 CurrentVelocity => rb != null ? rb.linearVelocity : Vector2.zero;
         public bool IsInputEnabled { get; private set; } = true;
+        public bool IsPossessing => isPossessing;
+        public bool IsTransitioning => isTransitioning;
 
         // Public getters and setters for dynamic tuning
         public float MoveSpeed { get => moveSpeed; set => moveSpeed = value; }
         public float Acceleration { get => acceleration; set => acceleration = value; }
         public float Deceleration { get => deceleration; set => deceleration = value; }
         public float AnimationSpeed { get => animationSpeed; set => animationSpeed = value; }
+        public float EnterHostDuration { get => enterHostDuration; set => enterHostDuration = value; }
+        public float ExitHostDuration { get => exitHostDuration; set => exitHostDuration = value; }
 
         private float targetVelocityX = 0f;
         private int currentAnimHash = 0;
@@ -63,6 +85,7 @@ namespace HollowHost.Soul
             if (rb == null) rb = GetComponent<Rigidbody2D>();
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
             if (animator == null) animator = GetComponent<Animator>();
+            if (soulCollider == null) soulCollider = GetComponent<Collider2D>();
 
             // Strictly freeze Y position so Soul only moves Left and Right
             rb.gravityScale = 0f;
@@ -89,6 +112,19 @@ namespace HollowHost.Soul
 
         private void Update()
         {
+            // Handle E Key toggle for transformation testing
+            if (!isTransitioning && WasInteractPressed())
+            {
+                if (isPossessing)
+                {
+                    StateMachine.ChangeState(ExitHostState);
+                }
+                else
+                {
+                    StateMachine.ChangeState(EnterHostState);
+                }
+            }
+
             StateMachine.Update();
             currentSpeedX = rb != null ? Mathf.Abs(rb.linearVelocity.x) : 0f;
             ApplyAnimationSpeed();
@@ -113,7 +149,7 @@ namespace HollowHost.Soul
         /// </summary>
         public Vector2 GetMovementInput()
         {
-            if (!IsInputEnabled) return Vector2.zero;
+            if (!IsInputEnabled || isTransitioning || isPossessing) return Vector2.zero;
 
             float horizontal = 0f;
 
@@ -137,6 +173,20 @@ namespace HollowHost.Soul
 #endif
 
             return new Vector2(horizontal, 0f);
+        }
+
+        /// <summary>
+        /// Checks if E key or interact button was pressed this frame.
+        /// </summary>
+        public bool WasInteractPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) return true;
+            if (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame) return true;
+            return false;
+#else
+            return Input.GetKeyDown(KeyCode.E);
+#endif
         }
 
         public void ApplyAcceleration(Vector2 input)
@@ -169,11 +219,12 @@ namespace HollowHost.Soul
             }
         }
 
-        public void PlayAnimation(int animHash)
+        public void PlayAnimation(int animHash, bool force = false)
         {
-            if (animator == null || currentAnimHash == animHash) return;
+            if (animator == null) return;
+            if (!force && currentAnimHash == animHash) return;
             currentAnimHash = animHash;
-            animator.Play(animHash);
+            animator.Play(animHash, 0, 0f);
         }
 
         public void SetInputEnabled(bool enabled)
@@ -183,6 +234,35 @@ namespace HollowHost.Soul
             {
                 targetVelocityX = 0f;
             }
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (spriteRenderer != null) spriteRenderer.enabled = visible;
+            if (soulCollider != null) soulCollider.enabled = visible;
+        }
+
+        public void SetTransitioning(bool transitioning)
+        {
+            isTransitioning = transitioning;
+        }
+
+        public void OnEnterHostComplete()
+        {
+            isTransitioning = false;
+            isPossessing = true;
+            SetVisible(false);
+            Debug.Log("[SoulController] EnterHost complete. Inside host (hidden). Press E to exit.");
+        }
+
+        public void OnExitHostComplete()
+        {
+            isTransitioning = false;
+            isPossessing = false;
+            SetVisible(true);
+            SetInputEnabled(true);
+            StateMachine.ChangeState(IdleState);
+            Debug.Log("[SoulController] ExitHost complete. Re-emerged in world.");
         }
 
         public void Die()

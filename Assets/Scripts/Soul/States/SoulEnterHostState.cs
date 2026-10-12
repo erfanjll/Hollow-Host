@@ -8,22 +8,35 @@ namespace HollowHost.Soul.States
     /// </summary>
     public class SoulEnterHostState : SoulBaseState
     {
+        private float timer = 0f;
+
         public SoulEnterHostState(SoulController soul) : base(soul) { }
 
         public override void Enter()
         {
-            Debug.Log("[SoulState] Entering Host Body...");
-            // TODO: In subsequent steps, trigger possession VFX, time unfreeze, and transfer control to host.
+            Debug.Log("[SoulState] Entering Host Body - Starting EnterHost animation...");
+            Soul.SetTransitioning(true);
             Soul.ResetVelocity();
+            Soul.SetInputEnabled(false);
+            Soul.SetVisible(true);
+            Soul.PlayAnimation(SoulController.AnimEnterHost, force: true);
+            timer = 0f;
         }
 
         public override void Update()
         {
+            timer += Time.deltaTime;
+            float duration = Soul.EnterHostDuration / Mathf.Max(0.1f, Soul.AnimationSpeed);
+
+            if (timer >= duration)
+            {
+                Soul.OnEnterHostComplete();
+            }
         }
 
         public override void Exit()
         {
-            Debug.Log("[SoulState] Completed Host Possession.");
+            Debug.Log("[SoulState] Exited EnterHostState.");
         }
     }
 }
