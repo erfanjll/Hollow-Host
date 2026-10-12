@@ -9,6 +9,7 @@ namespace HollowHost.Soul.States
     public class SoulExitHostState : SoulBaseState
     {
         private float timer = 0f;
+        private bool isCompleted = false;
 
         public SoulExitHostState(SoulController soul) : base(soul) { }
 
@@ -21,17 +22,26 @@ namespace HollowHost.Soul.States
             Soul.SetVisible(true);
             Soul.PlayAnimation(SoulController.AnimExitHost, force: true);
             timer = 0f;
+            isCompleted = false;
         }
 
         public override void Update()
         {
+            if (isCompleted) return;
+
             timer += Time.deltaTime;
             float duration = Soul.ExitHostDuration / Mathf.Max(0.1f, Soul.AnimationSpeed);
 
             if (timer >= duration)
             {
+                isCompleted = true;
                 Soul.OnExitHostComplete();
             }
+        }
+
+        public override void FixedUpdate()
+        {
+            Soul.ResetVelocity();
         }
 
         public override void Exit()

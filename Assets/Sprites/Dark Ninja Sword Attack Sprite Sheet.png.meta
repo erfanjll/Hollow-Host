@@ -1,0 +1,5605 @@
+fileFormatVersion: 2
+guid: 3a349fe2b5493cf4e99f5c0edf93cdb0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4816019685681671753
+    second: Dark Ninja Sword Attack Sprite Sheet_0
+  - first:
+      213: 6233034411114518621
+    second: Dark Ninja Sword Attack Sprite Sheet_1
+  - first:
+      213: 2923728809900472600
+    second: Dark Ninja Sword Attack Sprite Sheet_2
+  - first:
+      213: 874184221422047883
+    second: Dark Ninja Sword Attack Sprite Sheet_3
+  - first:
+      213: -4846630306605643369
+    second: Dark Ninja Sword Attack Sprite Sheet_4
+  - first:
+      213: 1942459786455072123
+    second: Dark Ninja Sword Attack Sprite Sheet_5
+  - first:
+      213: -6666020992206760222
+    second: Dark Ninja Sword Attack Sprite Sheet_6
+  - first:
+      213: -3122291277822491135
+    second: Dark Ninja Sword Attack Sprite Sheet_7
+  - first:
+      213: 9223080084388799849
+    second: Dark Ninja Sword Attack Sprite Sheet_8
+  - first:
+      213: -288353469647790145
+    second: Dark Ninja Sword Attack Sprite Sheet_9
+  - first:
+      213: 2298161078509006981
+    second: Dark Ninja Sword Attack Sprite Sheet_10
+  - first:
+      213: 7927532977870766660
+    second: Dark Ninja Sword Attack Sprite Sheet_11
+  - first:
+      213: 3277551513760832537
+    second: Dark Ninja Sword Attack Sprite Sheet_12
+  - first:
+      213: 5108971494890481364
+    second: Dark Ninja Sword Attack Sprite Sheet_13
+  - first:
+      213: -1752403779490177628
+    second: Dark Ninja Sword Attack Sprite Sheet_14
+  - first:
+      213: 1056068357423423730
+    second: Dark Ninja Sword Attack Sprite Sheet_15
+  - first:
+      213: 2294956401643747273
+    second: Dark Ninja Sword Attack Sprite Sheet_16
+  - first:
+      213: 7673724839966708096
+    second: Dark Ninja Sword Attack Sprite Sheet_17
+  - first:
+      213: 3771769260829210925
+    second: Dark Ninja Sword Attack Sprite Sheet_18
+  - first:
+      213: 7606835688883334352
+    second: Dark Ninja Sword Attack Sprite Sheet_19
+  - first:
+      213: 6891975950388323004
+    second: Dark Ninja Sword Attack Sprite Sheet_20
+  - first:
+      213: -6136132950630727790
+    second: Dark Ninja Sword Attack Sprite Sheet_21
+  - first:
+      213: 389061199645911305
+    second: Dark Ninja Sword Attack Sprite Sheet_22
+  - first:
+      213: -7126673784949307686
+    second: Dark Ninja Sword Attack Sprite Sheet_23
+  - first:
+      213: 989983045169123634
+    second: Dark Ninja Sword Attack Sprite Sheet_24
+  - first:
+      213: -5181423184292738750
+    second: Dark Ninja Sword Attack Sprite Sheet_25
+  - first:
+      213: -3484670328943751906
+    second: Dark Ninja Sword Attack Sprite Sheet_26
+  - first:
+      213: -842934411487237386
+    second: Dark Ninja Sword Attack Sprite Sheet_27
+  - first:
+      213: -1664642631791620409
+    second: Dark Ninja Sword Attack Sprite Sheet_28
+  - first:
+      213: 2367531269521401332
+    second: Dark Ninja Sword Attack Sprite Sheet_29
+  - first:
+      213: 7831584374290184409
+    second: Dark Ninja Sword Attack Sprite Sheet_30
+  - first:
+      213: 9024293584276658901
+    second: Dark Ninja Sword Attack Sprite Sheet_31
+  - first:
+      213: 4987087878339379682
+    second: Dark Ninja Sword Attack Sprite Sheet_32
+  - first:
+      213: -4530064264278440902
+    second: Dark Ninja Sword Attack Sprite Sheet_33
+  - first:
+      213: -1883716416618503563
+    second: Dark Ninja Sword Attack Sprite Sheet_34
+  - first:
+      213: 7660495381304059811
+    second: Dark Ninja Sword Attack Sprite Sheet_35
+  - first:
+      213: 6957357267808526922
+    second: Dark Ninja Sword Attack Sprite Sheet_36
+  - first:
+      213: -3063681003196263614
+    second: Dark Ninja Sword Attack Sprite Sheet_37
+  - first:
+      213: 4105653071042473829
+    second: Dark Ninja Sword Attack Sprite Sheet_38
+  - first:
+      213: 808757405434431145
+    second: Dark Ninja Sword Attack Sprite Sheet_39
+  - first:
+      213: -4574471577798219665
+    second: Dark Ninja Sword Attack Sprite Sheet_40
+  - first:
+      213: -2377967149094854060
+    second: Dark Ninja Sword Attack Sprite Sheet_41
+  - first:
+      213: 3740107110860298803
+    second: Dark Ninja Sword Attack Sprite Sheet_42
+  - first:
+      213: 3570863284762837992
+    second: Dark Ninja Sword Attack Sprite Sheet_43
+  - first:
+      213: 6423969485464259209
+    second: Dark Ninja Sword Attack Sprite Sheet_44
+  - first:
+      213: 2776291076755396066
+    second: Dark Ninja Sword Attack Sprite Sheet_45
+  - first:
+      213: -8938018710391158604
+    second: Dark Ninja Sword Attack Sprite Sheet_46
+  - first:
+      213: -4805846983803605655
+    second: Dark Ninja Sword Attack Sprite Sheet_47
+  - first:
+      213: -2018388230865389357
+    second: Dark Ninja Sword Attack Sprite Sheet_48
+  - first:
+      213: 3116635423410445707
+    second: Dark Ninja Sword Attack Sprite Sheet_49
+  - first:
+      213: 5182250986775010738
+    second: Dark Ninja Sword Attack Sprite Sheet_50
+  - first:
+      213: -7538693282809054165
+    second: Dark Ninja Sword Attack Sprite Sheet_51
+  - first:
+      213: 1963011106078095316
+    second: Dark Ninja Sword Attack Sprite Sheet_52
+  - first:
+      213: 7935448576883474850
+    second: Dark Ninja Sword Attack Sprite Sheet_53
+  - first:
+      213: 8627897387861824512
+    second: Dark Ninja Sword Attack Sprite Sheet_54
+  - first:
+      213: -2594887679111317541
+    second: Dark Ninja Sword Attack Sprite Sheet_55
+  - first:
+      213: -4822801339717529971
+    second: Dark Ninja Sword Attack Sprite Sheet_56
+  - first:
+      213: 8870343799053756560
+    second: Dark Ninja Sword Attack Sprite Sheet_57
+  - first:
+      213: -732541856040134829
+    second: Dark Ninja Sword Attack Sprite Sheet_58
+  - first:
+      213: -513313496573692625
+    second: Dark Ninja Sword Attack Sprite Sheet_59
+  - first:
+      213: 1333102077020098202
+    second: Dark Ninja Sword Attack Sprite Sheet_60
+  - first:
+      213: 7459530402483477495
+    second: Dark Ninja Sword Attack Sprite Sheet_61
+  - first:
+      213: 3902893460720372237
+    second: Dark Ninja Sword Attack Sprite Sheet_62
+  - first:
+      213: -12175870019478432
+    second: Dark Ninja Sword Attack Sprite Sheet_63
+  - first:
+      213: -5818319040912006738
+    second: Dark Ninja Sword Attack Sprite Sheet_64
+  - first:
+      213: -6607028602430462711
+    second: Dark Ninja Sword Attack Sprite Sheet_65
+  - first:
+      213: -414504032549668039
+    second: Dark Ninja Sword Attack Sprite Sheet_66
+  - first:
+      213: 7808135134521982806
+    second: Dark Ninja Sword Attack Sprite Sheet_67
+  - first:
+      213: -8476362447907224388
+    second: Dark Ninja Sword Attack Sprite Sheet_68
+  - first:
+      213: 6044689127444511981
+    second: Dark Ninja Sword Attack Sprite Sheet_69
+  - first:
+      213: 3093574925629090510
+    second: Dark Ninja Sword Attack Sprite Sheet_70
+  - first:
+      213: 8662385614821867895
+    second: Dark Ninja Sword Attack Sprite Sheet_71
+  - first:
+      213: 1514151486369950697
+    second: Dark Ninja Sword Attack Sprite Sheet_72
+  - first:
+      213: -7629246287497721007
+    second: Dark Ninja Sword Attack Sprite Sheet_73
+  - first:
+      213: -2626875908308777355
+    second: Dark Ninja Sword Attack Sprite Sheet_74
+  - first:
+      213: 4569137552127852393
+    second: Dark Ninja Sword Attack Sprite Sheet_75
+  - first:
+      213: 3780545233694534002
+    second: Dark Ninja Sword Attack Sprite Sheet_76
+  - first:
+      213: 4623320784486667339
+    second: Dark Ninja Sword Attack Sprite Sheet_77
+  - first:
+      213: 2165777971644228117
+    second: Dark Ninja Sword Attack Sprite Sheet_78
+  - first:
+      213: -2405238054857906825
+    second: Dark Ninja Sword Attack Sprite Sheet_79
+  - first:
+      213: 9130874843402133937
+    second: Dark Ninja Sword Attack Sprite Sheet_80
+  - first:
+      213: -6271061418659874286
+    second: Dark Ninja Sword Attack Sprite Sheet_81
+  - first:
+      213: 2366842892123381143
+    second: Dark Ninja Sword Attack Sprite Sheet_82
+  - first:
+      213: -651102217512380257
+    second: Dark Ninja Sword Attack Sprite Sheet_83
+  - first:
+      213: 5889558220671772348
+    second: Dark Ninja Sword Attack Sprite Sheet_84
+  - first:
+      213: 5789493073976169791
+    second: Dark Ninja Sword Attack Sprite Sheet_85
+  - first:
+      213: -5940594535774144501
+    second: Dark Ninja Sword Attack Sprite Sheet_86
+  - first:
+      213: 3195011451852632237
+    second: Dark Ninja Sword Attack Sprite Sheet_87
+  - first:
+      213: 4296775850482916703
+    second: Dark Ninja Sword Attack Sprite Sheet_88
+  - first:
+      213: 8541078904759646182
+    second: Dark Ninja Sword Attack Sprite Sheet_89
+  - first:
+      213: 2323174829834060197
+    second: Dark Ninja Sword Attack Sprite Sheet_90
+  - first:
+      213: -4432710503394644076
+    second: Dark Ninja Sword Attack Sprite Sheet_91
+  - first:
+      213: -5224915264756477547
+    second: Dark Ninja Sword Attack Sprite Sheet_92
+  - first:
+      213: 4297646704793110343
+    second: Dark Ninja Sword Attack Sprite Sheet_93
+  - first:
+      213: -5696207843494399474
+    second: Dark Ninja Sword Attack Sprite Sheet_94
+  - first:
+      213: 1689933234133892142
+    second: Dark Ninja Sword Attack Sprite Sheet_95
+  - first:
+      213: -2391798989221536372
+    second: Dark Ninja Sword Attack Sprite Sheet_96
+  - first:
+      213: 5841981858024853775
+    second: Dark Ninja Sword Attack Sprite Sheet_97
+  - first:
+      213: -3436505961775585898
+    second: Dark Ninja Sword Attack Sprite Sheet_98
+  - first:
+      213: 3651527670802036009
+    second: Dark Ninja Sword Attack Sprite Sheet_99
+  - first:
+      213: -4915071861171729683
+    second: Dark Ninja Sword Attack Sprite Sheet_100
+  - first:
+      213: 1520119216727695609
+    second: Dark Ninja Sword Attack Sprite Sheet_101
+  - first:
+      213: -4268097774997102964
+    second: Dark Ninja Sword Attack Sprite Sheet_102
+  - first:
+      213: 8921992997957225714
+    second: Dark Ninja Sword Attack Sprite Sheet_103
+  - first:
+      213: -6337249415245260427
+    second: Dark Ninja Sword Attack Sprite Sheet_104
+  - first:
+      213: -7514600962587159479
+    second: Dark Ninja Sword Attack Sprite Sheet_105
+  - first:
+      213: -5081338728053594602
+    second: Dark Ninja Sword Attack Sprite Sheet_106
+  - first:
+      213: 1257572052608243511
+    second: Dark Ninja Sword Attack Sprite Sheet_107
+  - first:
+      213: 4274319205583985811
+    second: Dark Ninja Sword Attack Sprite Sheet_108
+  - first:
+      213: -4390406432942266944
+    second: Dark Ninja Sword Attack Sprite Sheet_109
+  - first:
+      213: -6224272087201343074
+    second: Dark Ninja Sword Attack Sprite Sheet_110
+  - first:
+      213: -3126823537237870382
+    second: Dark Ninja Sword Attack Sprite Sheet_111
+  - first:
+      213: -5707163462381563876
+    second: Dark Ninja Sword Attack Sprite Sheet_112
+  - first:
+      213: 8602442018675898970
+    second: Dark Ninja Sword Attack Sprite Sheet_113
+  - first:
+      213: -6610795880329688799
+    second: Dark Ninja Sword Attack Sprite Sheet_114
+  - first:
+      213: 5882150077611395600
+    second: Dark Ninja Sword Attack Sprite Sheet_115
+  - first:
+      213: -6216982341622191051
+    second: Dark Ninja Sword Attack Sprite Sheet_116
+  - first:
+      213: 3242403060392261130
+    second: Dark Ninja Sword Attack Sprite Sheet_117
+  - first:
+      213: 4034573896149652967
+    second: Dark Ninja Sword Attack Sprite Sheet_118
+  - first:
+      213: 3867851634616816889
+    second: Dark Ninja Sword Attack Sprite Sheet_119
+  - first:
+      213: -4572303876056634109
+    second: Dark Ninja Sword Attack Sprite Sheet_120
+  - first:
+      213: -1884587232340053087
+    second: Dark Ninja Sword Attack Sprite Sheet_121
+  - first:
+      213: -1015375690163223686
+    second: Dark Ninja Sword Attack Sprite Sheet_122
+  - first:
+      213: 4220148456405784790
+    second: Dark Ninja Sword Attack Sprite Sheet_123
+  - first:
+      213: 5542647857763266740
+    second: Dark Ninja Sword Attack Sprite Sheet_124
+  - first:
+      213: 6559632346559919893
+    second: Dark Ninja Sword Attack Sprite Sheet_125
+  - first:
+      213: -6256656152649103777
+    second: Dark Ninja Sword Attack Sprite Sheet_126
+  - first:
+      213: 4412552268038912918
+    second: Dark Ninja Sword Attack Sprite Sheet_127
+  - first:
+      213: -8900023899640235607
+    second: Dark Ninja Sword Attack Sprite Sheet_128
+  - first:
+      213: 2215093303403834062
+    second: Dark Ninja Sword Attack Sprite Sheet_129
+  - first:
+      213: 3814658800707385121
+    second: Dark Ninja Sword Attack Sprite Sheet_130
+  - first:
+      213: 202843318379106999
+    second: Dark Ninja Sword Attack Sprite Sheet_131
+  - first:
+      213: -4396714937098948853
+    second: Dark Ninja Sword Attack Sprite Sheet_132
+  - first:
+      213: 3211165491984657995
+    second: Dark Ninja Sword Attack Sprite Sheet_133
+  - first:
+      213: 8955166311403233441
+    second: Dark Ninja Sword Attack Sprite Sheet_134
+  - first:
+      213: -9011221367009206407
+    second: Dark Ninja Sword Attack Sprite Sheet_135
+  - first:
+      213: -5013101334309409654
+    second: Dark Ninja Sword Attack Sprite Sheet_136
+  - first:
+      213: -5295449880219960131
+    second: Dark Ninja Sword Attack Sprite Sheet_137
+  - first:
+      213: -1035422908847435684
+    second: Dark Ninja Sword Attack Sprite Sheet_138
+  - first:
+      213: 9056525592717375968
+    second: Dark Ninja Sword Attack Sprite Sheet_139
+  - first:
+      213: -1101464005000239511
+    second: Dark Ninja Sword Attack Sprite Sheet_140
+  - first:
+      213: 2401918435995942669
+    second: Dark Ninja Sword Attack Sprite Sheet_141
+  - first:
+      213: -1728929648540437529
+    second: Dark Ninja Sword Attack Sprite Sheet_142
+  - first:
+      213: -7643567754479411899
+    second: Dark Ninja Sword Attack Sprite Sheet_143
+  - first:
+      213: 8182245225443886144
+    second: Dark Ninja Sword Attack Sprite Sheet_144
+  - first:
+      213: 7825265246671646901
+    second: Dark Ninja Sword Attack Sprite Sheet_145
+  - first:
+      213: -7995289560146602363
+    second: Dark Ninja Sword Attack Sprite Sheet_146
+  - first:
+      213: -7973742194700567873
+    second: Dark Ninja Sword Attack Sprite Sheet_147
+  - first:
+      213: -8158163795729607895
+    second: Dark Ninja Sword Attack Sprite Sheet_148
+  - first:
+      213: -3823409372633568567
+    second: Dark Ninja Sword Attack Sprite Sheet_149
+  - first:
+      213: 2813729286661210393
+    second: Dark Ninja Sword Attack Sprite Sheet_150
+  - first:
+      213: -6539657751634263632
+    second: Dark Ninja Sword Attack Sprite Sheet_151
+  - first:
+      213: -3342266347474389942
+    second: Dark Ninja Sword Attack Sprite Sheet_152
+  - first:
+      213: -7952643858633286689
+    second: Dark Ninja Sword Attack Sprite Sheet_153
+  - first:
+      213: 5690347916576001120
+    second: Dark Ninja Sword Attack Sprite Sheet_154
+  - first:
+      213: -2705123303474665936
+    second: Dark Ninja Sword Attack Sprite Sheet_155
+  - first:
+      213: -2200095634919102769
+    second: Dark Ninja Sword Attack Sprite Sheet_156
+  - first:
+      213: 4199102864975933471
+    second: Dark Ninja Sword Attack Sprite Sheet_157
+  - first:
+      213: 1849631775551601995
+    second: Dark Ninja Sword Attack Sprite Sheet_158
+  - first:
+      213: -1806200485955539762
+    second: Dark Ninja Sword Attack Sprite Sheet_159
+  - first:
+      213: 3236035887223743325
+    second: Dark Ninja Sword Attack Sprite Sheet_160
+  - first:
+      213: -1931526451487900765
+    second: Dark Ninja Sword Attack Sprite Sheet_161
+  - first:
+      213: -3534535483721012112
+    second: Dark Ninja Sword Attack Sprite Sheet_162
+  - first:
+      213: 8305520209887028046
+    second: Dark Ninja Sword Attack Sprite Sheet_163
+  - first:
+      213: 8694173314391640128
+    second: Dark Ninja Sword Attack Sprite Sheet_164
+  - first:
+      213: -1047521321407442211
+    second: Dark Ninja Sword Attack Sprite Sheet_165
+  - first:
+      213: -8436589646065442305
+    second: Dark Ninja Sword Attack Sprite Sheet_166
+  - first:
+      213: 888097686214836890
+    second: Dark Ninja Sword Attack Sprite Sheet_167
+  - first:
+      213: -2965462437040337093
+    second: Dark Ninja Sword Attack Sprite Sheet_168
+  - first:
+      213: 8246400625080885613
+    second: Dark Ninja Sword Attack Sprite Sheet_169
+  - first:
+      213: -3467977396452961556
+    second: Dark Ninja Sword Attack Sprite Sheet_170
+  - first:
+      213: 1224147284448020555
+    second: Dark Ninja Sword Attack Sprite Sheet_171
+  - first:
+      213: -6730292398272910710
+    second: Dark Ninja Sword Attack Sprite Sheet_172
+  - first:
+      213: 7835210160675682999
+    second: Dark Ninja Sword Attack Sprite Sheet_173
+  - first:
+      213: -3251886924809405790
+    second: Dark Ninja Sword Attack Sprite Sheet_174
+  - first:
+      213: -3284193983399690803
+    second: Dark Ninja Sword Attack Sprite Sheet_175
+  - first:
+      213: -1981954896302694968
+    second: Dark Ninja Sword Attack Sprite Sheet_176
+  - first:
+      213: -3492355975646945000
+    second: Dark Ninja Sword Attack Sprite Sheet_177
+  - first:
+      213: -1314955057208265441
+    second: Dark Ninja Sword Attack Sprite Sheet_178
+  - first:
+      213: 2356491960477597744
+    second: Dark Ninja Sword Attack Sprite Sheet_179
+  - first:
+      213: -1238943610281244081
+    second: Dark Ninja Sword Attack Sprite Sheet_180
+  - first:
+      213: 7153660204055910316
+    second: Dark Ninja Sword Attack Sprite Sheet_181
+  - first:
+      213: 3928412819195836530
+    second: Dark Ninja Sword Attack Sprite Sheet_182
+  - first:
+      213: -1388305790572612604
+    second: Dark Ninja Sword Attack Sprite Sheet_183
+  - first:
+      213: 7409712829865646592
+    second: Dark Ninja Sword Attack Sprite Sheet_184
+  - first:
+      213: 3206672081062775295
+    second: Dark Ninja Sword Attack Sprite Sheet_185
+  - first:
+      213: 5651964709991157480
+    second: Dark Ninja Sword Attack Sprite Sheet_186
+  - first:
+      213: -8035678803929903431
+    second: Dark Ninja Sword Attack Sprite Sheet_187
+  - first:
+      213: -4336317963580266028
+    second: Dark Ninja Sword Attack Sprite Sheet_188
+  - first:
+      213: 4339046188219514730
+    second: Dark Ninja Sword Attack Sprite Sheet_189
+  - first:
+      213: -7881956922686696155
+    second: Dark Ninja Sword Attack Sprite Sheet_190
+  - first:
+      213: 1380698511527965869
+    second: Dark Ninja Sword Attack Sprite Sheet_191
+  - first:
+      213: -2506341150891523453
+    second: Dark Ninja Sword Attack Sprite Sheet_192
+  - first:
+      213: -626654868036187728
+    second: Dark Ninja Sword Attack Sprite Sheet_193
+  - first:
+      213: -6217718008211230313
+    second: Dark Ninja Sword Attack Sprite Sheet_194
+  - first:
+      213: -246277482800835350
+    second: Dark Ninja Sword Attack Sprite Sheet_195
+  - first:
+      213: -5494181214536787476
+    second: Dark Ninja Sword Attack Sprite Sheet_196
+  - first:
+      213: 778817709324563388
+    second: Dark Ninja Sword Attack Sprite Sheet_197
+  - first:
+      213: -403213391832128427
+    second: Dark Ninja Sword Attack Sprite Sheet_198
+  - first:
+      213: 3598618679251357796
+    second: Dark Ninja Sword Attack Sprite Sheet_199
+  - first:
+      213: 6907854606148013038
+    second: Dark Ninja Sword Attack Sprite Sheet_200
+  - first:
+      213: -4042097412491845483
+    second: Dark Ninja Sword Attack Sprite Sheet_201
+  - first:
+      213: 158526771259199605
+    second: Dark Ninja Sword Attack Sprite Sheet_202
+  - first:
+      213: -6405613151726508041
+    second: Dark Ninja Sword Attack Sprite Sheet_203
+  - first:
+      213: -4281304682896085154
+    second: Dark Ninja Sword Attack Sprite Sheet_204
+  - first:
+      213: 6036686497369878617
+    second: Dark Ninja Sword Attack Sprite Sheet_205
+  - first:
+      213: -2921125654360784364
+    second: Dark Ninja Sword Attack Sprite Sheet_206
+  - first:
+      213: 4190687353090482638
+    second: Dark Ninja Sword Attack Sprite Sheet_207
+  - first:
+      213: 4983259152829336841
+    second: Dark Ninja Sword Attack Sprite Sheet_208
+  - first:
+      213: -5877436078617750928
+    second: Dark Ninja Sword Attack Sprite Sheet_209
+  - first:
+      213: 5096315313033616913
+    second: Dark Ninja Sword Attack Sprite Sheet_210
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 691
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94e28544360f5d240800000000000000
+      internalID: 4816019685681671753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 691
+        width: 29
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d58544bd5cf208650800000000000000
+      internalID: 6233034411114518621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 661
+        width: 49
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81971bdacdb239820800000000000000
+      internalID: 2923728809900472600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 705
+        width: 25
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b82dc12fae9b12c00800000000000000
+      internalID: 874184221422047883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 692
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 799c0292a6f4dbcb0800000000000000
+      internalID: -4846630306605643369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 687
+        width: 28
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7db22a52e005fa10800000000000000
+      internalID: 1942459786455072123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 677
+        width: 74
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e61836c9398d73a0800000000000000
+      internalID: -6666020992206760222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 691
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 106071c10a46ba4d0800000000000000
+      internalID: -3122291277822491135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 703
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96569f48876feff70800000000000000
+      internalID: 9223080084388799849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 661
+        width: 29
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbf54ef0c009ffbf0800000000000000
+      internalID: -288353469647790145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 705
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58078212355b4ef10800000000000000
+      internalID: 2298161078509006981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 635
+        width: 172
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4428e23dd31440e60800000000000000
+      internalID: 7927532977870766660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 638
+        width: 86
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91c12ce8cb33c7d20800000000000000
+      internalID: 3277551513760832537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 657
+        width: 61
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d62b809186b6e640800000000000000
+      internalID: 5108971494890481364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 622
+        width: 97
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ad9f641c063ea7e0800000000000000
+      internalID: -1752403779490177628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 630
+        width: 92
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f0e0c66398e7ae00800000000000000
+      internalID: 1056068357423423730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_16
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 687
+        width: 36
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c7fbf620b259df10800000000000000
+      internalID: 2294956401643747273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_17
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 699
+        width: 43
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0819e46b51c8e7a60800000000000000
+      internalID: 7673724839966708096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_18
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 661
+        width: 71
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d297676b824085430800000000000000
+      internalID: 3771769260829210925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_19
+      rect:
+        serializedVersion: 2
+        x: 983
+        y: 707
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dca7ac91c8e09960800000000000000
+      internalID: 7606835688883334352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_20
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 707
+        width: 19
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb26e639c9735af50800000000000000
+      internalID: 6891975950388323004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_21
+      rect:
+        serializedVersion: 2
+        x: 1022
+        y: 689
+        width: 55
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29ff51f879318daa0800000000000000
+      internalID: -6136132950630727790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_22
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 671
+        width: 57
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90928c88919366500800000000000000
+      internalID: 389061199645911305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_23
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 699
+        width: 30
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad6020a83f7f81d90800000000000000
+      internalID: -7126673784949307686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_24
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 699
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23117fc95502dbd00800000000000000
+      internalID: 989983045169123634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_25
+      rect:
+        serializedVersion: 2
+        x: 1205
+        y: 693
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2490245f013e718b0800000000000000
+      internalID: -5181423184292738750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_26
+      rect:
+        serializedVersion: 2
+        x: 1327
+        y: 690
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1dc6f36cc6f3afc0800000000000000
+      internalID: -3484670328943751906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_27
+      rect:
+        serializedVersion: 2
+        x: 1675
+        y: 696
+        width: 58
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6faa95a6e9b4d44f0800000000000000
+      internalID: -842934411487237386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_28
+      rect:
+        serializedVersion: 2
+        x: 1802
+        y: 659
+        width: 59
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cec616985006e8e0800000000000000
+      internalID: -1664642631791620409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_29
+      rect:
+        serializedVersion: 2
+        x: 2039
+        y: 416
+        width: 122
+        height: 292
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f5e37a55292bd020800000000000000
+      internalID: 2367531269521401332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_30
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 659
+        width: 43
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d8f012be706fac60800000000000000
+      internalID: 7831584374290184409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_31
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 693
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5da95afb33bbc3d70800000000000000
+      internalID: 9024293584276658901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_32
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 685
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e1431ca002b53540800000000000000
+      internalID: 4987087878339379682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_33
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 691
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a340efd8d8af121c0800000000000000
+      internalID: -4530064264278440902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_34
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 691
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 572e1e146e1bbd5e0800000000000000
+      internalID: -1883716416618503563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_35
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 692
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a7262656fb8f4a60800000000000000
+      internalID: 7660495381304059811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_36
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 393
+        width: 1135
+        height: 309
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a42a53bc29f7d8060800000000000000
+      internalID: 6957357267808526922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_37
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 673
+        width: 30
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 243df531c5e9b75d0800000000000000
+      internalID: -3063681003196263614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_38
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 691
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56f6a7627b53af830800000000000000
+      internalID: 4105653071042473829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_39
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 411
+        width: 140
+        height: 269
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a6c2644398493b00800000000000000
+      internalID: 808757405434431145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_40
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 661
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f68673a26563480c0800000000000000
+      internalID: -4574471577798219665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_41
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 661
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45227a61a73cffed0800000000000000
+      internalID: -2377967149094854060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_42
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 677
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33a9db4f99787e330800000000000000
+      internalID: 3740107110860298803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_43
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 671
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e306cdfc314e8130800000000000000
+      internalID: 3570863284762837992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_44
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 663
+        width: 22
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98acb0d1636862950800000000000000
+      internalID: 6423969485464259209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_45
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 636
+        width: 33
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e5971f560e578620800000000000000
+      internalID: 2776291076755396066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_46
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 673
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b8075ba657c5f380800000000000000
+      internalID: -8938018710391158604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_47
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 671
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96de08571a33e4db0800000000000000
+      internalID: -4805846983803605655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_48
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 675
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d87070199e3df3e0800000000000000
+      internalID: -2018388230865389357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_49
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 665
+        width: 20
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8d57caa763804b20800000000000000
+      internalID: 3116635423410445707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_50
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 675
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bd54a3d0dd0be740800000000000000
+      internalID: 5182250986775010738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_51
+      rect:
+        serializedVersion: 2
+        x: 1052
+        y: 677
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2cfa87a66e216790800000000000000
+      internalID: -7538693282809054165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_52
+      rect:
+        serializedVersion: 2
+        x: 1215
+        y: 665
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d77ee353340e3b10800000000000000
+      internalID: 1963011106078095316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_53
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 657
+        width: 25
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a1c486df60602e60800000000000000
+      internalID: 7935448576883474850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_54
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 651
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 004560236f27cb770800000000000000
+      internalID: 8627897387861824512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_55
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 636
+        width: 25
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd73886776b1dfbd0800000000000000
+      internalID: -2594887679111317541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_56
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 651
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8ecbdbdbb7f11db0800000000000000
+      internalID: -4822801339717529971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_57
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 661
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 098203a20bac91b70800000000000000
+      internalID: 8870343799053756560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_58
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 659
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3575f97201d75d5f0800000000000000
+      internalID: -732541856040134829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_59
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 635
+        width: 26
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f25bf42381850e8f0800000000000000
+      internalID: -513313496573692625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_60
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 640
+        width: 9
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9e4e16a641208210800000000000000
+      internalID: 1333102077020098202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_61
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 657
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fb1147f063958760800000000000000
+      internalID: 7459530402483477495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_62
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 661
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0ace629cecd92630800000000000000
+      internalID: 3902893460720372237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_63
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 657
+        width: 21
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06c58a85c1eb4dff0800000000000000
+      internalID: -12175870019478432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_64
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 651
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea16c88b8ad214fa0800000000000000
+      internalID: -5818319040912006738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_65
+      rect:
+        serializedVersion: 2
+        x: 1036
+        y: 644
+        width: 15
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 905694bdd7e1f44a0800000000000000
+      internalID: -6607028602430462711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_66
+      rect:
+        serializedVersion: 2
+        x: 1052
+        y: 661
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93bf8ed47c26f3af0800000000000000
+      internalID: -414504032549668039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_67
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 391
+        width: 172
+        height: 263
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65ffd6b19811c5c60800000000000000
+      internalID: 7808135134521982806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_68
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 409
+        width: 394
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb487096349ed5a80800000000000000
+      internalID: -8476362447907224388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_69
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 632
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: decfefa3cbc03e350800000000000000
+      internalID: 6044689127444511981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_70
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 633
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eca6d2021069eea20800000000000000
+      internalID: 3093574925629090510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_71
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 642
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77149e642d9f63870800000000000000
+      internalID: 8662385614821867895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_72
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 642
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ebe53921c8530510800000000000000
+      internalID: 1514151486369950697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_73
+      rect:
+        serializedVersion: 2
+        x: 1034
+        y: 642
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15b0bb94ce87f1690800000000000000
+      internalID: -7629246287497721007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_74
+      rect:
+        serializedVersion: 2
+        x: 1106
+        y: 642
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 576493877467b8bd0800000000000000
+      internalID: -2626875908308777355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_75
+      rect:
+        serializedVersion: 2
+        x: 1376
+        y: 644
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96f7a743566d86f30800000000000000
+      internalID: 4569137552127852393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_76
+      rect:
+        serializedVersion: 2
+        x: 1713
+        y: 642
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 279a8af1cd1377430800000000000000
+      internalID: 3780545233694534002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_77
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 628
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b44120212c5592040800000000000000
+      internalID: 4623320784486667339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_78
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 634
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 512683627936e0e10800000000000000
+      internalID: 2165777971644228117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_79
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 393
+        width: 242
+        height: 231
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77561fb8bb0ee9ed0800000000000000
+      internalID: -2405238054857906825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_80
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 606
+        width: 33
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b1e889ea4267be70800000000000000
+      internalID: 9130874843402133937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_81
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 612
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21afe108dd6b8f8a0800000000000000
+      internalID: -6271061418659874286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_82
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 452
+        width: 16
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79d1c200217b8d020800000000000000
+      internalID: 2366842892123381143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_83
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 433
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9894bc9bf1d6f6f0800000000000000
+      internalID: -651102217512380257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_84
+      rect:
+        serializedVersion: 2
+        x: 1171
+        y: 401
+        width: 27
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb66f1b5ff9ebb150800000000000000
+      internalID: 5889558220671772348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_85
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 425
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f351fe7d649685050800000000000000
+      internalID: 5789493073976169791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_86
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 431
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b083e8c8eb4ce8da0800000000000000
+      internalID: -5940594535774144501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_87
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 429
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da03bf0dcf5f65c20800000000000000
+      internalID: 3195011451852632237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_88
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 417
+        width: 25
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5dd287eed631ab30800000000000000
+      internalID: 4296775850482916703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_89
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 421
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e7f7c4e202088670800000000000000
+      internalID: 8541078904759646182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_90
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 411
+        width: 25
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a14363f2339d3020800000000000000
+      internalID: 2323174829834060197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_91
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 435
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49fe40d5849db72c0800000000000000
+      internalID: -4432710503394644076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_92
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 431
+        width: 23
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5919caedf3f5d77b0800000000000000
+      internalID: -5224915264756477547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_93
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 432
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 747425978ee44ab30800000000000000
+      internalID: 4297646704793110343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_94
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 423
+        width: 20
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e02f8b9652103f0b0800000000000000
+      internalID: -5696207843494399474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_95
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 417
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2c7da2a259d37710800000000000000
+      internalID: 1689933234133892142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_96
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 146
+        width: 180
+        height: 288
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8ddf49dd7f9eced0800000000000000
+      internalID: -2391798989221536372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_97
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 425
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0119d73c83e21150800000000000000
+      internalID: 5841981858024853775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_98
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 429
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 695aadff8041f40d0800000000000000
+      internalID: -3436505961775585898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_99
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 435
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9253aa9e115dca230800000000000000
+      internalID: 3651527670802036009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_100
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 415
+        width: 28
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dea4755fe282acbb0800000000000000
+      internalID: -4915071861171729683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_101
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 174
+        width: 221
+        height: 273
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f0ac49af5c881510800000000000000
+      internalID: 1520119216727695609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_102
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 425
+        width: 9
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8e99aedfaba4c4c0800000000000000
+      internalID: -4268097774997102964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_103
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 433
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fc43c36c5941db70800000000000000
+      internalID: 8921992997957225714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_104
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 425
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5791147ab319d08a0800000000000000
+      internalID: -6337249415245260427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_105
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 433
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9441f241d36c6b790800000000000000
+      internalID: -7514600962587159479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_106
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 413
+        width: 11
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6162ee259557b79b0800000000000000
+      internalID: -5081338728053594602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_107
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 415
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7375c237e1bc37110800000000000000
+      internalID: 1257572052608243511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_108
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 421
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39c9671dbae615b30800000000000000
+      internalID: 4274319205583985811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_109
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 156
+        width: 164
+        height: 270
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c5e2e05c942213c0800000000000000
+      internalID: -4390406432942266944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_110
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 413
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e991cf8a381fe99a0800000000000000
+      internalID: -6224272087201343074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_111
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 377
+        width: 24
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d83b9b3f8a4b94d0800000000000000
+      internalID: -3126823537237870382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_112
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 393
+        width: 20
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1098ad91151cc0b0800000000000000
+      internalID: -5707163462381563876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_113
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 405
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5a32143073026770800000000000000
+      internalID: 8602442018675898970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_114
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 397
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 129455e1c2cb144a0800000000000000
+      internalID: -6610795880329688799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_115
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 411
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01a4093a45891a150800000000000000
+      internalID: 5882150077611395600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_116
+      rect:
+        serializedVersion: 2
+        x: 1508
+        y: 392
+        width: 14
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53cabb0df77d8b9a0800000000000000
+      internalID: -6216982341622191051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_117
+      rect:
+        serializedVersion: 2
+        x: 1524
+        y: 399
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a06f15987645ffc20800000000000000
+      internalID: 3242403060392261130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_118
+      rect:
+        serializedVersion: 2
+        x: 1601
+        y: 405
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e5501c159fadf730800000000000000
+      internalID: 4034573896149652967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_119
+      rect:
+        serializedVersion: 2
+        x: 1607
+        y: 399
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f4df35a19e5da530800000000000000
+      internalID: 3867851634616816889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_120
+      rect:
+        serializedVersion: 2
+        x: 1720
+        y: 401
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30da08e89d9eb80c0800000000000000
+      internalID: -4572303876056634109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_121
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 180
+        width: 160
+        height: 226
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a3722ca5e998d5e0800000000000000
+      internalID: -1884587232340053087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_122
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 373
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7301428039a8e1f0800000000000000
+      internalID: -1015375690163223686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_123
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 385
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d8da7b69aaf09a30800000000000000
+      internalID: 4220148456405784790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_124
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 0
+        width: 1181
+        height: 399
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b03f054cd07bec40800000000000000
+      internalID: 5542647857763266740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_125
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 391
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 517bdd16dde780b50800000000000000
+      internalID: 6559632346559919893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_126
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 391
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f56869bd064eb29a0800000000000000
+      internalID: -6256656152649103777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_127
+      rect:
+        serializedVersion: 2
+        x: 1247
+        y: 381
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69bbd49b8e88c3d30800000000000000
+      internalID: 4412552268038912918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_128
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 387
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a9f479ea63cc7480800000000000000
+      internalID: -8900023899640235607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_129
+      rect:
+        serializedVersion: 2
+        x: 1518
+        y: 387
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eca6bb59f979dbe10800000000000000
+      internalID: 2215093303403834062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_130
+      rect:
+        serializedVersion: 2
+        x: 1526
+        y: 391
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1273b73e7f360f430800000000000000
+      internalID: 3814658800707385121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_131
+      rect:
+        serializedVersion: 2
+        x: 1542
+        y: 385
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b25c016ce4a0d200800000000000000
+      internalID: 202843318379106999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_132
+      rect:
+        serializedVersion: 2
+        x: 1569
+        y: 385
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0f209b3f0bbbf2c0800000000000000
+      internalID: -4396714937098948853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_133
+      rect:
+        serializedVersion: 2
+        x: 1625
+        y: 385
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4eecb0600a509c20800000000000000
+      internalID: 3211165491984657995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_134
+      rect:
+        serializedVersion: 2
+        x: 1631
+        y: 387
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a02cbf4054274c70800000000000000
+      internalID: 8955166311403233441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_135
+      rect:
+        serializedVersion: 2
+        x: 1732
+        y: 391
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97f910309e5b1f280800000000000000
+      internalID: -9011221367009206407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_136
+      rect:
+        serializedVersion: 2
+        x: 1832
+        y: 373
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8c6371a5e2ed6ab0800000000000000
+      internalID: -5013101334309409654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_137
+      rect:
+        serializedVersion: 2
+        x: 2029
+        y: 178
+        width: 128
+        height: 227
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbcba93f368c286b0800000000000000
+      internalID: -5295449880219960131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_138
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 180
+        width: 148
+        height: 210
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c50d8dda95071a1f0800000000000000
+      internalID: -1035422908847435684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_139
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 301
+        width: 29
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e937250b0e3fad70800000000000000
+      internalID: 9056525592717375968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_140
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 337
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 966e411c250d6b0f0800000000000000
+      internalID: -1101464005000239511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_141
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 328
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0ffff47714555120800000000000000
+      internalID: 2401918435995942669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_142
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 303
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e33b1915ab9108e0800000000000000
+      internalID: -1728929648540437529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_143
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 297
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54ddf99ef979ce590800000000000000
+      internalID: -7643567754479411899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_144
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 295
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04408bf5eac2d8170800000000000000
+      internalID: 8182245225443886144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_145
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 299
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b0b215284de89c60800000000000000
+      internalID: 7825265246671646901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_146
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 284
+        width: 24
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 586921381860b0190800000000000000
+      internalID: -7995289560146602363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_147
+      rect:
+        serializedVersion: 2
+        x: 2039
+        y: 298
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fba345a78b3975190800000000000000
+      internalID: -7973742194700567873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_148
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 256
+        width: 29
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9239518604168ce80800000000000000
+      internalID: -8158163795729607895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_149
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 274
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cae641de6580fac0800000000000000
+      internalID: -3823409372633568567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_150
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 264
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9110e81e0ef5c0720800000000000000
+      internalID: 2813729286661210393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_151
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 247
+        width: 23
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b1c5396ce77e35a0800000000000000
+      internalID: -6539657751634263632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_152
+      rect:
+        serializedVersion: 2
+        x: 2029
+        y: 275
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a44fb0e0772ed91d0800000000000000
+      internalID: -3342266347474389942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_153
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 232
+        width: 15
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdb98f4ab8882a190800000000000000
+      internalID: -7952643858633286689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_154
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 262
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06c85e7084d28fe40800000000000000
+      internalID: 5690347916576001120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_155
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 184
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 036e2c610b8757ad0800000000000000
+      internalID: -2705123303474665936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_156
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 179
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc662c83da0b771e0800000000000000
+      internalID: -2200095634919102769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_157
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 152
+        width: 26
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f103732dec5364a30800000000000000
+      internalID: 4199102864975933471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_158
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 186
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4d3703dc463ba910800000000000000
+      internalID: 1849631775551601995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_159
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 178
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecc6b794a361fe6e0800000000000000
+      internalID: -1806200485955539762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_160
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 192
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5323628e75b8ec20800000000000000
+      internalID: 3236035887223743325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_161
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 192
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3abfac01de6d135e0800000000000000
+      internalID: -1931526451487900765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_162
+      rect:
+        serializedVersion: 2
+        x: 1287
+        y: 190
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07cabce44bec2fec0800000000000000
+      internalID: -3534535483721012112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_163
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 174
+        width: 19
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e43e42950a2234370800000000000000
+      internalID: 8305520209887028046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_164
+      rect:
+        serializedVersion: 2
+        x: 1565
+        y: 192
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0488ef3d098e7a870800000000000000
+      internalID: 8694173314391640128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_165
+      rect:
+        serializedVersion: 2
+        x: 1746
+        y: 190
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd29cde78e47671f0800000000000000
+      internalID: -1047521321407442211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_166
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 281
+        height: 182
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff1e7867a663bea80800000000000000
+      internalID: -8436589646065442305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_167
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 23
+        width: 208
+        height: 157
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a928ea8e328235c00800000000000000
+      internalID: 888097686214836890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_168
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 162
+        width: 7
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3f427d00af88d6d0800000000000000
+      internalID: -2965462437040337093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_169
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 21
+        width: 206
+        height: 158
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d61618d5da9117270800000000000000
+      internalID: 8246400625080885613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_170
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 178
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce2565b9ee44fdfc0800000000000000
+      internalID: -3467977396452961556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_171
+      rect:
+        serializedVersion: 2
+        x: 1448
+        y: 143
+        width: 27
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b48884a287b0df010800000000000000
+      internalID: 1224147284448020555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_172
+      rect:
+        serializedVersion: 2
+        x: 1474
+        y: 151
+        width: 13
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8a6e6ee8b23992a0800000000000000
+      internalID: -6730292398272910710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_173
+      rect:
+        serializedVersion: 2
+        x: 1725
+        y: 154
+        width: 32
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bafa9fd0224cbc60800000000000000
+      internalID: 7835210160675682999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_174
+      rect:
+        serializedVersion: 2
+        x: 2019
+        y: 160
+        width: 39
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2aa7ff4321afed2d0800000000000000
+      internalID: -3251886924809405790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_175
+      rect:
+        serializedVersion: 2
+        x: 2051
+        y: 13
+        width: 110
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcd7cf5f8f23c62d0800000000000000
+      internalID: -3284193983399690803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_176
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 166
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cd180dc58eae74e0800000000000000
+      internalID: -1981954896302694968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_177
+      rect:
+        serializedVersion: 2
+        x: 1066
+        y: 25
+        width: 208
+        height: 152
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 811e9525eb8a88fc0800000000000000
+      internalID: -3492355975646945000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_178
+      rect:
+        serializedVersion: 2
+        x: 1263
+        y: 162
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f157f77a75750cde0800000000000000
+      internalID: -1314955057208265441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_179
+      rect:
+        serializedVersion: 2
+        x: 1416
+        y: 160
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 030c45ce3f0f3b020800000000000000
+      internalID: 2356491960477597744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_180
+      rect:
+        serializedVersion: 2
+        x: 1546
+        y: 162
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4a4274c9536ecee0800000000000000
+      internalID: -1238943610281244081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_181
+      rect:
+        serializedVersion: 2
+        x: 1910
+        y: 162
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca7d99acd08e64360800000000000000
+      internalID: 7153660204055910316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_182
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 0
+        width: 194
+        height: 160
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 278324b35a6848630800000000000000
+      internalID: 3928412819195836530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_183
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 150
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4043d413d3fbbbce0800000000000000
+      internalID: -1388305790572612604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_184
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 150
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00adbc77f8694d660800000000000000
+      internalID: 7409712829865646592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_185
+      rect:
+        serializedVersion: 2
+        x: 1285
+        y: 21
+        width: 226
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff9c8ee9443608c20800000000000000
+      internalID: 3206672081062775295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_186
+      rect:
+        serializedVersion: 2
+        x: 1719
+        y: 150
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ee011655ffcf6e40800000000000000
+      internalID: 5651964709991157480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_187
+      rect:
+        serializedVersion: 2
+        x: 1744
+        y: 13
+        width: 162
+        height: 139
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9be4f92e3b88b7090800000000000000
+      internalID: -8035678803929903431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_188
+      rect:
+        serializedVersion: 2
+        x: 1963
+        y: 142
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d927a379cd42d3c0800000000000000
+      internalID: -4336317963580266028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_189
+      rect:
+        serializedVersion: 2
+        x: 1969
+        y: 142
+        width: 23
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6f36d8d483673c30800000000000000
+      internalID: 4339046188219514730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_190
+      rect:
+        serializedVersion: 2
+        x: 1991
+        y: 132
+        width: 21
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 525145070f9ad9290800000000000000
+      internalID: -7881956922686696155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_191
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 0
+        width: 187
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da4f8812bf9392310800000000000000
+      internalID: 1380698511527965869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_192
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 136
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 382ca2f9000b73dd0800000000000000
+      internalID: -2506341150891523453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_193
+      rect:
+        serializedVersion: 2
+        x: 1524
+        y: 17
+        width: 168
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b90fe9b7bcad47f0800000000000000
+      internalID: -626654868036187728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_194
+      rect:
+        serializedVersion: 2
+        x: 1711
+        y: 135
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79135071a6a36b9a0800000000000000
+      internalID: -6217718008211230313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_195
+      rect:
+        serializedVersion: 2
+        x: 1705
+        y: 90
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae49a792feb059cf0800000000000000
+      internalID: -246277482800835350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_196
+      rect:
+        serializedVersion: 2
+        x: 1721
+        y: 95
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce919e77b4fb0c3b0800000000000000
+      internalID: -5494181214536787476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_197
+      rect:
+        serializedVersion: 2
+        x: 1974
+        y: 75
+        width: 28
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb3f21d849aeeca00800000000000000
+      internalID: 778817709324563388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_198
+      rect:
+        serializedVersion: 2
+        x: 2013
+        y: 79
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5546a237e8f776af0800000000000000
+      internalID: -403213391832128427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_199
+      rect:
+        serializedVersion: 2
+        x: 1279
+        y: 66
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 460dcda5f9cd0f130800000000000000
+      internalID: 3598618679251357796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_200
+      rect:
+        serializedVersion: 2
+        x: 1518
+        y: 79
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb8f773a21addf50800000000000000
+      internalID: 6907854606148013038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_201
+      rect:
+        serializedVersion: 2
+        x: 1713
+        y: 79
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 590e5ecb1d597e7c0800000000000000
+      internalID: -4042097412491845483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_202
+      rect:
+        serializedVersion: 2
+        x: 1945
+        y: 39
+        width: 35
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5705b403243333200800000000000000
+      internalID: 158526771259199605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_203
+      rect:
+        serializedVersion: 2
+        x: 1977
+        y: 49
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f765c2e6c0ba17a0800000000000000
+      internalID: -6405613151726508041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_204
+      rect:
+        serializedVersion: 2
+        x: 1983
+        y: 45
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5f23c00310c594c0800000000000000
+      internalID: -4281304682896085154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_205
+      rect:
+        serializedVersion: 2
+        x: 1987
+        y: 37
+        width: 25
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 950f028b26e96c350800000000000000
+      internalID: 6036686497369878617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_206
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 27
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4128b83b1b31677d0800000000000000
+      internalID: -2921125654360784364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_207
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 26
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec12ea5c1ff482a30800000000000000
+      internalID: 4190687353090482638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_208
+      rect:
+        serializedVersion: 2
+        x: 1520
+        y: 19
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90d4b1c0cc7182540800000000000000
+      internalID: 4983259152829336841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_209
+      rect:
+        serializedVersion: 2
+        x: 2011
+        y: 15
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0729ce7c6072f6ea0800000000000000
+      internalID: -5877436078617750928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dark Ninja Sword Attack Sprite Sheet_210
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 17
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11e90c896cfb9b640800000000000000
+      internalID: 5096315313033616913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Dark Ninja Sword Attack Sprite Sheet_0: 4816019685681671753
+      Dark Ninja Sword Attack Sprite Sheet_1: 6233034411114518621
+      Dark Ninja Sword Attack Sprite Sheet_10: 2298161078509006981
+      Dark Ninja Sword Attack Sprite Sheet_100: -4915071861171729683
+      Dark Ninja Sword Attack Sprite Sheet_101: 1520119216727695609
+      Dark Ninja Sword Attack Sprite Sheet_102: -4268097774997102964
+      Dark Ninja Sword Attack Sprite Sheet_103: 8921992997957225714
+      Dark Ninja Sword Attack Sprite Sheet_104: -6337249415245260427
+      Dark Ninja Sword Attack Sprite Sheet_105: -7514600962587159479
+      Dark Ninja Sword Attack Sprite Sheet_106: -5081338728053594602
+      Dark Ninja Sword Attack Sprite Sheet_107: 1257572052608243511
+      Dark Ninja Sword Attack Sprite Sheet_108: 4274319205583985811
+      Dark Ninja Sword Attack Sprite Sheet_109: -4390406432942266944
+      Dark Ninja Sword Attack Sprite Sheet_11: 7927532977870766660
+      Dark Ninja Sword Attack Sprite Sheet_110: -6224272087201343074
+      Dark Ninja Sword Attack Sprite Sheet_111: -3126823537237870382
+      Dark Ninja Sword Attack Sprite Sheet_112: -5707163462381563876
+      Dark Ninja Sword Attack Sprite Sheet_113: 8602442018675898970
+      Dark Ninja Sword Attack Sprite Sheet_114: -6610795880329688799
+      Dark Ninja Sword Attack Sprite Sheet_115: 5882150077611395600
+      Dark Ninja Sword Attack Sprite Sheet_116: -6216982341622191051
+      Dark Ninja Sword Attack Sprite Sheet_117: 3242403060392261130
+      Dark Ninja Sword Attack Sprite Sheet_118: 4034573896149652967
+      Dark Ninja Sword Attack Sprite Sheet_119: 3867851634616816889
+      Dark Ninja Sword Attack Sprite Sheet_12: 3277551513760832537
+      Dark Ninja Sword Attack Sprite Sheet_120: -4572303876056634109
+      Dark Ninja Sword Attack Sprite Sheet_121: -1884587232340053087
+      Dark Ninja Sword Attack Sprite Sheet_122: -1015375690163223686
+      Dark Ninja Sword Attack Sprite Sheet_123: 4220148456405784790
+      Dark Ninja Sword Attack Sprite Sheet_124: 5542647857763266740
+      Dark Ninja Sword Attack Sprite Sheet_125: 6559632346559919893
+      Dark Ninja Sword Attack Sprite Sheet_126: -6256656152649103777
+      Dark Ninja Sword Attack Sprite Sheet_127: 4412552268038912918
+      Dark Ninja Sword Attack Sprite Sheet_128: -8900023899640235607
+      Dark Ninja Sword Attack Sprite Sheet_129: 2215093303403834062
+      Dark Ninja Sword Attack Sprite Sheet_13: 5108971494890481364
+      Dark Ninja Sword Attack Sprite Sheet_130: 3814658800707385121
+      Dark Ninja Sword Attack Sprite Sheet_131: 202843318379106999
+      Dark Ninja Sword Attack Sprite Sheet_132: -4396714937098948853
+      Dark Ninja Sword Attack Sprite Sheet_133: 3211165491984657995
+      Dark Ninja Sword Attack Sprite Sheet_134: 8955166311403233441
+      Dark Ninja Sword Attack Sprite Sheet_135: -9011221367009206407
+      Dark Ninja Sword Attack Sprite Sheet_136: -5013101334309409654
+      Dark Ninja Sword Attack Sprite Sheet_137: -5295449880219960131
+      Dark Ninja Sword Attack Sprite Sheet_138: -1035422908847435684
+      Dark Ninja Sword Attack Sprite Sheet_139: 9056525592717375968
+      Dark Ninja Sword Attack Sprite Sheet_14: -1752403779490177628
+      Dark Ninja Sword Attack Sprite Sheet_140: -1101464005000239511
+      Dark Ninja Sword Attack Sprite Sheet_141: 2401918435995942669
+      Dark Ninja Sword Attack Sprite Sheet_142: -1728929648540437529
+      Dark Ninja Sword Attack Sprite Sheet_143: -7643567754479411899
+      Dark Ninja Sword Attack Sprite Sheet_144: 8182245225443886144
+      Dark Ninja Sword Attack Sprite Sheet_145: 7825265246671646901
+      Dark Ninja Sword Attack Sprite Sheet_146: -7995289560146602363
+      Dark Ninja Sword Attack Sprite Sheet_147: -7973742194700567873
+      Dark Ninja Sword Attack Sprite Sheet_148: -8158163795729607895
+      Dark Ninja Sword Attack Sprite Sheet_149: -3823409372633568567
+      Dark Ninja Sword Attack Sprite Sheet_15: 1056068357423423730
+      Dark Ninja Sword Attack Sprite Sheet_150: 2813729286661210393
+      Dark Ninja Sword Attack Sprite Sheet_151: -6539657751634263632
+      Dark Ninja Sword Attack Sprite Sheet_152: -3342266347474389942
+      Dark Ninja Sword Attack Sprite Sheet_153: -7952643858633286689
+      Dark Ninja Sword Attack Sprite Sheet_154: 5690347916576001120
+      Dark Ninja Sword Attack Sprite Sheet_155: -2705123303474665936
+      Dark Ninja Sword Attack Sprite Sheet_156: -2200095634919102769
+      Dark Ninja Sword Attack Sprite Sheet_157: 4199102864975933471
+      Dark Ninja Sword Attack Sprite Sheet_158: 1849631775551601995
+      Dark Ninja Sword Attack Sprite Sheet_159: -1806200485955539762
+      Dark Ninja Sword Attack Sprite Sheet_16: 2294956401643747273
+      Dark Ninja Sword Attack Sprite Sheet_160: 3236035887223743325
+      Dark Ninja Sword Attack Sprite Sheet_161: -1931526451487900765
+      Dark Ninja Sword Attack Sprite Sheet_162: -3534535483721012112
+      Dark Ninja Sword Attack Sprite Sheet_163: 8305520209887028046
+      Dark Ninja Sword Attack Sprite Sheet_164: 8694173314391640128
+      Dark Ninja Sword Attack Sprite Sheet_165: -1047521321407442211
+      Dark Ninja Sword Attack Sprite Sheet_166: -8436589646065442305
+      Dark Ninja Sword Attack Sprite Sheet_167: 888097686214836890
+      Dark Ninja Sword Attack Sprite Sheet_168: -2965462437040337093
+      Dark Ninja Sword Attack Sprite Sheet_169: 8246400625080885613
+      Dark Ninja Sword Attack Sprite Sheet_17: 7673724839966708096
+      Dark Ninja Sword Attack Sprite Sheet_170: -3467977396452961556
+      Dark Ninja Sword Attack Sprite Sheet_171: 1224147284448020555
+      Dark Ninja Sword Attack Sprite Sheet_172: -6730292398272910710
+      Dark Ninja Sword Attack Sprite Sheet_173: 7835210160675682999
+      Dark Ninja Sword Attack Sprite Sheet_174: -3251886924809405790
+      Dark Ninja Sword Attack Sprite Sheet_175: -3284193983399690803
+      Dark Ninja Sword Attack Sprite Sheet_176: -1981954896302694968
+      Dark Ninja Sword Attack Sprite Sheet_177: -3492355975646945000
+      Dark Ninja Sword Attack Sprite Sheet_178: -1314955057208265441
+      Dark Ninja Sword Attack Sprite Sheet_179: 2356491960477597744
+      Dark Ninja Sword Attack Sprite Sheet_18: 3771769260829210925
+      Dark Ninja Sword Attack Sprite Sheet_180: -1238943610281244081
+      Dark Ninja Sword Attack Sprite Sheet_181: 7153660204055910316
+      Dark Ninja Sword Attack Sprite Sheet_182: 3928412819195836530
+      Dark Ninja Sword Attack Sprite Sheet_183: -1388305790572612604
+      Dark Ninja Sword Attack Sprite Sheet_184: 7409712829865646592
+      Dark Ninja Sword Attack Sprite Sheet_185: 3206672081062775295
+      Dark Ninja Sword Attack Sprite Sheet_186: 5651964709991157480
+      Dark Ninja Sword Attack Sprite Sheet_187: -8035678803929903431
+      Dark Ninja Sword Attack Sprite Sheet_188: -4336317963580266028
+      Dark Ninja Sword Attack Sprite Sheet_189: 4339046188219514730
+      Dark Ninja Sword Attack Sprite Sheet_19: 7606835688883334352
+      Dark Ninja Sword Attack Sprite Sheet_190: -7881956922686696155
+      Dark Ninja Sword Attack Sprite Sheet_191: 1380698511527965869
+      Dark Ninja Sword Attack Sprite Sheet_192: -2506341150891523453
+      Dark Ninja Sword Attack Sprite Sheet_193: -626654868036187728
+      Dark Ninja Sword Attack Sprite Sheet_194: -6217718008211230313
+      Dark Ninja Sword Attack Sprite Sheet_195: -246277482800835350
+      Dark Ninja Sword Attack Sprite Sheet_196: -5494181214536787476
+      Dark Ninja Sword Attack Sprite Sheet_197: 778817709324563388
+      Dark Ninja Sword Attack Sprite Sheet_198: -403213391832128427
+      Dark Ninja Sword Attack Sprite Sheet_199: 3598618679251357796
+      Dark Ninja Sword Attack Sprite Sheet_2: 2923728809900472600
+      Dark Ninja Sword Attack Sprite Sheet_20: 6891975950388323004
+      Dark Ninja Sword Attack Sprite Sheet_200: 6907854606148013038
+      Dark Ninja Sword Attack Sprite Sheet_201: -4042097412491845483
+      Dark Ninja Sword Attack Sprite Sheet_202: 158526771259199605
+      Dark Ninja Sword Attack Sprite Sheet_203: -6405613151726508041
+      Dark Ninja Sword Attack Sprite Sheet_204: -4281304682896085154
+      Dark Ninja Sword Attack Sprite Sheet_205: 6036686497369878617
+      Dark Ninja Sword Attack Sprite Sheet_206: -2921125654360784364
+      Dark Ninja Sword Attack Sprite Sheet_207: 4190687353090482638
+      Dark Ninja Sword Attack Sprite Sheet_208: 4983259152829336841
+      Dark Ninja Sword Attack Sprite Sheet_209: -5877436078617750928
+      Dark Ninja Sword Attack Sprite Sheet_21: -6136132950630727790
+      Dark Ninja Sword Attack Sprite Sheet_210: 5096315313033616913
+      Dark Ninja Sword Attack Sprite Sheet_22: 389061199645911305
+      Dark Ninja Sword Attack Sprite Sheet_23: -7126673784949307686
+      Dark Ninja Sword Attack Sprite Sheet_24: 989983045169123634
+      Dark Ninja Sword Attack Sprite Sheet_25: -5181423184292738750
+      Dark Ninja Sword Attack Sprite Sheet_26: -3484670328943751906
+      Dark Ninja Sword Attack Sprite Sheet_27: -842934411487237386
+      Dark Ninja Sword Attack Sprite Sheet_28: -1664642631791620409
+      Dark Ninja Sword Attack Sprite Sheet_29: 2367531269521401332
+      Dark Ninja Sword Attack Sprite Sheet_3: 874184221422047883
+      Dark Ninja Sword Attack Sprite Sheet_30: 7831584374290184409
+      Dark Ninja Sword Attack Sprite Sheet_31: 9024293584276658901
+      Dark Ninja Sword Attack Sprite Sheet_32: 4987087878339379682
+      Dark Ninja Sword Attack Sprite Sheet_33: -4530064264278440902
+      Dark Ninja Sword Attack Sprite Sheet_34: -1883716416618503563
+      Dark Ninja Sword Attack Sprite Sheet_35: 7660495381304059811
+      Dark Ninja Sword Attack Sprite Sheet_36: 6957357267808526922
+      Dark Ninja Sword Attack Sprite Sheet_37: -3063681003196263614
+      Dark Ninja Sword Attack Sprite Sheet_38: 4105653071042473829
+      Dark Ninja Sword Attack Sprite Sheet_39: 808757405434431145
+      Dark Ninja Sword Attack Sprite Sheet_4: -4846630306605643369
+      Dark Ninja Sword Attack Sprite Sheet_40: -4574471577798219665
+      Dark Ninja Sword Attack Sprite Sheet_41: -2377967149094854060
+      Dark Ninja Sword Attack Sprite Sheet_42: 3740107110860298803
+      Dark Ninja Sword Attack Sprite Sheet_43: 3570863284762837992
+      Dark Ninja Sword Attack Sprite Sheet_44: 6423969485464259209
+      Dark Ninja Sword Attack Sprite Sheet_45: 2776291076755396066
+      Dark Ninja Sword Attack Sprite Sheet_46: -8938018710391158604
+      Dark Ninja Sword Attack Sprite Sheet_47: -4805846983803605655
+      Dark Ninja Sword Attack Sprite Sheet_48: -2018388230865389357
+      Dark Ninja Sword Attack Sprite Sheet_49: 3116635423410445707
+      Dark Ninja Sword Attack Sprite Sheet_5: 1942459786455072123
+      Dark Ninja Sword Attack Sprite Sheet_50: 5182250986775010738
+      Dark Ninja Sword Attack Sprite Sheet_51: -7538693282809054165
+      Dark Ninja Sword Attack Sprite Sheet_52: 1963011106078095316
+      Dark Ninja Sword Attack Sprite Sheet_53: 7935448576883474850
+      Dark Ninja Sword Attack Sprite Sheet_54: 8627897387861824512
+      Dark Ninja Sword Attack Sprite Sheet_55: -2594887679111317541
+      Dark Ninja Sword Attack Sprite Sheet_56: -4822801339717529971
+      Dark Ninja Sword Attack Sprite Sheet_57: 8870343799053756560
+      Dark Ninja Sword Attack Sprite Sheet_58: -732541856040134829
+      Dark Ninja Sword Attack Sprite Sheet_59: -513313496573692625
+      Dark Ninja Sword Attack Sprite Sheet_6: -6666020992206760222
+      Dark Ninja Sword Attack Sprite Sheet_60: 1333102077020098202
+      Dark Ninja Sword Attack Sprite Sheet_61: 7459530402483477495
+      Dark Ninja Sword Attack Sprite Sheet_62: 3902893460720372237
+      Dark Ninja Sword Attack Sprite Sheet_63: -12175870019478432
+      Dark Ninja Sword Attack Sprite Sheet_64: -5818319040912006738
+      Dark Ninja Sword Attack Sprite Sheet_65: -6607028602430462711
+      Dark Ninja Sword Attack Sprite Sheet_66: -414504032549668039
+      Dark Ninja Sword Attack Sprite Sheet_67: 7808135134521982806
+      Dark Ninja Sword Attack Sprite Sheet_68: -8476362447907224388
+      Dark Ninja Sword Attack Sprite Sheet_69: 6044689127444511981
+      Dark Ninja Sword Attack Sprite Sheet_7: -3122291277822491135
+      Dark Ninja Sword Attack Sprite Sheet_70: 3093574925629090510
+      Dark Ninja Sword Attack Sprite Sheet_71: 8662385614821867895
+      Dark Ninja Sword Attack Sprite Sheet_72: 1514151486369950697
+      Dark Ninja Sword Attack Sprite Sheet_73: -7629246287497721007
+      Dark Ninja Sword Attack Sprite Sheet_74: -2626875908308777355
+      Dark Ninja Sword Attack Sprite Sheet_75: 4569137552127852393
+      Dark Ninja Sword Attack Sprite Sheet_76: 3780545233694534002
+      Dark Ninja Sword Attack Sprite Sheet_77: 4623320784486667339
+      Dark Ninja Sword Attack Sprite Sheet_78: 2165777971644228117
+      Dark Ninja Sword Attack Sprite Sheet_79: -2405238054857906825
+      Dark Ninja Sword Attack Sprite Sheet_8: 9223080084388799849
+      Dark Ninja Sword Attack Sprite Sheet_80: 9130874843402133937
+      Dark Ninja Sword Attack Sprite Sheet_81: -6271061418659874286
+      Dark Ninja Sword Attack Sprite Sheet_82: 2366842892123381143
+      Dark Ninja Sword Attack Sprite Sheet_83: -651102217512380257
+      Dark Ninja Sword Attack Sprite Sheet_84: 5889558220671772348
+      Dark Ninja Sword Attack Sprite Sheet_85: 5789493073976169791
+      Dark Ninja Sword Attack Sprite Sheet_86: -5940594535774144501
+      Dark Ninja Sword Attack Sprite Sheet_87: 3195011451852632237
+      Dark Ninja Sword Attack Sprite Sheet_88: 4296775850482916703
+      Dark Ninja Sword Attack Sprite Sheet_89: 8541078904759646182
+      Dark Ninja Sword Attack Sprite Sheet_9: -288353469647790145
+      Dark Ninja Sword Attack Sprite Sheet_90: 2323174829834060197
+      Dark Ninja Sword Attack Sprite Sheet_91: -4432710503394644076
+      Dark Ninja Sword Attack Sprite Sheet_92: -5224915264756477547
+      Dark Ninja Sword Attack Sprite Sheet_93: 4297646704793110343
+      Dark Ninja Sword Attack Sprite Sheet_94: -5696207843494399474
+      Dark Ninja Sword Attack Sprite Sheet_95: 1689933234133892142
+      Dark Ninja Sword Attack Sprite Sheet_96: -2391798989221536372
+      Dark Ninja Sword Attack Sprite Sheet_97: 5841981858024853775
+      Dark Ninja Sword Attack Sprite Sheet_98: -3436505961775585898
+      Dark Ninja Sword Attack Sprite Sheet_99: 3651527670802036009
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

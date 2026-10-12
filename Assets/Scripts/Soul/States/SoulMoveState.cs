@@ -4,13 +4,11 @@ namespace HollowHost.Soul.States
 {
     public class SoulMoveState : SoulBaseState
     {
-        private static readonly int WalkAnimHash = Animator.StringToHash("Soul_Walk");
-
         public SoulMoveState(SoulController soul) : base(soul) { }
 
         public override void Enter()
         {
-            Soul.PlayAnimation(WalkAnimHash);
+            Soul.PlayAnimation(SoulController.AnimWalk);
         }
 
         public override void Update()

@@ -9,6 +9,7 @@ namespace HollowHost.Soul.States
     public class SoulEnterHostState : SoulBaseState
     {
         private float timer = 0f;
+        private bool isCompleted = false;
 
         public SoulEnterHostState(SoulController soul) : base(soul) { }
 
@@ -21,17 +22,26 @@ namespace HollowHost.Soul.States
             Soul.SetVisible(true);
             Soul.PlayAnimation(SoulController.AnimEnterHost, force: true);
             timer = 0f;
+            isCompleted = false;
         }
 
         public override void Update()
         {
+            if (isCompleted) return;
+
             timer += Time.deltaTime;
             float duration = Soul.EnterHostDuration / Mathf.Max(0.1f, Soul.AnimationSpeed);
 
             if (timer >= duration)
             {
+                isCompleted = true;
                 Soul.OnEnterHostComplete();
             }
+        }
+
+        public override void FixedUpdate()
+        {
+            Soul.ResetVelocity();
         }
 
         public override void Exit()

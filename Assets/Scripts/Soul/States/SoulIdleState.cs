@@ -4,13 +4,11 @@ namespace HollowHost.Soul.States
 {
     public class SoulIdleState : SoulBaseState
     {
-        private static readonly int IdleAnimHash = Animator.StringToHash("Soul_Idle");
-
         public SoulIdleState(SoulController soul) : base(soul) { }
 
         public override void Enter()
         {
-            Soul.PlayAnimation(IdleAnimHash);
+            Soul.PlayAnimation(SoulController.AnimIdle);
         }
 
         public override void Update()
