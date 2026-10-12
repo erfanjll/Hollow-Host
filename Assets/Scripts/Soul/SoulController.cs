@@ -1,0 +1,206 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+using HollowHost.Core.StateMachine;
+using HollowHost.Soul.States;
+
+namespace HollowHost.Soul
+{
+    [RequireComponent(typeof(Rigidbody2D))]
+    [RequireComponent(typeof(SpriteRenderer))]
+    public class SoulController : MonoBehaviour
+    {
+        [Header("Movement Settings (حرکت افقی)")]
+        [Tooltip("حداکثر سرعت حرکت افقی روح")]
+        [Range(2f, 15f)]
+        [SerializeField] private float moveSpeed = 5.5f;
+
+        [Header("Weight & Momentum (میزان سنگینی و لختی)")]
+        [Tooltip("شتاب شروع حرکت - مقادیر بالاتر واکنش سریع‌تر و شتاب تیزتر می‌دهند")]
+        [Range(5f, 60f)]
+        [SerializeField] private float acceleration = 30f;
+
+        [Tooltip("میزان ترمز و ایستادن هنگام رها کردن کلید - مقادیر بالاتر سریع‌تر می‌ایستند و سر خوردن را کم می‌کنند")]
+        [Range(5f, 60f)]
+        [SerializeField] private float deceleration = 22f;
+
+        [Header("Animation Settings (سرعت انیمیشن)")]
+        [Tooltip("ضریب سرعت پخش انیمیشن‌ها - می‌توانید در حین پلی مود هم تست کنید")]
+        [Range(0.2f, 2.5f)]
+        [SerializeField] private float animationSpeed = 1f;
+
+        [Header("Components")]
+        [SerializeField] private Animator animator;
+        [SerializeField] private SpriteRenderer spriteRenderer;
+        [SerializeField] private Rigidbody2D rb;
+
+        [Header("Debug Info")]
+        [SerializeField] private string currentStateName;
+        [SerializeField] private float currentSpeedX;
+
+        public StateMachine StateMachine { get; private set; }
+        public SoulIdleState IdleState { get; private set; }
+        public SoulMoveState MoveState { get; private set; }
+        public SoulEnterHostState EnterHostState { get; private set; }
+        public SoulExitHostState ExitHostState { get; private set; }
+        public SoulDieState DieState { get; private set; }
+
+        public Vector2 CurrentVelocity => rb != null ? rb.linearVelocity : Vector2.zero;
+        public bool IsInputEnabled { get; private set; } = true;
+
+        // Public getters and setters for dynamic tuning
+        public float MoveSpeed { get => moveSpeed; set => moveSpeed = value; }
+        public float Acceleration { get => acceleration; set => acceleration = value; }
+        public float Deceleration { get => deceleration; set => deceleration = value; }
+        public float AnimationSpeed { get => animationSpeed; set => animationSpeed = value; }
+
+        private float targetVelocityX = 0f;
+        private int currentAnimHash = 0;
+
+        private void Awake()
+        {
+            if (rb == null) rb = GetComponent<Rigidbody2D>();
+            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+            if (animator == null) animator = GetComponent<Animator>();
+
+            // Strictly freeze Y position so Soul only moves Left and Right
+            rb.gravityScale = 0f;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            rb.constraints = RigidbodyConstraints2D.FreezePositionY | RigidbodyConstraints2D.FreezeRotation;
+
+            // Initialize State Machine
+            StateMachine = new StateMachine();
+            IdleState = new SoulIdleState(this);
+            MoveState = new SoulMoveState(this);
+            EnterHostState = new SoulEnterHostState(this);
+            ExitHostState = new SoulExitHostState(this);
+            DieState = new SoulDieState(this);
+
+            StateMachine.OnStateChanged += state => currentStateName = state.GetType().Name;
+        }
+
+        private void Start()
+        {
+            StateMachine.Initialize(IdleState);
+            ApplyAnimationSpeed();
+        }
+
+        private void Update()
+        {
+            StateMachine.Update();
+            currentSpeedX = rb != null ? Mathf.Abs(rb.linearVelocity.x) : 0f;
+            ApplyAnimationSpeed();
+        }
+
+        private void FixedUpdate()
+        {
+            StateMachine.FixedUpdate();
+        }
+
+        private void ApplyAnimationSpeed()
+        {
+            if (animator != null && !Mathf.Approximately(animator.speed, animationSpeed))
+            {
+                animator.speed = animationSpeed;
+            }
+        }
+
+        /// <summary>
+        /// Reads purely horizontal input (Left & Right, A & D).
+        /// Vertical input is strictly disabled.
+        /// </summary>
+        public Vector2 GetMovementInput()
+        {
+            if (!IsInputEnabled) return Vector2.zero;
+
+            float horizontal = 0f;
+
+#if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current != null)
+            {
+                if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) horizontal -= 1f;
+                if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) horizontal += 1f;
+            }
+
+            if (Gamepad.current != null && Mathf.Approximately(horizontal, 0f))
+            {
+                Vector2 stick = Gamepad.current.leftStick.ReadValue();
+                if (Mathf.Abs(stick.x) > 0.1f)
+                {
+                    horizontal = Mathf.Sign(stick.x);
+                }
+            }
+#else
+            horizontal = Input.GetAxisRaw("Horizontal");
+#endif
+
+            return new Vector2(horizontal, 0f);
+        }
+
+        public void ApplyAcceleration(Vector2 input)
+        {
+            targetVelocityX = input.x * moveSpeed;
+            float currentX = rb.linearVelocity.x;
+            float newX = Mathf.MoveTowards(currentX, targetVelocityX, acceleration * Time.fixedDeltaTime);
+            rb.linearVelocity = new Vector2(newX, 0f);
+        }
+
+        public void ApplyDeceleration()
+        {
+            targetVelocityX = 0f;
+            float currentX = rb.linearVelocity.x;
+            float newX = Mathf.MoveTowards(currentX, 0f, deceleration * Time.fixedDeltaTime);
+            rb.linearVelocity = new Vector2(newX, 0f);
+        }
+
+        public void ResetVelocity()
+        {
+            rb.linearVelocity = Vector2.zero;
+            targetVelocityX = 0f;
+        }
+
+        public void SetFacingDirection(bool faceRight)
+        {
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.flipX = !faceRight;
+            }
+        }
+
+        public void PlayAnimation(int animHash)
+        {
+            if (animator == null || currentAnimHash == animHash) return;
+            currentAnimHash = animHash;
+            animator.Play(animHash);
+        }
+
+        public void SetInputEnabled(bool enabled)
+        {
+            IsInputEnabled = enabled;
+            if (!enabled)
+            {
+                targetVelocityX = 0f;
+            }
+        }
+
+        public void Die()
+        {
+            StateMachine.ChangeState(DieState);
+        }
+
+        public void PossessTarget(Transform targetHost)
+        {
+            StateMachine.ChangeState(EnterHostState);
+        }
+
+        public void EjectFromHost(Vector3 spawnPosition)
+        {
+            transform.position = spawnPosition;
+            gameObject.SetActive(true);
+            SetInputEnabled(true);
+            StateMachine.ChangeState(ExitHostState);
+        }
+    }
+}

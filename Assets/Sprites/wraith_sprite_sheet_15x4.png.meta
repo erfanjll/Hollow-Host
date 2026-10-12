@@ -1,0 +1,1471 @@
+fileFormatVersion: 2
+guid: fe5deec91ac9e2949a83b212c8364b05
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300000
+    second: wraith_idle_0
+  - first:
+      213: 21300001
+    second: wraith_idle_1
+  - first:
+      213: 21300002
+    second: wraith_idle_2
+  - first:
+      213: 21300003
+    second: wraith_idle_3
+  - first:
+      213: 21300004
+    second: wraith_idle_4
+  - first:
+      213: 21300005
+    second: wraith_idle_5
+  - first:
+      213: 21300006
+    second: wraith_idle_6
+  - first:
+      213: 21300007
+    second: wraith_idle_7
+  - first:
+      213: 21300008
+    second: wraith_idle_8
+  - first:
+      213: 21300009
+    second: wraith_idle_9
+  - first:
+      213: 21300010
+    second: wraith_idle_10
+  - first:
+      213: 21300011
+    second: wraith_idle_11
+  - first:
+      213: 21300012
+    second: wraith_idle_12
+  - first:
+      213: 21300100
+    second: wraith_walk_0
+  - first:
+      213: 21300101
+    second: wraith_walk_1
+  - first:
+      213: 21300102
+    second: wraith_walk_2
+  - first:
+      213: 21300103
+    second: wraith_walk_3
+  - first:
+      213: 21300104
+    second: wraith_walk_4
+  - first:
+      213: 21300105
+    second: wraith_walk_5
+  - first:
+      213: 21300106
+    second: wraith_walk_6
+  - first:
+      213: 21300107
+    second: wraith_walk_7
+  - first:
+      213: 21300108
+    second: wraith_walk_8
+  - first:
+      213: 21300109
+    second: wraith_walk_9
+  - first:
+      213: 21300110
+    second: wraith_walk_10
+  - first:
+      213: 21300111
+    second: wraith_walk_11
+  - first:
+      213: 21300112
+    second: wraith_walk_12
+  - first:
+      213: 21300200
+    second: wraith_attack_0
+  - first:
+      213: 21300201
+    second: wraith_attack_1
+  - first:
+      213: 21300202
+    second: wraith_attack_2
+  - first:
+      213: 21300203
+    second: wraith_attack_3
+  - first:
+      213: 21300204
+    second: wraith_attack_4
+  - first:
+      213: 21300205
+    second: wraith_attack_5
+  - first:
+      213: 21300206
+    second: wraith_attack_6
+  - first:
+      213: 21300207
+    second: wraith_attack_7
+  - first:
+      213: 21300208
+    second: wraith_attack_8
+  - first:
+      213: 21300209
+    second: wraith_attack_9
+  - first:
+      213: 21300210
+    second: wraith_attack_10
+  - first:
+      213: 21300211
+    second: wraith_attack_11
+  - first:
+      213: 21300212
+    second: wraith_attack_12
+  - first:
+      213: 21300300
+    second: wraith_die_0
+  - first:
+      213: 21300301
+    second: wraith_die_1
+  - first:
+      213: 21300302
+    second: wraith_die_2
+  - first:
+      213: 21300303
+    second: wraith_die_3
+  - first:
+      213: 21300304
+    second: wraith_die_4
+  - first:
+      213: 21300305
+    second: wraith_die_5
+  - first:
+      213: 21300306
+    second: wraith_die_6
+  - first:
+      213: 21300307
+    second: wraith_die_7
+  - first:
+      213: 21300308
+    second: wraith_die_8
+  - first:
+      213: 21300309
+    second: wraith_die_9
+  - first:
+      213: 21300310
+    second: wraith_die_10
+  - first:
+      213: 21300311
+    second: wraith_die_11
+  - first:
+      213: 21300312
+    second: wraith_die_12
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 7
+  spritePivot: {x: 0.5, y: 0}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: wraith_idle_0
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c105424f1a441749319609b230343fe
+      internalID: 21300000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_1
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3e040f50ea64c2b8f6983f888ad14d3
+      internalID: 21300001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_2
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 920669bad5d046e39043a56c2f104732
+      internalID: 21300002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_3
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac91633ba4a1407a86d6ff6dfdeada97
+      internalID: 21300003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_4
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 192e4bec661f489d9d533d3a4f6126e3
+      internalID: 21300004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_5
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3c9c0c366754881b9556f935b827c08
+      internalID: 21300005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_6
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c35d7e348d0485ea50bbe62cd7ff86e
+      internalID: 21300006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_7
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4c2b668c9364510b872c62830b5d59c
+      internalID: 21300007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_8
+      rect:
+        serializedVersion: 2
+        x: 1204
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40fd00a04e2241bfae3acc1020f0c8f5
+      internalID: 21300008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_9
+      rect:
+        serializedVersion: 2
+        x: 1349
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcaedc7c3b2a487db9e73aeec54345b5
+      internalID: 21300009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_10
+      rect:
+        serializedVersion: 2
+        x: 1498
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c04ef6cff3054fdcbb95aecea7c24add
+      internalID: 21300010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_11
+      rect:
+        serializedVersion: 2
+        x: 1644
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97732e9b3d4343d7b940e013af0b1566
+      internalID: 21300011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_idle_12
+      rect:
+        serializedVersion: 2
+        x: 1793
+        y: 600
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a432e84cb8342bb9b81016f7fcf6923
+      internalID: 21300012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_0
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3cce21dfcf948ac979bec2a31376797
+      internalID: 21300100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_1
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb626433394d4840b89e8af5dd315451
+      internalID: 21300101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_2
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb69241018a5451084db5f40570bb83a
+      internalID: 21300102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_3
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3828d26895904477945a67bbbc890749
+      internalID: 21300103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_4
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fe55d3bbc624b8586fe69af159104f8
+      internalID: 21300104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_5
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80eaa3a1206c4144958d9dac14991822
+      internalID: 21300105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_6
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a60d4363fe3a430995cc5dc4d6409f0a
+      internalID: 21300106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_7
+      rect:
+        serializedVersion: 2
+        x: 1053
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f270c54ee6d45b2992ef4b80a90c24a
+      internalID: 21300107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_8
+      rect:
+        serializedVersion: 2
+        x: 1201
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 006928b80203433eae949d35d89c0218
+      internalID: 21300108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_9
+      rect:
+        serializedVersion: 2
+        x: 1349
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cddc92753c09488faed641bae7bf303c
+      internalID: 21300109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_10
+      rect:
+        serializedVersion: 2
+        x: 1495
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68720aff4c184586ba4addf5b951ad6e
+      internalID: 21300110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_11
+      rect:
+        serializedVersion: 2
+        x: 1645
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3fa309d068c4dd8bc5f4414cf6fe04c
+      internalID: 21300111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_walk_12
+      rect:
+        serializedVersion: 2
+        x: 1796
+        y: 400
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f42c28d687fd48c4b10ab05ea14b0a33
+      internalID: 21300112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_0
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0472739be2ec47278ae4d6c2e47d2caf
+      internalID: 21300200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_1
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a336c1a2cdf8433b8725d24f68b82ec9
+      internalID: 21300201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_2
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebeaec0d58e3491b8df13b7b6b9cf72c
+      internalID: 21300202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_3
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c18918ac6fd41a48e7f2ad96b8aee55
+      internalID: 21300203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_4
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 894bfaaf71b243e1a0f591aef66967aa
+      internalID: 21300204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_5
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 812325d00df64e48bf93a26d2211600b
+      internalID: 21300205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_6
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ef2c3bb1dc64435b561fc6065cbff75
+      internalID: 21300206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_7
+      rect:
+        serializedVersion: 2
+        x: 1051
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ccfe3e6afbe4aca9c53304bebf0774b
+      internalID: 21300207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_8
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e5c596969254916a562baed6cbcc7dc
+      internalID: 21300208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_9
+      rect:
+        serializedVersion: 2
+        x: 1348
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bef7bf63adc448b9adbd6271d03622e
+      internalID: 21300209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_10
+      rect:
+        serializedVersion: 2
+        x: 1496
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 683fcc0ad51f419e9ff86b78bf8aae6e
+      internalID: 21300210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_11
+      rect:
+        serializedVersion: 2
+        x: 1638
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19b35bab9aec462a86ec0736c521639e
+      internalID: 21300211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_attack_12
+      rect:
+        serializedVersion: 2
+        x: 1797
+        y: 200
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 319a521d3eae4a7d89867e27f1ea39af
+      internalID: 21300212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_0
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6316f58240c9459b806e591aed399ed9
+      internalID: 21300300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_1
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b226aa3d93643039301456f637ccbc0
+      internalID: 21300301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_2
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10f2cec8751743c096f59ca4161f2fed
+      internalID: 21300302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_3
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0ee79811767414faca8f8e4d1b77d30
+      internalID: 21300303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_4
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c233bfeebcb4bb4be29b815a0986026
+      internalID: 21300304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_5
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ff74bda594845c39a0a687ed49492df
+      internalID: 21300305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_6
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd73f021c9464b9d83c8a909bcbccc5f
+      internalID: 21300306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_7
+      rect:
+        serializedVersion: 2
+        x: 1045
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 750c6fbab8a14f71b3ad111ac2de46cf
+      internalID: 21300307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_8
+      rect:
+        serializedVersion: 2
+        x: 1211
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67734fb2a7ab4eeb92e53687148c404d
+      internalID: 21300308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_9
+      rect:
+        serializedVersion: 2
+        x: 1357
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3651880e01ef489f95e3adab4b0cb9b9
+      internalID: 21300309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_10
+      rect:
+        serializedVersion: 2
+        x: 1505
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ba4763e04154fd6b35ee89a8dd2baca
+      internalID: 21300310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_11
+      rect:
+        serializedVersion: 2
+        x: 1656
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2eb6e43e93c49b99b9ba901f31f3597
+      internalID: 21300311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wraith_die_12
+      rect:
+        serializedVersion: 2
+        x: 1789
+        y: 0
+        width: 150
+        height: 200
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffedf017755c4db3964fe23de38b6b3d
+      internalID: 21300312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      wraith_attack_0: 21300200
+      wraith_attack_1: 21300201
+      wraith_attack_10: 21300210
+      wraith_attack_11: 21300211
+      wraith_attack_12: 21300212
+      wraith_attack_2: 21300202
+      wraith_attack_3: 21300203
+      wraith_attack_4: 21300204
+      wraith_attack_5: 21300205
+      wraith_attack_6: 21300206
+      wraith_attack_7: 21300207
+      wraith_attack_8: 21300208
+      wraith_attack_9: 21300209
+      wraith_die_0: 21300300
+      wraith_die_1: 21300301
+      wraith_die_10: 21300310
+      wraith_die_11: 21300311
+      wraith_die_12: 21300312
+      wraith_die_2: 21300302
+      wraith_die_3: 21300303
+      wraith_die_4: 21300304
+      wraith_die_5: 21300305
+      wraith_die_6: 21300306
+      wraith_die_7: 21300307
+      wraith_die_8: 21300308
+      wraith_die_9: 21300309
+      wraith_idle_0: 21300000
+      wraith_idle_1: 21300001
+      wraith_idle_10: 21300010
+      wraith_idle_11: 21300011
+      wraith_idle_12: 21300012
+      wraith_idle_2: 21300002
+      wraith_idle_3: 21300003
+      wraith_idle_4: 21300004
+      wraith_idle_5: 21300005
+      wraith_idle_6: 21300006
+      wraith_idle_7: 21300007
+      wraith_idle_8: 21300008
+      wraith_idle_9: 21300009
+      wraith_walk_0: 21300100
+      wraith_walk_1: 21300101
+      wraith_walk_10: 21300110
+      wraith_walk_11: 21300111
+      wraith_walk_12: 21300112
+      wraith_walk_2: 21300102
+      wraith_walk_3: 21300103
+      wraith_walk_4: 21300104
+      wraith_walk_5: 21300105
+      wraith_walk_6: 21300106
+      wraith_walk_7: 21300107
+      wraith_walk_8: 21300108
+      wraith_walk_9: 21300109
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

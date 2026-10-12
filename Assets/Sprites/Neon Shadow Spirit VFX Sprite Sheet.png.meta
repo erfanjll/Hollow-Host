@@ -1,0 +1,509 @@
+fileFormatVersion: 2
+guid: 1bcbb34210f386f4c903ff183a669f7d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1319934093050864022
+    second: Neon Shadow Spirit VFX Sprite Sheet_0
+  - first:
+      213: 8552706743813114214
+    second: Neon Shadow Spirit VFX Sprite Sheet_1
+  - first:
+      213: -7134813769197495405
+    second: Neon Shadow Spirit VFX Sprite Sheet_2
+  - first:
+      213: -6041825855561865218
+    second: Neon Shadow Spirit VFX Sprite Sheet_3
+  - first:
+      213: 3618069806445398202
+    second: Neon Shadow Spirit VFX Sprite Sheet_4
+  - first:
+      213: -2876926715717808638
+    second: Neon Shadow Spirit VFX Sprite Sheet_5
+  - first:
+      213: -8924866145908178327
+    second: Neon Shadow Spirit VFX Sprite Sheet_6
+  - first:
+      213: -8383156344975823420
+    second: Neon Shadow Spirit VFX Sprite Sheet_7
+  - first:
+      213: 5780418221073755370
+    second: Neon Shadow Spirit VFX Sprite Sheet_8
+  - first:
+      213: 1715157214558575889
+    second: Neon Shadow Spirit VFX Sprite Sheet_9
+  - first:
+      213: -8703993263388383538
+    second: Neon Shadow Spirit VFX Sprite Sheet_10
+  - first:
+      213: -8003392208457037914
+    second: Neon Shadow Spirit VFX Sprite Sheet_11
+  - first:
+      213: -1090568883096859007
+    second: Neon Shadow Spirit VFX Sprite Sheet_12
+  - first:
+      213: -6759016248660036927
+    second: Neon Shadow Spirit VFX Sprite Sheet_13
+  - first:
+      213: -375056341018714619
+    second: Neon Shadow Spirit VFX Sprite Sheet_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1865
+        height: 793
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69169377019515210800000000000000
+      internalID: 1319934093050864022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 599
+        width: 7
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6698115287151b670800000000000000
+      internalID: 8552706743813114214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 1634
+        y: 630
+        width: 235
+        height: 163
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39bda64cdac0cfc90800000000000000
+      internalID: -7134813769197495405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1860
+        y: 628
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef7e674356f172ca0800000000000000
+      internalID: -6041825855561865218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1868
+        y: 618
+        width: 104
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab88eb1d157f53230800000000000000
+      internalID: 3618069806445398202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 1878
+        y: 624
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20e0fc8056a1318d0800000000000000
+      internalID: -2876926715717808638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 1843
+        y: 487
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 962cb39b681842480800000000000000
+      internalID: -8924866145908178327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 1856
+        y: 484
+        width: 118
+        height: 133
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cd672958bb09ab80800000000000000
+      internalID: -8383156344975823420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 1739
+        y: 325
+        width: 234
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aeceb400fbb283050800000000000000
+      internalID: 5780418221073755370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 1836
+        y: 0
+        width: 147
+        height: 326
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11d56bb36667dc710800000000000000
+      internalID: 1715157214558575889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 264
+        width: 5
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec6a7502e34353780800000000000000
+      internalID: -8703993263388383538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 155
+        width: 7
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a70ac0b03d3ee090800000000000000
+      internalID: -8003392208457037914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 1735
+        y: 0
+        width: 119
+        height: 233
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18ecaeff0658dd0f0800000000000000
+      internalID: -1090568883096859007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 0
+        width: 30
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c2768b58862332a0800000000000000
+      internalID: -6759016248660036927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Shadow Spirit VFX Sprite Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 0
+        width: 94
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50e52d6be388bcaf0800000000000000
+      internalID: -375056341018714619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neon Shadow Spirit VFX Sprite Sheet_0: 1319934093050864022
+      Neon Shadow Spirit VFX Sprite Sheet_1: 8552706743813114214
+      Neon Shadow Spirit VFX Sprite Sheet_10: -8703993263388383538
+      Neon Shadow Spirit VFX Sprite Sheet_11: -8003392208457037914
+      Neon Shadow Spirit VFX Sprite Sheet_12: -1090568883096859007
+      Neon Shadow Spirit VFX Sprite Sheet_13: -6759016248660036927
+      Neon Shadow Spirit VFX Sprite Sheet_14: -375056341018714619
+      Neon Shadow Spirit VFX Sprite Sheet_2: -7134813769197495405
+      Neon Shadow Spirit VFX Sprite Sheet_3: -6041825855561865218
+      Neon Shadow Spirit VFX Sprite Sheet_4: 3618069806445398202
+      Neon Shadow Spirit VFX Sprite Sheet_5: -2876926715717808638
+      Neon Shadow Spirit VFX Sprite Sheet_6: -8924866145908178327
+      Neon Shadow Spirit VFX Sprite Sheet_7: -8383156344975823420
+      Neon Shadow Spirit VFX Sprite Sheet_8: 5780418221073755370
+      Neon Shadow Spirit VFX Sprite Sheet_9: 1715157214558575889
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
