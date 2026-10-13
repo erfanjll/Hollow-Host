@@ -1,37 +1,37 @@
 fileFormatVersion: 2
-guid: be4d67c38e987c542a46b3fdb053d918
+guid: e73cd1dd8d79b024e91df62a10cd2a8f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6639683863382899262
-    second: Hollow-Host_0
+      213: -4980958276089896080
+    second: Exit-On_0
   - first:
-      213: -6596600529652247657
-    second: Hollow-Host_1
+      213: -4334659170096461684
+    second: Exit-On_1
   - first:
-      213: -2006136393068394453
-    second: Hollow-Host_2
+      213: -7351969481003214190
+    second: Exit-On_2
   - first:
-      213: 4466693371570199847
-    second: Hollow-Host_3
+      213: 2555861950608902385
+    second: Exit-On_3
   - first:
-      213: 1002603811257560229
-    second: Hollow-Host_4
+      213: -1588027932811240540
+    second: Exit-On_4
   - first:
-      213: -2992168477289229611
-    second: Hollow-Host_5
+      213: -2715523058194836258
+    second: Exit-On_5
   - first:
-      213: 4642236108592254368
-    second: Hollow-Host_6
+      213: 1621065725385425009
+    second: Exit-On_6
   - first:
-      213: -5005977369084806823
-    second: Hollow-Host_7
+      213: 2591889908724326767
+    second: Exit-On_7
   - first:
-      213: 6866267488551118957
-    second: Hollow-Host_8
+      213: 1144600200875454738
+    second: Exit-On_8
   - first:
-      213: 1986745291258369048
-    second: Hollow-Host_9
+      213: 1005632980249187847
+    second: Exit-On_9
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -73,7 +73,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -142,13 +142,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Hollow-Host_0
+      name: Exit-On_0
       rect:
         serializedVersion: 2
-        x: 304
-        y: 278
-        width: 269
-        height: 424
+        x: 2
+        y: 13
+        width: 548
+        height: 173
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -157,20 +157,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2c54b2e64ba1bd3a0800000000000000
-      internalID: -6639683863382899262
+      spriteID: 073ae9096d410eab0800000000000000
+      internalID: -4980958276089896080
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_1
+      name: Exit-On_1
       rect:
         serializedVersion: 2
-        x: 557
-        y: 315
-        width: 259
-        height: 467
+        x: 162
+        y: 175
+        width: 6
+        height: 6
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -179,20 +179,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7939ce0c4ca2474a0800000000000000
-      internalID: -6596600529652247657
+      spriteID: c88c208637238d3c0800000000000000
+      internalID: -4334659170096461684
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_2
+      name: Exit-On_2
       rect:
         serializedVersion: 2
-        x: 802
-        y: 424
-        width: 183
-        height: 241
+        x: 292
+        y: 170
+        width: 12
+        height: 16
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -201,20 +201,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b28cc285495c824e0800000000000000
-      internalID: -2006136393068394453
+      spriteID: 29a5a4d95be88f990800000000000000
+      internalID: -7351969481003214190
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_3
+      name: Exit-On_3
       rect:
         serializedVersion: 2
-        x: 979
-        y: 423
-        width: 185
-        height: 242
+        x: 333
+        y: 181
+        width: 6
+        height: 6
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -223,20 +223,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 72d9805b4f1ecfd30800000000000000
-      internalID: 4466693371570199847
+      spriteID: 1f80bfc07ee387320800000000000000
+      internalID: 2555861950608902385
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_4
+      name: Exit-On_4
       rect:
         serializedVersion: 2
-        x: 1154
-        y: 418
-        width: 253
-        height: 261
+        x: 339
+        y: 175
+        width: 7
+        height: 11
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -245,20 +245,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5aca574bad6f9ed00800000000000000
-      internalID: 1002603811257560229
+      spriteID: 4ab5363420136f9e0800000000000000
+      internalID: -1588027932811240540
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_5
+      name: Exit-On_5
       rect:
         serializedVersion: 2
-        x: 1367
-        y: 323
-        width: 322
-        height: 371
+        x: 159
+        y: 165
+        width: 6
+        height: 8
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -267,20 +267,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5d2dd038f9ea976d0800000000000000
-      internalID: -2992168477289229611
+      spriteID: ed41ae08a26805ad0800000000000000
+      internalID: -2715523058194836258
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_6
+      name: Exit-On_6
       rect:
         serializedVersion: 2
-        x: 531
-        y: 29
-        width: 290
-        height: 358
+        x: 169
+        y: 164
+        width: 6
+        height: 6
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -289,20 +289,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0ad022825298c6040800000000000000
-      internalID: 4642236108592254368
+      spriteID: 170c82f30be2f7610800000000000000
+      internalID: 1621065725385425009
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_7
+      name: Exit-On_7
       rect:
         serializedVersion: 2
-        x: 802
-        y: 6
-        width: 268
-        height: 410
+        x: 229
+        y: 166
+        width: 7
+        height: 8
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -311,20 +311,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9593e0a0b12378ab0800000000000000
-      internalID: -5005977369084806823
+      spriteID: f61ee6ab32e38f320800000000000000
+      internalID: 2591889908724326767
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_8
+      name: Exit-On_8
       rect:
         serializedVersion: 2
-        x: 1037
-        y: 121
-        width: 227
-        height: 276
+        x: 236
+        y: 165
+        width: 7
+        height: 9
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -333,20 +333,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d6827ebd6e1e94f50800000000000000
-      internalID: 6866267488551118957
+      spriteID: 211b50f71df62ef00800000000000000
+      internalID: 1144600200875454738
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_9
+      name: Exit-On_9
       rect:
         serializedVersion: 2
-        x: 1272
-        y: 11
-        width: 202
-        height: 380
+        x: 297
+        y: 165
+        width: 6
+        height: 7
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -355,8 +355,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 81492a0f056529b10800000000000000
-      internalID: 1986745291258369048
+      spriteID: 7069b221ed9b4fd00800000000000000
+      internalID: 1005632980249187847
       vertices: []
       indices: 
       edges: []
@@ -365,7 +365,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -375,16 +375,16 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Hollow-Host_0: -6639683863382899262
-      Hollow-Host_1: -6596600529652247657
-      Hollow-Host_2: -2006136393068394453
-      Hollow-Host_3: 4466693371570199847
-      Hollow-Host_4: 1002603811257560229
-      Hollow-Host_5: -2992168477289229611
-      Hollow-Host_6: 4642236108592254368
-      Hollow-Host_7: -5005977369084806823
-      Hollow-Host_8: 6866267488551118957
-      Hollow-Host_9: 1986745291258369048
+      Exit-On_0: -4980958276089896080
+      Exit-On_1: -4334659170096461684
+      Exit-On_2: -7351969481003214190
+      Exit-On_3: 2555861950608902385
+      Exit-On_4: -1588027932811240540
+      Exit-On_5: -2715523058194836258
+      Exit-On_6: 1621065725385425009
+      Exit-On_7: 2591889908724326767
+      Exit-On_8: 1144600200875454738
+      Exit-On_9: 1005632980249187847
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

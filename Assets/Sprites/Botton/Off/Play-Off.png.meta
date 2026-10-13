@@ -1,37 +1,37 @@
 fileFormatVersion: 2
-guid: b3fbbc7b80a52084f9a8633918272101
+guid: b868375e7224ce8408976ea7b88c1c36
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6639683863382899262
-    second: Hollow-Host_0
+      213: 7419075467996085450
+    second: Play-Off_0
   - first:
-      213: -6596600529652247657
-    second: Hollow-Host_1
+      213: -4822973175490037840
+    second: Play-Off_1
   - first:
-      213: -2006136393068394453
-    second: Hollow-Host_2
+      213: 1466325860228274852
+    second: Play-Off_2
   - first:
-      213: 4466693371570199847
-    second: Hollow-Host_3
+      213: 1851574570869394347
+    second: Play-Off_3
   - first:
-      213: 1002603811257560229
-    second: Hollow-Host_4
+      213: 7847459629657420384
+    second: Play-Off_4
   - first:
-      213: -2992168477289229611
-    second: Hollow-Host_5
+      213: 1254930499601026549
+    second: Play-Off_5
   - first:
-      213: 4642236108592254368
-    second: Hollow-Host_6
+      213: 8887634147225416883
+    second: Play-Off_6
   - first:
-      213: -5005977369084806823
-    second: Hollow-Host_7
+      213: 2651585943001815715
+    second: Play-Off_7
   - first:
-      213: 6866267488551118957
-    second: Hollow-Host_8
+      213: -5626466115545166893
+    second: Play-Off_8
   - first:
-      213: 1986745291258369048
-    second: Hollow-Host_9
+      213: -3776567968199311549
+    second: Play-Off_9
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -73,7 +73,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -142,13 +142,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Hollow-Host_0
+      name: Play-Off_0
       rect:
         serializedVersion: 2
-        x: 304
-        y: 278
-        width: 269
-        height: 424
+        x: 2
+        y: 13
+        width: 548
+        height: 173
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -157,20 +157,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2c54b2e64ba1bd3a0800000000000000
-      internalID: -6639683863382899262
+      spriteID: accb8b784d9d5f660800000000000000
+      internalID: 7419075467996085450
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_1
+      name: Play-Off_1
       rect:
         serializedVersion: 2
-        x: 557
-        y: 315
-        width: 259
-        height: 467
+        x: 162
+        y: 175
+        width: 6
+        height: 6
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -179,20 +179,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7939ce0c4ca2474a0800000000000000
-      internalID: -6596600529652247657
+      spriteID: 0b7bda9337b511db0800000000000000
+      internalID: -4822973175490037840
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_2
+      name: Play-Off_2
       rect:
         serializedVersion: 2
-        x: 802
-        y: 424
-        width: 183
-        height: 241
+        x: 292
+        y: 170
+        width: 12
+        height: 16
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -201,20 +201,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b28cc285495c824e0800000000000000
-      internalID: -2006136393068394453
+      spriteID: 4aa10e7d99f695410800000000000000
+      internalID: 1466325860228274852
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_3
+      name: Play-Off_3
       rect:
         serializedVersion: 2
-        x: 979
-        y: 423
-        width: 185
-        height: 242
+        x: 333
+        y: 181
+        width: 6
+        height: 6
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -223,20 +223,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 72d9805b4f1ecfd30800000000000000
-      internalID: 4466693371570199847
+      spriteID: bab01db134d12b910800000000000000
+      internalID: 1851574570869394347
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_4
+      name: Play-Off_4
       rect:
         serializedVersion: 2
-        x: 1154
-        y: 418
-        width: 253
-        height: 261
+        x: 339
+        y: 175
+        width: 7
+        height: 11
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -245,20 +245,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5aca574bad6f9ed00800000000000000
-      internalID: 1002603811257560229
+      spriteID: 062f2fe94f6c7ec60800000000000000
+      internalID: 7847459629657420384
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_5
+      name: Play-Off_5
       rect:
         serializedVersion: 2
-        x: 1367
-        y: 323
-        width: 322
-        height: 371
+        x: 159
+        y: 165
+        width: 6
+        height: 8
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -267,20 +267,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5d2dd038f9ea976d0800000000000000
-      internalID: -2992168477289229611
+      spriteID: 5fdc586f3a86a6110800000000000000
+      internalID: 1254930499601026549
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_6
+      name: Play-Off_6
       rect:
         serializedVersion: 2
-        x: 531
-        y: 29
-        width: 290
-        height: 358
+        x: 169
+        y: 164
+        width: 6
+        height: 6
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -289,20 +289,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0ad022825298c6040800000000000000
-      internalID: 4642236108592254368
+      spriteID: 3b4b00f0b28375b70800000000000000
+      internalID: 8887634147225416883
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_7
+      name: Play-Off_7
       rect:
         serializedVersion: 2
-        x: 802
-        y: 6
-        width: 268
-        height: 410
+        x: 229
+        y: 166
+        width: 7
+        height: 8
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -311,20 +311,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9593e0a0b12378ab0800000000000000
-      internalID: -5005977369084806823
+      spriteID: 3aada00dd535cc420800000000000000
+      internalID: 2651585943001815715
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_8
+      name: Play-Off_8
       rect:
         serializedVersion: 2
-        x: 1037
-        y: 121
-        width: 227
-        height: 276
+        x: 236
+        y: 165
+        width: 7
+        height: 9
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -333,20 +333,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d6827ebd6e1e94f50800000000000000
-      internalID: 6866267488551118957
+      spriteID: 3db8822d0e6cae1b0800000000000000
+      internalID: -5626466115545166893
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hollow-Host_9
+      name: Play-Off_9
       rect:
         serializedVersion: 2
-        x: 1272
-        y: 11
-        width: 202
-        height: 380
+        x: 297
+        y: 165
+        width: 6
+        height: 7
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -355,8 +355,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 81492a0f056529b10800000000000000
-      internalID: 1986745291258369048
+      spriteID: 34f7c59217fe69bc0800000000000000
+      internalID: -3776567968199311549
       vertices: []
       indices: 
       edges: []
@@ -365,7 +365,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -375,16 +375,16 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Hollow-Host_0: -6639683863382899262
-      Hollow-Host_1: -6596600529652247657
-      Hollow-Host_2: -2006136393068394453
-      Hollow-Host_3: 4466693371570199847
-      Hollow-Host_4: 1002603811257560229
-      Hollow-Host_5: -2992168477289229611
-      Hollow-Host_6: 4642236108592254368
-      Hollow-Host_7: -5005977369084806823
-      Hollow-Host_8: 6866267488551118957
-      Hollow-Host_9: 1986745291258369048
+      Play-Off_0: 7419075467996085450
+      Play-Off_1: -4822973175490037840
+      Play-Off_2: 1466325860228274852
+      Play-Off_3: 1851574570869394347
+      Play-Off_4: 7847459629657420384
+      Play-Off_5: 1254930499601026549
+      Play-Off_6: 8887634147225416883
+      Play-Off_7: 2651585943001815715
+      Play-Off_8: -5626466115545166893
+      Play-Off_9: -3776567968199311549
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
