@@ -1,73 +1,76 @@
 fileFormatVersion: 2
-guid: 9b64ea10a74d284488be651fb2d0a071
+guid: 6442fb9a930b42f429846efbcb2bb219
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 21350000
-    second: Soul_Idle_0
+      213: 661556955698516234
+    second: ranWalk_0
   - first:
-      213: 21350001
-    second: Soul_Idle_1
+      213: 3463764405177191155
+    second: ranWalk_1
   - first:
-      213: 21350002
-    second: Soul_Idle_2
+      213: 7724885222919020718
+    second: ranWalk_2
   - first:
-      213: 21350003
-    second: Soul_Idle_3
+      213: -8636245669651625766
+    second: ranWalk_3
   - first:
-      213: 21350004
-    second: Soul_Idle_4
+      213: 4899190412001311819
+    second: ranWalk_4
   - first:
-      213: 21350005
-    second: Soul_Idle_5
+      213: 7104497470427141606
+    second: ranWalk_5
   - first:
-      213: 21350006
-    second: Soul_Idle_6
+      213: 109461260679938586
+    second: ranWalk_6
   - first:
-      213: 21350007
-    second: Soul_Idle_7
+      213: 2369620730214153410
+    second: ranWalk_7
   - first:
-      213: 21350008
-    second: Soul_Idle_8
+      213: -3660883470200941938
+    second: ranWalk_8
   - first:
-      213: 21350009
-    second: Soul_Idle_9
+      213: 3428652604902301898
+    second: ranWalk_9
   - first:
-      213: 21350010
-    second: Soul_Idle_10
+      213: -260460686174949750
+    second: ranWalk_10
   - first:
-      213: 21350011
-    second: Soul_Idle_11
+      213: -6030577509545089176
+    second: ranWalk_11
   - first:
-      213: 21350012
-    second: Soul_Idle_12
+      213: 8089948815103196365
+    second: ranWalk_12
   - first:
-      213: 21350013
-    second: Soul_Idle_13
+      213: 5452340446502176535
+    second: ranWalk_13
   - first:
-      213: 21350014
-    second: Soul_Idle_14
+      213: -5111420511273349288
+    second: ranWalk_14
   - first:
-      213: 21350015
-    second: Soul_Idle_15
+      213: 6598158281655458514
+    second: ranWalk_15
   - first:
-      213: 21350016
-    second: Soul_Idle_16
+      213: 1350288703045678661
+    second: ranWalk_16
   - first:
-      213: 21350017
-    second: Soul_Idle_17
+      213: -5041620862889777576
+    second: ranWalk_17
   - first:
-      213: 21350018
-    second: Soul_Idle_18
+      213: 6409130825653771847
+    second: ranWalk_18
   - first:
-      213: 21350019
-    second: Soul_Idle_19
+      213: -9004158186887060823
+    second: ranWalk_19
   - first:
-      213: 21350020
-    second: Soul_Idle_20
+      213: 3406965668174860467
+    second: ranWalk_20
   - first:
-      213: 21350021
-    second: Soul_Idle_21
+      213: 6016005380347365494
+    second: ranWalk_21
+  - first:
+      213: 623393777512755457
+    second: ranWalk_22
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,7 +103,7 @@ TextureImporter:
   maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -113,10 +116,10 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0}
-  spritePixelsToUnits: 100
+  spritePivot: {x: 0.5, y: 0.1302083}
+  spritePixelsToUnits: 300
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
-  spriteGenerateFallbackPhysicsShape: 0
+  spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationMethod: 0
@@ -125,8 +128,8 @@ TextureImporter:
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
-  flipbookRows: 1
-  flipbookColumns: 1
+  flipbookRows: 5
+  flipbookColumns: 5
   maxTextureSizeSet: 0
   compressionQualitySet: 0
   textureFormatSet: 0
@@ -140,7 +143,7 @@ TextureImporter:
     maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -153,7 +156,7 @@ TextureImporter:
     maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -165,490 +168,513 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Soul_Idle_0
+      name: ranWalk_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3072
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a01591fcb825e2900800000000000000
+      internalID: 661556955698516234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_1
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 3072
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fa8a3cef53c11030800000000000000
+      internalID: 3463764405177191155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_2
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 3072
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea0a0ca9e2e443b60800000000000000
+      internalID: 7724885222919020718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_3
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 3072
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad8c86bf154e52880800000000000000
+      internalID: -8636245669651625766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_4
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 3072
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4c765209bb6df340800000000000000
+      internalID: 4899190412001311819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2304
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e59870eece389260800000000000000
+      internalID: 7104497470427141606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_6
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 2304
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a128e77cf62e48100800000000000000
+      internalID: 109461260679938586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_7
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 2304
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ccf0d4df7592e020800000000000000
+      internalID: 2369620730214153410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_8
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 2304
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e82d29a41ede13dc0800000000000000
+      internalID: -3660883470200941938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_9
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 2304
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac06b6dd065059f20800000000000000
+      internalID: 3428652604902301898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1536
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8e669ac268a26cf0800000000000000
+      internalID: -260460686174949750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_11
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 1536
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 867ea19d4b51f4ca0800000000000000
+      internalID: -6030577509545089176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_12
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 1536
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcc715fb595454070800000000000000
+      internalID: 8089948815103196365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_13
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 1536
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 717c1449fba9aab40800000000000000
+      internalID: 5452340446502176535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_14
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 1536
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85f08ef50269019b0800000000000000
+      internalID: -5111420511273349288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2da10e5affd519b50800000000000000
+      internalID: 6598158281655458514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_16
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 768
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 546b249db603db210800000000000000
+      internalID: 1350288703045678661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_17
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 768
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 856a14f6980980ab0800000000000000
+      internalID: -5041620862889777576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_18
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 768
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74e5916678ec1f850800000000000000
+      internalID: 6409130825653771847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_19
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 768
+        width: 768
+        height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1302083}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a2eb29c5ddca0380800000000000000
+      internalID: -9004158186887060823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranWalk_20
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 150
-        height: 200
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.5233333, y: 0}
+      pivot: {x: 0.5, y: 0.1302083}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d3cad8b8ae6b46e58e7fed611ee509ec
-      internalID: 21350000
+      spriteID: 3b0938d6939f74f20800000000000000
+      internalID: 3406965668174860467
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Soul_Idle_1
+      name: ranWalk_21
       rect:
         serializedVersion: 2
-        x: 150
+        x: 768
         y: 0
-        width: 150
-        height: 200
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.5233333, y: 0}
+      pivot: {x: 0.5, y: 0.1302083}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f9037ea97cdc40f5963024cdbfee2a78
-      internalID: 21350001
+      spriteID: 678817ee4052d7350800000000000000
+      internalID: 6016005380347365494
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Soul_Idle_2
+      name: ranWalk_22
       rect:
         serializedVersion: 2
-        x: 300
+        x: 1536
         y: 0
-        width: 150
-        height: 200
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.5233333, y: 0}
+      pivot: {x: 0.5, y: 0.1302083}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 967284c974ab4412a15df9cd1a7e29d5
-      internalID: 21350002
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_3
-      rect:
-        serializedVersion: 2
-        x: 450
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e02b0b1826dd4171a28943d6404b3cd4
-      internalID: 21350003
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_4
-      rect:
-        serializedVersion: 2
-        x: 600
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6f25192caa444b9d9749085cdffb7692
-      internalID: 21350004
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_5
-      rect:
-        serializedVersion: 2
-        x: 750
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 3d60304742314c31883e2c223d0228ef
-      internalID: 21350005
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_6
-      rect:
-        serializedVersion: 2
-        x: 900
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: abe2ecc9854d49a6beeabf7ca9da76fd
-      internalID: 21350006
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_7
-      rect:
-        serializedVersion: 2
-        x: 1050
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a318f026b9254085b0e43022ca3f5fb1
-      internalID: 21350007
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_8
-      rect:
-        serializedVersion: 2
-        x: 1200
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b7e96928688c4334b296defa87507cd3
-      internalID: 21350008
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_9
-      rect:
-        serializedVersion: 2
-        x: 1350
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1532f98fdcb54f96b537dca9ccbf9cb5
-      internalID: 21350009
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_10
-      rect:
-        serializedVersion: 2
-        x: 1500
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5ccc342c20cf4f7d88ab0458afa6e67b
-      internalID: 21350010
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_11
-      rect:
-        serializedVersion: 2
-        x: 1650
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e41d2def1ea04bddb8cf19276a0084d6
-      internalID: 21350011
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_12
-      rect:
-        serializedVersion: 2
-        x: 1800
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e53159392aa84e0797d9ff07973f3677
-      internalID: 21350012
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_13
-      rect:
-        serializedVersion: 2
-        x: 1950
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c2004dea60e64f6f855f8e802b9c88ae
-      internalID: 21350013
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_14
-      rect:
-        serializedVersion: 2
-        x: 2100
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 19a2127770c6451ca8a5bc6a701b2b75
-      internalID: 21350014
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_15
-      rect:
-        serializedVersion: 2
-        x: 2250
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 010980276004443e8f979cb1ad89b393
-      internalID: 21350015
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_16
-      rect:
-        serializedVersion: 2
-        x: 2400
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 08ce28aa244e47ed877a3c4f4d1b3ede
-      internalID: 21350016
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_17
-      rect:
-        serializedVersion: 2
-        x: 2550
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d439eae84f864138be0e990c05581a0d
-      internalID: 21350017
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_18
-      rect:
-        serializedVersion: 2
-        x: 2700
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 3b3dea5f464143a78332478f4e3f3e57
-      internalID: 21350018
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_19
-      rect:
-        serializedVersion: 2
-        x: 2850
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d5145500aae94a6cbed824375c08067f
-      internalID: 21350019
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_20
-      rect:
-        serializedVersion: 2
-        x: 3000
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 349f88eb66b546c9a7dbd006c1be8654
-      internalID: 21350020
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Soul_Idle_21
-      rect:
-        serializedVersion: 2
-        x: 3150
-        y: 0
-        width: 150
-        height: 200
-      alignment: 9
-      pivot: {x: 0.5233333, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2c724958806840b7896c32910fed467a
-      internalID: 21350021
+      spriteID: 10136d7765db6a800800000000000000
+      internalID: 623393777512755457
       vertices: []
       indices: 
       edges: []
       weights: []
     outline: []
+    customData: 
     physicsShape: []
     bones: []
     spriteID: 
@@ -658,29 +684,32 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
     nameFileIdTable:
-      Soul_Idle_0: 21350000
-      Soul_Idle_1: 21350001
-      Soul_Idle_2: 21350002
-      Soul_Idle_3: 21350003
-      Soul_Idle_4: 21350004
-      Soul_Idle_5: 21350005
-      Soul_Idle_6: 21350006
-      Soul_Idle_7: 21350007
-      Soul_Idle_8: 21350008
-      Soul_Idle_9: 21350009
-      Soul_Idle_10: 21350010
-      Soul_Idle_11: 21350011
-      Soul_Idle_12: 21350012
-      Soul_Idle_13: 21350013
-      Soul_Idle_14: 21350014
-      Soul_Idle_15: 21350015
-      Soul_Idle_16: 21350016
-      Soul_Idle_17: 21350017
-      Soul_Idle_18: 21350018
-      Soul_Idle_19: 21350019
-      Soul_Idle_20: 21350020
-      Soul_Idle_21: 21350021
+      ranWalk_0: 661556955698516234
+      ranWalk_1: 3463764405177191155
+      ranWalk_10: -260460686174949750
+      ranWalk_11: -6030577509545089176
+      ranWalk_12: 8089948815103196365
+      ranWalk_13: 5452340446502176535
+      ranWalk_14: -5111420511273349288
+      ranWalk_15: 6598158281655458514
+      ranWalk_16: 1350288703045678661
+      ranWalk_17: -5041620862889777576
+      ranWalk_18: 6409130825653771847
+      ranWalk_19: -9004158186887060823
+      ranWalk_2: 7724885222919020718
+      ranWalk_20: 3406965668174860467
+      ranWalk_21: 6016005380347365494
+      ranWalk_22: 623393777512755457
+      ranWalk_3: -8636245669651625766
+      ranWalk_4: 4899190412001311819
+      ranWalk_5: 7104497470427141606
+      ranWalk_6: 109461260679938586
+      ranWalk_7: 2369620730214153410
+      ranWalk_8: -3660883470200941938
+      ranWalk_9: 3428652604902301898
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

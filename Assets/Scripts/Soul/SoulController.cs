@@ -39,6 +39,21 @@ namespace HollowHost.Soul
         [Range(0.3f, 3f)]
         [SerializeField] private float exitHostDuration = 1.167f;
 
+        [Header("Floating Settings (شناوری عمودی با کد)")]
+        [Tooltip("فعال یا غیرفعال کردن شناوری عمودی با کد")]
+        [SerializeField] private bool enableFloating = true;
+
+        [Tooltip("دامنه‌ی بالا-پایین رفتن")]
+        [Range(0.02f, 0.5f)]
+        [SerializeField] private float floatAmplitude = 0.12f;
+
+        [Tooltip("سرعت نوسان بالا-پایین")]
+        [Range(0.5f, 10f)]
+        [SerializeField] private float floatFrequency = 2.8f;
+
+        [Tooltip("ترنسفورم ویژوال برای اعمال شناوری")]
+        [SerializeField] private Transform visualTransform;
+
         [Header("Components")]
         [SerializeField] private Animator animator;
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -53,6 +68,8 @@ namespace HollowHost.Soul
 
         public static readonly int AnimIdle = Animator.StringToHash("Soul_Idle");
         public static readonly int AnimWalk = Animator.StringToHash("Soul_Walk");
+        public static readonly int AnimStartWalk = Animator.StringToHash("Soul_StartWalk");
+        public static readonly int AnimStopWalk = Animator.StringToHash("Soul_StopWalk");
         public static readonly int AnimEnterHost = Animator.StringToHash("Soul_EnterHost");
         public static readonly int AnimExitHost = Animator.StringToHash("Soul_ExitHost");
         public static readonly int AnimDie = Animator.StringToHash("Soul_Die");
@@ -76,15 +93,27 @@ namespace HollowHost.Soul
         public float AnimationSpeed { get => animationSpeed; set => animationSpeed = value; }
         public float EnterHostDuration { get => enterHostDuration; set => enterHostDuration = value; }
         public float ExitHostDuration { get => exitHostDuration; set => exitHostDuration = value; }
+        public bool EnableFloating { get => enableFloating; set => enableFloating = value; }
+        public float FloatAmplitude { get => floatAmplitude; set => floatAmplitude = value; }
+        public float FloatFrequency { get => floatFrequency; set => floatFrequency = value; }
+        public Transform VisualTransform { get => visualTransform; set => visualTransform = value; }
 
         private float targetVelocityX = 0f;
         private int currentAnimHash = 0;
+        private float floatTimer = 0f;
+        private float currentFloatOffset = 0f;
 
         private void Awake()
         {
+            if (visualTransform == null)
+            {
+                Transform vChild = transform.Find("Visual");
+                if (vChild != null) visualTransform = vChild;
+            }
+
             if (rb == null) rb = GetComponent<Rigidbody2D>();
-            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
-            if (animator == null) animator = GetComponent<Animator>();
+            if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (animator == null) animator = GetComponentInChildren<Animator>();
             if (soulCollider == null) soulCollider = GetComponent<Collider2D>();
 
             // Strictly freeze Y position so Soul only moves Left and Right
@@ -128,6 +157,27 @@ namespace HollowHost.Soul
             StateMachine.Update();
             currentSpeedX = rb != null ? Mathf.Abs(rb.linearVelocity.x) : 0f;
             ApplyAnimationSpeed();
+            UpdateFloating();
+        }
+
+        private void UpdateFloating()
+        {
+            if (visualTransform == null) return;
+
+            // Smooth floating when roaming freely in soul form
+            if (enableFloating && !isPossessing && !isTransitioning)
+            {
+                floatTimer += Time.deltaTime * floatFrequency;
+                float targetOffset = Mathf.Sin(floatTimer) * floatAmplitude;
+                currentFloatOffset = Mathf.MoveTowards(currentFloatOffset, targetOffset, Time.deltaTime * 3f);
+            }
+            else
+            {
+                // Smoothly and swiftly return to exact center (0, 0, 0) upon pressing E or possessing host
+                currentFloatOffset = Mathf.MoveTowards(currentFloatOffset, 0f, Time.deltaTime * 8f);
+            }
+
+            visualTransform.localPosition = new Vector3(0f, currentFloatOffset, 0f);
         }
 
         private void FixedUpdate()
@@ -261,6 +311,7 @@ namespace HollowHost.Soul
             isPossessing = false;
             SetVisible(true);
             SetInputEnabled(true);
+            IdleState.SkipStopTransition = true;
             StateMachine.ChangeState(IdleState);
             Debug.Log("[SoulController] ExitHost complete. Re-emerged in world.");
         }

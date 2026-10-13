@@ -54,11 +54,19 @@ namespace HollowHost.AI
         [Tooltip("If true, treats character as a 2D Platformer (moves along X axis, keeps gravity intact). If false, moves freely in 2D (Top-Down).")]
         [SerializeField] private bool isPlatformer2D = true;
 
+        [Header("Components")]
+        [SerializeField] private Animator animator;
+        [SerializeField] private SpriteRenderer spriteRenderer;
+
+        public static readonly int AnimIdle = Animator.StringToHash("Ran_Idle");
+        public static readonly int AnimWalk = Animator.StringToHash("Ran_Walk");
+
         // References & Internal State
         private Rigidbody2D rb;
         private Transform currentPatrolTarget;
         private bool isWaitingAtWaypoint = false;
         private Coroutine activeAttackCoroutine = null;
+        private int currentAnimHash = 0;
 
         // Cooldown Timers
         private float dashCooldownTimer = 0f;
@@ -69,6 +77,8 @@ namespace HollowHost.AI
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            if (animator == null) animator = GetComponent<Animator>();
+            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
         }
 
         private void Start()
@@ -350,9 +360,18 @@ namespace HollowHost.AI
         #endregion
 
         #region Movement & Physics
+        public void PlayAnimation(int animHash, bool force = false)
+        {
+            if (animator == null) return;
+            if (!force && currentAnimHash == animHash) return;
+            currentAnimHash = animHash;
+            animator.Play(animHash);
+        }
+
         private void MoveTowardsTarget(Vector2 targetPos, float speed)
         {
             FaceTarget(targetPos);
+            PlayAnimation(AnimWalk);
 
             if (isPlatformer2D)
             {
@@ -368,6 +387,8 @@ namespace HollowHost.AI
 
         private void StopMovement()
         {
+            PlayAnimation(AnimIdle);
+
             if (isPlatformer2D)
             {
                 SetVelocity(new Vector2(0f, GetCurrentVerticalVelocity()));
@@ -401,9 +422,16 @@ namespace HollowHost.AI
             float directionX = targetPosition.x - transform.position.x;
             if (Mathf.Abs(directionX) > 0.05f)
             {
-                Vector3 scale = transform.localScale;
-                scale.x = directionX > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
-                transform.localScale = scale;
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.flipX = directionX < 0;
+                }
+                else
+                {
+                    Vector3 scale = transform.localScale;
+                    scale.x = directionX > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
+                    transform.localScale = scale;
+                }
             }
         }
 

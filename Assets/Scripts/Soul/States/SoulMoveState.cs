@@ -4,11 +4,17 @@ namespace HollowHost.Soul.States
 {
     public class SoulMoveState : SoulBaseState
     {
+        private float startWalkTimer = 0f;
+        private const float StartWalkDuration = 0.20f;
+        private bool isWalkingLoop = false;
+
         public SoulMoveState(SoulController soul) : base(soul) { }
 
         public override void Enter()
         {
-            Soul.PlayAnimation(SoulController.AnimWalk);
+            startWalkTimer = 0f;
+            isWalkingLoop = false;
+            Soul.PlayAnimation(SoulController.AnimStartWalk, force: true);
         }
 
         public override void Update()
@@ -19,6 +25,16 @@ namespace HollowHost.Soul.States
             if (Mathf.Abs(input.x) > 0.05f)
             {
                 Soul.SetFacingDirection(input.x > 0);
+            }
+
+            if (!isWalkingLoop)
+            {
+                startWalkTimer += Time.deltaTime;
+                if (startWalkTimer >= StartWalkDuration / Mathf.Max(0.1f, Soul.AnimationSpeed))
+                {
+                    isWalkingLoop = true;
+                    Soul.PlayAnimation(SoulController.AnimWalk, force: true);
+                }
             }
         }
 
