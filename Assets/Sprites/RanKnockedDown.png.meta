@@ -194,8 +194,8 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.1080729}
-  spritePixelsToUnits: 300
+  spritePivot: {x: 0.5, y: 0.1093750}
+  spritePixelsToUnits: 319.1489
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -208,7 +208,7 @@ TextureImporter:
   singleChannelComponent: 0
   flipbookRows: 7
   flipbookColumns: 7
-  maxTextureSizeSet: 0
+  maxTextureSizeSet: 1
   compressionQualitySet: 0
   textureFormatSet: 0
   ignorePngGamma: 0
@@ -249,12 +249,12 @@ TextureImporter:
       name: RanKnockedDown_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 4608
-        width: 768
-        height: 768
+          x: 0
+          y: 4608
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -271,12 +271,12 @@ TextureImporter:
       name: RanKnockedDown_1
       rect:
         serializedVersion: 2
-        x: 768
-        y: 4608
-        width: 768
-        height: 768
+          x: 768
+          y: 4608
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -293,12 +293,12 @@ TextureImporter:
       name: RanKnockedDown_2
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 4608
-        width: 768
-        height: 768
+          x: 1536
+          y: 4608
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -315,12 +315,12 @@ TextureImporter:
       name: RanKnockedDown_3
       rect:
         serializedVersion: 2
-        x: 2304
-        y: 4608
-        width: 768
-        height: 768
+          x: 2304
+          y: 4608
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -337,12 +337,12 @@ TextureImporter:
       name: RanKnockedDown_4
       rect:
         serializedVersion: 2
-        x: 3072
-        y: 4608
-        width: 768
-        height: 768
+          x: 3072
+          y: 4608
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -359,12 +359,12 @@ TextureImporter:
       name: RanKnockedDown_5
       rect:
         serializedVersion: 2
-        x: 3840
-        y: 4608
-        width: 768
-        height: 768
+          x: 3840
+          y: 4608
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -381,12 +381,12 @@ TextureImporter:
       name: RanKnockedDown_6
       rect:
         serializedVersion: 2
-        x: 4608
-        y: 4608
-        width: 768
-        height: 768
+          x: 4608
+          y: 4608
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -403,12 +403,12 @@ TextureImporter:
       name: RanKnockedDown_7
       rect:
         serializedVersion: 2
-        x: 0
-        y: 3840
-        width: 768
-        height: 768
+          x: 0
+          y: 3840
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -425,12 +425,12 @@ TextureImporter:
       name: RanKnockedDown_8
       rect:
         serializedVersion: 2
-        x: 768
-        y: 3840
-        width: 768
-        height: 768
+          x: 768
+          y: 3840
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -447,12 +447,12 @@ TextureImporter:
       name: RanKnockedDown_9
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 3840
-        width: 768
-        height: 768
+          x: 1536
+          y: 3840
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -469,12 +469,12 @@ TextureImporter:
       name: RanKnockedDown_10
       rect:
         serializedVersion: 2
-        x: 2304
-        y: 3840
-        width: 768
-        height: 768
+          x: 2304
+          y: 3840
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -491,12 +491,12 @@ TextureImporter:
       name: RanKnockedDown_11
       rect:
         serializedVersion: 2
-        x: 3072
-        y: 3840
-        width: 768
-        height: 768
+          x: 3072
+          y: 3840
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -513,12 +513,12 @@ TextureImporter:
       name: RanKnockedDown_12
       rect:
         serializedVersion: 2
-        x: 3840
-        y: 3840
-        width: 768
-        height: 768
+          x: 3840
+          y: 3840
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -535,12 +535,12 @@ TextureImporter:
       name: RanKnockedDown_13
       rect:
         serializedVersion: 2
-        x: 4608
-        y: 3840
-        width: 768
-        height: 768
+          x: 4608
+          y: 3840
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -557,12 +557,12 @@ TextureImporter:
       name: RanKnockedDown_14
       rect:
         serializedVersion: 2
-        x: 0
-        y: 3072
-        width: 768
-        height: 768
+          x: 0
+          y: 3072
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -579,12 +579,12 @@ TextureImporter:
       name: RanKnockedDown_15
       rect:
         serializedVersion: 2
-        x: 768
-        y: 3072
-        width: 768
-        height: 768
+          x: 768
+          y: 3072
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -601,12 +601,12 @@ TextureImporter:
       name: RanKnockedDown_16
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 3072
-        width: 768
-        height: 768
+          x: 1536
+          y: 3072
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -623,12 +623,12 @@ TextureImporter:
       name: RanKnockedDown_17
       rect:
         serializedVersion: 2
-        x: 2304
-        y: 3072
-        width: 768
-        height: 768
+          x: 2304
+          y: 3072
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -645,12 +645,12 @@ TextureImporter:
       name: RanKnockedDown_18
       rect:
         serializedVersion: 2
-        x: 3072
-        y: 3072
-        width: 768
-        height: 768
+          x: 3072
+          y: 3072
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -667,12 +667,12 @@ TextureImporter:
       name: RanKnockedDown_19
       rect:
         serializedVersion: 2
-        x: 3840
-        y: 3072
-        width: 768
-        height: 768
+          x: 3840
+          y: 3072
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -689,12 +689,12 @@ TextureImporter:
       name: RanKnockedDown_20
       rect:
         serializedVersion: 2
-        x: 4608
-        y: 3072
-        width: 768
-        height: 768
+          x: 4608
+          y: 3072
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -711,12 +711,12 @@ TextureImporter:
       name: RanKnockedDown_21
       rect:
         serializedVersion: 2
-        x: 0
-        y: 2304
-        width: 768
-        height: 768
+          x: 0
+          y: 2304
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -733,12 +733,12 @@ TextureImporter:
       name: RanKnockedDown_22
       rect:
         serializedVersion: 2
-        x: 768
-        y: 2304
-        width: 768
-        height: 768
+          x: 768
+          y: 2304
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -755,12 +755,12 @@ TextureImporter:
       name: RanKnockedDown_23
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 2304
-        width: 768
-        height: 768
+          x: 1536
+          y: 2304
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -777,12 +777,12 @@ TextureImporter:
       name: RanKnockedDown_24
       rect:
         serializedVersion: 2
-        x: 2304
-        y: 2304
-        width: 768
-        height: 768
+          x: 2304
+          y: 2304
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -799,12 +799,12 @@ TextureImporter:
       name: RanKnockedDown_25
       rect:
         serializedVersion: 2
-        x: 3072
-        y: 2304
-        width: 768
-        height: 768
+          x: 3072
+          y: 2304
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -821,12 +821,12 @@ TextureImporter:
       name: RanKnockedDown_26
       rect:
         serializedVersion: 2
-        x: 3840
-        y: 2304
-        width: 768
-        height: 768
+          x: 3840
+          y: 2304
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -843,12 +843,12 @@ TextureImporter:
       name: RanKnockedDown_27
       rect:
         serializedVersion: 2
-        x: 4608
-        y: 2304
-        width: 768
-        height: 768
+          x: 4608
+          y: 2304
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -865,12 +865,12 @@ TextureImporter:
       name: RanKnockedDown_28
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1536
-        width: 768
-        height: 768
+          x: 0
+          y: 1536
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -887,12 +887,12 @@ TextureImporter:
       name: RanKnockedDown_29
       rect:
         serializedVersion: 2
-        x: 768
-        y: 1536
-        width: 768
-        height: 768
+          x: 768
+          y: 1536
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -909,12 +909,12 @@ TextureImporter:
       name: RanKnockedDown_30
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 1536
-        width: 768
-        height: 768
+          x: 1536
+          y: 1536
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -931,12 +931,12 @@ TextureImporter:
       name: RanKnockedDown_31
       rect:
         serializedVersion: 2
-        x: 2304
-        y: 1536
-        width: 768
-        height: 768
+          x: 2304
+          y: 1536
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -953,12 +953,12 @@ TextureImporter:
       name: RanKnockedDown_32
       rect:
         serializedVersion: 2
-        x: 3072
-        y: 1536
-        width: 768
-        height: 768
+          x: 3072
+          y: 1536
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -975,12 +975,12 @@ TextureImporter:
       name: RanKnockedDown_33
       rect:
         serializedVersion: 2
-        x: 3840
-        y: 1536
-        width: 768
-        height: 768
+          x: 3840
+          y: 1536
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -997,12 +997,12 @@ TextureImporter:
       name: RanKnockedDown_34
       rect:
         serializedVersion: 2
-        x: 4608
-        y: 1536
-        width: 768
-        height: 768
+          x: 4608
+          y: 1536
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1019,12 +1019,12 @@ TextureImporter:
       name: RanKnockedDown_35
       rect:
         serializedVersion: 2
-        x: 0
-        y: 768
-        width: 768
-        height: 768
+          x: 0
+          y: 768
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1041,12 +1041,12 @@ TextureImporter:
       name: RanKnockedDown_36
       rect:
         serializedVersion: 2
-        x: 768
-        y: 768
-        width: 768
-        height: 768
+          x: 768
+          y: 768
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1063,12 +1063,12 @@ TextureImporter:
       name: RanKnockedDown_37
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 768
-        width: 768
-        height: 768
+          x: 1536
+          y: 768
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1085,12 +1085,12 @@ TextureImporter:
       name: RanKnockedDown_38
       rect:
         serializedVersion: 2
-        x: 2304
-        y: 768
-        width: 768
-        height: 768
+          x: 2304
+          y: 768
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1107,12 +1107,12 @@ TextureImporter:
       name: RanKnockedDown_39
       rect:
         serializedVersion: 2
-        x: 3072
-        y: 768
-        width: 768
-        height: 768
+          x: 3072
+          y: 768
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1129,12 +1129,12 @@ TextureImporter:
       name: RanKnockedDown_40
       rect:
         serializedVersion: 2
-        x: 3840
-        y: 768
-        width: 768
-        height: 768
+          x: 3840
+          y: 768
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1151,12 +1151,12 @@ TextureImporter:
       name: RanKnockedDown_41
       rect:
         serializedVersion: 2
-        x: 4608
-        y: 768
-        width: 768
-        height: 768
+          x: 4608
+          y: 768
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1173,12 +1173,12 @@ TextureImporter:
       name: RanKnockedDown_42
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 768
-        height: 768
+          x: 0
+          y: 0
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1195,12 +1195,12 @@ TextureImporter:
       name: RanKnockedDown_43
       rect:
         serializedVersion: 2
-        x: 768
-        y: 0
-        width: 768
-        height: 768
+          x: 768
+          y: 0
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1217,12 +1217,12 @@ TextureImporter:
       name: RanKnockedDown_44
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 0
-        width: 768
-        height: 768
+          x: 1536
+          y: 0
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1239,12 +1239,12 @@ TextureImporter:
       name: RanKnockedDown_45
       rect:
         serializedVersion: 2
-        x: 2304
-        y: 0
-        width: 768
-        height: 768
+          x: 2304
+          y: 0
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1261,12 +1261,12 @@ TextureImporter:
       name: RanKnockedDown_46
       rect:
         serializedVersion: 2
-        x: 3072
-        y: 0
-        width: 768
-        height: 768
+          x: 3072
+          y: 0
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1283,12 +1283,12 @@ TextureImporter:
       name: RanKnockedDown_47
       rect:
         serializedVersion: 2
-        x: 3840
-        y: 0
-        width: 768
-        height: 768
+          x: 3840
+          y: 0
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1305,12 +1305,12 @@ TextureImporter:
       name: RanKnockedDown_48
       rect:
         serializedVersion: 2
-        x: 4608
-        y: 0
-        width: 768
-        height: 768
+          x: 4608
+          y: 0
+          width: 768
+          height: 768
       alignment: 9
-      pivot: {x: 0.5, y: 0.1080729}
+      pivot: {x: 0.5, y: 0.1093750}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

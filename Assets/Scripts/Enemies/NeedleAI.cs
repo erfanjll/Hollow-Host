@@ -30,6 +30,8 @@ namespace HollowHost.AI
         [SerializeField] private Transform playerTransform;
         [SerializeField] private string playerTag = "Player";
         [SerializeField] private float detectionRange = 9f;
+        [Tooltip("فعلا به روح حمله نمی‌کند و به پاترول ادامه می‌دهد")]
+        [SerializeField] private bool ignoreSoul = true;
 
         [Header("Chase Settings (تعقیب پلیر)")]
         [SerializeField] private float chaseSpeed = 4.5f;
@@ -197,7 +199,7 @@ namespace HollowHost.AI
         #region Chase Logic
         private void HandleChase()
         {
-            if (playerTransform == null)
+            if (playerTransform == null || (ignoreSoul && IsTargetSoul(playerTransform)))
             {
                 TransitionToState(NeedleState.Patrol);
                 return;
@@ -498,8 +500,29 @@ namespace HollowHost.AI
 
         private bool IsPlayerDetected()
         {
+            if (playerTransform == null)
+            {
+                GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
+                if (playerObj != null) playerTransform = playerObj.transform;
+            }
+
             if (playerTransform == null) return false;
+
+            // اگر گزینه ignoreSoul فعال باشد، به روح در فرم اثیری حمله نمی‌کند
+            if (ignoreSoul && IsTargetSoul(playerTransform))
+            {
+                return false;
+            }
+
             return GetDistance(transform.position, playerTransform.position) <= detectionRange;
+        }
+
+        private bool IsTargetSoul(Transform target)
+        {
+            if (target == null) return false;
+            return target.GetComponent<HollowHost.Soul.SoulController>() != null ||
+                   target.GetComponentInParent<HollowHost.Soul.SoulController>() != null ||
+                   target.name.ToLower().Contains("soul");
         }
 
         private Vector2 GetHitboxCenter()
@@ -509,8 +532,20 @@ namespace HollowHost.AI
 
         private void ApplyDamageToTarget(float damage)
         {
-            Debug.Log($"[NeedleAI] Applied {damage} damage to player!");
+            Debug.Log($"[NeedleAI] Applied {damage} damage to target!");
             // Hook up to player health / IDamageable when implemented
+        }
+
+        [ContextMenu("Debug: Trigger Heavy Attack")]
+        public void DebugTriggerHeavyAttack()
+        {
+            TransitionToState(NeedleState.HeavyAttack);
+        }
+
+        [ContextMenu("Debug: Knock Down Ran")]
+        public void DebugTriggerKnockDown()
+        {
+            KnockDown();
         }
         #endregion
 

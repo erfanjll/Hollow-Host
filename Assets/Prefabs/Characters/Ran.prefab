@@ -199,9 +199,11 @@ MonoBehaviour:
   patrolPointB: {fileID: 0}
   patrolSpeed: 2.5
   waypointThreshold: 0.25
+  autoPatrolDistance: 3.5
   playerTransform: {fileID: 0}
   playerTag: Player
   detectionRange: 9
+  ignoreSoul: 1
   chaseSpeed: 4.5
   heavyAttackRange: 3.2
   heavyDamage: 35
