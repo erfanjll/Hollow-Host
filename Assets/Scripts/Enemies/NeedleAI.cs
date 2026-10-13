@@ -233,7 +233,7 @@ namespace HollowHost.AI
             yield return StartCoroutine(MoveToPositionRoutine(returnPosition, dashSpeed));
 
             // Reset Dash Cooldown & Return to Chase
-            dashCooldownTimer = dashAttackCooldown;
+            dashCooldownTimer = dashCooldown;
             activeAttackCoroutine = null;
             TransitionToState(NeedleState.Chase);
         }
