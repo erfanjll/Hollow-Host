@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 2000000000000000005}
   - component: {fileID: 2000000000000000006}
   - component: {fileID: 2000000000000000007}
+  - component: {fileID: 2000000000000000008}
   m_Layer: 0
   m_Name: Ran
   m_TagString: Untagged
@@ -85,7 +86,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 661556955698516234, guid: 6442fb9a930b42f429846efbcb2bb219, type: 3}
+  m_Sprite: {fileID: -8493531852136961969, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -222,6 +223,51 @@ MonoBehaviour:
   dashSlashPauseTime: 0.2
   dashDamage: 25
   dashCooldown: 5
+  startKnockedDown: 1
   isPlatformer2D: 1
   animator: {fileID: 2000000000000000004}
   spriteRenderer: {fileID: 2000000000000000003}
+--- !u!114 &2000000000000000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HollowHost.Host.HostController
+  hostName: Ran (The Needle)
+  startKnockedDown: 1
+  moveSpeed: 2.5
+  groundAcceleration: 18
+  groundDeceleration: 22
+  airAcceleration: 16
+  airMoveSpeed: 2.6
+  jumpForce: 10.5
+  playerGravityScale: 1.84
+  dashSpeed: 14
+  dashDuration: 0.96
+  groundCheckPoint: {fileID: 0}
+  groundCheckRadius: 0.25
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  heavyLungeDistance: 1
+  heavyDamage: 40
+  hitboxOffset: {x: 0.9, y: 0.85}
+  hitboxSize: {x: 1.4, y: 1}
+  attackTargetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  highlightVisual: {fileID: 0}
+  highlightSpriteRenderer: {fileID: 0}
+  auraNormalColor: {r: 1, g: 0.85, b: 0.2, a: 0.6}
+  auraPulseSpeed: 3.5
+  isKnockedDown: 1
+  isPossessed: 0
+  isAttacking: 0
+  isDashing: 0
+  isGrounded: 1

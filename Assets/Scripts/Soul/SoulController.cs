@@ -116,6 +116,16 @@ namespace HollowHost.Soul
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (soulCollider == null) soulCollider = GetComponent<Collider2D>();
 
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 100;
+            }
+
+            if (animator != null)
+            {
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+            }
+
             // Strictly freeze Y position so Soul only moves Left and Right
             rb.gravityScale = 0f;
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -139,10 +149,13 @@ namespace HollowHost.Soul
             ApplyAnimationSpeed();
         }
 
+        private float unscaledVelocityX = 0f;
+        public float CurrentSpeedX => currentSpeedX;
+
         private void Update()
         {
-            // Handle E Key toggle for transformation testing
-            if (!isTransitioning && WasInteractPressed())
+            // If PossessionManager is not present, fallback to local test
+            if (PossessionManager.Instance == null && !isTransitioning && WasInteractPressed())
             {
                 if (isPossessing)
                 {
@@ -155,21 +168,59 @@ namespace HollowHost.Soul
             }
 
             StateMachine.Update();
-            currentSpeedX = rb != null ? Mathf.Abs(rb.linearVelocity.x) : 0f;
+
+            // When in Astral mode (Time.timeScale == 0), FixedUpdate doesn't run, so we integrate movement here:
+            if (Time.timeScale == 0f && !isPossessing && !isTransitioning)
+            {
+                UpdateUnscaledMovement();
+            }
+            else
+            {
+                currentSpeedX = rb != null ? Mathf.Abs(rb.linearVelocity.x) : 0f;
+            }
+
             ApplyAnimationSpeed();
             UpdateFloating();
+        }
+
+        private void UpdateUnscaledMovement()
+        {
+            Vector2 input = GetMovementInput();
+            float dt = Time.unscaledDeltaTime;
+
+            if (input.sqrMagnitude > 0.01f)
+            {
+                targetVelocityX = input.x * moveSpeed;
+                unscaledVelocityX = Mathf.MoveTowards(unscaledVelocityX, targetVelocityX, acceleration * dt);
+            }
+            else
+            {
+                targetVelocityX = 0f;
+                unscaledVelocityX = Mathf.MoveTowards(unscaledVelocityX, 0f, deceleration * dt);
+            }
+
+            if (Mathf.Abs(unscaledVelocityX) > 0.001f)
+            {
+                transform.position += new Vector3(unscaledVelocityX * dt, 0f, 0f);
+                currentSpeedX = Mathf.Abs(unscaledVelocityX);
+            }
+            else
+            {
+                unscaledVelocityX = 0f;
+                currentSpeedX = 0f;
+            }
         }
 
         private void UpdateFloating()
         {
             if (visualTransform == null) return;
 
-            // Smooth floating when roaming freely in soul form
+            // Smooth floating using unscaled delta time so it floats even in Time-Freeze mode
             if (enableFloating && !isPossessing && !isTransitioning)
             {
-                floatTimer += Time.deltaTime * floatFrequency;
+                floatTimer += Time.unscaledDeltaTime * floatFrequency;
                 float targetOffset = Mathf.Sin(floatTimer) * floatAmplitude;
-                currentFloatOffset = Mathf.MoveTowards(currentFloatOffset, targetOffset, Time.deltaTime * 3f);
+                currentFloatOffset = Mathf.MoveTowards(currentFloatOffset, targetOffset, Time.unscaledDeltaTime * 3f);
                 visualTransform.localPosition = new Vector3(0f, currentFloatOffset, 0f);
             }
             else
@@ -257,8 +308,10 @@ namespace HollowHost.Soul
 
         public void ResetVelocity()
         {
-            rb.linearVelocity = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
             targetVelocityX = 0f;
+            unscaledVelocityX = 0f;
+            currentSpeedX = 0f;
         }
 
         public void SetFacingDirection(bool faceRight)
@@ -283,6 +336,8 @@ namespace HollowHost.Soul
             if (!enabled)
             {
                 targetVelocityX = 0f;
+                unscaledVelocityX = 0f;
+                currentSpeedX = 0f;
             }
         }
 
@@ -311,7 +366,13 @@ namespace HollowHost.Soul
             isTransitioning = false;
             isPossessing = true;
             SetVisible(false);
-            Debug.Log("[SoulController] EnterHost complete. Inside host (hidden). Press E to exit.");
+
+            if (PossessionManager.Instance != null)
+            {
+                PossessionManager.Instance.OnEnterHostAnimationFinished();
+            }
+
+            Debug.Log("[SoulController] EnterHost complete. Inside host.");
         }
 
         public void OnExitHostComplete()

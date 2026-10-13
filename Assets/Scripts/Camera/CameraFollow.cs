@@ -75,7 +75,7 @@ namespace HollowHost.CameraSystem
                 desiredPosition.y = Mathf.Clamp(desiredPosition.y, minBounds.y, maxBounds.y);
             }
 
-            Vector3 smoothedPosition = Vector3.SmoothDamp(transform.position, desiredPosition, ref currentVelocity, smoothTime);
+            Vector3 smoothedPosition = Vector3.SmoothDamp(transform.position, desiredPosition, ref currentVelocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
 
             // Screen shake computation
             if (shakeDuration > 0f)

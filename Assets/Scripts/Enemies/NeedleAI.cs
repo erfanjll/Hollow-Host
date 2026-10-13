@@ -17,6 +17,8 @@ namespace HollowHost.AI
     {
         [Header("State Information")]
         [SerializeField] private NeedleState currentState = NeedleState.Patrol;
+        [Tooltip("اگر تیک خورده باشد، از همان شروع بازی ناک‌اوت است")]
+        [SerializeField] private bool startKnockedDown = false;
 
         [Header("Patrol Settings (گشت‌زنی پیوسته بین دو نقطه)")]
         [SerializeField] private Transform patrolPointA;
@@ -72,6 +74,7 @@ namespace HollowHost.AI
         public static readonly int AnimDash = Animator.StringToHash("Ran_Dash");
         public static readonly int AnimJump = Animator.StringToHash("Ran_Jump");
         public static readonly int AnimKnockedDown = Animator.StringToHash("Ran_KnockedDown");
+        public static readonly int AnimKnockedDownRest = Animator.StringToHash("Ran_KnockedDown_Rest");
 
         // References & Internal State
         private Rigidbody2D rb;
@@ -108,10 +111,22 @@ namespace HollowHost.AI
             {
                 heavyAttackHitbox.gameObject.SetActive(false);
             }
+
+            if (startKnockedDown && animator != null)
+            {
+                PlayAnimation(AnimKnockedDownRest, true);
+                animator.Update(0f);
+            }
         }
 
         private void Start()
         {
+            if (startKnockedDown)
+            {
+                KnockDown();
+                return;
+            }
+
             // Auto-locate player if not assigned in Inspector
             if (playerTransform == null)
             {
@@ -412,8 +427,15 @@ namespace HollowHost.AI
             StopMovement();
             if (heavyAttackHitbox != null) heavyAttackHitbox.gameObject.SetActive(false);
 
-            // Play the KnockedDown/Fall-to-knee animation and hold on the final frame
-            PlayAnimation(AnimKnockedDown, true);
+            // Play the resting knocked-down frame if starting knocked down, else play fall-to-knee animation
+            if (startKnockedDown)
+            {
+                PlayAnimation(AnimKnockedDownRest, true);
+            }
+            else
+            {
+                PlayAnimation(AnimKnockedDown, true);
+            }
             Debug.Log("[Ran / NeedleAI] Ran has been knocked down! Ready for Soul Possession (Press E).");
         }
         #endregion

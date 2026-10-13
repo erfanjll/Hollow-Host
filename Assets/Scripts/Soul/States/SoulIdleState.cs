@@ -39,7 +39,7 @@ namespace HollowHost.Soul.States
 
             if (!isIdleLoop)
             {
-                stopWalkTimer += Time.deltaTime;
+                stopWalkTimer += Time.unscaledDeltaTime;
                 if (stopWalkTimer >= StopWalkDuration / Mathf.Max(0.1f, Soul.AnimationSpeed))
                 {
                     isIdleLoop = true;

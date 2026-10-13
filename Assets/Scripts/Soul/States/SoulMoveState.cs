@@ -29,11 +29,21 @@ namespace HollowHost.Soul.States
 
             if (!isWalkingLoop)
             {
-                startWalkTimer += Time.deltaTime;
+                startWalkTimer += Time.unscaledDeltaTime;
                 if (startWalkTimer >= StartWalkDuration / Mathf.Max(0.1f, Soul.AnimationSpeed))
                 {
                     isWalkingLoop = true;
                     Soul.PlayAnimation(SoulController.AnimWalk, force: true);
+                }
+            }
+
+            // In Time.timeScale == 0 mode, FixedUpdate doesn't run, handle transition here:
+            if (Time.timeScale == 0f)
+            {
+                if (input.sqrMagnitude < 0.01f && Soul.CurrentSpeedX < 0.05f)
+                {
+                    Soul.ResetVelocity();
+                    Soul.StateMachine.ChangeState(Soul.IdleState);
                 }
             }
         }

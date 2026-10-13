@@ -29,7 +29,7 @@ namespace HollowHost.Soul.States
         {
             if (isCompleted) return;
 
-            timer += Time.deltaTime;
+            timer += Time.unscaledDeltaTime;
             float duration = Soul.EnterHostDuration / Mathf.Max(0.1f, Soul.AnimationSpeed);
 
             if (timer >= duration)
