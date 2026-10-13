@@ -1,0 +1,1379 @@
+fileFormatVersion: 2
+guid: f2c64c254c31d1e428cd9ddaf9170a5a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5006064818426868573
+    second: RanJump_0
+  - first:
+      213: 7202533989030135606
+    second: RanJump_1
+  - first:
+      213: 5611483315681911546
+    second: RanJump_2
+  - first:
+      213: 4420345164705345288
+    second: RanJump_3
+  - first:
+      213: 7712801336211152208
+    second: RanJump_4
+  - first:
+      213: -2313266467493383227
+    second: RanJump_5
+  - first:
+      213: 3515961282872597405
+    second: RanJump_6
+  - first:
+      213: -7910210112532288029
+    second: RanJump_7
+  - first:
+      213: -8799368172200304655
+    second: RanJump_8
+  - first:
+      213: 297569304543235019
+    second: RanJump_9
+  - first:
+      213: -5147659527872881961
+    second: RanJump_10
+  - first:
+      213: 1351474394031667938
+    second: RanJump_11
+  - first:
+      213: -2247936343894867763
+    second: RanJump_12
+  - first:
+      213: -437318485055260692
+    second: RanJump_13
+  - first:
+      213: -6344546096712254351
+    second: RanJump_14
+  - first:
+      213: -6823950404985733328
+    second: RanJump_15
+  - first:
+      213: -4006999790959171353
+    second: RanJump_16
+  - first:
+      213: 2930034044410622584
+    second: RanJump_17
+  - first:
+      213: 9025820883216549075
+    second: RanJump_18
+  - first:
+      213: -832117069030432364
+    second: RanJump_19
+  - first:
+      213: 2311211931333788701
+    second: RanJump_20
+  - first:
+      213: -5794728779053294581
+    second: RanJump_21
+  - first:
+      213: 20014224045026344
+    second: RanJump_22
+  - first:
+      213: -1389298917863580619
+    second: RanJump_23
+  - first:
+      213: -4771120037240314887
+    second: RanJump_24
+  - first:
+      213: 5305779472607497107
+    second: RanJump_25
+  - first:
+      213: 4771624188337349964
+    second: RanJump_26
+  - first:
+      213: 5464668851086386894
+    second: RanJump_27
+  - first:
+      213: 7848776577533655170
+    second: RanJump_28
+  - first:
+      213: -8243071568589764236
+    second: RanJump_29
+  - first:
+      213: -6077034211030973324
+    second: RanJump_30
+  - first:
+      213: -2730140304004320747
+    second: RanJump_31
+  - first:
+      213: -1200350990176996151
+    second: RanJump_32
+  - first:
+      213: 1150177918765166649
+    second: RanJump_33
+  - first:
+      213: -8549752203263265037
+    second: RanJump_34
+  - first:
+      213: -8168935784429216693
+    second: RanJump_35
+  - first:
+      213: 3869093116344127168
+    second: RanJump_36
+  - first:
+      213: -7386610331851423391
+    second: RanJump_37
+  - first:
+      213: 5567431745760783907
+    second: RanJump_38
+  - first:
+      213: 7000297963510881982
+    second: RanJump_39
+  - first:
+      213: 6172913960308419302
+    second: RanJump_40
+  - first:
+      213: 2392185830317476939
+    second: RanJump_41
+  - first:
+      213: 7788057564782863817
+    second: RanJump_42
+  - first:
+      213: -3991107079190916608
+    second: RanJump_43
+  - first:
+      213: 8501743390364955569
+    second: RanJump_44
+  - first:
+      213: 5639784932951171368
+    second: RanJump_45
+  - first:
+      213: -101430148372750699
+    second: RanJump_46
+  - first:
+      213: 5050497880212273004
+    second: RanJump_47
+  - first:
+      213: 227975458301420869
+    second: RanJump_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 8192
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.1822917}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 7
+  flipbookColumns: 7
+  maxTextureSizeSet: 1
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: RanJump_0
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5df3e9d86d1d79456b22305cb0893488
+      internalID: 5006064818426868573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_1
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3687d19a808af463e0a40930b8e6037c
+      internalID: 7202533989030135606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_2
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa62403e58fedf4d050a26747d05f662
+      internalID: 5611483315681911546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_3
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08afe0de8138583d460eea37672db371
+      internalID: 4420345164705345288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_4
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 501d067cf35f096b307896004f8d00ff
+      internalID: 7712801336211152208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_5
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5f33b6e67a0e5dfd3a162a5c10a4fa3
+      internalID: -2313266467493383227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_6
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ddba58d2834cb3066e60c295e37956e
+      internalID: 3515961282872597405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_7
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e36dcf0fd0493992d29b46939833d5fd
+      internalID: -7910210112532288029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_8
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f15f1fb8445de2852f56a400df811eba
+      internalID: -8799368172200304655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_9
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb0b5cb5b42d21045386999b25713cee
+      internalID: 297569304543235019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_10
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d75a7bd0eed68fb8cf15b22e25c59341
+      internalID: -5147659527872881961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_11
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e23a4b0bcd66c11224e9449b6ce70921
+      internalID: 1351474394031667938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_12
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdc07428ceb9cde09966107c55259fbf
+      internalID: -2247936343894867763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_13
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecb791a42755eef998483c43bf2d9cb6
+      internalID: -437318485055260692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_14
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71fc5f9cf0a4f3a7c358202a3d3f4227
+      internalID: -6344546096712254351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_15
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 303ff1f142754ca188b8820813d4fd0c
+      internalID: -6823950404985733328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_16
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e768d08ceb4664c8fb385aa23f90320a
+      internalID: -4006999790959171353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_17
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7872e57c7092a928902ca27171427747
+      internalID: 2930034044410622584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_18
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3c46cbe4528427d14c821ea77630c11
+      internalID: 9025820883216549075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_19
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94e1e638efb973f4f9df0f31368dcce6
+      internalID: -832117069030432364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_20
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d84cb9701131320b773cf5bd45ac5f6
+      internalID: 2311211931333788701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_21
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b9ccb92e0fc94af85d5da87017fddb4
+      internalID: -5794728779053294581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_22
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28aca8aad41a4700d566069b486338a4
+      internalID: 20014224045026344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_23
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 351ce8b9fe37b8ec90cf3d93d12e59be
+      internalID: -1389298917863580619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_24
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9e38ac79a93c9bd7132bea2da0b9af5
+      internalID: -4771120037240314887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_25
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 934b54b151eaa1492cd6dda9f4ddd6e9
+      internalID: 5305779472607497107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_26
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c65820beb3638426cd987719691f420
+      internalID: 4771624188337349964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_27
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce6625f45d67d64b9b63216c31def524
+      internalID: 5464668851086386894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_28
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82b84c71b674ec6cfad2f0444dc5b1c5
+      internalID: 7848776577533655170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_29
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74c9150015ba9a8df30a3aa797f16783
+      internalID: -8243071568589764236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_30
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74449a239509aaab37a4a9a1f1fd6b7e
+      internalID: -6077034211030973324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_31
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1572d8c0db971cda8fae921314866a1d
+      internalID: -2730140304004320747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_32
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c934b658227f57ef95f00de7b66f88ce
+      internalID: -1200350990176996151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_33
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39f07e24b940f60f735666730ea39c66
+      internalID: 1150177918765166649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_34
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f336e16eab2d59899144242627f0bf65
+      internalID: -8549752203263265037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_35
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b9c1e582f1ca28e4e5e13a8cae6eac5
+      internalID: -8168935784429216693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_36
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0ce99a2b0c7b135e5784b8b319ba0c1
+      internalID: 3869093116344127168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_37
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6101c4030a7d7d99b6345aed4efb48f3
+      internalID: -7386610331851423391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_38
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23ee4dddac7d434defc2651d6e0eb06a
+      internalID: 5567431745760783907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_39
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bedef49ce80d26612e1ea87e64bf733a
+      internalID: 7000297963510881982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_40
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6aa3b998a98aa55ca0f98df3bcd295a
+      internalID: 6172913960308419302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_41
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bcccb9c56c03221e8b4513c218a4f54
+      internalID: 2392185830317476939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_42
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9252d9f17bd146cce51e1b101d2c78d
+      internalID: 7788057564782863817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_43
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 005247dc41bd9cc820dcf82c7dae1803
+      internalID: -3991107079190916608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_44
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1733ac29142fc75716eeb1880ba3b0c
+      internalID: 8501743390364955569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_45
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28a12702848a444e458f5f55866378e3
+      internalID: 5639784932951171368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_46
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 951eba44d1a597feac4b839fe0c6a04f
+      internalID: -101430148372750699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_47
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c77ea3810f916461763fc9a7826ec34
+      internalID: 5050497880212273004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanJump_48
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1822917}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 452590b178ee2903e2ee91b5ce3c2dbc
+      internalID: 227975458301420869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      RanJump_0: 5006064818426868573
+      RanJump_1: 7202533989030135606
+      RanJump_10: -5147659527872881961
+      RanJump_11: 1351474394031667938
+      RanJump_12: -2247936343894867763
+      RanJump_13: -437318485055260692
+      RanJump_14: -6344546096712254351
+      RanJump_15: -6823950404985733328
+      RanJump_16: -4006999790959171353
+      RanJump_17: 2930034044410622584
+      RanJump_18: 9025820883216549075
+      RanJump_19: -832117069030432364
+      RanJump_2: 5611483315681911546
+      RanJump_20: 2311211931333788701
+      RanJump_21: -5794728779053294581
+      RanJump_22: 20014224045026344
+      RanJump_23: -1389298917863580619
+      RanJump_24: -4771120037240314887
+      RanJump_25: 5305779472607497107
+      RanJump_26: 4771624188337349964
+      RanJump_27: 5464668851086386894
+      RanJump_28: 7848776577533655170
+      RanJump_29: -8243071568589764236
+      RanJump_3: 4420345164705345288
+      RanJump_30: -6077034211030973324
+      RanJump_31: -2730140304004320747
+      RanJump_32: -1200350990176996151
+      RanJump_33: 1150177918765166649
+      RanJump_34: -8549752203263265037
+      RanJump_35: -8168935784429216693
+      RanJump_36: 3869093116344127168
+      RanJump_37: -7386610331851423391
+      RanJump_38: 5567431745760783907
+      RanJump_39: 7000297963510881982
+      RanJump_4: 7712801336211152208
+      RanJump_40: 6172913960308419302
+      RanJump_41: 2392185830317476939
+      RanJump_42: 7788057564782863817
+      RanJump_43: -3991107079190916608
+      RanJump_44: 8501743390364955569
+      RanJump_45: 5639784932951171368
+      RanJump_46: -101430148372750699
+      RanJump_47: 5050497880212273004
+      RanJump_48: 227975458301420869
+      RanJump_5: -2313266467493383227
+      RanJump_6: 3515961282872597405
+      RanJump_7: -7910210112532288029
+      RanJump_8: -8799368172200304655
+      RanJump_9: 297569304543235019
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

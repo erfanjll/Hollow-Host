@@ -1,0 +1,701 @@
+fileFormatVersion: 2
+guid: 406d295310e243d428f23046eb4ae58d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6317981686537508461
+    second: Soul_Idle_0
+  - first:
+      213: -6515579585082274787
+    second: Soul_Idle_1
+  - first:
+      213: -2213110033205327338
+    second: Soul_Idle_2
+  - first:
+      213: -7256808743588124935
+    second: Soul_Idle_3
+  - first:
+      213: -8614118159166670914
+    second: Soul_Idle_4
+  - first:
+      213: 5875349722554759733
+    second: Soul_Idle_5
+  - first:
+      213: 1816326020150735586
+    second: Soul_Idle_6
+  - first:
+      213: -7144471794216695013
+    second: Soul_Idle_7
+  - first:
+      213: 590571982816267117
+    second: Soul_Idle_8
+  - first:
+      213: -5857998637864209842
+    second: Soul_Idle_9
+  - first:
+      213: -9088555077283894218
+    second: Soul_Idle_10
+  - first:
+      213: -3625581173658718025
+    second: Soul_Idle_11
+  - first:
+      213: -8638345067210595490
+    second: Soul_Idle_12
+  - first:
+      213: 7019111293680608229
+    second: Soul_Idle_13
+  - first:
+      213: -3577178328599895412
+    second: Soul_Idle_14
+  - first:
+      213: 1582522378144626933
+    second: Soul_Idle_15
+  - first:
+      213: 8290785513630681171
+    second: Soul_Idle_16
+  - first:
+      213: 7174116835958451045
+    second: Soul_Idle_17
+  - first:
+      213: -8301782620153740392
+    second: Soul_Idle_18
+  - first:
+      213: -8989424066809484998
+    second: Soul_Idle_19
+  - first:
+      213: 1707645079190866812
+    second: Soul_Idle_20
+  - first:
+      213: 7102772144669723910
+    second: Soul_Idle_21
+  - first:
+      213: -4296176828895835861
+    second: Soul_Idle_22
+  - first:
+      213: 821223268088328682
+    second: Soul_Idle_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMasterTextureLimit: 0
+  globalAdditionalMipMapRuntimeOffset: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbook: 0
+  ignorePngGamma: 0
+  cookieLightType: 0
+  ignorePixelsPerUnit: 0
+  spritePhysicsOutlineDetail: 0.25
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Soul_Idle_0
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cf82083d9389c1dc19dfc9297fad067
+      internalID: 6317981686537508461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_1
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02d2b457bd99dcf1a90bd9583d99d763
+      internalID: -6515579585082274787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_2
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab003c22b0995968fdc09b20ba781f56
+      internalID: -2213110033205327338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_3
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 032144dc3b886bb0fbe14b58223add59
+      internalID: -7256808743588124935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_4
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4905698ab2a31625f6664626942c61df
+      internalID: -8614118159166670914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_5
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1dc1ee80116cd0ea184177db21dd8e8
+      internalID: 5875349722554759733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_6
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e73b87e7d71e6c4be8c7f45f77fb960c
+      internalID: 1816326020150735586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_7
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb4cdefad656eecd92bb80e89f7c744b
+      internalID: -7144471794216695013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_8
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d52cbf7151996c3b7bcf790e23b1e14
+      internalID: 590571982816267117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_9
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07edc408e018c4e4b41c9a6115210e05
+      internalID: -5857998637864209842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_10
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b86a7c600b9350d8fe27a6b81946d78
+      internalID: -9088555077283894218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_11
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa8e4fd551ee6f56ad7a6ed10d391dfa
+      internalID: -3625581173658718025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_12
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2495d1380c992417ef06634904a655c0
+      internalID: -8638345067210595490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_13
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a28206d772213efadce9bf8286c0813
+      internalID: 7019111293680608229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_14
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c3917c4a3752bd1bd390d4042302aa9
+      internalID: -3577178328599895412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_15
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 768
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 270a68cf5feb79624fadc99e4b169427
+      internalID: 1582522378144626933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_16
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 768
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 881f89e29478bd1e231da51b55c2e22d
+      internalID: 8290785513630681171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_17
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 768
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f576d3c6524b4f61d5481cd89a341638
+      internalID: 7174116835958451045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_18
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 768
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a98663665a7e371a1234e4dfebb0c833
+      internalID: -8301782620153740392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_19
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 768
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81b8721060032e1381343c1423aa3c3c
+      internalID: -8989424066809484998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_20
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 0
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c84517fdecb28abec5808c93b0eac751
+      internalID: 1707645079190866812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_21
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 0
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e902f5bf31296256343250075e8a4de7
+      internalID: 7102772144669723910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_22
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 0
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06a89287f2967da19bd1f13d87c9d8fb
+      internalID: -4296176828895835861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soul_Idle_23
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 0
+          width: 768
+          height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3b3410167a9ad90ebbb2967146ebcda
+      internalID: 821223268088328682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Soul_Idle_0: 6317981686537508461
+      Soul_Idle_1: -6515579585082274787
+      Soul_Idle_10: -9088555077283894218
+      Soul_Idle_11: -3625581173658718025
+      Soul_Idle_12: -8638345067210595490
+      Soul_Idle_13: 7019111293680608229
+      Soul_Idle_14: -3577178328599895412
+      Soul_Idle_15: 1582522378144626933
+      Soul_Idle_16: 8290785513630681171
+      Soul_Idle_17: 7174116835958451045
+      Soul_Idle_18: -8301782620153740392
+      Soul_Idle_19: -8989424066809484998
+      Soul_Idle_2: -2213110033205327338
+      Soul_Idle_20: 1707645079190866812
+      Soul_Idle_21: 7102772144669723910
+      Soul_Idle_22: -4296176828895835861
+      Soul_Idle_23: 821223268088328682
+      Soul_Idle_3: -7256808743588124935
+      Soul_Idle_4: -8614118159166670914
+      Soul_Idle_5: 5875349722554759733
+      Soul_Idle_6: 1816326020150735586
+      Soul_Idle_7: -7144471794216695013
+      Soul_Idle_8: 590571982816267117
+      Soul_Idle_9: -5857998637864209842
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

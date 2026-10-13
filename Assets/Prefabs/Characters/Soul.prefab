@@ -117,7 +117,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 8992763891454288805, guid: 352a16fd47a6cac4d87122b332810501, type: 3}
+  m_Sprite: {fileID: 6317981686537508461, guid: 406d295310e243d428f23046eb4ae58d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -232,8 +232,8 @@ MonoBehaviour:
   enterHostDuration: 1.083
   exitHostDuration: 1.167
   enableFloating: 1
-  floatAmplitude: 0.12
-  floatFrequency: 2.8
+  floatAmplitude: 0.06
+  floatFrequency: 2.4
   visualTransform: {fileID: 5465582524952281140}
   animator: {fileID: 561525518210708521}
   spriteRenderer: {fileID: 5200961205109749096}

@@ -198,25 +198,28 @@ MonoBehaviour:
   patrolPointA: {fileID: 0}
   patrolPointB: {fileID: 0}
   patrolSpeed: 2.5
-  waypointThreshold: 0.2
-  patrolWaitDuration: 1.5
+  waypointThreshold: 0.25
   playerTransform: {fileID: 0}
   playerTag: Player
-  detectionRange: 8
+  detectionRange: 9
   chaseSpeed: 4.5
+  heavyAttackRange: 3.2
+  heavyDamage: 35
+  heavyCooldown: 3.5
+  heavyLungeDistance: 1
+  heavyLungeDuration: 0.25
+  heavyAttackHitbox: {fileID: 0}
+  hitboxOffset: {x: 0.9, y: 0.85}
+  hitboxSize: {x: 1.4, y: 1}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   dashMinRange: 4
-  dashMaxRange: 6
+  dashMaxRange: 6.5
   dashSpeed: 16
   dashSlashPauseTime: 0.2
   dashDamage: 25
   dashCooldown: 5
-  meleeAttackRange: 2.5
-  timeBetweenComboHits: 0.3
-  comboRecoveryTime: 0.4
-  meleeComboCooldown: 2
-  hit1Damage: 10
-  hit2Damage: 12
-  hit3Damage: 20
   isPlatformer2D: 1
   animator: {fileID: 2000000000000000004}
   spriteRenderer: {fileID: 2000000000000000003}

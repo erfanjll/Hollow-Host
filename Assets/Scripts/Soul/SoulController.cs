@@ -44,12 +44,12 @@ namespace HollowHost.Soul
         [SerializeField] private bool enableFloating = true;
 
         [Tooltip("دامنه‌ی بالا-پایین رفتن")]
-        [Range(0.02f, 0.5f)]
-        [SerializeField] private float floatAmplitude = 0.12f;
+        [Range(0.01f, 0.3f)]
+        [SerializeField] private float floatAmplitude = 0.06f;
 
         [Tooltip("سرعت نوسان بالا-پایین")]
         [Range(0.5f, 10f)]
-        [SerializeField] private float floatFrequency = 2.8f;
+        [SerializeField] private float floatFrequency = 2.4f;
 
         [Tooltip("ترنسفورم ویژوال برای اعمال شناوری")]
         [SerializeField] private Transform visualTransform;
@@ -170,14 +170,14 @@ namespace HollowHost.Soul
                 floatTimer += Time.deltaTime * floatFrequency;
                 float targetOffset = Mathf.Sin(floatTimer) * floatAmplitude;
                 currentFloatOffset = Mathf.MoveTowards(currentFloatOffset, targetOffset, Time.deltaTime * 3f);
+                visualTransform.localPosition = new Vector3(0f, currentFloatOffset, 0f);
             }
             else
             {
-                // Smoothly and swiftly return to exact center (0, 0, 0) upon pressing E or possessing host
-                currentFloatOffset = Mathf.MoveTowards(currentFloatOffset, 0f, Time.deltaTime * 8f);
+                // Strictly zero floating during E transition (EnterHost / ExitHost) and while possessing host
+                currentFloatOffset = 0f;
+                visualTransform.localPosition = Vector3.zero;
             }
-
-            visualTransform.localPosition = new Vector3(0f, currentFloatOffset, 0f);
         }
 
         private void FixedUpdate()
@@ -295,6 +295,15 @@ namespace HollowHost.Soul
         public void SetTransitioning(bool transitioning)
         {
             isTransitioning = transitioning;
+            currentFloatOffset = 0f;
+            if (visualTransform != null)
+            {
+                visualTransform.localPosition = Vector3.zero;
+            }
+            if (!transitioning)
+            {
+                floatTimer = 0f;
+            }
         }
 
         public void OnEnterHostComplete()

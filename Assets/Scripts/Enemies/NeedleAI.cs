@@ -7,8 +7,8 @@ namespace HollowHost.AI
     {
         Patrol,
         Chase,
+        HeavyAttack,
         DashAttack,
-        MeleeCombo,
         KnockedDown // Prepared for the Soul Host / Possession mechanic
     }
 
@@ -18,40 +18,46 @@ namespace HollowHost.AI
         [Header("State Information")]
         [SerializeField] private NeedleState currentState = NeedleState.Patrol;
 
-        [Header("Patrol Settings")]
+        [Header("Patrol Settings (گشت‌زنی پیوسته بین دو نقطه)")]
         [SerializeField] private Transform patrolPointA;
         [SerializeField] private Transform patrolPointB;
         [SerializeField] private float patrolSpeed = 2.5f;
-        [SerializeField] private float waypointThreshold = 0.2f;
-        [SerializeField] private float patrolWaitDuration = 0.5f;
+        [SerializeField] private float waypointThreshold = 0.25f;
+        [Tooltip("اگر نقاط A و B ست نشده باشند، به صورت خودکار به اندازه این مسافت به چپ و راست گشت می‌زند")]
+        [SerializeField] private float autoPatrolDistance = 3.5f;
 
-        [Header("Target & Detection Settings")]
+        [Header("Target & Detection Settings (تشخیص پلیر)")]
         [SerializeField] private Transform playerTransform;
         [SerializeField] private string playerTag = "Player";
-        [SerializeField] private float detectionRange = 10f;
+        [SerializeField] private float detectionRange = 9f;
 
-        [Header("Chase Settings")]
-        [SerializeField] private float chaseSpeed = 5f;
+        [Header("Chase Settings (تعقیب پلیر)")]
+        [SerializeField] private float chaseSpeed = 4.5f;
 
-        [Header("Dash Attack Settings (Mid-Range 4 - 6 Units)")]
+        [Header("Heavy Attack Settings (حمله سنگین کاتانا با گام رو به جلو)")]
+        [SerializeField] private float heavyAttackRange = 3.2f;
+        [SerializeField] private float heavyDamage = 35f;
+        [SerializeField] private float heavyCooldown = 3.5f;
+        [Tooltip("میزان پیشروی رو به جلو در لحظه لانژ و ضربه شمشیر")]
+        [SerializeField] private float heavyLungeDistance = 1.0f;
+        [SerializeField] private float heavyLungeDuration = 0.25f;
+
+        [Header("Heavy Attack Hitbox (کولایدر و محدوده اصابت تیغه)")]
+        [SerializeField] private Collider2D heavyAttackHitbox;
+        [SerializeField] private Vector2 hitboxOffset = new Vector2(0.9f, 0.85f);
+        [SerializeField] private Vector2 hitboxSize = new Vector2(1.4f, 1.0f);
+        [SerializeField] private LayerMask targetLayers;
+
+        [Header("Dash Attack Settings (دش سرعتی در برد میانی)")]
         [SerializeField] private float dashMinRange = 4f;
-        [SerializeField] private float dashMaxRange = 6f;
+        [SerializeField] private float dashMaxRange = 6.5f;
         [SerializeField] private float dashSpeed = 16f;
         [SerializeField] private float dashSlashPauseTime = 0.2f;
         [SerializeField] private float dashDamage = 25f;
         [SerializeField] private float dashCooldown = 5f;
 
-        [Header("Melee Combo Settings (Close-Range < 4 Units)")]
-        [SerializeField] private float meleeAttackRange = 4f;
-        [SerializeField] private float timeBetweenComboHits = 0.3f;
-        [SerializeField] private float comboRecoveryTime = 0.4f;
-        [SerializeField] private float meleeComboCooldown = 2f;
-        [SerializeField] private float hit1Damage = 10f;
-        [SerializeField] private float hit2Damage = 12f;
-        [SerializeField] private float hit3Damage = 20f;
-
         [Header("Movement Options")]
-        [Tooltip("If true, treats character as a 2D Platformer (moves along X axis, keeps gravity intact). If false, moves freely in 2D (Top-Down).")]
+        [Tooltip("در حالت پلتفرمر دو‌بعدی، کاراکتر فقط در افق حرکت کرده و فیزیک عمودی/گرانش حفظ می‌شود.")]
         [SerializeField] private bool isPlatformer2D = true;
 
         [Header("Components")]
@@ -60,25 +66,46 @@ namespace HollowHost.AI
 
         public static readonly int AnimIdle = Animator.StringToHash("Ran_Idle");
         public static readonly int AnimWalk = Animator.StringToHash("Ran_Walk");
+        public static readonly int AnimHeavy = Animator.StringToHash("Ran_Attack_Heavy");
+        public static readonly int AnimDash = Animator.StringToHash("Ran_Dash");
+        public static readonly int AnimJump = Animator.StringToHash("Ran_Jump");
+        public static readonly int AnimKnockedDown = Animator.StringToHash("Ran_KnockedDown");
 
         // References & Internal State
         private Rigidbody2D rb;
         private Transform currentPatrolTarget;
-        private bool isWaitingAtWaypoint = false;
+        private Vector2 autoPointA;
+        private Vector2 autoPointB;
+        private Vector2 currentAutoTargetPos;
+        private bool isUsingAutoPoints = false;
         private Coroutine activeAttackCoroutine = null;
         private int currentAnimHash = 0;
+        private int facingDirection = 1; // 1 = Right, -1 = Left
 
         // Cooldown Timers
+        private float heavyCooldownTimer = 0f;
         private float dashCooldownTimer = 0f;
-        private float meleeCooldownTimer = 0f;
 
         public NeedleState CurrentState => currentState;
+        public bool IsKnockedDown => currentState == NeedleState.KnockedDown;
 
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
             if (animator == null) animator = GetComponent<Animator>();
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+
+            // Setup layer mask fallback for Player if not configured
+            if (targetLayers == 0)
+            {
+                targetLayers = LayerMask.GetMask("Player", "Default");
+            }
+
+            // Ensure attack hitbox starts disabled
+            if (heavyAttackHitbox != null)
+            {
+                heavyAttackHitbox.gameObject.SetActive(false);
+            }
         }
 
         private void Start()
@@ -94,18 +121,29 @@ namespace HollowHost.AI
             }
 
             // Set initial patrol target
-            currentPatrolTarget = patrolPointA != null ? patrolPointA : transform;
+            if (patrolPointA != null && patrolPointB != null)
+            {
+                currentPatrolTarget = patrolPointA;
+                isUsingAutoPoints = false;
+            }
+            else
+            {
+                isUsingAutoPoints = true;
+                autoPointA = new Vector2(transform.position.x - autoPatrolDistance, transform.position.y);
+                autoPointB = new Vector2(transform.position.x + autoPatrolDistance, transform.position.y);
+                currentAutoTargetPos = autoPointB;
+            }
         }
 
         private void Update()
         {
-            // KnockedDown state pauses AI actions (for possession)
+            // KnockedDown state halts all AI logic (ready for Soul Possession)
             if (currentState == NeedleState.KnockedDown)
                 return;
 
             // Update Cooldowns
+            if (heavyCooldownTimer > 0f) heavyCooldownTimer -= Time.deltaTime;
             if (dashCooldownTimer > 0f) dashCooldownTimer -= Time.deltaTime;
-            if (meleeCooldownTimer > 0f) meleeCooldownTimer -= Time.deltaTime;
 
             // State Machine Tick
             switch (currentState)
@@ -118,14 +156,14 @@ namespace HollowHost.AI
                     HandleChase();
                     break;
 
+                case NeedleState.HeavyAttack:
                 case NeedleState.DashAttack:
-                case NeedleState.MeleeCombo:
                     // Attack execution is driven by Coroutines
                     break;
             }
         }
 
-        #region Patrol Logic
+        #region Patrol Logic (گشت‌زنی پیوسته بدون وقفه آیدل)
         private void HandlePatrol()
         {
             // Transition to Chase if Player is detected within detectionRange
@@ -135,35 +173,24 @@ namespace HollowHost.AI
                 return;
             }
 
-            if (isWaitingAtWaypoint || patrolPointA == null || patrolPointB == null)
-            {
-                StopMovement();
-                return;
-            }
-
-            // Move towards current patrol waypoint
-            MoveTowardsTarget(currentPatrolTarget.position, patrolSpeed);
+            // Move continuously towards current patrol waypoint (either assigned Transform or auto-patrol position)
+            Vector2 targetPos = isUsingAutoPoints ? currentAutoTargetPos : (Vector2)currentPatrolTarget.position;
+            MoveTowardsTarget(targetPos, patrolSpeed);
 
             // Check if waypoint reached
-            float distToWaypoint = GetDistance(transform.position, currentPatrolTarget.position);
+            float distToWaypoint = Mathf.Abs(transform.position.x - targetPos.x);
             if (distToWaypoint <= waypointThreshold)
             {
-                StartCoroutine(PatrolWaitRoutine());
+                // Smoothly switch waypoint and continue walking immediately without idling
+                if (isUsingAutoPoints)
+                {
+                    currentAutoTargetPos = (currentAutoTargetPos == autoPointA) ? autoPointB : autoPointA;
+                }
+                else
+                {
+                    currentPatrolTarget = (currentPatrolTarget == patrolPointA) ? patrolPointB : patrolPointA;
+                }
             }
-        }
-
-        private IEnumerator PatrolWaitRoutine()
-        {
-            isWaitingAtWaypoint = true;
-            StopMovement();
-
-            // // TODO: Trigger Idle / Patrol Pause Animation here
-
-            yield return new WaitForSeconds(patrolWaitDuration);
-
-            // Switch to the other waypoint
-            currentPatrolTarget = (currentPatrolTarget == patrolPointA) ? patrolPointB : patrolPointA;
-            isWaitingAtWaypoint = false;
         }
         #endregion
 
@@ -178,22 +205,21 @@ namespace HollowHost.AI
 
             float distToPlayer = GetDistance(transform.position, playerTransform.position);
 
-            // Lost player: return to Patrol
-            // if (distToPlayer > detectionRange)
-            // {
-            //     TransitionToState(NeedleState.Patrol);
-            //     return;
-            // }
-
-            // Check Combat Triggers:
-            // 1. Close-Range Attack (< 4 units)
-            if (distToPlayer < meleeAttackRange && meleeCooldownTimer <= 0f)
+            // Return to Patrol if player escaped detection range
+            if (distToPlayer > detectionRange * 1.3f)
             {
-                TransitionToState(NeedleState.MeleeCombo);
+                TransitionToState(NeedleState.Patrol);
                 return;
             }
 
-            // 2. Mid-Range Dash Attack (4 - 6 units)
+            // Combat Trigger 1: Close-Range Heavy Attack
+            if (distToPlayer <= heavyAttackRange && heavyCooldownTimer <= 0f)
+            {
+                TransitionToState(NeedleState.HeavyAttack);
+                return;
+            }
+
+            // Combat Trigger 2: Mid-Range Dash Attack
             if (distToPlayer >= dashMinRange && distToPlayer <= dashMaxRange && dashCooldownTimer <= 0f)
             {
                 TransitionToState(NeedleState.DashAttack);
@@ -203,40 +229,100 @@ namespace HollowHost.AI
             // Continue Chasing
             FaceTarget(playerTransform.position);
             MoveTowardsTarget(playerTransform.position, chaseSpeed);
-
-            // // TODO: Trigger Run / Chase Animation here
         }
         #endregion
 
-        #region Dash Attack Logic (Mid-Range: 4 - 6 units)
+        #region Heavy Attack Logic (حمله سنگین کاتانا با حرکت رو به جلو و ضربه شمشیر)
+        private IEnumerator HeavyAttackRoutine()
+        {
+            StopMovement();
+
+            if (playerTransform != null)
+            {
+                FaceTarget(playerTransform.position);
+            }
+
+            // Play Heavy Attack Animation (49 frames at 24fps = ~2.04s)
+            PlayAnimation(AnimHeavy, true);
+
+            // Phase 1: Wind-Up & Stance Preparation (~0.65s, frames 0 - 15)
+            yield return new WaitForSeconds(0.65f);
+
+            // Phase 2: Forward Lunge & Thrust Strike (~0.25s, frames 16 - 22)
+            // Lunge forward slightly during the thrust
+            Vector2 lungeTarget = (Vector2)transform.position + new Vector2(facingDirection * heavyLungeDistance, 0f);
+            float lungeElapsed = 0f;
+            Vector2 startPos = transform.position;
+
+            // Enable Hitbox
+            if (heavyAttackHitbox != null) heavyAttackHitbox.gameObject.SetActive(true);
+
+            // Check damage on thrust impact
+            CheckAndApplyHeavyAttackDamage();
+
+            while (lungeElapsed < heavyLungeDuration)
+            {
+                lungeElapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(lungeElapsed / heavyLungeDuration);
+                float newX = Mathf.Lerp(startPos.x, lungeTarget.x, t);
+                SetVelocity(new Vector2((newX - transform.position.x) / Mathf.Max(0.001f, Time.deltaTime), GetCurrentVerticalVelocity()));
+                yield return null;
+            }
+
+            StopMovement();
+
+            // Phase 3: Blade Impact Hold (~0.45s, frames 23 - 34)
+            yield return new WaitForSeconds(0.45f);
+
+            // Disable Hitbox
+            if (heavyAttackHitbox != null) heavyAttackHitbox.gameObject.SetActive(false);
+
+            // Phase 4: Recovery & Katana Sheathing (~0.65s, frames 35 - 48)
+            yield return new WaitForSeconds(0.65f);
+
+            // Reset Cooldown & Return to Chase
+            heavyCooldownTimer = heavyCooldown;
+            activeAttackCoroutine = null;
+            TransitionToState(NeedleState.Chase);
+        }
+
+        private void CheckAndApplyHeavyAttackDamage()
+        {
+            Vector2 boxCenter = GetHitboxCenter();
+            Collider2D[] hits = Physics2D.OverlapBoxAll(boxCenter, hitboxSize, 0f, targetLayers);
+            foreach (Collider2D hit in hits)
+            {
+                if (hit != null && hit.gameObject != gameObject && hit.CompareTag(playerTag))
+                {
+                    ApplyDamageToTarget(heavyDamage);
+                    break;
+                }
+            }
+        }
+        #endregion
+
+        #region Dash Attack Logic (دش سرعتی و بازگشت)
         private IEnumerator DashAttackRoutine()
         {
             StopMovement();
             Vector2 returnPosition = transform.position;
             Vector2 targetPosition = playerTransform != null ? (Vector2)playerTransform.position : (returnPosition + Vector2.right * 3f);
 
-            // Adjust target if in platformer mode (dash horizontally towards target X)
             if (isPlatformer2D)
             {
                 targetPosition.y = transform.position.y;
             }
 
             FaceTarget(targetPosition);
-
-            // // TODO: Trigger Dash-Forward Windup / Trail VFX here
+            PlayAnimation(AnimDash, true);
 
             // 1. Rapid Dash to Target
             yield return StartCoroutine(MoveToPositionRoutine(targetPosition, dashSpeed));
 
             // 2. Perform Sword Strike at the target position
-            // // TODO: Trigger Sword Slash Animation here
-            // // TODO: Enable Dash Slash Hitbox (Damage: dashDamage)
             ApplyDamageToTarget(dashDamage);
 
             yield return new WaitForSeconds(dashSlashPauseTime);
-
-            // // TODO: Disable Dash Slash Hitbox here
-            // // TODO: Trigger Dash-Backward Animation / VFX here
 
             // 3. Immediately Dash Back to Original Position
             FaceTarget(returnPosition);
@@ -252,7 +338,6 @@ namespace HollowHost.AI
         {
             while (Vector2.Distance(transform.position, destination) > 0.15f)
             {
-                Vector2 newPos = Vector2.MoveTowards(transform.position, destination, speed * Time.deltaTime);
                 if (isPlatformer2D)
                 {
                     SetVelocity(new Vector2((destination.x - transform.position.x > 0 ? 1 : -1) * speed, GetCurrentVerticalVelocity()));
@@ -269,63 +354,27 @@ namespace HollowHost.AI
         }
         #endregion
 
-        #region Melee Combo Logic (Close-Range: < 4 units, 3 Hits)
-        private IEnumerator MeleeComboRoutine()
-        {
-            StopMovement();
-
-            if (playerTransform != null)
-            {
-                FaceTarget(playerTransform.position);
-            }
-
-            // --- HIT 1 ---
-            // // TODO: Trigger Katana Attack 1 Animation here
-            // // TODO: Enable Hitbox 1 (Damage: hit1Damage)
-            ApplyDamageToTarget(hit1Damage);
-            yield return new WaitForSeconds(timeBetweenComboHits);
-            // // TODO: Disable Hitbox 1
-
-            if (playerTransform != null) FaceTarget(playerTransform.position);
-
-            // --- HIT 2 ---
-            // // TODO: Trigger Katana Attack 2 Animation here
-            // // TODO: Enable Hitbox 2 (Damage: hit2Damage)
-            ApplyDamageToTarget(hit2Damage);
-            yield return new WaitForSeconds(timeBetweenComboHits);
-            // // TODO: Disable Hitbox 2
-
-            if (playerTransform != null) FaceTarget(playerTransform.position);
-
-            // --- HIT 3 (Finisher) ---
-            // // TODO: Trigger Katana Attack 3 (Finisher) Animation here
-            // // TODO: Enable Hitbox 3 (Damage: hit3Damage)
-            ApplyDamageToTarget(hit3Damage);
-            yield return new WaitForSeconds(comboRecoveryTime);
-            // // TODO: Disable Hitbox 3
-
-            // Reset Melee Cooldown & Return to Chase
-            meleeCooldownTimer = meleeComboCooldown;
-            activeAttackCoroutine = null;
-            TransitionToState(NeedleState.Chase);
-        }
-        #endregion
-
-        #region State Machine Helpers
+        #region State Machine Management
         private void TransitionToState(NeedleState newState)
         {
             if (currentState == newState) return;
 
-            // Exit previous state
+            // Stop active attack coroutine if transitioning out
             if (activeAttackCoroutine != null)
             {
                 StopCoroutine(activeAttackCoroutine);
                 activeAttackCoroutine = null;
             }
 
+            // Disable attack hitbox on exit
+            if (heavyAttackHitbox != null)
+            {
+                heavyAttackHitbox.gameObject.SetActive(false);
+            }
+
             currentState = newState;
 
-            // Enter new state
+            // State Enter Logic
             switch (currentState)
             {
                 case NeedleState.Patrol:
@@ -334,32 +383,40 @@ namespace HollowHost.AI
                 case NeedleState.Chase:
                     break;
 
+                case NeedleState.HeavyAttack:
+                    activeAttackCoroutine = StartCoroutine(HeavyAttackRoutine());
+                    break;
+
                 case NeedleState.DashAttack:
                     activeAttackCoroutine = StartCoroutine(DashAttackRoutine());
                     break;
 
-                case NeedleState.MeleeCombo:
-                    activeAttackCoroutine = StartCoroutine(MeleeComboRoutine());
-                    break;
-
                 case NeedleState.KnockedDown:
-                    StopMovement();
-                    // // TODO: Trigger Knockdown / Stun Animation here (Available for Soul Possession)
+                    ExecuteKnockDown();
                     break;
             }
         }
 
         /// <summary>
-        /// Can be called externally when Needle's health reaches zero or is stunned, 
-        /// preparing it for the Soul Possession mechanic.
+        /// Call this externally when Ran is defeated, stunned, or ready for possession.
         /// </summary>
         public void KnockDown()
         {
             TransitionToState(NeedleState.KnockedDown);
         }
+
+        private void ExecuteKnockDown()
+        {
+            StopMovement();
+            if (heavyAttackHitbox != null) heavyAttackHitbox.gameObject.SetActive(false);
+
+            // Play the KnockedDown/Fall-to-knee animation and hold on the final frame
+            PlayAnimation(AnimKnockedDown, true);
+            Debug.Log("[Ran / NeedleAI] Ran has been knocked down! Ready for Soul Possession (Press E).");
+        }
         #endregion
 
-        #region Movement & Physics
+        #region Movement & Animation Control
         public void PlayAnimation(int animHash, bool force = false)
         {
             if (animator == null) return;
@@ -387,8 +444,6 @@ namespace HollowHost.AI
 
         private void StopMovement()
         {
-            PlayAnimation(AnimIdle);
-
             if (isPlatformer2D)
             {
                 SetVelocity(new Vector2(0f, GetCurrentVerticalVelocity()));
@@ -422,14 +477,15 @@ namespace HollowHost.AI
             float directionX = targetPosition.x - transform.position.x;
             if (Mathf.Abs(directionX) > 0.05f)
             {
+                facingDirection = directionX > 0 ? 1 : -1;
                 if (spriteRenderer != null)
                 {
-                    spriteRenderer.flipX = directionX < 0;
+                    spriteRenderer.flipX = facingDirection < 0;
                 }
                 else
                 {
                     Vector3 scale = transform.localScale;
-                    scale.x = directionX > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
+                    scale.x = facingDirection * Mathf.Abs(scale.x);
                     transform.localScale = scale;
                 }
             }
@@ -446,15 +502,15 @@ namespace HollowHost.AI
             return GetDistance(transform.position, playerTransform.position) <= detectionRange;
         }
 
+        private Vector2 GetHitboxCenter()
+        {
+            return (Vector2)transform.position + new Vector2(hitboxOffset.x * facingDirection, hitboxOffset.y);
+        }
+
         private void ApplyDamageToTarget(float damage)
         {
-            // Placeholder damage application (hook up to your Health / IDamageable component)
-            // Example:
-            // if (playerTransform != null && GetDistance(transform.position, playerTransform.position) <= 2.5f)
-            // {
-            //     IDamageable damageable = playerTransform.GetComponent<IDamageable>();
-            //     damageable?.TakeDamage(damage);
-            // }
+            Debug.Log($"[NeedleAI] Applied {damage} damage to player!");
+            // Hook up to player health / IDamageable when implemented
         }
         #endregion
 
@@ -470,17 +526,31 @@ namespace HollowHost.AI
             Gizmos.DrawWireSphere(transform.position, dashMinRange);
             Gizmos.DrawWireSphere(transform.position, dashMaxRange);
 
-            // 3. Melee Attack Range (Red)
+            // 3. Heavy Attack Range (Red Wire Sphere)
             Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(transform.position, meleeAttackRange);
+            Gizmos.DrawWireSphere(transform.position, heavyAttackRange);
 
-            // 4. Patrol Waypoints (Green)
+            // 4. Heavy Katana Thrust Hitbox (Red Solid/Wire Box)
+            Gizmos.color = new Color(1f, 0.1f, 0.1f, 0.6f);
+            int dir = spriteRenderer != null && spriteRenderer.flipX ? -1 : 1;
+            Vector2 boxCenter = (Vector2)transform.position + new Vector2(hitboxOffset.x * dir, hitboxOffset.y);
+            Gizmos.DrawWireCube(boxCenter, hitboxSize);
+
+            // 5. Patrol Waypoints (Green)
+            Gizmos.color = Color.green;
             if (patrolPointA != null && patrolPointB != null)
             {
-                Gizmos.color = Color.green;
                 Gizmos.DrawLine(patrolPointA.position, patrolPointB.position);
                 Gizmos.DrawWireSphere(patrolPointA.position, 0.3f);
                 Gizmos.DrawWireSphere(patrolPointB.position, 0.3f);
+            }
+            else
+            {
+                Vector3 pA = Application.isPlaying && isUsingAutoPoints ? (Vector3)autoPointA : transform.position + Vector3.left * autoPatrolDistance;
+                Vector3 pB = Application.isPlaying && isUsingAutoPoints ? (Vector3)autoPointB : transform.position + Vector3.right * autoPatrolDistance;
+                Gizmos.DrawLine(pA, pB);
+                Gizmos.DrawWireSphere(pA, 0.3f);
+                Gizmos.DrawWireSphere(pB, 0.3f);
             }
         }
         #endregion
