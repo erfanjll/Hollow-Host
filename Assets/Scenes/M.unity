@@ -175,8 +175,12 @@ MonoBehaviour:
   enableScaleEffect: 1
   hoverScale: 1.06
   animationDuration: 0.12
+  isPlayButton: 0
   hoverSound: {fileID: 0}
   clickSound: {fileID: 0}
+  autoTrimPadding: 1
+  raycastPadding: {x: 10, y: 25, z: 10, w: 25}
+  usePixelPerfectHitTest: 0
 --- !u!114 &143533917
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -487,6 +491,7 @@ GameObject:
   m_Component:
   - component: {fileID: 584392921}
   - component: {fileID: 584392920}
+  - component: {fileID: 584392922}
   m_Layer: 0
   m_Name: Menu-Manager
   m_TagString: Untagged
@@ -507,8 +512,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.UI.MainMenuManager
   gameSceneName: SampleScene
+  fadeOverlay: {fileID: 0}
+  fadeDuration: 3
   settingsPanel: {fileID: 0}
   creditsPanel: {fileID: 0}
+  exitDelay: 0.35
 --- !u!4 &584392921
 Transform:
   m_ObjectHideFlags: 0
@@ -524,6 +532,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &584392922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 584392919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f5e1ce5a0c0c0149ae5515154c8c0c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HollowHost.UI.MenuAudioManager
+  hoverSound: {fileID: 8300000, guid: 5a6b747f732e7fa40896ec26d3b379d0, type: 3}
+  clickSound: {fileID: 8300000, guid: 5696d9a5697224f48aa44df76adbf626, type: 3}
+  enterPlaySound: {fileID: 8300000, guid: 2f4dfc61fba44d04faf3a4147b0829a4, type: 3}
+  sfxVolume: 1
 --- !u!1 &650170230
 GameObject:
   m_ObjectHideFlags: 0
@@ -597,8 +621,7 @@ MonoBehaviour:
   frameRate: 20
   loop: 1
   startFromFirstFrame: 1
-  enableFlicker: 1
-  flickerIntensity: 0.05
+  isolateCanvasRebuild: 1
 --- !u!114 &650170233
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -693,8 +716,12 @@ MonoBehaviour:
   enableScaleEffect: 1
   hoverScale: 1.06
   animationDuration: 0.12
+  isPlayButton: 0
   hoverSound: {fileID: 0}
   clickSound: {fileID: 0}
+  autoTrimPadding: 1
+  raycastPadding: {x: 10, y: 25, z: 10, w: 25}
+  usePixelPerfectHitTest: 0
 --- !u!114 &736936000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -923,8 +950,7 @@ MonoBehaviour:
   frameRate: 20
   loop: 1
   startFromFirstFrame: 1
-  enableFlicker: 1
-  flickerIntensity: 0.05
+  isolateCanvasRebuild: 1
 --- !u!114 &957394895
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1094,8 +1120,12 @@ MonoBehaviour:
   enableScaleEffect: 1
   hoverScale: 1.06
   animationDuration: 0.12
+  isPlayButton: 0
   hoverSound: {fileID: 0}
   clickSound: {fileID: 0}
+  autoTrimPadding: 1
+  raycastPadding: {x: 10, y: 25, z: 10, w: 25}
+  usePixelPerfectHitTest: 0
 --- !u!114 &1149057564
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1263,8 +1293,7 @@ MonoBehaviour:
   frameRate: 20
   loop: 1
   startFromFirstFrame: 1
-  enableFlicker: 1
-  flickerIntensity: 0.05
+  isolateCanvasRebuild: 1
 --- !u!114 &1239119462
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1387,8 +1416,7 @@ MonoBehaviour:
   frameRate: 20
   loop: 1
   startFromFirstFrame: 1
-  enableFlicker: 1
-  flickerIntensity: 0.05
+  isolateCanvasRebuild: 1
 --- !u!114 &1242212531
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1500,8 +1528,7 @@ MonoBehaviour:
   frameRate: 20
   loop: 1
   startFromFirstFrame: 1
-  enableFlicker: 1
-  flickerIntensity: 0.05
+  isolateCanvasRebuild: 1
 --- !u!114 &1403501505
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1596,8 +1623,12 @@ MonoBehaviour:
   enableScaleEffect: 1
   hoverScale: 1.06
   animationDuration: 0.12
+  isPlayButton: 0
   hoverSound: {fileID: 0}
   clickSound: {fileID: 0}
+  autoTrimPadding: 1
+  raycastPadding: {x: 10, y: 25, z: 10, w: 25}
+  usePixelPerfectHitTest: 0
 --- !u!114 &1441263452
 MonoBehaviour:
   m_ObjectHideFlags: 0
