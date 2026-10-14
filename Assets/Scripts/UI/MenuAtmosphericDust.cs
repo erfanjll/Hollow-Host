@@ -64,6 +64,13 @@ namespace HollowHost.UI
             if (canvas != null)
             {
                 canvasRect = canvas.GetComponent<RectTransform>();
+
+                // جداسازی رندر ذرات معلق در Sub-Canvas اختصاصی برای حذف لگ Canvas
+                if (GetComponent<Canvas>() == null)
+                {
+                    Canvas subCanvas = gameObject.AddComponent<Canvas>();
+                    subCanvas.overrideSorting = false;
+                }
             }
 
             AutoLoadSpritesIfEmpty();

@@ -28,9 +28,22 @@ namespace HollowHost.UI
         [Tooltip("سرعت انیمیشن تغییر اندازه (بر حسب ثانیه)")]
         [SerializeField] private float animationDuration = 0.12f;
 
-        [Header("صداها (اختیاری)")]
+        [Header("تنظیمات دکمه")]
+        [Tooltip("اگر این دکمه Play است تیک را بزنید تا به جای صدای کلیک معمولی، صدای حماسی Enter-Play پخش شود")]
+        [SerializeField] private bool isPlayButton = false;
+
+        [Header("صداهای اختصاصی (در صورت خالی بودن از MenuAudioManager استفاده می‌شود)")]
         [SerializeField] private AudioClip hoverSound;
         [SerializeField] private AudioClip clickSound;
+
+        [Header("تنظیم محدوده کلیک و هاور (Hit Box)")]
+        [Tooltip("آیا فضای خالی بالا و پایین دکمه فشرده شود تا هاور بیجا فعال نشود؟")]
+        [SerializeField] private bool autoTrimPadding = true;
+        [Tooltip("میزان برش محدوده کلیک (X: چپ، Y: پایین، Z: راست، W: بالا)")]
+        [SerializeField] private Vector4 raycastPadding = new Vector4(10f, 25f, 10f, 25f);
+
+        [Tooltip("تشخیص میلی‌متری موس فقط روی خود پیکسل‌های نقاشی دکمه (نیازمند فعال بودن Read/Write روی عکس دکمه)")]
+        [SerializeField] private bool usePixelPerfectHitTest = false;
 
         private Image buttonImage;
         private Vector3 originalScale;
@@ -42,12 +55,24 @@ namespace HollowHost.UI
             buttonImage = GetComponent<Image>();
             originalScale = transform.localScale;
 
-            // تلاش برای پیدا کردن یا ساختن AudioSource برای پخش صدای کلیک و هاور
-            audioSource = GetComponent<AudioSource>();
-            if (audioSource == null && (hoverSound != null || clickSound != null))
+            // تشخیص خودکار دکمه Play از روی نام آبجکت در صورت فعال نبودن دستی تیک
+            if (!isPlayButton && gameObject.name.ToLower().Contains("play"))
             {
-                audioSource = gameObject.AddComponent<AudioSource>();
-                audioSource.playOnAwake = false;
+                isPlayButton = true;
+            }
+
+            // فیت کردن محدوده کلیک دقیقاً روی متن دکمه و حذف فضاهای خالی دور آن
+            if (buttonImage != null)
+            {
+                if (autoTrimPadding)
+                {
+                    buttonImage.raycastPadding = raycastPadding;
+                }
+
+                if (usePixelPerfectHitTest)
+                {
+                    buttonImage.alphaHitTestMinimumThreshold = 0.1f;
+                }
             }
 
             // اگر اسپرایت Off تنظیم شده بود، تصویر پیش‌فرض رو بذاریم روی Off
@@ -84,7 +109,15 @@ namespace HollowHost.UI
                 StartScaleAnimation(originalScale * hoverScale);
             }
 
-            PlaySound(hoverSound);
+            // پخش صدای هاور
+            if (hoverSound != null)
+            {
+                PlaySound(hoverSound);
+            }
+            else if (MenuAudioManager.Instance != null)
+            {
+                MenuAudioManager.Instance.PlayHover();
+            }
         }
 
         // وقتی نشانه موس از محدوده دکمه خارج می‌شود
@@ -111,11 +144,22 @@ namespace HollowHost.UI
         // وقتی دست از کلیک برمی‌دارد
         public void OnPointerUp(PointerEventData eventData)
         {
-            PlaySound(clickSound);
-
             if (enableScaleEffect)
             {
                 StartScaleAnimation(originalScale * hoverScale);
+            }
+
+            // برای دکمه‌های غیر از پلی، صدای کلیک معمولی پخش شود
+            if (!isPlayButton)
+            {
+                if (clickSound != null)
+                {
+                    PlaySound(clickSound);
+                }
+                else if (MenuAudioManager.Instance != null)
+                {
+                    MenuAudioManager.Instance.PlayClick();
+                }
             }
         }
 
