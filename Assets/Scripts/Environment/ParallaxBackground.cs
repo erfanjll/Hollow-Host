@@ -1,0 +1,215 @@
+using UnityEngine;
+
+namespace HollowHost.Environment
+{
+    /// <summary>
+    /// سیستم پارالاکس پس‌زمینه تک‌لایه با کنترل دقیق کادربندی و سرعت.
+    /// به همراه قابلیت جابجایی دستی به چپ و راست (Horizontal Offset) برای کادربندی دلخواه،
+    /// و اسلایدرهای اختصاصی تنظیم سرعت لغزش نسبت به حرکت دوربین.
+    /// </summary>
+    public class ParallaxBackground : MonoBehaviour
+    {
+        public static ParallaxBackground Instance { get; private set; }
+
+        [Header("دوربین هدف (اختیاری - در صورت خالی بودن Main Camera انتخاب می‌شود)")]
+        [SerializeField] private Transform targetCamera;
+
+        [Header("کادربندی و موقعیت دستی (Framing & Offset)")]
+        [Tooltip("تنظیم موقعیت افقی تصویر در کادر (برای بردن پس‌زمینه به چپ یا راست دلخواه)")]
+        [SerializeField] private float horizontalOffset = 0f;
+
+        [Tooltip("تنظیم موقعیت عمودی تصویر در کادر (برای بردن پس‌زمینه به بالا یا پایین دلخواه)")]
+        [SerializeField] private float verticalOffset = 0f;
+
+        [Header("تنظیم‌گر سرعت لغزش پارالاکس (Parallax Speed Tuner)")]
+        [Tooltip("ضریب لغزش افقی بک‌گراند نسبت به حرکت دوربین:\n" +
+                 "• ۰ = کاملاً فیکس به کادر دوربین (هیچ حرکتی ندارد)\n" +
+                 "• ۰.۰۰۴ = فوق‌العاده آرام و دوردست (پیش‌فرض: ۱ متر جابجایی در ۲۵۰ متر دویدن)\n" +
+                 "• ۰.۰۱۵ = ملایم و دلنشین\n" +
+                 "• ۰.۰۴ = سرعت متوسط به بالا")]
+        [Range(0f, 0.05f)]
+        [SerializeField] private float horizontalDriftSpeed = 0.004f;
+
+        [Tooltip("ضریب لغزش عمودی بک‌گراند (پیش‌فرض ۰ برای ثابت ماندن موقعیت عمودی تصویر هنگام پرش و سقوط)")]
+        [Range(0f, 0.02f)]
+        [SerializeField] private float verticalDriftSpeed = 0.0f;
+
+        [Tooltip("ضریب کلی سرعت برای تست سریع و آسان در ادیتور (۱ = عادی، ۰.۵ = نصف سرعت، ۲ = دو برابر سرعت، ۰ = فریز کامل)")]
+        [Range(0f, 5f)]
+        [SerializeField] private float speedMultiplier = 1.0f;
+
+        [Header("تنظیمات ابعاد، عمق و لایه‌بندی")]
+        [Tooltip("موقعیت در محور Z برای قرارگیری در پشت تمامی کاراکترها و موانع")]
+        [SerializeField] private float depthZ = 15.0f;
+
+        [Tooltip("ترتیب رندر در لایه‌های اسپریت (مقادیر منفی پشت تمام آبجکت‌ها قرار می‌گیرند)")]
+        [SerializeField] private int sortingOrder = -50;
+
+        [Tooltip("ابعاد بزرگ‌نمایی تصویر (۲ در ۲ به اندازه کافی بزرگ است تا هیچ لبه‌ای دیده نشود)")]
+        [SerializeField] private Vector3 backgroundScale = new Vector3(2.0f, 2.0f, 1.0f);
+
+        private Vector3 startCameraPos;
+        private Vector2 worldOffsetFromTransformToCenter;
+        private SpriteRenderer spriteRenderer;
+        private bool isInitialized = false;
+        private int lastUpdatedFrame = -1;
+
+        public float HorizontalOffset { get => horizontalOffset; set => horizontalOffset = value; }
+        public float VerticalOffset { get => verticalOffset; set => verticalOffset = value; }
+        public float HorizontalDriftSpeed { get => horizontalDriftSpeed; set => horizontalDriftSpeed = value; }
+        public float VerticalDriftSpeed { get => verticalDriftSpeed; set => verticalDriftSpeed = value; }
+        public float SpeedMultiplier { get => speedMultiplier; set => speedMultiplier = value; }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+
+            spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = sortingOrder;
+            }
+
+            transform.localScale = backgroundScale;
+            CalculateCenterOffset();
+        }
+
+        private void Start()
+        {
+            if (targetCamera == null && Camera.main != null)
+            {
+                targetCamera = Camera.main.transform;
+            }
+
+            if (targetCamera != null)
+            {
+                startCameraPos = targetCamera.position;
+                isInitialized = true;
+                UpdatePosition(targetCamera.position);
+            }
+        }
+
+        private void OnValidate()
+        {
+            transform.localScale = backgroundScale;
+            CalculateCenterOffset();
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = GetComponent<SpriteRenderer>();
+            }
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = sortingOrder;
+            }
+
+            if (targetCamera == null && Camera.main != null)
+            {
+                targetCamera = Camera.main.transform;
+            }
+
+            if (targetCamera != null)
+            {
+                if (!isInitialized) startCameraPos = targetCamera.position;
+                UpdatePosition(targetCamera.position);
+            }
+        }
+
+        private void CalculateCenterOffset()
+        {
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = GetComponent<SpriteRenderer>();
+            }
+
+            if (spriteRenderer != null && spriteRenderer.sprite != null)
+            {
+                Sprite s = spriteRenderer.sprite;
+                Vector2 pivotPixels = s.pivot;
+                Vector2 rectSize = s.rect.size;
+                float ppu = s.pixelsPerUnit > 0 ? s.pixelsPerUnit : 100f;
+
+                Vector2 normalizedPivot = new Vector2(pivotPixels.x / rectSize.x, pivotPixels.y / rectSize.y);
+                float localCenterX = (0.5f - normalizedPivot.x) * (rectSize.x / ppu);
+                float localCenterY = (0.5f - normalizedPivot.y) * (rectSize.y / ppu);
+
+                worldOffsetFromTransformToCenter = new Vector2(
+                    localCenterX * transform.localScale.x,
+                    localCenterY * transform.localScale.y
+                );
+            }
+            else
+            {
+                worldOffsetFromTransformToCenter = Vector2.zero;
+            }
+        }
+
+        /// <summary>
+        /// همگام‌سازی لحظه‌ای بدون تاخیر مستقیماً از CameraFollow در همان فریم
+        /// </summary>
+        public void UpdatePositionFromCamera(Vector3 camPos)
+        {
+            if (!isInitialized)
+            {
+                startCameraPos = camPos;
+                isInitialized = true;
+            }
+
+            lastUpdatedFrame = Time.frameCount;
+            UpdatePosition(camPos);
+        }
+
+        private void LateUpdate()
+        {
+            if (lastUpdatedFrame == Time.frameCount) return;
+
+            if (!isInitialized)
+            {
+                if (targetCamera == null && Camera.main != null)
+                {
+                    targetCamera = Camera.main.transform;
+                }
+
+                if (targetCamera != null)
+                {
+                    startCameraPos = targetCamera.position;
+                    isInitialized = true;
+                }
+                else
+                {
+                    return;
+                }
+            }
+
+            if (targetCamera != null)
+            {
+                UpdatePosition(targetCamera.position);
+            }
+        }
+
+        private void UpdatePosition(Vector3 currentCamPos)
+        {
+            Vector3 camTravel = currentCamPos - startCameraPos;
+
+            float effectiveFactorX = horizontalDriftSpeed * speedMultiplier;
+            float effectiveFactorY = verticalDriftSpeed * speedMultiplier;
+
+            float driftX = camTravel.x * effectiveFactorX;
+            float driftY = camTravel.y * effectiveFactorY;
+
+            // موقعیت مرکز مطلوب با احتساب آفست دستی چپ/راست و بالا/پایین
+            float desiredCenterX = currentCamPos.x + horizontalOffset - driftX;
+            float desiredCenterY = currentCamPos.y + verticalOffset - driftY;
+
+            transform.position = new Vector3(
+                desiredCenterX - worldOffsetFromTransformToCenter.x,
+                desiredCenterY - worldOffsetFromTransformToCenter.y,
+                depthZ
+            );
+        }
+    }
+}

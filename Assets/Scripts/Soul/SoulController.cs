@@ -391,9 +391,15 @@ namespace HollowHost.Soul
             StateMachine.ChangeState(DieState);
         }
 
+        public void PossessTarget(Vector3 targetPosition)
+        {
+            EnterHostState.SetTargetPosition(targetPosition);
+            StateMachine.ChangeState(EnterHostState);
+        }
+
         public void PossessTarget(Transform targetHost)
         {
-            StateMachine.ChangeState(EnterHostState);
+            PossessTarget(targetHost != null ? targetHost.position : transform.position);
         }
 
         public void EjectFromHost(Vector3 spawnPosition)

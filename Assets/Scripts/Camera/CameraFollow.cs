@@ -47,6 +47,19 @@ namespace HollowHost.CameraSystem
                 defaultOrthoSize = cam.orthographicSize;
                 targetOrthoSize = defaultOrthoSize;
             }
+
+            // Ensure ParallaxBackground is attached to Scene-1_0
+            GameObject scene1 = GameObject.Find("Scene-1_0");
+            if (scene1 != null && scene1.GetComponent<HollowHost.Environment.ParallaxBackground>() == null)
+            {
+                scene1.AddComponent<HollowHost.Environment.ParallaxBackground>();
+            }
+
+            // Ensure AstralAtmosphere is present on Camera
+            if (GetComponent<AstralAtmosphere>() == null)
+            {
+                gameObject.AddComponent<AstralAtmosphere>();
+            }
         }
 
         private void Start()
@@ -92,10 +105,16 @@ namespace HollowHost.CameraSystem
             smoothedPosition.y += shakeOffset.y;
             transform.position = smoothedPosition;
 
-            // Orthographic zoom handling
+            // Direct zero-latency parallax background update
+            if (HollowHost.Environment.ParallaxBackground.Instance != null)
+            {
+                HollowHost.Environment.ParallaxBackground.Instance.UpdatePositionFromCamera(smoothedPosition);
+            }
+
+            // Clean, rock-solid orthographic zoom handling
             if (cam != null && cam.orthographic)
             {
-                if (Mathf.Abs(cam.orthographicSize - targetOrthoSize) > 0.01f)
+                if (Mathf.Abs(cam.orthographicSize - targetOrthoSize) > 0.005f)
                 {
                     cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, targetOrthoSize, Time.unscaledDeltaTime * zoomSpeed);
                 }
@@ -118,6 +137,11 @@ namespace HollowHost.CameraSystem
         {
             targetOrthoSize = newOrthoSize;
             zoomSpeed = speed;
+        }
+
+        public void SetBreathingSway(bool enabled, float amplitude = 0f, float frequency = 0f)
+        {
+            // Breathing sway completely disabled for steady, clear view
         }
 
         public void ResetZoom(float speed = 3f)

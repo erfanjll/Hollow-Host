@@ -1,0 +1,216 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!74 &7400000
+AnimationClip:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Ran_StandUp
+  serializedVersion: 8
+  m_Legacy: 0
+  m_Compressed: 0
+  m_UseHighQualityCurve: 1
+  m_RotationCurves: []
+  m_CompressedRotationCurves: []
+  m_EulerCurves: []
+  m_PositionCurves: []
+  m_ScaleCurves: []
+  m_FloatCurves: []
+  m_PPtrCurves:
+  - serializedVersion: 2
+    curve:
+    - time: 0.000000
+      value: {fileID: -8493531852136961969, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.026042
+      value: {fileID: 7286231385188606820, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.052083
+      value: {fileID: 413642201546283397, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.078125
+      value: {fileID: 956672855950020106, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.104167
+      value: {fileID: 7148117203517904339, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.130208
+      value: {fileID: 8531759204127801493, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.156250
+      value: {fileID: -5037543863555087625, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.182292
+      value: {fileID: 5952199830457523712, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.208333
+      value: {fileID: 6980120255126699213, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.234375
+      value: {fileID: -6142707445004978342, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.260417
+      value: {fileID: -4516595229752574442, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.286458
+      value: {fileID: 332965081083834585, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.312500
+      value: {fileID: 689096226875554282, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.338542
+      value: {fileID: 4122318780149813792, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.364583
+      value: {fileID: -4159748286133678312, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.390625
+      value: {fileID: 4212642998786366955, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.416667
+      value: {fileID: -1655788240797608314, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.442708
+      value: {fileID: -6477427622039436249, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.468750
+      value: {fileID: -7070564157527279726, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.494792
+      value: {fileID: -3292194250488358905, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.520833
+      value: {fileID: 789548217774516297, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.546875
+      value: {fileID: -6148971291442549841, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.572917
+      value: {fileID: 7592191656894656683, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.598958
+      value: {fileID: 1082838778544583963, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.625000
+      value: {fileID: -252809280919558212, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.651042
+      value: {fileID: 2793997399363949979, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.677083
+      value: {fileID: -8540009167284103048, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.703125
+      value: {fileID: -722255864661454915, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.729167
+      value: {fileID: -8617144184081799521, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.755208
+      value: {fileID: 694625924337707974, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.781250
+      value: {fileID: -3389814043458292613, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.807292
+      value: {fileID: -4369058652198107547, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.833333
+      value: {fileID: -6420765888948326100, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.859375
+      value: {fileID: -2331255341503634973, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.885417
+      value: {fileID: 8654873420884707520, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.911458
+      value: {fileID: -8629014725784470814, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.937500
+      value: {fileID: -6162974891076342531, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.963542
+      value: {fileID: 7556970028792041945, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 0.989583
+      value: {fileID: 7390671688135843909, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.015625
+      value: {fileID: 3183865334628685360, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.041667
+      value: {fileID: 8272378767680099609, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.067708
+      value: {fileID: -2124907631039428330, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.093750
+      value: {fileID: -5068939138300116389, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.119792
+      value: {fileID: 5256650948948715222, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.145833
+      value: {fileID: 4044442864179193303, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.171875
+      value: {fileID: 6216144109135200084, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.197917
+      value: {fileID: -730496636365779363, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.223958
+      value: {fileID: 5819100796871299924, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - time: 1.250000
+      value: {fileID: -4222701582189292483, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    attribute: m_Sprite
+    path: 
+    classID: 212
+    script: {fileID: 0}
+    flags: 2
+  m_SampleRate: 35
+  m_WrapMode: 0
+  m_Bounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_ClipBindingConstant:
+    genericBindings:
+    - serializedVersion: 2
+      path: 0
+      attribute: 0
+      script: {fileID: 0}
+      typeID: 212
+      customType: 23
+      isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    pptrCurveMapping:
+    - {fileID: -8493531852136961969, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 7286231385188606820, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 413642201546283397, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 956672855950020106, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 7148117203517904339, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 8531759204127801493, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -5037543863555087625, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 5952199830457523712, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 6980120255126699213, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -6142707445004978342, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -4516595229752574442, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 332965081083834585, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 689096226875554282, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 4122318780149813792, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -4159748286133678312, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 4212642998786366955, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -1655788240797608314, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -6477427622039436249, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -7070564157527279726, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -3292194250488358905, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 789548217774516297, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -6148971291442549841, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 7592191656894656683, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 1082838778544583963, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -252809280919558212, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 2793997399363949979, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -8540009167284103048, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -722255864661454915, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -8617144184081799521, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 694625924337707974, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -3389814043458292613, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -4369058652198107547, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -6420765888948326100, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -2331255341503634973, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 8654873420884707520, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -8629014725784470814, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -6162974891076342531, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 7556970028792041945, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 7390671688135843909, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 3183865334628685360, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 8272378767680099609, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -2124907631039428330, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -5068939138300116389, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 5256650948948715222, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 4044442864179193303, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 6216144109135200084, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -730496636365779363, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: 5819100796871299924, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+    - {fileID: -4222701582189292483, guid: 2ed6d8af1ef59434783c71a24c0ff9cf, type: 3}
+  m_AnimationClipSettings:
+    serializedVersion: 2
+    m_AdditiveReferencePoseClip: {fileID: 0}
+    m_AdditiveReferencePoseTime: 0
+    m_StartTime: 0
+    m_StopTime: 1.250000
+    m_OrientationOffsetY: 0
+    m_Level: 0
+    m_CycleOffset: 0
+    m_HasAdditiveReferencePose: 0
+    m_LoopTime: 0
+    m_LoopBlend: 0
+    m_LoopBlendOrientation: 0
+    m_LoopBlendPositionY: 0
+    m_LoopBlendPositionXZ: 0
+    m_KeepOriginalOrientation: 0
+    m_KeepOriginalPositionY: 1
+    m_KeepOriginalPositionXZ: 0
+    m_HeightFromFeet: 0
+    m_Mirror: 0
+  m_EditorCurves: []
+  m_EulerEditorCurves: []
+  m_HasGenericRootTransform: 0
+  m_HasMotionFloatCurves: 0
+  m_Events: []

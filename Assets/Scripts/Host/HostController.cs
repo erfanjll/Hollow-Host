@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using HollowHost.AI;
 using HollowHost.Soul;
+using HollowHost.CameraSystem;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -58,6 +59,7 @@ namespace HollowHost.Host
         [Header("State Info")]
         [SerializeField] private bool isKnockedDown = false;
         [SerializeField] private bool isPossessed = false;
+        [SerializeField] private bool isStandingUp = false;
         [SerializeField] private bool isJumping = false;
         [SerializeField] private bool isAttacking = false;
         [SerializeField] private bool isDashing = false;
@@ -87,9 +89,12 @@ namespace HollowHost.Host
         private static readonly int AnimLight = Animator.StringToHash("Ran_Attack_Light");
         private static readonly int AnimKnockedDown = Animator.StringToHash("Ran_KnockedDown");
         private static readonly int AnimKnockedDownRest = Animator.StringToHash("Ran_KnockedDown_Rest");
+        private static readonly int AnimStandUp = Animator.StringToHash("Ran_StandUp");
+        private static readonly int AnimAttackLight1Return = Animator.StringToHash("Ran_Attack_Light_1_Return");
 
         public bool IsKnockedDown => isKnockedDown;
         public bool IsPossessed => isPossessed;
+        public bool IsStandingUp => isStandingUp;
         public string HostName => hostName;
 
         private void Awake()
@@ -145,7 +150,7 @@ namespace HollowHost.Host
         {
             UpdateHighlightVisual();
 
-            if (!isPossessed) return;
+            if (!isPossessed || isStandingUp) return;
 
             // Player Inputs when controlling this host
             CheckGround();
@@ -328,7 +333,7 @@ namespace HollowHost.Host
         private static readonly Coroutine CoroutineRunning = null;
         #endregion
 
-        #region Dash Routine (دش کامل بدون کات شدن انیمیشن و با مسافت کافی)
+        #region Dash Routine (دش فانتوم سایه‌ای با افکت تاری، سایه‌های شبح و تیرگی)
         private IEnumerator PlayerDashRoutine()
         {
             isDashing = true;
@@ -347,6 +352,14 @@ namespace HollowHost.Host
             // پخش کامل انیمیشن دش ۴۹ فریمی
             animator.Play(AnimDash, 0, 0f);
 
+            // ذخیره رنگ اصلی و تیره/تار کردن کاراکتر در حین دش به حالت نینجای شبح
+            Color originalColor = spriteRenderer != null ? spriteRenderer.color : Color.white;
+            Color dashShadowColor = new Color(0.18f, 0.22f, 0.32f, 0.88f);
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = dashShadowColor;
+            }
+
             float originalGrav = rb.gravityScale;
             rb.gravityScale = 0f;
 
@@ -359,33 +372,102 @@ namespace HollowHost.Host
             rb.linearVelocity = new Vector2(facingDirection * 4.0f, 0f);
             yield return new WaitForSeconds(windupTime);
 
-            // فاز ۲: راش فانتوم و پرواز برشی سرعتی
+            // فاز ۲: راش فانتوم و پرواز برشی سرعتی همراه با رد سایه‌های شبح
             rb.linearVelocity = new Vector2(facingDirection * dashSpeed, 0f);
+            Coroutine ghostTrail = StartCoroutine(SpawnDashGhostTrail(rushTime));
             yield return new WaitForSeconds(rushTime);
 
-            // فاز ۳: اسلاید ترمز باوقار و ایستادن کامل
+            if (ghostTrail != null)
+            {
+                StopCoroutine(ghostTrail);
+            }
+
+            // فاز ۳: اسلاید ترمز باوقار و بازگشت نرم رنگ و روشنایی کاراکتر
             float brakeElapsed = 0f;
             while (brakeElapsed < brakeTime)
             {
                 brakeElapsed += Time.deltaTime;
+                float t = brakeElapsed / brakeTime;
                 float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, 0f, 45f * Time.deltaTime);
                 rb.linearVelocity = new Vector2(currentVx, 0f);
+
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.color = Color.Lerp(dashShadowColor, originalColor, t);
+                }
                 yield return null;
+            }
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = originalColor;
             }
 
             rb.gravityScale = originalGrav;
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             isDashing = false;
         }
+
+        private IEnumerator SpawnDashGhostTrail(float duration)
+        {
+            float interval = 0.045f;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                SpawnSingleShadowGhost();
+                yield return new WaitForSeconds(interval);
+                elapsed += interval;
+            }
+        }
+
+        private void SpawnSingleShadowGhost()
+        {
+            if (spriteRenderer == null || spriteRenderer.sprite == null) return;
+
+            GameObject ghost = new GameObject("DashShadowGhost");
+            ghost.transform.position = transform.position;
+            ghost.transform.localScale = transform.localScale;
+
+            SpriteRenderer gr = ghost.AddComponent<SpriteRenderer>();
+            gr.sprite = spriteRenderer.sprite;
+            gr.flipX = spriteRenderer.flipX;
+            gr.sortingLayerID = spriteRenderer.sortingLayerID;
+            gr.sortingOrder = spriteRenderer.sortingOrder - 1;
+
+            // رنگ شبح تاریک و فانتوم با هاله اثیری
+            Color ghostColor = new Color(0.10f, 0.14f, 0.25f, 0.65f);
+            gr.color = ghostColor;
+
+            StartCoroutine(FadeAndDestroyGhost(gr, ghost, 0.22f));
+        }
+
+        private IEnumerator FadeAndDestroyGhost(SpriteRenderer gr, GameObject ghost, float fadeDuration)
+        {
+            float t = 0f;
+            Color startCol = gr.color;
+            while (t < fadeDuration)
+            {
+                t += Time.deltaTime;
+                if (gr != null)
+                {
+                    float a = Mathf.Lerp(startCol.a, 0f, t / fadeDuration);
+                    gr.color = new Color(startCol.r, startCol.g, startCol.b, a);
+                }
+                yield return null;
+            }
+            if (ghost != null)
+            {
+                Destroy(ghost);
+            }
+        }
         #endregion
 
-        #region Attack Routines (کمبوی سبک ۳ ضربه‌ای و حمله سنگین کاتانا)
+        #region Attack Routines (کمبوی سبک ۳ ضربه‌ای با ریورس تک‌کلیک و حمله سنگین با گام رو به جلو)
         /// <summary>
         /// کمبوی ۳ ضربه‌ای اتک سبک (ranHeavt):
-        /// - در فاز بادکشی/آماده‌سازی قبل از برش، کاراکتر کاملاً محکم در جای خود ثابت می‌ماند.
-        /// - ضربه ۱: ثانیه ۰.۵۰ (فریم ۱۲)
-        /// - ضربه ۲: ثانیه ۰.۵۰ (فریم ۲۷)
-        /// - ضربه ۳: ثانیه ۰.۳۳ (فریم ۴۱)
+        /// - ضربه ۱: در تک‌کلیک، انیمیشن ریورس Ran_Attack_Light_1_Return پخش شده و باوقار غلاف می‌شود.
+        /// - در دو و سه کلیک، کمبو ادامه می‌یابد.
         /// </summary>
         private IEnumerator LightAttackComboRoutine()
         {
@@ -393,7 +475,6 @@ namespace HollowHost.Host
             comboQueued = false;
 
             // --- HIT 1 ---
-            // در حین بالا بردن شمشیر، کاراکتر تکان اضافه نمی‌خورد
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             animator.Play(AnimLight, 0, 0f);
 
@@ -431,17 +512,37 @@ namespace HollowHost.Host
                     yield return new WaitForSeconds(0.30f);
                 }
             }
+            else
+            {
+                // تک‌کلیک: پخش شمرده، سنگین و باوقار انیمیشن غلاف معکوس شمشیر (۰.۸۰ ثانیه)
+                animator.Play(AnimAttackLight1Return, 0, 0f);
+                float returnElapsed = 0f;
+                float returnDuration = 0.80f;
+
+                while (returnElapsed < returnDuration)
+                {
+                    returnElapsed += Time.deltaTime;
+                    // پس از ۰.۲۵ ثانیه ابتدایی اگر بازیکن کلید جهت یا پرش یا دش را زد، کنسل نرم صورت می‌گیرد
+                    if (returnElapsed > 0.25f && (Mathf.Abs(GetHorizontalInput()) > 0.1f || WasJumpPressed() || WasDashPressed()))
+                    {
+                        break;
+                    }
+                    yield return null;
+                }
+            }
 
             comboQueued = false;
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            animator.Play(AnimIdle, 0, 0f);
             isAttacking = false;
         }
 
         /// <summary>
         /// حمله سنگین کاتانا (RanHeavy):
-        /// فاز آماده‌سازی رو به بالا: ۰.۰ تا ۰.۸۰ ثانیه (ثابت در جای خود)
-        /// لحظه اصابت سهمگین: ثانیه ۰.۸۳ (فریم ۲۰)
-        /// ریکاوری و غلاف: ۱.۰۰ تا ۱.۶۰ ثانیه
+        /// فاز آماده‌سازی رو به بالا: ۰.۰ تا ۰.۶۰ ثانیه (ثابت در جای خود)
+        /// گام کوتاه رو به جلو چند فریم قبل از ضرب: ۰.۶۰ تا ۰.۸۰ ثانیه (وقتی پای عقب باز می‌شود)
+        /// لحظه اصابت سهمگین: ثانیه ۰.۸۳ همراه با لرزش دوربین
+        /// ریکاوری و غلاف: ۱.۰۰ تا ۱.۴۵ ثانیه
         /// </summary>
         private IEnumerator HeavyAttackRoutine()
         {
@@ -450,18 +551,30 @@ namespace HollowHost.Host
 
             animator.Play(AnimHeavy, 0, 0f);
 
-            // Phase 1: Wind-Up (0.0s -> 0.80s)
-            yield return new WaitForSeconds(0.80f);
+            // Phase 1a: Stationary Wind-Up (0.0s -> 0.60s)
+            yield return new WaitForSeconds(0.60f);
 
-            // Phase 2: Forward Heavy Katana Cleave Impact (0.83s -> 0.98s)
+            // Phase 1b: Subtle step forward right before cleave (0.60s -> 0.80s, پای عقب باز می‌شود)
+            rb.linearVelocity = new Vector2(facingDirection * 1.4f, rb.linearVelocity.y);
+            yield return new WaitForSeconds(0.20f);
+
+            // توقف حرکت رو به جلو دقیقاً در لحظه فرود شمشیر
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+            // Phase 2: Forward Heavy Katana Cleave Impact (0.83s)
             DealAttackDamage(heavyDamage, heavyHitboxOffset, heavyHitboxSize, "HEAVY KATANA CLEAVE");
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.DoShake(0.12f, 0.08f);
+            }
 
             yield return new WaitForSeconds(0.20f);
 
-            // Phase 3: Hold & Recovery (0.6s)
+            // Phase 3: Hold & Recovery (0.45s)
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-            yield return new WaitForSeconds(0.60f);
+            yield return new WaitForSeconds(0.45f);
 
+            animator.Play(AnimIdle, 0, 0f);
             isAttacking = false;
         }
 
@@ -519,24 +632,80 @@ namespace HollowHost.Host
             rb.gravityScale = playerGravityScale;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
-            // Stand up into Idle
+            // Trigger cinematic Stand-Up routine (reversing knockdown animation while camera stays close)
+            StartCoroutine(StandUpRoutine());
+            Debug.Log($"[HostController] Player took control of host: {hostName}! Beginning reverse knockdown stand-up.");
+        }
+
+        private IEnumerator StandUpRoutine()
+        {
+            isStandingUp = true;
+            rb.linearVelocity = Vector2.zero;
+
+            // Play reverse knockdown animation (Ran_StandUp: 49 frames at 35 fps = ~1.25s)
+            animator.Play(AnimStandUp, 0, 0f);
+
+            yield return new WaitForSeconds(1.25f);
+
+            // Fully stood up! Transition into Idle
             animator.Play(AnimIdle, 0, 0f);
-            Debug.Log($"[HostController] Player took control of host: {hostName}!");
+            isStandingUp = false;
+
+            // Camera smoothly and gradually zooms out now that Ran is on his feet!
+            if (CameraFollow.Instance != null)
+            {
+                float targetZoom = PossessionManager.Instance != null ? PossessionManager.Instance.HostNormalZoom : 5.0f;
+                CameraFollow.Instance.SetZoom(targetZoom, 1.5f);
+            }
+
+            Debug.Log($"[HostController] {hostName} has fully stood up! Controls unlocked and camera smoothly zooming out.");
         }
 
         public void OnEjectedByPlayer()
         {
+            StopAllCoroutines();
             isPossessed = false;
             isJumping = false;
             isDashing = false;
             isAttacking = false;
+            isStandingUp = false;
+            isKnockedDown = true;
             rb.linearVelocity = Vector2.zero;
             rb.gravityScale = 0f;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionY;
 
-            // Rest in KnockedDown/Kneeling pose
-            SetKnockedDown(true);
-            Debug.Log($"[HostController] Soul ejected. Host {hostName} kneeling.");
+            if (needleAI != null)
+            {
+                needleAI.KnockDown();
+            }
+
+            StartCoroutine(KnockedDownCollapseRoutine());
+            Debug.Log($"[HostController] Soul ejected. Host {hostName} playing knockdown collapse animation.");
+        }
+
+        private IEnumerator KnockedDownCollapseRoutine()
+        {
+            isKnockedDown = true;
+            AnimatorUpdateMode prevUpdateMode = animator != null ? animator.updateMode : AnimatorUpdateMode.Normal;
+            if (animator != null)
+            {
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                animator.Play(AnimKnockedDown, 0, 0f);
+            }
+
+            float duration = 1.35f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            SetKnockedDownRestVisual();
+            if (animator != null)
+            {
+                animator.updateMode = prevUpdateMode;
+            }
         }
 
         public void SetKnockedDown(bool knocked)

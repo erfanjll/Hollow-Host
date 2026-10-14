@@ -1,0 +1,1393 @@
+fileFormatVersion: 2
+guid: ed588b4cc33143b4fa6f309cf2bb47f2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3060960649842011875
+    second: RanHeavyAS_0
+  - first:
+      213: 8273547952397266416
+    second: RanHeavyAS_1
+  - first:
+      213: -8688805192987140536
+    second: RanHeavyAS_2
+  - first:
+      213: -2931975965659756331
+    second: RanHeavyAS_3
+  - first:
+      213: 8174808155801590924
+    second: RanHeavyAS_4
+  - first:
+      213: -6945324308360412033
+    second: RanHeavyAS_5
+  - first:
+      213: -6628079013423210206
+    second: RanHeavyAS_6
+  - first:
+      213: -6488326451688415636
+    second: RanHeavyAS_7
+  - first:
+      213: 2837311776688304426
+    second: RanHeavyAS_8
+  - first:
+      213: 2779366937980212513
+    second: RanHeavyAS_9
+  - first:
+      213: 181395105088931251
+    second: RanHeavyAS_10
+  - first:
+      213: -6208377153880043741
+    second: RanHeavyAS_11
+  - first:
+      213: 5106331646742682363
+    second: RanHeavyAS_12
+  - first:
+      213: 4160690758622506850
+    second: RanHeavyAS_13
+  - first:
+      213: -1663373085535407849
+    second: RanHeavyAS_14
+  - first:
+      213: -1944411724836087777
+    second: RanHeavyAS_15
+  - first:
+      213: 7135463812551972629
+    second: RanHeavyAS_16
+  - first:
+      213: -8118185255313516599
+    second: RanHeavyAS_17
+  - first:
+      213: 96790570262539496
+    second: RanHeavyAS_18
+  - first:
+      213: 5731115498457303412
+    second: RanHeavyAS_19
+  - first:
+      213: -3523038380061067186
+    second: RanHeavyAS_20
+  - first:
+      213: -4411478873854798515
+    second: RanHeavyAS_21
+  - first:
+      213: -7694829690140162937
+    second: RanHeavyAS_22
+  - first:
+      213: -2945162689520353292
+    second: RanHeavyAS_23
+  - first:
+      213: 1093927801826080349
+    second: RanHeavyAS_24
+  - first:
+      213: -4463421376103546705
+    second: RanHeavyAS_25
+  - first:
+      213: -8295592137488244384
+    second: RanHeavyAS_26
+  - first:
+      213: 8181367423617491275
+    second: RanHeavyAS_27
+  - first:
+      213: -2021480288718047090
+    second: RanHeavyAS_28
+  - first:
+      213: 8975730050705988917
+    second: RanHeavyAS_29
+  - first:
+      213: -622461637378416876
+    second: RanHeavyAS_30
+  - first:
+      213: 6517452603522121262
+    second: RanHeavyAS_31
+  - first:
+      213: 7818634350771177290
+    second: RanHeavyAS_32
+  - first:
+      213: 6455021307422131810
+    second: RanHeavyAS_33
+  - first:
+      213: 9061752360197055304
+    second: RanHeavyAS_34
+  - first:
+      213: 6211187329210635335
+    second: RanHeavyAS_35
+  - first:
+      213: 6082454738562439715
+    second: RanHeavyAS_36
+  - first:
+      213: 3642943046426281661
+    second: RanHeavyAS_37
+  - first:
+      213: 6768240583985220719
+    second: RanHeavyAS_38
+  - first:
+      213: -1319052710683941141
+    second: RanHeavyAS_39
+  - first:
+      213: 8723557472598432975
+    second: RanHeavyAS_40
+  - first:
+      213: 2506151567131113784
+    second: RanHeavyAS_41
+  - first:
+      213: -3302681085695190829
+    second: RanHeavyAS_42
+  - first:
+      213: -474064750669321581
+    second: RanHeavyAS_43
+  - first:
+      213: -4338332406933533641
+    second: RanHeavyAS_44
+  - first:
+      213: -3652739356429618248
+    second: RanHeavyAS_45
+  - first:
+      213: 6280643466699845699
+    second: RanHeavyAS_46
+  - first:
+      213: -2603966476132353365
+    second: RanHeavyAS_47
+  - first:
+      213: -5720014321744213944
+    second: RanHeavyAS_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 8192
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.2291667}
+  spritePixelsToUnits: 220.7447
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 7
+  flipbookColumns: 7
+  maxTextureSizeSet: 1
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: RanHeavyAS_0
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dd1b7b2814885d5237bd0a59027d510
+      internalID: -3060960649842011875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_1
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0adcc0e078cd172edf6e4b02f7ba803
+      internalID: 8273547952397266416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_2
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 489e6e55b6296b87c5bb5b89bffc8798
+      internalID: -8688805192987140536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_3
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d508debc64874fd72fdd11c886578dea
+      internalID: -2931975965659756331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_4
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c1c85a9b4c072711bea758f9d35ce56
+      internalID: 8174808155801590924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_5
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fc44ae656409d9fe555bd79d1f44dbd
+      internalID: -6945324308360412033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_6
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 4608
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2221b01d415504a4c79981b86498d116
+      internalID: -6628079013423210206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_7
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c5e570478d5f4a51cb90f1880fa77cd
+      internalID: -6488326451688415636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_8
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2af1893607286027c652420d3119f648
+      internalID: 2837311776688304426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_9
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2195c61e814b9226c4fc4202274c7364
+      internalID: 2779366937980212513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_10
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b305d212e371840209a9a2f41bba2c06
+      internalID: 181395105088931251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_11
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 234f5437df69d7a93d5287c9a11ba559
+      internalID: -6208377153880043741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_12
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbda6e059455dd46018b4002e667024f
+      internalID: 5106331646742682363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_13
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 3840
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62eff15f33bebd3932f0942bdc3cef42
+      internalID: 4160690758622506850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_14
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1771b7dbfd82eae86fe2a24f5f667e9c
+      internalID: -1663373085535407849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_15
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f580a94d60f04e5efaaf9d535745292
+      internalID: -1944411724836087777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_16
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1597d03e88420663d08c0653e2c214f2
+      internalID: 7135463812551972629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_17
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c95739b48569568faaf208c6c5ec1e39
+      internalID: -8118185255313516599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_18
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e82c1bc682de5701d62a963aecf343c1
+      internalID: 96790570262539496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_19
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7489485c2e03894fbdfaf9fbad851b80
+      internalID: 5731115498457303412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_20
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 3072
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e78645a42a71bcf9515ad34e0a3324b
+      internalID: -3523038380061067186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_21
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d95be555647c7c20e672a0cfcbec353
+      internalID: -4411478873854798515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_22
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 870411702a793695c7fc7add312a8412
+      internalID: -7694829690140162937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_23
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4bf675523ae20d7fc8f2ba39ac32a25
+      internalID: -2945162689520353292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_24
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d76c4358a692e0f72e9af59146ee821
+      internalID: 1093927801826080349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_25
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af80761ae8bd0ec2b8f572c462a40124
+      internalID: -4463421376103546705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_26
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60617d23e722e08cff4213c65c2992fa
+      internalID: -8295592137488244384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_27
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 2304
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b61ac35530e8a710ec7220c2d5592e1
+      internalID: 8181367423617491275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_28
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8eb8813e6342f2e3c7b805ada0d0f88b
+      internalID: -2021480288718047090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_29
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 351d21f8ec32907c5449273a452c07e8
+      internalID: 8975730050705988917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_30
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 145fc05170925cf75eba7fae07282b07
+      internalID: -622461637378416876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_31
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e7e61a99ca4725a5af5eb2c65b678cd
+      internalID: 6517452603522121262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_32
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a076262845e816cc29ffa3604a7b0ea
+      internalID: 7818634350771177290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_33
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 624679ceadd79459c73ec905e34647bd
+      internalID: 6455021307422131810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_34
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 1536
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48631aa8c2cfc17d3dc1d72734e3780b
+      internalID: 9061752360197055304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_35
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47d401b7f7913256ba5c021a62b5e0e8
+      internalID: 6211187329210635335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_36
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23da67c65b3869549e5f2bb527da6c87
+      internalID: 6082454738562439715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_37
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdc6374b66558e32fe16493468b36286
+      internalID: 3642943046426281661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_38
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f4cd292f39eed5dc69b6ea8f231dca3
+      internalID: 6768240583985220719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_39
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebe6aa5b8cc8b1ed0aad1e8f76af7ba8
+      internalID: -1319052710683941141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_40
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf1cef4b4d4d1079bb14d39d511a4755
+      internalID: 8723557472598432975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_41
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 768
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3879237892a3c72233790f5d58a16094
+      internalID: 2506151567131113784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_42
+      rect:
+        serializedVersion: 2
+          x: 0
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d398bc080d852ad2adbf84a3fcb422bc
+      internalID: -3302681085695190829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_43
+      rect:
+        serializedVersion: 2
+          x: 768
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 932ad2f79ec86bf93aba25ceee9985fb
+      internalID: -474064750669321581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_44
+      rect:
+        serializedVersion: 2
+          x: 1536
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 374c294fa925cbc37484621fc3ec9d61
+      internalID: -4338332406933533641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_45
+      rect:
+        serializedVersion: 2
+          x: 2304
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b873ec8ae8dc4ecd9e25d7807fc01557
+      internalID: -3652739356429618248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_46
+      rect:
+        serializedVersion: 2
+          x: 3072
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43b085e9f4532957c9c064d9e1d88d45
+      internalID: 6280643466699845699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_47
+      rect:
+        serializedVersion: 2
+          x: 3840
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abfa1a4f49dadcdb12f0a126b029de63
+      internalID: -2603966476132353365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RanHeavyAS_48
+      rect:
+        serializedVersion: 2
+          x: 4608
+          y: 0
+          width: 768
+          height: 768
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2291667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48084ac2476d9eb048a5785caa68cbc7
+      internalID: -5720014321744213944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      RanHeavyAS_0: -3060960649842011875
+      RanHeavyAS_1: 8273547952397266416
+      RanHeavyAS_2: -8688805192987140536
+      RanHeavyAS_3: -2931975965659756331
+      RanHeavyAS_4: 8174808155801590924
+      RanHeavyAS_5: -6945324308360412033
+      RanHeavyAS_6: -6628079013423210206
+      RanHeavyAS_7: -6488326451688415636
+      RanHeavyAS_8: 2837311776688304426
+      RanHeavyAS_9: 2779366937980212513
+      RanHeavyAS_10: 181395105088931251
+      RanHeavyAS_11: -6208377153880043741
+      RanHeavyAS_12: 5106331646742682363
+      RanHeavyAS_13: 4160690758622506850
+      RanHeavyAS_14: -1663373085535407849
+      RanHeavyAS_15: -1944411724836087777
+      RanHeavyAS_16: 7135463812551972629
+      RanHeavyAS_17: -8118185255313516599
+      RanHeavyAS_18: 96790570262539496
+      RanHeavyAS_19: 5731115498457303412
+      RanHeavyAS_20: -3523038380061067186
+      RanHeavyAS_21: -4411478873854798515
+      RanHeavyAS_22: -7694829690140162937
+      RanHeavyAS_23: -2945162689520353292
+      RanHeavyAS_24: 1093927801826080349
+      RanHeavyAS_25: -4463421376103546705
+      RanHeavyAS_26: -8295592137488244384
+      RanHeavyAS_27: 8181367423617491275
+      RanHeavyAS_28: -2021480288718047090
+      RanHeavyAS_29: 8975730050705988917
+      RanHeavyAS_30: -622461637378416876
+      RanHeavyAS_31: 6517452603522121262
+      RanHeavyAS_32: 7818634350771177290
+      RanHeavyAS_33: 6455021307422131810
+      RanHeavyAS_34: 9061752360197055304
+      RanHeavyAS_35: 6211187329210635335
+      RanHeavyAS_36: 6082454738562439715
+      RanHeavyAS_37: 3642943046426281661
+      RanHeavyAS_38: 6768240583985220719
+      RanHeavyAS_39: -1319052710683941141
+      RanHeavyAS_40: 8723557472598432975
+      RanHeavyAS_41: 2506151567131113784
+      RanHeavyAS_42: -3302681085695190829
+      RanHeavyAS_43: -474064750669321581
+      RanHeavyAS_44: -4338332406933533641
+      RanHeavyAS_45: -3652739356429618248
+      RanHeavyAS_46: 6280643466699845699
+      RanHeavyAS_47: -2603966476132353365
+      RanHeavyAS_48: -5720014321744213944
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

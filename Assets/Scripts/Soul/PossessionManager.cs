@@ -35,6 +35,8 @@ namespace HollowHost.Soul
         public HostController CurrentHost => currentHost;
         public HostController CandidateHost => candidateHost;
         public SoulController Soul => soulController;
+        public float HostNormalZoom => hostNormalZoom;
+        public float SoulAstralZoom => soulAstralZoom;
 
         private void Awake()
         {
@@ -73,7 +75,7 @@ namespace HollowHost.Soul
             }
         }
 
-        #region Astral Soul Mode (دکتر استرنج: زمان دنیا صفر، زوم دوربین روی روح)
+        #region Astral Soul Mode (دکتر استرنج: زمان دنیا صفر، زوم دوربین روی روح و افکت اضطراب)
         public void EnterSoulAstralMode()
         {
             isSoulForm = true;
@@ -90,14 +92,20 @@ namespace HollowHost.Soul
                 soulController.SetInputEnabled(true);
             }
 
-            // 3. Zoom Camera in on Soul
+            // 3. Camera smoothly zooms in closer to Soul
             if (CameraFollow.Instance != null && soulController != null)
             {
                 CameraFollow.Instance.SetTarget(soulController.transform);
                 CameraFollow.Instance.SetZoom(soulAstralZoom, zoomSpeed);
             }
 
-            Debug.Log("[PossessionManager] Doctor Strange Astral Mode Activated: World Time = 0, Camera Zoomed on Soul.");
+            // 4. Activate subtle anxiety atmosphere & peripheral vignette
+            if (CameraSystem.AstralAtmosphere.Instance != null)
+            {
+                CameraSystem.AstralAtmosphere.Instance.SetAstralActive(true);
+            }
+
+            Debug.Log("[PossessionManager] Soul Mode Activated: Closer Camera Zoom and Ethereal Atmosphere active.");
         }
         #endregion
 
@@ -191,13 +199,15 @@ namespace HollowHost.Soul
         {
             Debug.Log($"[PossessionManager] Starting possession into {targetHost.HostName}...");
 
-            // Align soul horizontally to exact visual center of target host, while strictly maintaining soul's floating height Y!
+            // Hide candidate highlight immediately upon pressing E
+            targetHost.SetHighlight(false);
+
+            // Compute target position at host's visual center, maintaining soul's floating height Y
             float hostCenterX = GetHostCenterX(targetHost);
             Vector3 targetPos = new Vector3(hostCenterX, soulBaselineFloatingY, soulController.transform.position.z);
-            soulController.transform.position = targetPos;
 
-            // Trigger Soul EnterHost state
-            soulController.PossessTarget(targetHost.transform);
+            // Trigger Soul EnterHost state with smooth convergence target (no instant teleportation!)
+            soulController.PossessTarget(targetPos);
         }
 
         /// <summary>
@@ -223,17 +233,23 @@ namespace HollowHost.Soul
             // 2. Unfreeze World Time back to Normal
             Time.timeScale = normalTimeScale;
 
-            // 3. Reset Camera Zoom & Track Host
+            // 3. Track Host cleanly
             if (CameraFollow.Instance != null)
             {
                 CameraFollow.Instance.SetTarget(hostToPossess.transform);
                 CameraFollow.Instance.SetZoom(hostNormalZoom, zoomSpeed);
             }
 
-            // 4. Awaken Host and hand over Player Controls
+            // 4. Fade out subtle anxiety atmosphere
+            if (CameraSystem.AstralAtmosphere.Instance != null)
+            {
+                CameraSystem.AstralAtmosphere.Instance.SetAstralActive(false);
+            }
+
+            // 5. Awaken Host and trigger reverse knockdown standup routine
             hostToPossess.OnPossessedByPlayer();
 
-            Debug.Log($"[PossessionManager] Possession Complete! Time Scale restored to 1.0. Controlling {hostToPossess.HostName}.");
+            Debug.Log($"[PossessionManager] Possession Complete! Time Scale restored. Controlling {hostToPossess.HostName}.");
         }
 
         /// <summary>
