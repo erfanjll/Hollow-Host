@@ -54,9 +54,20 @@ namespace HollowHost.AI
         [Tooltip("If true, treats character as a 2D Platformer (moves along X axis, keeps gravity intact). If false, moves freely in 2D (Top-Down).")]
         [SerializeField] private bool isPlatformer2D = true;
 
+        [Header("Animation")]
+        [SerializeField] private Animator animator;
+
         // References & Internal State
         private Rigidbody2D rb;
         private Coroutine activeAttackCoroutine = null;
+
+        // Animator parameter hashes (matches GiantAnimatorController)
+        private static readonly int StateHash = Animator.StringToHash("State");
+        private static readonly int IsWalkingHash = Animator.StringToHash("IsWalking");
+        private static readonly int MeleeSmashHash = Animator.StringToHash("MeleeSmash");
+        private static readonly int SlamAttackHash = Animator.StringToHash("SlamAttack");
+        private static readonly int KnockDownHash = Animator.StringToHash("KnockDown");
+        private static readonly int RecoverHash = Animator.StringToHash("Recover");
 
         // Cooldown Timers
         private float slamCooldownTimer = 0f;
@@ -67,6 +78,14 @@ namespace HollowHost.AI
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            if (animator == null)
+            {
+                animator = GetComponent<Animator>();
+                if (animator == null)
+                {
+                    animator = GetComponentInChildren<Animator>();
+                }
+            }
         }
 
         private void Start()
@@ -115,7 +134,12 @@ namespace HollowHost.AI
         {
             StopMovement();
 
-            // // TODO: Trigger Idle Animation here (heavy, slow breathing)
+            // Trigger Idle Animation (heavy, slow breathing)
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetInteger(StateHash, (int)GiantState.Idle);
+            }
 
             if (playerTransform == null)
                 return;
@@ -166,7 +190,13 @@ namespace HollowHost.AI
             // Continue slow, heavy approach towards player
             MoveTowardsTarget(playerTransform.position, chaseSpeed);
 
-            // // TODO: Trigger Heavy Walk / Slow Stride Animation here
+            // Trigger Heavy Walk / Slow Stride Animation
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, true);
+                animator.SetInteger(StateHash, (int)GiantState.Chase);
+            }
+
             // // TODO: Trigger Footstep Screen Shake / Dust VFX on step events
         }
 
@@ -196,7 +226,13 @@ namespace HollowHost.AI
             }
 
             // 1. Heavy Windup: Raise hammer high overhead
-            // // TODO: Trigger Slam Windup Animation here (raising hammer overhead with two hands)
+            // Trigger Slam Attack Animation (raising hammer overhead, hammer slam, and recovery)
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetTrigger(SlamAttackHash);
+                animator.SetInteger(StateHash, (int)GiantState.SlamAttack);
+            }
             // // TODO: Spawn Ground Crack Warning / Telegraph VFX here
             yield return new WaitForSeconds(slamWindupTime);
 
@@ -234,7 +270,13 @@ namespace HollowHost.AI
             }
 
             // 1. Windup: Pull hammer backward to the side
-            // // TODO: Trigger Horizontal Melee Smash Windup Animation here
+            // Trigger Horizontal Melee Smash Animation (pullback windup, swing strike, and recovery)
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetTrigger(MeleeSmashHash);
+                animator.SetInteger(StateHash, (int)GiantState.MeleeSmash);
+            }
             // // TODO: Play Heavy Weapon Swing Pre-Whoosh SFX
             yield return new WaitForSeconds(meleeWindupTime);
 
@@ -325,6 +367,14 @@ namespace HollowHost.AI
             if (currentState == newState) return;
 
             // Exit previous state
+            if (currentState == GiantState.KnockedDown && newState != GiantState.KnockedDown)
+            {
+                if (animator != null)
+                {
+                    animator.SetTrigger(RecoverHash);
+                }
+            }
+
             if (activeAttackCoroutine != null)
             {
                 StopCoroutine(activeAttackCoroutine);
@@ -338,9 +388,19 @@ namespace HollowHost.AI
             {
                 case GiantState.Idle:
                     StopMovement();
+                    if (animator != null)
+                    {
+                        animator.SetBool(IsWalkingHash, false);
+                        animator.SetInteger(StateHash, (int)GiantState.Idle);
+                    }
                     break;
 
                 case GiantState.Chase:
+                    if (animator != null)
+                    {
+                        animator.SetBool(IsWalkingHash, true);
+                        animator.SetInteger(StateHash, (int)GiantState.Chase);
+                    }
                     break;
 
                 case GiantState.SlamAttack:
@@ -353,7 +413,13 @@ namespace HollowHost.AI
 
                 case GiantState.KnockedDown:
                     StopMovement();
-                    // // TODO: Trigger Knockdown / Stun Animation here (Available for Soul Possession)
+                    // Trigger Knockdown / Stun Animation (Available for Soul Possession)
+                    if (animator != null)
+                    {
+                        animator.SetBool(IsWalkingHash, false);
+                        animator.SetTrigger(KnockDownHash);
+                        animator.SetInteger(StateHash, (int)GiantState.KnockedDown);
+                    }
                     break;
             }
         }
@@ -387,6 +453,11 @@ namespace HollowHost.AI
 
         private void StopMovement()
         {
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, false);
+            }
+
             if (isPlatformer2D)
             {
                 SetVelocity(new Vector2(0f, GetCurrentVerticalVelocity()));
