@@ -1,0 +1,268 @@
+using System.Collections.Generic;
+using UnityEngine;
+using HollowHost.Combat;
+
+namespace HollowHost.Host
+{
+    /// <summary>
+    /// Hammer-anchored ground electric surge visual effect and attack for Giant (The Colossus).
+    /// Features:
+    /// - Stays permanently anchored to the hammer impact point; never flies away disconnected.
+    /// - Front head of the electric surge advances forward along the ground from 0 to ~3.45 meters.
+    /// - Dynamic BoxCollider2D that expands in lockstep with the advancing electric head.
+    /// - Smooth 10-frame high-resolution red lightning animation with subtle electric flickering and fadeout.
+    /// </summary>
+    public class GiantShockwave : MonoBehaviour
+    {
+        [Header("Damage & Targeting")]
+        [SerializeField] private float damage = 35f;
+        [SerializeField] private LayerMask targetLayers;
+
+        [Header("Surge Animation & Timing")]
+        [SerializeField] private float animationFps = 11f;
+        [SerializeField] private float lifetime = 0.95f;
+
+        [Header("Animation Frames (10 Frames Red Ground Lightning)")]
+        [SerializeField] private Sprite[] animationFrames;
+
+        private int direction = 1;
+        private Vector3 startPosition;
+        private Transform anchorTransform;
+        private Vector3 anchorOffset;
+        private readonly HashSet<Collider2D> hitColliders = new HashSet<Collider2D>();
+        private SpriteRenderer spriteRenderer;
+        private BoxCollider2D boxCollider;
+        private float animTimer = 0f;
+        private float lifetimeTimer = 0f;
+        private int currentFrameIndex = -1;
+
+        // Reach of advancing electric head per frame (in world units from hammer contact point)
+        private static readonly float[] FrameReaches = new float[]
+        {
+            0.95f, // Frame 0: Impact spark right under the hammer
+            1.15f, // Frame 1: Electric arc shoots out forward
+            2.15f, // Frame 2: Ground wave spreads across the floor
+            3.15f, // Frame 3: Wave reaches 3 meters
+            3.35f, // Frame 4: Wave crests
+            3.45f, // Frame 5: Max extension along the ground
+            3.45f, // Frame 6: Full intensity crackling current
+            3.40f, // Frame 7: Electric fractures
+            3.20f, // Frame 8: Dissipating sparks
+            2.80f  // Frame 9: Residual ground embers
+        };
+
+        private void Awake()
+        {
+            spriteRenderer = GetComponent<SpriteRenderer>();
+            boxCollider = GetComponent<BoxCollider2D>();
+        }
+
+        public void Initialize(int facingDir, float shockDamage, LayerMask layers, Transform anchor = null, Vector3 offset = default)
+        {
+            direction = facingDir;
+            damage = shockDamage;
+            targetLayers = layers;
+            anchorTransform = anchor;
+            anchorOffset = offset;
+            startPosition = transform.position;
+
+            // Flip visual & collider cleanly if facing left
+            // Since sprite pivot is at x=0.015 (hammer point), flipping scale.x keeps origin at the hammer
+            if (direction < 0)
+            {
+                transform.localScale = new Vector3(-1f, 1f, 1f);
+            }
+            else
+            {
+                transform.localScale = new Vector3(1f, 1f, 1f);
+            }
+
+            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+            if (boxCollider == null) boxCollider = GetComponent<BoxCollider2D>();
+
+            UpdateFrameReach(0);
+        }
+
+        private void Start()
+        {
+            if (startPosition == Vector3.zero)
+            {
+                startPosition = transform.position;
+            }
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = GetComponent<SpriteRenderer>();
+            }
+            if (boxCollider == null)
+            {
+                boxCollider = GetComponent<BoxCollider2D>();
+            }
+
+            // Auto-load 10 frames from GiantShockwave sprite sheet if not assigned
+            if (animationFrames == null || animationFrames.Length == 0)
+            {
+                var list = new List<Sprite>();
+                var allAssets = Resources.FindObjectsOfTypeAll<Sprite>();
+                for (int i = 0; i < 10; i++)
+                {
+                    string targetName = "GiantShockwave_" + i;
+                    Sprite found = null;
+                    foreach (var s in allAssets)
+                    {
+                        if (s != null && s.name == targetName)
+                        {
+                            found = s;
+                            break;
+                        }
+                    }
+#if UNITY_EDITOR
+                    if (found == null)
+                    {
+                        var editorAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Giant/GiantShockwave.png");
+                        foreach (var a in editorAssets)
+                        {
+                            if (a is Sprite sp && sp.name == targetName)
+                            {
+                                found = sp;
+                                break;
+                            }
+                        }
+                    }
+#endif
+                    if (found != null)
+                    {
+                        list.Add(found);
+                    }
+                }
+                if (list.Count > 0)
+                {
+                    animationFrames = list.ToArray();
+                }
+            }
+
+            if (animationFrames != null && animationFrames.Length > 0 && spriteRenderer != null)
+            {
+                spriteRenderer.sprite = animationFrames[0];
+            }
+
+            UpdateFrameReach(0);
+        }
+
+        private void Update()
+        {
+            // Maintain anchor to hammer position (or Giant transform if moved)
+            if (anchorTransform != null)
+            {
+                transform.position = anchorTransform.position + anchorOffset;
+            }
+            else
+            {
+                transform.position = startPosition;
+            }
+
+            lifetimeTimer += Time.deltaTime;
+            animTimer += Time.deltaTime;
+
+            // 10-frame anchored ground surge animation
+            if (animationFrames != null && animationFrames.Length > 0 && spriteRenderer != null)
+            {
+                int targetFrame = Mathf.FloorToInt(animTimer * animationFps);
+                if (targetFrame < animationFrames.Length)
+                {
+                    if (targetFrame != currentFrameIndex)
+                    {
+                        currentFrameIndex = targetFrame;
+                        spriteRenderer.sprite = animationFrames[currentFrameIndex];
+                        UpdateFrameReach(currentFrameIndex);
+                    }
+                }
+                else
+                {
+                    // Finished all 10 frames -> destroy
+                    Destroy(gameObject);
+                    return;
+                }
+            }
+
+            // Electric crackling flicker effect & soft fadeout near the end
+            if (spriteRenderer != null)
+            {
+                float flicker = Random.Range(0.92f, 1.15f);
+                float baseAlpha = 1f;
+
+                // Smooth fade during the last 0.25 seconds of lifetime
+                if (lifetimeTimer >= lifetime * 0.75f)
+                {
+                    float t = (lifetimeTimer - (lifetime * 0.75f)) / (lifetime * 0.25f);
+                    baseAlpha = Mathf.Lerp(1f, 0f, t);
+                }
+
+                spriteRenderer.color = new Color(flicker, 0.90f + Random.Range(-0.06f, 0.06f), 0.90f + Random.Range(-0.06f, 0.06f), baseAlpha);
+            }
+
+            if (lifetimeTimer >= lifetime)
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        /// <summary>
+        /// Expands the BoxCollider2D from the hammer point out to the current advancing tip of the electric surge.
+        /// </summary>
+        private void UpdateFrameReach(int frameIndex)
+        {
+            if (boxCollider == null) return;
+
+            float reach = 3.4f;
+            if (frameIndex >= 0 && frameIndex < FrameReaches.Length)
+            {
+                reach = FrameReaches[frameIndex];
+            }
+
+            // Generous collider size (+0.25m past the visual head, 1.4m height)
+            float colWidth = reach + 0.25f;
+            boxCollider.size = new Vector2(colWidth, 1.4f);
+            boxCollider.offset = new Vector2(colWidth * 0.5f, 0.65f);
+        }
+
+        private void OnTriggerEnter2D(Collider2D collision)
+        {
+            HandleCollision(collision);
+        }
+
+        private void OnTriggerStay2D(Collider2D collision)
+        {
+            // Also hit any enemy that steps into the active ground electricity
+            HandleCollision(collision);
+        }
+
+        private void HandleCollision(Collider2D collision)
+        {
+            if (collision == null || collision.isTrigger) return;
+            if (hitColliders.Contains(collision)) return;
+
+            string objName = collision.gameObject.name.ToLower();
+
+            // Ignore Player, Soul, and ground
+            if (collision.CompareTag("Player") || objName.Contains("soul")) return;
+            if (collision.CompareTag("Ground") || collision.gameObject.layer == LayerMask.NameToLayer("Ground") ||
+                objName.Contains("ground") || objName.Contains("square") || objName.Contains("tilemap") || objName.Contains("platform"))
+            {
+                return;
+            }
+
+            // Target enemy hit (Needle, Giant, Enemy tag, etc.)
+            hitColliders.Add(collision);
+            Debug.Log($"[GiantShockwave] Anchored Ground Surge hit {collision.gameObject.name} for {damage} damage!");
+            collision.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+
+            SpriteRenderer enemySr = collision.GetComponentInChildren<SpriteRenderer>();
+            if (enemySr != null)
+            {
+                CombatEffects.Instance.TriggerDamageFlash(enemySr);
+            }
+            CombatEffects.Instance.SpawnImpactSparks(collision.bounds.center, 5);
+            CombatEffects.Instance.TriggerHitStop(0.045f);
+        }
+    }
+}

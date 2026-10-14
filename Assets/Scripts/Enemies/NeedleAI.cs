@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using HollowHost.Combat;
 
 namespace HollowHost.AI
 {
@@ -48,8 +49,8 @@ namespace HollowHost.AI
 
         [Header("Heavy Attack Hitbox (کولایدر و محدوده اصابت تیغه)")]
         [SerializeField] private Collider2D heavyAttackHitbox;
-        [SerializeField] private Vector2 hitboxOffset = new Vector2(0.9f, 0.85f);
-        [SerializeField] private Vector2 hitboxSize = new Vector2(1.4f, 1.0f);
+        [SerializeField] private Vector2 hitboxOffset = new Vector2(1.10f, 0.85f);
+        [SerializeField] private Vector2 hitboxSize = new Vector2(1.60f, 1.50f);
         [SerializeField] private LayerMask targetLayers;
 
         [Header("Dash Attack Settings (دش سرعتی در برد میانی)")]
@@ -557,6 +558,34 @@ namespace HollowHost.AI
             Debug.Log($"[NeedleAI] Applied {damage} damage to target!");
             // Hook up to player health / IDamageable when implemented
         }
+
+        #region Health & Damage
+        [Header("Health & Damage")]
+        [SerializeField] private float maxHealth = 100f;
+        [SerializeField] private float currentHealth = 100f;
+        public float MaxHealth => maxHealth;
+        public float CurrentHealth => currentHealth;
+
+        public void TakeDamage(float damage)
+        {
+            if (currentState == NeedleState.KnockedDown) return;
+
+            currentHealth -= damage;
+            Debug.Log($"[NeedleAI] Took {damage} damage! Remaining Health: {currentHealth}");
+
+            if (spriteRenderer != null)
+            {
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, Color.white, 0.08f);
+            }
+            CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 0.9f, 6);
+
+            if (currentHealth <= 0f)
+            {
+                currentHealth = 0f;
+                KnockDown();
+            }
+        }
+        #endregion
 
         [ContextMenu("Debug: Trigger Heavy Attack")]
         public void DebugTriggerHeavyAttack()

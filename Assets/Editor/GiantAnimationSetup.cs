@@ -14,6 +14,8 @@ namespace HollowHost.Editor
         private const string AnimDir = "Assets/Animations/Giant";
         private const string ControllerPath = "Assets/Animations/Giant/GiantAnimatorController.controller";
 
+        private const int CurrentSetupVersion = 5;
+
         static GiantAnimationSetup()
         {
             EditorApplication.delayCall += CheckAndRunSetup;
@@ -23,10 +25,12 @@ namespace HollowHost.Editor
         public static void ForceSetup()
         {
             RunSetup(true);
+            EditorPrefs.SetInt("GiantAnimSetupVersion", CurrentSetupVersion);
         }
 
         private static void CheckAndRunSetup()
         {
+            int savedVersion = EditorPrefs.GetInt("GiantAnimSetupVersion", 0);
             bool clipsMissing = !File.Exists(Path.Combine(AnimDir, "Giant_Idle.anim")) ||
                                 !File.Exists(Path.Combine(AnimDir, "Giant_Walk.anim")) ||
                                 !File.Exists(Path.Combine(AnimDir, "Giant_MeleeSmash.anim")) ||
@@ -34,9 +38,10 @@ namespace HollowHost.Editor
                                 !File.Exists(Path.Combine(AnimDir, "Giant_KnockedDown.anim")) ||
                                 !File.Exists(ControllerPath);
 
-            if (clipsMissing)
+            if (clipsMissing || savedVersion < CurrentSetupVersion)
             {
-                RunSetup(false);
+                RunSetup(true);
+                EditorPrefs.SetInt("GiantAnimSetupVersion", CurrentSetupVersion);
             }
         }
 
@@ -78,28 +83,38 @@ namespace HollowHost.Editor
                 return;
             }
 
-            // 1. Create Giant_Idle clip (Nock frames 0..34, slow heavy breathing idle)
-            var idleSprites = nockSprites.Take(Math.Min(35, nockSprites.Count)).ToList();
-            AnimationClip idleClip = CreateOrUpdateClip("Giant_Idle", idleSprites, 14f, true);
+            // 1. Create Giant_Idle clip (Single normal standing picture)
+            var idleSprites = new List<Sprite> { nockSprites[0] };
+            AnimationClip idleClip = CreateOrUpdateClip("Giant_Idle", idleSprites, 1f, true);
 
-            // 2. Create Giant_Walk clip (Walk frames 0..16)
-            AnimationClip walkClip = CreateOrUpdateClip("Giant_Walk", walkSprites, 14f, true);
+            // 2. Create Giant_Walk clip (Walk frames 0..16, 17 frames at 16 fps = 1.06s loop)
+            AnimationClip walkClip = CreateOrUpdateClip("Giant_Walk", walkSprites, 16f, true);
 
-            // 3. Create Giant_MeleeSmash clip (ShortRange frames 0..48)
+            // 3. Create Giant_MeleeSmash clip (ShortRange frames 0..48, 49 frames at 30 fps = 1.63s)
             AnimationClip meleeClip = CreateOrUpdateClip("Giant_MeleeSmash", shortSprites, 30f, false);
 
-            // 4. Create Giant_SlamAttack clip (LongRange frames 0..48)
+            // 4. Create Giant_SlamAttack clip (LongRange frames 0..48, 49 frames at 25 fps = 1.96s)
             AnimationClip slamClip = CreateOrUpdateClip("Giant_SlamAttack", longSprites, 25f, false);
 
-            // 5. Create Giant_KnockedDown clip (Nock frames 35..48)
-            var knockSprites = nockSprites.Skip(35).ToList();
-            if (knockSprites.Count == 0) knockSprites = nockSprites.Take(1).ToList();
-            AnimationClip knockClip = CreateOrUpdateClip("Giant_KnockedDown", knockSprites, 14f, false);
+            // 4b. Create Giant_SlamAttack_Return clip (Reversing hammer slam from impact frame 17 back down to 0, 18 frames at 36 fps = 0.50s)
+            var slamReturnSprites = longSprites.Take(18).AsEnumerable().Reverse().ToList();
+            AnimationClip slamReturnClip = CreateOrUpdateClip("Giant_SlamAttack_Return", slamReturnSprites, 36f, false);
+
+            // 5. Create Giant_KnockedDown clip (All 49 frames: GiantDie_0 to GiantDie_48 at 28 fps = 1.75s)
+            AnimationClip knockClip = CreateOrUpdateClip("Giant_KnockedDown", nockSprites, 28f, false);
+
+            // 6. Create Giant_KnockedDown_Rest clip (single frame GiantDie_48 resting flat on ground)
+            var restSprites = new List<Sprite> { nockSprites.Last() };
+            AnimationClip restClip = CreateOrUpdateClip("Giant_KnockedDown_Rest", restSprites, 10f, true);
+
+            // 7. Create Giant_StandUp clip (reversing all 49 knockdown frames: GiantDie_48 down to GiantDie_0 at 30 fps = 1.63s)
+            var standUpSprites = nockSprites.AsEnumerable().Reverse().ToList();
+            AnimationClip standUpClip = CreateOrUpdateClip("Giant_StandUp", standUpSprites, 30f, false);
 
             AssetDatabase.SaveAssets();
 
-            // 6. Create Animator Controller
-            CreateAnimatorController(idleClip, walkClip, meleeClip, slamClip, knockClip);
+            // 8. Create Animator Controller
+            CreateAnimatorController(idleClip, walkClip, meleeClip, slamClip, slamReturnClip, knockClip, restClip, standUpClip);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -166,7 +181,7 @@ namespace HollowHost.Editor
             return clip;
         }
 
-        private static void CreateAnimatorController(AnimationClip idleClip, AnimationClip walkClip, AnimationClip meleeClip, AnimationClip slamClip, AnimationClip knockClip)
+        private static void CreateAnimatorController(AnimationClip idleClip, AnimationClip walkClip, AnimationClip meleeClip, AnimationClip slamClip, AnimationClip slamReturnClip, AnimationClip knockClip, AnimationClip restClip, AnimationClip standUpClip)
         {
             AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
             if (controller == null)
@@ -179,7 +194,9 @@ namespace HollowHost.Editor
             EnsureParameter(controller, "IsWalking", AnimatorControllerParameterType.Bool);
             EnsureParameter(controller, "MeleeSmash", AnimatorControllerParameterType.Trigger);
             EnsureParameter(controller, "SlamAttack", AnimatorControllerParameterType.Trigger);
+            EnsureParameter(controller, "SlamAttack_Return", AnimatorControllerParameterType.Trigger);
             EnsureParameter(controller, "KnockDown", AnimatorControllerParameterType.Trigger);
+            EnsureParameter(controller, "StandUp", AnimatorControllerParameterType.Trigger);
             EnsureParameter(controller, "Recover", AnimatorControllerParameterType.Trigger);
 
             var rootStateMachine = controller.layers[0].stateMachine;
@@ -189,7 +206,10 @@ namespace HollowHost.Editor
             AnimatorState walkState = GetOrCreateState(rootStateMachine, "Walk", walkClip, new Vector3(250, 120, 0));
             AnimatorState meleeState = GetOrCreateState(rootStateMachine, "MeleeSmash", meleeClip, new Vector3(560, -60, 0));
             AnimatorState slamState = GetOrCreateState(rootStateMachine, "SlamAttack", slamClip, new Vector3(560, 40, 0));
+            AnimatorState slamReturnState = GetOrCreateState(rootStateMachine, "SlamAttack_Return", slamReturnClip, new Vector3(780, 40, 0));
             AnimatorState knockState = GetOrCreateState(rootStateMachine, "KnockedDown", knockClip, new Vector3(560, 140, 0));
+            AnimatorState restState = GetOrCreateState(rootStateMachine, "KnockedDown_Rest", restClip, new Vector3(560, 220, 0));
+            AnimatorState standUpState = GetOrCreateState(rootStateMachine, "StandUp", standUpClip, new Vector3(250, 220, 0));
 
             rootStateMachine.defaultState = idleState;
 
@@ -198,30 +218,23 @@ namespace HollowHost.Editor
             ClearTransitions(walkState);
             ClearTransitions(meleeState);
             ClearTransitions(slamState);
+            ClearTransitions(slamReturnState);
             ClearTransitions(knockState);
+            ClearTransitions(restState);
+            ClearTransitions(standUpState);
             ClearAnyStateTransitions(rootStateMachine);
 
-            // 1. Idle -> Walk (IsWalking == true OR State == 1)
+            // 1. Idle -> Walk (IsWalking == true)
             var i2w1 = idleState.AddTransition(walkState);
             i2w1.hasExitTime = false;
-            i2w1.duration = 0.05f;
+            i2w1.duration = 0f;
             i2w1.AddCondition(AnimatorConditionMode.If, 0, "IsWalking");
 
-            var i2w2 = idleState.AddTransition(walkState);
-            i2w2.hasExitTime = false;
-            i2w2.duration = 0.05f;
-            i2w2.AddCondition(AnimatorConditionMode.Equals, 1, "State");
-
-            // 2. Walk -> Idle (IsWalking == false OR State == 0)
+            // 2. Walk -> Idle (IsWalking == false)
             var w2i1 = walkState.AddTransition(idleState);
             w2i1.hasExitTime = false;
-            w2i1.duration = 0.05f;
+            w2i1.duration = 0f;
             w2i1.AddCondition(AnimatorConditionMode.IfNot, 0, "IsWalking");
-
-            var w2i2 = walkState.AddTransition(idleState);
-            w2i2.hasExitTime = false;
-            w2i2.duration = 0.05f;
-            w2i2.AddCondition(AnimatorConditionMode.Equals, 0, "State");
 
             // 3. Any State -> MeleeSmash (Trigger or State == 3)
             var any2Melee1 = rootStateMachine.AddAnyStateTransition(meleeState);
@@ -229,12 +242,6 @@ namespace HollowHost.Editor
             any2Melee1.duration = 0.05f;
             any2Melee1.canTransitionToSelf = false;
             any2Melee1.AddCondition(AnimatorConditionMode.If, 0, "MeleeSmash");
-
-            var any2Melee2 = rootStateMachine.AddAnyStateTransition(meleeState);
-            any2Melee2.hasExitTime = false;
-            any2Melee2.duration = 0.05f;
-            any2Melee2.canTransitionToSelf = false;
-            any2Melee2.AddCondition(AnimatorConditionMode.Equals, 3, "State");
 
             // MeleeSmash -> Idle upon completion
             var melee2Idle = meleeState.AddTransition(idleState);
@@ -249,17 +256,23 @@ namespace HollowHost.Editor
             any2Slam1.canTransitionToSelf = false;
             any2Slam1.AddCondition(AnimatorConditionMode.If, 0, "SlamAttack");
 
-            var any2Slam2 = rootStateMachine.AddAnyStateTransition(slamState);
-            any2Slam2.hasExitTime = false;
-            any2Slam2.duration = 0.05f;
-            any2Slam2.canTransitionToSelf = false;
-            any2Slam2.AddCondition(AnimatorConditionMode.Equals, 2, "State");
-
             // SlamAttack -> Idle upon completion
             var slam2Idle = slamState.AddTransition(idleState);
             slam2Idle.hasExitTime = true;
             slam2Idle.exitTime = 1.0f;
             slam2Idle.duration = 0.05f;
+
+            // SlamAttack -> SlamAttack_Return (Trigger "SlamAttack_Return")
+            var slam2Return = slamState.AddTransition(slamReturnState);
+            slam2Return.hasExitTime = false;
+            slam2Return.duration = 0.05f;
+            slam2Return.AddCondition(AnimatorConditionMode.If, 0, "SlamAttack_Return");
+
+            // SlamAttack_Return -> Idle upon completion
+            var return2Idle = slamReturnState.AddTransition(idleState);
+            return2Idle.hasExitTime = true;
+            return2Idle.exitTime = 1.0f;
+            return2Idle.duration = 0.05f;
 
             // 5. Any State -> KnockedDown (Trigger or State == 4)
             var any2Knock1 = rootStateMachine.AddAnyStateTransition(knockState);
@@ -268,22 +281,28 @@ namespace HollowHost.Editor
             any2Knock1.canTransitionToSelf = false;
             any2Knock1.AddCondition(AnimatorConditionMode.If, 0, "KnockDown");
 
-            var any2Knock2 = rootStateMachine.AddAnyStateTransition(knockState);
-            any2Knock2.hasExitTime = false;
-            any2Knock2.duration = 0.05f;
-            any2Knock2.canTransitionToSelf = false;
-            any2Knock2.AddCondition(AnimatorConditionMode.Equals, 4, "State");
+            // KnockedDown -> KnockedDown_Rest upon completion
+            var knock2Rest = knockState.AddTransition(restState);
+            knock2Rest.hasExitTime = true;
+            knock2Rest.exitTime = 1.0f;
+            knock2Rest.duration = 0.05f;
 
-            // KnockedDown -> Idle (Trigger Recover or State == 0)
-            var knock2Idle1 = knockState.AddTransition(idleState);
-            knock2Idle1.hasExitTime = false;
-            knock2Idle1.duration = 0.05f;
-            knock2Idle1.AddCondition(AnimatorConditionMode.If, 0, "Recover");
+            // KnockedDown_Rest -> StandUp (Trigger "StandUp" or Trigger "Recover")
+            var rest2Stand1 = restState.AddTransition(standUpState);
+            rest2Stand1.hasExitTime = false;
+            rest2Stand1.duration = 0.05f;
+            rest2Stand1.AddCondition(AnimatorConditionMode.If, 0, "StandUp");
 
-            var knock2Idle2 = knockState.AddTransition(idleState);
-            knock2Idle2.hasExitTime = false;
-            knock2Idle2.duration = 0.05f;
-            knock2Idle2.AddCondition(AnimatorConditionMode.Equals, 0, "State");
+            var rest2Stand2 = restState.AddTransition(standUpState);
+            rest2Stand2.hasExitTime = false;
+            rest2Stand2.duration = 0.05f;
+            rest2Stand2.AddCondition(AnimatorConditionMode.If, 0, "Recover");
+
+            // StandUp -> Idle upon completion
+            var stand2Idle = standUpState.AddTransition(idleState);
+            stand2Idle.hasExitTime = true;
+            stand2Idle.exitTime = 1.0f;
+            stand2Idle.duration = 0.05f;
 
             EditorUtility.SetDirty(controller);
         }

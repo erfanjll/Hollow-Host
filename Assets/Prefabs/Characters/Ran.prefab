@@ -212,8 +212,8 @@ MonoBehaviour:
   heavyLungeDistance: 1
   heavyLungeDuration: 0.25
   heavyAttackHitbox: {fileID: 0}
-  hitboxOffset: {x: 0.9, y: 0.85}
-  hitboxSize: {x: 1.4, y: 1}
+  hitboxOffset: {x: 1.1, y: 0.85}
+  hitboxSize: {x: 1.6, y: 1.5}
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -255,10 +255,14 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  heavyLungeDistance: 1
-  heavyDamage: 40
-  hitboxOffset: {x: 0.9, y: 0.85}
-  hitboxSize: {x: 1.4, y: 1}
+  lightDamage1: 25
+  lightDamage2: 30
+  lightDamage3: 45
+  lightHitboxOffset: {x: 0.85, y: 0.95}
+  lightHitboxSize: {x: 1.3, y: 1.4}
+  heavyDamage: 65
+  heavyHitboxOffset: {x: 1.1, y: 0.85}
+  heavyHitboxSize: {x: 1.6, y: 1.5}
   attackTargetLayers:
     serializedVersion: 2
     m_Bits: 4294967295

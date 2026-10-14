@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using HollowHost.Combat;
 
 namespace HollowHost.AI
 {
@@ -54,8 +55,9 @@ namespace HollowHost.AI
         [Tooltip("If true, treats character as a 2D Platformer (moves along X axis, keeps gravity intact). If false, moves freely in 2D (Top-Down).")]
         [SerializeField] private bool isPlatformer2D = true;
 
-        [Header("Animation")]
+        [Header("Animation & Visuals")]
         [SerializeField] private Animator animator;
+        [SerializeField] private SpriteRenderer spriteRenderer;
 
         // References & Internal State
         private Rigidbody2D rb;
@@ -84,6 +86,14 @@ namespace HollowHost.AI
                 if (animator == null)
                 {
                     animator = GetComponentInChildren<Animator>();
+                }
+            }
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = GetComponent<SpriteRenderer>();
+                if (spriteRenderer == null)
+                {
+                    spriteRenderer = GetComponentInChildren<SpriteRenderer>();
                 }
             }
         }
@@ -432,6 +442,34 @@ namespace HollowHost.AI
         {
             TransitionToState(GiantState.KnockedDown);
         }
+
+        #region Health & Damage
+        [Header("Health & Damage")]
+        [SerializeField] private float maxHealth = 250f;
+        [SerializeField] private float currentHealth = 250f;
+        public float MaxHealth => maxHealth;
+        public float CurrentHealth => currentHealth;
+
+        public void TakeDamage(float damage)
+        {
+            if (currentState == GiantState.KnockedDown) return;
+
+            currentHealth -= damage;
+            Debug.Log($"[GiantAI] Took {damage} damage! Remaining Health: {currentHealth}");
+
+            if (spriteRenderer != null)
+            {
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, Color.white, 0.08f);
+            }
+            CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.6f, 8);
+
+            if (currentHealth <= 0f)
+            {
+                currentHealth = 0f;
+                KnockDown();
+            }
+        }
+        #endregion
         #endregion
 
         #region Movement & Physics

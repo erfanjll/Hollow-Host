@@ -1,0 +1,502 @@
+using System.Collections;
+using UnityEngine;
+using HollowHost.AI;
+using HollowHost.CameraSystem;
+using HollowHost.Combat;
+using HollowHost.Soul;
+
+namespace HollowHost.Host
+{
+    /// <summary>
+    /// Specialized HostController for Giant (The Colossus).
+    /// Features:
+    /// - Heavy, weighted movement without jumping or dashing.
+    /// - Reverse-knockdown StandUp upon possession, and knockdown collapse on ejection.
+    /// - Horizontal Melee Smash (Light Attack / Left Click).
+    /// - Dual-mode Hammer Slam (Heavy Attack / Right Click):
+    ///     * Direct Enemy Hit: Deals high damage (85) and immediately reverses hammer swing (SlamAttack_Return) to quickly return to idle.
+    ///     * Ground Slam: Shakes the earth and emits a red energy shockwave projectile traveling forward along the ground (35 damage).
+    /// </summary>
+    public class GiantHostController : HostController
+    {
+        [Header("Giant Combat Settings")]
+        [SerializeField] private GiantAI giantAI;
+        [SerializeField] private GameObject shockwavePrefab;
+        [SerializeField] private float slamDirectDamage = 85f;
+        [SerializeField] private Vector2 slamDirectHitOffset = new Vector2(2.35f, 1.70f);
+        [SerializeField] private Vector2 slamDirectHitSize = new Vector2(1.80f, 3.20f);
+
+        [SerializeField] private float shockwaveDamage = 35f;
+        [SerializeField] private float groundSlamYOffset = 0.0f;
+
+        [SerializeField] private float meleeSmashDamage = 45f;
+        [SerializeField] private Vector2 meleeHitboxOffset = new Vector2(1.70f, 1.45f);
+        [SerializeField] private Vector2 meleeHitboxSize = new Vector2(2.60f, 2.10f);
+
+        // Giant Animation State Hashes
+        private static readonly int AnimGiantIdle = Animator.StringToHash("Idle");
+        private static readonly int AnimGiantWalk = Animator.StringToHash("Walk");
+        private static readonly int AnimGiantMelee = Animator.StringToHash("MeleeSmash");
+        private static readonly int AnimGiantSlam = Animator.StringToHash("SlamAttack");
+        private static readonly int AnimGiantSlamReturn = Animator.StringToHash("SlamAttack_Return");
+        private static readonly int AnimGiantKnockedDown = Animator.StringToHash("KnockedDown");
+        private static readonly int AnimGiantKnockedDownRest = Animator.StringToHash("KnockedDown_Rest");
+        private static readonly int AnimGiantStandUp = Animator.StringToHash("StandUp");
+
+        // Animator Parameters
+        private static readonly int ParamIsWalking = Animator.StringToHash("IsWalking");
+        private static readonly int ParamState = Animator.StringToHash("State");
+
+        protected override void Awake()
+        {
+            // Configure Giant Host Identity & Stats
+            hostName = "Giant (The Colossus)";
+            allowJump = false;
+            allowDash = false;
+            moveSpeed = 1.9f;
+            groundAcceleration = 13f;
+            groundDeceleration = 17f;
+            playerGravityScale = 2.4f;
+            promptYOffset = 3.6f;
+            runeScale = new Vector3(2.1f, 0.65f, 1f);
+
+            if (giantAI == null)
+            {
+                giantAI = GetComponent<GiantAI>();
+            }
+
+            base.Awake();
+        }
+
+        #region Player Movement & Action Guards (حرکت نرم، وزین و قفل کامل ورودی‌ها در حین اتک)
+        protected override void HandlePlayerMovement()
+        {
+            // در حین اتک، استندآپ یا دش، غول کاملاً ثابت می‌ماند و بازیکن نمی‌تواند انیمیشن را قطع کند
+            if (isAttacking || isStandingUp || isDashing)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                if (animator != null)
+                {
+                    animator.SetBool(ParamIsWalking, false);
+                }
+                return;
+            }
+
+            float inputX = GetHorizontalInput();
+
+            // حرکت زمینی: شتاب و ترمز سنگین و ملموس غول
+            float targetSpeedX = inputX * moveSpeed;
+            float accelRate = Mathf.Abs(inputX) > 0.01f ? groundAcceleration : groundDeceleration;
+            float currentX = Mathf.MoveTowards(rb.linearVelocity.x, targetSpeedX, accelRate * Time.deltaTime);
+            rb.linearVelocity = new Vector2(currentX, rb.linearVelocity.y);
+
+            // چرخش و انیمیشن راه رفتن سنگین
+            if (Mathf.Abs(inputX) > 0.05f)
+            {
+                facingDirection = inputX > 0 ? 1 : -1;
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.flipX = facingDirection < 0;
+                }
+
+                if (animator != null)
+                {
+                    animator.SetBool(ParamIsWalking, true);
+                    animator.SetInteger(ParamState, 1);
+                }
+            }
+            else
+            {
+                if (animator != null)
+                {
+                    animator.SetBool(ParamIsWalking, false);
+                    animator.SetInteger(ParamState, 0);
+                }
+            }
+        }
+
+        protected override void HandlePlayerActions()
+        {
+            // در حین ضربه زدن یا بلند شدن، هیچ اکشن دیگری (اتک مجدد، خروج روح، و...) مجاز نیست تا انیمیشن کامل شود
+            if (isAttacking || isStandingUp) return;
+            base.HandlePlayerActions();
+        }
+        #endregion
+
+        #region Attack Overrides (اتک‌های اختصاصی پتک غول)
+        protected override void StartLightAttack()
+        {
+            currentActionRoutine = StartCoroutine(GiantMeleeSmashRoutine());
+        }
+
+        protected override void StartHeavyAttack()
+        {
+            currentActionRoutine = StartCoroutine(GiantSlamAttackRoutine());
+        }
+
+        /// <summary>
+        /// اتک نزدیک برد پتک (Melee Smash - کلیک چپ):
+        /// چرخش افقی پتک به بغل (۴۹ فریم کامل در ۳۰ فریم بر ثانیه = ۱.۶۳۳ ثانیه).
+        /// </summary>
+        private IEnumerator GiantMeleeSmashRoutine()
+        {
+            isAttacking = true;
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+            // شروع انیمیشن چرخش افقی پتک
+            if (animator != null)
+            {
+                animator.SetBool(ParamIsWalking, false);
+                animator.SetInteger(ParamState, 3);
+                animator.Play(AnimGiantMelee, 0, 0f);
+            }
+
+            // فاز ۱: آماده‌سازی و تاب دادن پتک به عقب تا لحظه برخورد (۰.۶۰ ثانیه)
+            yield return new WaitForSeconds(0.60f);
+
+            // فاز ۲: لحظه اصابت ضربه افقی همراه با گرد و خاک ضربه و افکت هلالی عظیم چرخش پتک
+            CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 1.5f, 0f, 0f), 1.8f);
+            SwordSlashVFX.Spawn(SwordSlashType.GiantSweep, transform.position + new Vector3(facingDirection * 1.80f, 1.45f, 0f), facingDirection, 1.75f);
+            DealAttackDamage(meleeSmashDamage, meleeHitboxOffset, meleeHitboxSize, "GIANT MELEE SMASH");
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.DoShake(0.08f, 0.05f);
+            }
+
+            // فاز ۳: دنبال کردن ضربه و پایان کامل ۴۹ فریم انیمیشن (۱.۰۳۳ ثانیه باقیمانده)
+            yield return new WaitForSeconds(1.033f);
+
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            if (animator != null)
+            {
+                animator.SetInteger(ParamState, 0);
+                animator.Play(AnimGiantIdle, 0, 0f);
+            }
+            isAttacking = false;
+        }
+
+        /// <summary>
+        /// اتک سنگین و دوربرد پتک (Hammer Slam - کلیک راست):
+        /// غول پتک عظیم خود را بالا برده و به زمین می‌کوبد (۴۹ فریم کامل در ۲۵ فریم بر ثانیه = ۱.۹۶ ثانیه):
+        /// ۱. اگر مستقیم به انمی برخورد کرد: دمیج سنگین (۸۵) + ریورس شدن سریع انیمیشن برای برگشت سریع به آیدل.
+        /// ۲. اگر به زمین برخورد کرد: لرزش زمین + ساطع شدن موج انرژی سرخ (GiantShockwave) به جلو روی زمین.
+        /// </summary>
+        private IEnumerator GiantSlamAttackRoutine()
+        {
+            isAttacking = true;
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+            // شروع انیمیشن فرود پتک
+            if (animator != null)
+            {
+                animator.SetBool(ParamIsWalking, false);
+                animator.SetInteger(ParamState, 2);
+                animator.Play(AnimGiantSlam, 0, 0f);
+            }
+
+            // فاز ۱: بالا بردن پتک عظیم بالای سر تا لحظه فرود (۰.۷۰ ثانیه در ۲۵ فریم)
+            yield return new WaitForSeconds(0.70f);
+
+            // فرود پتک: غبار و خاک کوبش عظیم پتک بر زمین
+            CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 1.8f, 0f, 0f), 2.5f);
+
+            // فاز ۲: لحظه فرود پتک - بررسی دقیق اصابت به انمی (نه به زمین یا دیوار!)
+            Vector2 hitCenter = (Vector2)transform.position + new Vector2(slamDirectHitOffset.x * facingDirection, slamDirectHitOffset.y);
+            Collider2D[] directHits = Physics2D.OverlapBoxAll(hitCenter, slamDirectHitSize, 0f, attackTargetLayers);
+
+            bool hitEnemyDirectly = false;
+            foreach (var hit in directHits)
+            {
+                if (hit == null || hit.gameObject == gameObject || hit.isTrigger) continue;
+                if (hit.transform.root == transform.root || hit.transform.IsChildOf(transform)) continue;
+
+                string nameLower = hit.gameObject.name.ToLower();
+
+                // زمین، پلتفرم و تایل‌مپ انمی محسوب نمی‌شوند
+                if (hit.CompareTag("Ground") || hit.gameObject.layer == LayerMask.NameToLayer("Ground") ||
+                    nameLower.Contains("ground") || nameLower.Contains("square") || nameLower.Contains("tilemap") || nameLower.Contains("platform"))
+                {
+                    continue;
+                }
+
+                // خود بازیکن و روح هم انمی نیستند
+                if (hit.CompareTag("Player") || nameLower.Contains("soul"))
+                {
+                    continue;
+                }
+
+                // دشمن معتبر (کاراکترهای دیگر، انمی‌ها یا هاست‌های دیگر)
+                bool isValidEnemy = hit.CompareTag("Enemy") ||
+                                    hit.GetComponent<NeedleAI>() != null ||
+                                    hit.GetComponent<GiantAI>() != null ||
+                                    hit.GetComponent<HostController>() != null;
+
+                if (isValidEnemy)
+                {
+                    hitEnemyDirectly = true;
+                    hit.SendMessage("TakeDamage", slamDirectDamage, SendMessageOptions.DontRequireReceiver);
+                    SpriteRenderer enemySr = hit.GetComponentInChildren<SpriteRenderer>();
+                    if (enemySr != null)
+                    {
+                        CombatEffects.Instance.TriggerDamageFlash(enemySr);
+                    }
+                    CombatEffects.Instance.SpawnImpactSparks(hit.bounds.center, 10);
+                    CombatEffects.Instance.TriggerHitStop(0.10f);
+                    Debug.Log($"[Giant Host] DIRECT HAMMER SLAM HIT ENEMY: {hit.name} for {slamDirectDamage} damage!");
+                }
+            }
+
+            if (hitEnemyDirectly)
+            {
+                // حالت اول: اصابت مستقیم به دشمن
+                if (CameraFollow.Instance != null)
+                {
+                    CameraFollow.Instance.DoShake(0.22f, 0.16f);
+                }
+
+                // ریورس کردن انیمیشن برای بازگشت سریع پتک به حالت آماده‌باش و آیدل (۱۸ فریم در ۳۶ فریم بر ثانیه = ۰.۵۰ ثانیه)
+                animator.Play(AnimGiantSlamReturn, 0, 0f);
+                yield return new WaitForSeconds(0.50f);
+
+                if (animator != null)
+                {
+                    animator.SetInteger(ParamState, 0);
+                    animator.Play(AnimGiantIdle, 0, 0f);
+                }
+                isAttacking = false;
+            }
+            else
+            {
+                // حالت دوم: کوبیده شدن پتک به زمین (بدون اصابت مستقیم به انمی)
+                if (CameraFollow.Instance != null)
+                {
+                    CameraFollow.Instance.DoShake(0.14f, 0.10f);
+                }
+
+                // تولید و ساطع شدن موج انرژی سرخ رو به جلو روی زمین
+                SpawnShockwave();
+
+                // غول ضربه زمین را تا انتهای ۴۹ فریم دنبال کرده و پتک را به آرامی از زمین برمی‌دارد (۱.۲۶ ثانیه باقیمانده)
+                yield return new WaitForSeconds(1.26f);
+
+                if (animator != null)
+                {
+                    animator.SetInteger(ParamState, 0);
+                    animator.Play(AnimGiantIdle, 0, 0f);
+                }
+                isAttacking = false;
+            }
+        }
+
+        private void SpawnShockwave()
+        {
+            Vector3 offset = new Vector3(facingDirection * 1.8f, groundSlamYOffset, 0f);
+            Vector3 spawnPos = transform.position + offset;
+
+            GameObject prefabToSpawn = shockwavePrefab;
+            if (prefabToSpawn == null)
+            {
+                prefabToSpawn = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/GiantShockwave.prefab");
+            }
+
+            if (prefabToSpawn != null)
+            {
+                GameObject sw = Instantiate(prefabToSpawn, spawnPos, Quaternion.identity);
+                GiantShockwave swComp = sw.GetComponent<GiantShockwave>();
+                if (swComp != null)
+                {
+                    swComp.Initialize(facingDirection, shockwaveDamage, attackTargetLayers, transform, offset);
+                }
+                Debug.Log($"[GiantHostController] Spawned GiantShockwave at {spawnPos} facing {facingDirection}!");
+            }
+            else
+            {
+                Debug.LogError("[GiantHostController] Failed to find GiantShockwave prefab!");
+            }
+        }
+
+        public override void TakeDamage(float damage)
+        {
+            Debug.Log($"[{hostName}] Took {damage} damage!");
+            if (spriteRenderer != null)
+            {
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.35f, 0.35f, 1f), 0.08f);
+            }
+            CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.6f, 8);
+        }
+        #endregion
+
+        #region Possession Transition Handlers (بلند شدن برعکس ناک‌داون و خوابیدن هنگام خروج)
+        public override void OnPossessedByPlayer()
+        {
+            isPossessed = true;
+            isKnockedDown = false;
+            isJumping = false;
+            isDashing = false;
+            isAttacking = false;
+            SetHighlight(false);
+
+            if (giantAI != null)
+            {
+                giantAI.enabled = false;
+            }
+
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.simulated = true;
+            rb.gravityScale = playerGravityScale;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+            StartCoroutine(GiantStandUpRoutine());
+            Debug.Log($"[GiantHostController] Player possessed Giant! Playing reverse knockdown StandUp.");
+        }
+
+        private IEnumerator GiantStandUpRoutine()
+        {
+            isStandingUp = true;
+            rb.linearVelocity = Vector2.zero;
+
+            // پخش انیمیشن معکوس ناک‌داون (Giant_StandUp: ۴۹ فریم معکوس کامل در ۳۰ فریم بر ثانیه = ۱.۶۳ ثانیه)
+            if (animator != null)
+            {
+                animator.SetBool(ParamIsWalking, false);
+                animator.SetInteger(ParamState, 0);
+                animator.Play(AnimGiantStandUp, 0, 0f);
+            }
+
+            yield return new WaitForSeconds(1.63f);
+
+            // غول کامل سرپا شد! ورود به حالت استراحت/تنفس آیدل
+            if (animator != null)
+            {
+                animator.SetBool(ParamIsWalking, false);
+                animator.SetInteger(ParamState, 0);
+                animator.Play(AnimGiantIdle, 0, 0f);
+            }
+            isStandingUp = false;
+
+            // دوربین آرام و نرم به فاصله استاندارد هاست دور می‌شود
+            if (CameraFollow.Instance != null)
+            {
+                float targetZoom = PossessionManager.Instance != null ? PossessionManager.Instance.HostNormalZoom : 5.0f;
+                CameraFollow.Instance.SetZoom(targetZoom, 1.5f);
+            }
+
+            Debug.Log($"[GiantHostController] Giant is now fully standing and ready for combat!");
+        }
+
+        public override void OnEjectedByPlayer()
+        {
+            StopAllCoroutines();
+            isPossessed = false;
+            isJumping = false;
+            isDashing = false;
+            isAttacking = false;
+            isStandingUp = false;
+            isKnockedDown = true;
+            rb.linearVelocity = Vector2.zero;
+            rb.gravityScale = 0f;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionY;
+
+            if (giantAI != null)
+            {
+                giantAI.KnockDown();
+            }
+
+            StartCoroutine(GiantKnockedDownCollapseRoutine());
+            Debug.Log($"[GiantHostController] Player ejected. Giant collapsing into knocked down state.");
+        }
+
+        private IEnumerator GiantKnockedDownCollapseRoutine()
+        {
+            isKnockedDown = true;
+            AnimatorUpdateMode prevUpdateMode = animator != null ? animator.updateMode : AnimatorUpdateMode.Normal;
+            if (animator != null)
+            {
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                animator.Play(AnimGiantKnockedDown, 0, 0f);
+            }
+
+            float duration = 1.75f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            SetKnockedDownRestVisual();
+            if (animator != null)
+            {
+                animator.updateMode = prevUpdateMode;
+            }
+        }
+
+        public override void SetKnockedDown(bool knocked)
+        {
+            isKnockedDown = knocked;
+            if (isKnockedDown)
+            {
+                if (giantAI != null)
+                {
+                    giantAI.KnockDown();
+                }
+                SetKnockedDownRestVisual();
+
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = 0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionY;
+            }
+        }
+
+        protected override void SetKnockedDownRestVisual()
+        {
+            if (animator != null)
+            {
+                animator.Play(AnimGiantKnockedDownRest, 0, 0f);
+                animator.Update(0f);
+            }
+
+            // فریم خوابیده روی زمین: GiantDie_48
+            var allSprites = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Giant/GiantNock.png");
+            foreach (var obj in allSprites)
+            {
+                if (obj is Sprite s && s.name == "GiantDie_48")
+                {
+                    if (spriteRenderer != null)
+                    {
+                        spriteRenderer.sprite = s;
+                    }
+                    break;
+                }
+            }
+        }
+        #endregion
+
+        #region Gizmos & Debug Visualizers
+        private void OnDrawGizmosSelected()
+        {
+            // Ground Check Wire Sphere
+            Gizmos.color = Color.green;
+            Vector2 checkPos = groundCheckPoint != null ? (Vector2)groundCheckPoint.position : (Vector2)transform.position + Vector2.up * 0.15f;
+            Gizmos.DrawWireSphere(checkPos, groundCheckRadius);
+
+            // 1. Horizontal Melee Smash Hitbox (Cyan)
+            Gizmos.color = new Color(0.1f, 0.9f, 1f, 0.8f);
+            Vector2 meleeCenter = (Vector2)transform.position + new Vector2(meleeHitboxOffset.x * facingDirection, meleeHitboxOffset.y);
+            Gizmos.DrawWireCube(meleeCenter, meleeHitboxSize);
+
+            // 2. Direct Hammer Slam Hitbox (Orange / Red - frames hammer head at impact)
+            Gizmos.color = new Color(1f, 0.45f, 0.1f, 0.85f);
+            Vector2 slamCenter = (Vector2)transform.position + new Vector2(slamDirectHitOffset.x * facingDirection, slamDirectHitOffset.y);
+            Gizmos.DrawWireCube(slamCenter, slamDirectHitSize);
+
+            // 3. Shockwave Spawn & Ground Reach (Yellow Line from hammer out to 3.45m)
+            Gizmos.color = Color.yellow;
+            Vector3 swOrigin = transform.position + new Vector3(facingDirection * 1.8f, groundSlamYOffset, 0f);
+            Vector3 swEnd = swOrigin + new Vector3(facingDirection * 3.45f, 0f, 0f);
+            Gizmos.DrawLine(swOrigin, swEnd);
+            Gizmos.DrawWireSphere(swOrigin, 0.15f);
+        }
+        #endregion
+    }
+}
