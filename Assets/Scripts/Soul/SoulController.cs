@@ -115,6 +115,10 @@ namespace HollowHost.Soul
             if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (soulCollider == null) soulCollider = GetComponent<Collider2D>();
+            if (soulCollider != null)
+            {
+                Combat.CharacterCollisionManager.RegisterCharacter(gameObject);
+            }
 
             if (spriteRenderer != null)
             {

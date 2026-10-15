@@ -1,0 +1,125 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HollowHost.Combat
+{
+    /// <summary>
+    /// Ensures all characters (Players, Hosts, Enemies) pass through each other smoothly
+    /// without physics bumping, snagging, or momentum transfer, while still allowing
+    /// attacks and projectiles to detect them 100%.
+    /// </summary>
+    public static class CharacterCollisionManager
+    {
+        private static readonly List<Collider2D> characterColliders = new List<Collider2D>();
+
+        public static void RegisterCharacter(GameObject character)
+        {
+            if (character == null) return;
+            Collider2D[] cols = character.GetComponentsInChildren<Collider2D>(true);
+            foreach (var col in cols)
+            {
+                if (col != null) RegisterCharacterCollider(col);
+            }
+        }
+
+        public static void RefreshIgnoreFor(GameObject character)
+        {
+            if (character == null) return;
+            Collider2D[] cols = character.GetComponentsInChildren<Collider2D>(true);
+            foreach (var col in cols)
+            {
+                if (col != null) RefreshIgnoreFor(col);
+            }
+        }
+
+        public static void RegisterCharacterCollider(Collider2D col)
+        {
+            if (col == null) return;
+
+            // Clean up nulls (destroyed objects)
+            for (int i = characterColliders.Count - 1; i >= 0; i--)
+            {
+                if (characterColliders[i] == null)
+                {
+                    characterColliders.RemoveAt(i);
+                }
+            }
+
+            if (characterColliders.Contains(col)) return;
+
+            // Ignore collision between this character and ALL existing characters
+            for (int i = 0; i < characterColliders.Count; i++)
+            {
+                Collider2D other = characterColliders[i];
+                if (other != null && other != col)
+                {
+                    Physics2D.IgnoreCollision(col, other, true);
+                }
+            }
+
+            characterColliders.Add(col);
+        }
+
+        /// <summary>
+        /// Re-ignore collisions for a specific collider against all others.
+        /// Call this after state changes (e.g., knockdown, possession) to ensure
+        /// collision ignoring is still active even if Unity has reset it.
+        /// </summary>
+        public static void RefreshIgnoreFor(Collider2D col)
+        {
+            if (col == null) return;
+
+            for (int i = characterColliders.Count - 1; i >= 0; i--)
+            {
+                if (characterColliders[i] == null)
+                {
+                    characterColliders.RemoveAt(i);
+                    continue;
+                }
+
+                if (characterColliders[i] != col)
+                {
+                    Physics2D.IgnoreCollision(col, characterColliders[i], true);
+                }
+            }
+
+            // Also re-register if not already in the list
+            if (!characterColliders.Contains(col))
+            {
+                characterColliders.Add(col);
+            }
+        }
+
+        public static void UnregisterCharacterCollider(Collider2D col)
+        {
+            if (col != null)
+            {
+                characterColliders.Remove(col);
+            }
+        }
+
+        /// <summary>
+        /// Helper to determine if an object is currently in a knocked-down / surrendered / vulnerable state.
+        /// Knocked-down characters are completely invulnerable, do not take damage, do not flash red,
+        /// and are ignored by incoming attacks.
+        /// </summary>
+        public static bool IsKnockedDown(GameObject obj)
+        {
+            if (obj == null) return false;
+
+            var host = obj.GetComponent<Host.HostController>();
+            if (host != null && host.IsKnockedDown) return true;
+
+            var needle = obj.GetComponent<AI.NeedleAI>();
+            if (needle != null && needle.CurrentState == AI.NeedleState.KnockedDown) return true;
+
+            var giant = obj.GetComponent<AI.GiantAI>();
+            if (giant != null && giant.CurrentState == AI.GiantState.KnockedDown) return true;
+
+            var chime = obj.GetComponent<AI.ChimeAI>();
+            if (chime != null && (chime.CurrentState == AI.ChimeState.KnockedDown || chime.IsSurrendered)) return true;
+
+            return false;
+        }
+    }
+}

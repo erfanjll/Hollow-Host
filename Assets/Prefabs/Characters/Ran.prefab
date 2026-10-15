@@ -223,7 +223,7 @@ MonoBehaviour:
   dashSlashPauseTime: 0.2
   dashDamage: 25
   dashCooldown: 5
-  startKnockedDown: 1
+  startKnockedDown: 0
   isPlatformer2D: 1
   animator: {fileID: 2000000000000000004}
   spriteRenderer: {fileID: 2000000000000000003}
@@ -240,7 +240,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.Host.HostController
   hostName: Ran (The Needle)
-  startKnockedDown: 1
+  startKnockedDown: 0
   moveSpeed: 2.5
   groundAcceleration: 18
   groundDeceleration: 22
@@ -270,7 +270,7 @@ MonoBehaviour:
   highlightSpriteRenderer: {fileID: 0}
   auraNormalColor: {r: 1, g: 0.85, b: 0.2, a: 0.6}
   auraPulseSpeed: 3.5
-  isKnockedDown: 1
+  isKnockedDown: 0
   isPossessed: 0
   isAttacking: 0
   isDashing: 0

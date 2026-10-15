@@ -1,6 +1,8 @@
 using System.Collections;
 using UnityEngine;
 using HollowHost.Combat;
+using HollowHost.CameraSystem;
+using HollowHost.Host;
 
 namespace HollowHost.AI
 {
@@ -18,6 +20,7 @@ namespace HollowHost.AI
     {
         [Header("State Information")]
         [SerializeField] private GiantState currentState = GiantState.Idle;
+        [SerializeField] private bool startKnockedDown = false;
 
         [Header("Target & Detection Settings")]
         [SerializeField] private Transform playerTransform;
@@ -31,15 +34,15 @@ namespace HollowHost.AI
         [SerializeField] private float chaseSpeed = 2.2f;
 
         [Header("Slam / AOE Attack Settings (Mid-Range 6 - 8 Units)")]
-        [SerializeField] private float slamMinRange = 6f;
+        [SerializeField] private float slamMinRange = 5f;
         [SerializeField] private float slamMaxRange = 8f;
         [SerializeField] private float shockwaveRadius = 5.5f;
         [SerializeField] private float slamDamage = 45f;
         [SerializeField] private float slamCooldown = 7f;
         [SerializeField] private float slamWindupTime = 0.9f;
         [SerializeField] private float slamRecoveryTime = 0.8f;
-        [SerializeField] private Transform slamImpactPoint;
-        [SerializeField] private Vector2 slamPointOffset = new Vector2(1.2f, -0.8f);
+        [Header("Shockwave Projectile (موج انرژی دوربرد پتک)")]
+        [SerializeField] private GameObject shockwavePrefab;
 
         [Header("Melee Smash Settings (Close-Range < 6 Units)")]
         [SerializeField] private float meleeSmashRange = 2.8f;
@@ -62,6 +65,7 @@ namespace HollowHost.AI
         // References & Internal State
         private Rigidbody2D rb;
         private Coroutine activeAttackCoroutine = null;
+        private UI.EnemyHealthBar healthBar;
 
         // Animator parameter hashes (matches GiantAnimatorController)
         private static readonly int StateHash = Animator.StringToHash("State");
@@ -79,6 +83,12 @@ namespace HollowHost.AI
 
         private void Awake()
         {
+            var host = GetComponent<HollowHost.Host.HostController>();
+            if (host != null && host.StartKnockedDown)
+            {
+                startKnockedDown = true;
+            }
+
             rb = GetComponent<Rigidbody2D>();
             if (animator == null)
             {
@@ -96,18 +106,66 @@ namespace HollowHost.AI
                     spriteRenderer = GetComponentInChildren<SpriteRenderer>();
                 }
             }
+
+            Collider2D myCol = GetComponent<Collider2D>();
+            if (myCol != null)
+            {
+                CharacterCollisionManager.RegisterCharacter(gameObject);
+            }
+
+            if (targetLayer == 0)
+            {
+                targetLayer = LayerMask.GetMask("Player", "Default");
+            }
         }
 
         private void Start()
         {
+            var host = GetComponent<HollowHost.Host.HostController>();
+            if (host != null && host.StartKnockedDown)
+            {
+                startKnockedDown = true;
+            }
+
+            if (startKnockedDown)
+            {
+                ExecuteKnockDown();
+                if (animator != null)
+                {
+                    animator.ResetTrigger(KnockDownHash);
+                    animator.Play("KnockedDown_Rest", 0, 0f);
+                    animator.Update(0f);
+                }
+                return;
+            }
+
+            // Active Enemy Mode
+            gameObject.tag = "Enemy";
+
+            // Physics & Gravity Setup: ensure Giant falls to and stays grounded on the floor
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.simulated = true;
+            rb.gravityScale = 2.0f;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+            // Sorting Order: Active enemies render behind player (25) and in front of knocked down (5)
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 15;
+            }
+
+            if (animator != null)
+            {
+                animator.Play("Idle", 0);
+            }
+
+            // Spawn overhead health bar (positioned cleanly right above head)
+            healthBar = UI.EnemyHealthBar.Create(transform, 0.45f, "Giant", maxHealth);
+
             // Auto-locate player if not assigned in Inspector
             if (playerTransform == null)
             {
-                GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
-                if (playerObj != null)
-                {
-                    playerTransform = playerObj.transform;
-                }
+                playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
             }
         }
 
@@ -116,6 +174,19 @@ namespace HollowHost.AI
             // KnockedDown state pauses AI actions (for possession)
             if (currentState == GiantState.KnockedDown)
                 return;
+
+            // Dynamic player target tracking
+            Transform currentTarget = HollowHost.Host.HostController.GetCurrentPlayerTarget();
+            if (currentTarget != null && currentTarget != transform)
+            {
+                playerTransform = currentTarget;
+            }
+
+            // Always face towards the player
+            if (playerTransform != null)
+            {
+                FaceTarget(playerTransform.position);
+            }
 
             // Update Cooldowns
             if (slamCooldownTimer > 0f) slamCooldownTimer -= Time.deltaTime;
@@ -182,32 +253,44 @@ namespace HollowHost.AI
                 return;
             }
 
+            float xDist = Mathf.Abs(transform.position.x - playerTransform.position.x);
+
             // Check Combat Triggers:
-            // 1. Mid-Range Slam / AOE Shockwave Attack (6 - 8 units)
+            // 1. Close-Range Horizontal Melee Smash (<= 2.8 units)
+            // وقتی پلیر خیلی نزدیک شد، غول جلوتر نمی‌آید تا داخل بدن پلیر نرود، و ضربات سنگین پتک را پشت سر هم می‌زند
+            if (xDist <= meleeSmashRange)
+            {
+                StopMovement();
+                FaceTarget(playerTransform.position);
+
+                if (meleeCooldownTimer <= 0f)
+                {
+                    TransitionToState(GiantState.MeleeSmash);
+                    return;
+                }
+                else
+                {
+                    // حفظ فاصله ایمن و تنفس سنگین رو در روی پلیر
+                    if (animator != null)
+                    {
+                        animator.SetBool(IsWalkingHash, false);
+                        animator.SetInteger(StateHash, (int)GiantState.Idle);
+                    }
+                    return;
+                }
+            }
+
+            // 2. Mid-Range Slam / AOE Shockwave Attack (5 - 8 units)
             if (distToPlayer >= slamMinRange && distToPlayer <= slamMaxRange && slamCooldownTimer <= 0f)
             {
+                StopMovement();
+                FaceTarget(playerTransform.position);
                 TransitionToState(GiantState.SlamAttack);
                 return;
             }
 
-            // 2. Close-Range Horizontal Melee Smash
-            if (distToPlayer <= meleeSmashRange && meleeCooldownTimer <= 0f)
-            {
-                TransitionToState(GiantState.MeleeSmash);
-                return;
-            }
-
-            // Continue slow, heavy approach towards player
+            // گام سنگین رو به جلو تا رسیدن به فاصله ضربه پتک
             MoveTowardsTarget(playerTransform.position, chaseSpeed);
-
-            // Trigger Heavy Walk / Slow Stride Animation
-            if (animator != null)
-            {
-                animator.SetBool(IsWalkingHash, true);
-                animator.SetInteger(StateHash, (int)GiantState.Chase);
-            }
-
-            // // TODO: Trigger Footstep Screen Shake / Dust VFX on step events
         }
 
         private void EvaluateCombatDecision(float distToPlayer)
@@ -241,24 +324,31 @@ namespace HollowHost.AI
             {
                 animator.SetBool(IsWalkingHash, false);
                 animator.SetTrigger(SlamAttackHash);
+                animator.Play("SlamAttack", 0, 0f);
                 animator.SetInteger(StateHash, (int)GiantState.SlamAttack);
             }
             // // TODO: Spawn Ground Crack Warning / Telegraph VFX here
             yield return new WaitForSeconds(slamWindupTime);
 
             // 2. Impact: Slam hammer with immense force into the ground
-            // // TODO: Trigger Hammer Slam Impact Animation here
-            // // TODO: Trigger Strong Camera Shake
-            // // TODO: Play Heavy Hammer Impact SFX
+            if (CameraSystem.CameraFollow.Instance != null)
+            {
+                CameraSystem.CameraFollow.Instance.DoShake(0.24f, 0.18f);
+            }
 
-            // 3. AOE Shockwave: Radial energy wave travels along ground
             Vector2 impactPosition = GetSlamImpactPosition();
-            // // TODO: Spawn Shockwave Expanding Ring VFX at impactPosition
-            // // TODO: Spawn Flying Rock Debris / Ground Dust VFX
+            if (CombatEffects.Instance != null)
+            {
+                CombatEffects.Instance.TriggerHitStop(0.08f);
+                CombatEffects.Instance.SpawnDustPuff(impactPosition, 2.2f);
+                CombatEffects.Instance.SpawnImpactSparks(impactPosition, 12);
+            }
+
+            // 3. Long-Range Energy Shockwave: Red ground electricity surge traveling towards player
+            SpawnShockwave();
             ApplyAoeDamage(impactPosition, shockwaveRadius, slamDamage);
 
             // 4. Recovery: Heavy pause while pulling hammer out of cracked ground
-            // // TODO: Trigger Slam Recovery Animation here
             yield return new WaitForSeconds(slamRecoveryTime);
 
             // Reset Slam Cooldown & Determine next state
@@ -266,6 +356,31 @@ namespace HollowHost.AI
             activeAttackCoroutine = null;
 
             DecideNextStateAfterAttack();
+        }
+
+        private void SpawnShockwave()
+        {
+            Vector3 offset = new Vector3(facingDirection * 1.8f, 0f, 0f);
+            Vector3 spawnPos = transform.position + offset;
+
+            GameObject prefabToSpawn = shockwavePrefab;
+            if (prefabToSpawn == null)
+            {
+#if UNITY_EDITOR
+                prefabToSpawn = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/GiantShockwave.prefab");
+#endif
+            }
+
+            if (prefabToSpawn != null)
+            {
+                GameObject sw = Instantiate(prefabToSpawn, spawnPos, Quaternion.identity);
+                GiantShockwave swComp = sw.GetComponent<GiantShockwave>();
+                if (swComp != null)
+                {
+                    swComp.Initialize(facingDirection, slamDamage, targetLayer, transform, offset, hostileToPlayer: true);
+                }
+                Debug.Log($"[GiantAI] Spawned Hostile GiantShockwave at {spawnPos} facing {facingDirection}!");
+            }
         }
         #endregion
 
@@ -285,28 +400,38 @@ namespace HollowHost.AI
             {
                 animator.SetBool(IsWalkingHash, false);
                 animator.SetTrigger(MeleeSmashHash);
+                animator.Play("MeleeSmash", 0, 0f);
                 animator.SetInteger(StateHash, (int)GiantState.MeleeSmash);
             }
             // // TODO: Play Heavy Weapon Swing Pre-Whoosh SFX
             yield return new WaitForSeconds(meleeWindupTime);
 
             // 2. Active Swing: Powerful horizontal strike
-            // // TODO: Trigger Horizontal Hammer Swing Animation here
-            // // TODO: Spawn Hammer Swing Arc Trail VFX here
-            // // TODO: Play Heavy Impact SFX
-            // // TODO: Enable Melee Hitbox Trigger Component here
+            // Re-face player right before melee impact to ensure correct attack direction
+            if (playerTransform != null)
+            {
+                FaceTarget(playerTransform.position);
+            }
+            SwordSlashVFX.Spawn(SwordSlashType.GiantSweep, transform.position + new Vector3(facingDirection * 1.80f, 1.45f, 0f), facingDirection, 1.75f);
             ApplyMeleeBoxDamage();
 
             yield return new WaitForSeconds(meleeActiveTime);
 
-            // // TODO: Disable Melee Hitbox Trigger Component here
-
             // 3. Recovery: Swing follow-through and regaining stance
-            // // TODO: Trigger Melee Swing Follow-Through & Recovery Animation here
             yield return new WaitForSeconds(meleeRecoveryTime);
 
-            // Reset Melee Cooldown & Determine next state
-            meleeCooldownTimer = meleeCooldown;
+            // Reset Melee Cooldown:
+            // اگر پلیر هنوز در فاصله ضربه نزدیک است، کول‌داون بسیار کوتاه (۰.۴۵ ثانیه) می‌شود تا ضربات را پشت سر هم و بی‌وقفه بزند
+            float currentDist = playerTransform != null ? Mathf.Abs(transform.position.x - playerTransform.position.x) : 999f;
+            if (currentDist <= meleeSmashRange + 0.6f)
+            {
+                meleeCooldownTimer = 0.45f;
+            }
+            else
+            {
+                meleeCooldownTimer = meleeCooldown;
+            }
+
             activeAttackCoroutine = null;
 
             DecideNextStateAfterAttack();
@@ -339,13 +464,22 @@ namespace HollowHost.AI
 
             foreach (Collider2D hitCollider in colliders)
             {
-                if (hitCollider.CompareTag(playerTag))
+                if (hitCollider != null && hitCollider.gameObject != gameObject && !hitCollider.isTrigger)
                 {
-                    // Placeholder damage application (hook up to your Health / IDamageable component)
-                    // Example:
-                    // IDamageable damageable = hitCollider.GetComponent<IDamageable>();
-                    // damageable?.TakeDamage(damage);
+                    if (Combat.CharacterCollisionManager.IsKnockedDown(hitCollider.gameObject)) continue;
 
+                    var targetHost = hitCollider.GetComponent<HollowHost.Host.HostController>();
+                    bool isPlayerTarget = hitCollider.CompareTag(playerTag) ||
+                        (targetHost != null && targetHost.IsPossessed) ||
+                        hitCollider.GetComponent<HollowHost.Soul.SoulController>() != null;
+
+                    if (!isPlayerTarget) continue;
+
+                    hitCollider.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                    if (CameraFollow.Instance != null)
+                    {
+                        CameraFollow.Instance.DoShake(0.15f, 0.12f);
+                    }
                     Debug.Log($"[GiantAI] AOE Shockwave Hit Player for {damage} damage!");
                 }
             }
@@ -358,13 +492,22 @@ namespace HollowHost.AI
 
             foreach (Collider2D hitCollider in colliders)
             {
-                if (hitCollider.CompareTag(playerTag))
+                if (hitCollider != null && hitCollider.gameObject != gameObject && !hitCollider.isTrigger)
                 {
-                    // Placeholder damage application (hook up to your Health / IDamageable component)
-                    // Example:
-                    // IDamageable damageable = hitCollider.GetComponent<IDamageable>();
-                    // damageable?.TakeDamage(damage);
+                    if (Combat.CharacterCollisionManager.IsKnockedDown(hitCollider.gameObject)) continue;
 
+                    var targetHost = hitCollider.GetComponent<HollowHost.Host.HostController>();
+                    bool isPlayerTarget = hitCollider.CompareTag(playerTag) ||
+                        (targetHost != null && targetHost.IsPossessed) ||
+                        hitCollider.GetComponent<HollowHost.Soul.SoulController>() != null;
+
+                    if (!isPlayerTarget) continue;
+
+                    hitCollider.SendMessage("TakeDamage", meleeDamage, SendMessageOptions.DontRequireReceiver);
+                    if (CameraFollow.Instance != null)
+                    {
+                        CameraFollow.Instance.DoShake(0.08f, 0.06f);
+                    }
                     Debug.Log($"[GiantAI] Horizontal Melee Smash Hit Player for {meleeDamage} damage!");
                 }
             }
@@ -422,14 +565,7 @@ namespace HollowHost.AI
                     break;
 
                 case GiantState.KnockedDown:
-                    StopMovement();
-                    // Trigger Knockdown / Stun Animation (Available for Soul Possession)
-                    if (animator != null)
-                    {
-                        animator.SetBool(IsWalkingHash, false);
-                        animator.SetTrigger(KnockDownHash);
-                        animator.SetInteger(StateHash, (int)GiantState.KnockedDown);
-                    }
+                    ExecuteKnockDown();
                     break;
             }
         }
@@ -441,6 +577,71 @@ namespace HollowHost.AI
         public void KnockDown()
         {
             TransitionToState(GiantState.KnockedDown);
+        }
+
+        private void ExecuteKnockDown()
+        {
+            StopMovement();
+            gameObject.tag = "Untagged";
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 5;
+            }
+
+            if (healthBar != null)
+            {
+                healthBar.gameObject.SetActive(false);
+            }
+
+            rb.linearVelocity = Vector2.zero;
+            rb.gravityScale = 2.0f;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+
+            var host = GetComponent<HollowHost.Host.GiantHostController>();
+            if (host != null)
+            {
+                host.SetKnockedDown(true);
+            }
+
+            // Graceful transition: Idle first, then KnockedDown
+            if (startKnockedDown)
+            {
+                // Started knocked down - go directly and permanently to rest pose
+                if (animator != null)
+                {
+                    animator.SetBool(IsWalkingHash, false);
+                    animator.ResetTrigger(KnockDownHash);
+                    animator.SetInteger(StateHash, (int)GiantState.KnockedDown);
+                    animator.Play("KnockedDown_Rest", 0, 0f);
+                    animator.Update(0f);
+                }
+            }
+            else
+            {
+                StartCoroutine(GiantIdleToKnockDownRoutine());
+            }
+        }
+
+        /// <summary>
+        /// Graceful knockdown: briefly show Idle animation before triggering KnockedDown.
+        /// </summary>
+        private IEnumerator GiantIdleToKnockDownRoutine()
+        {
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetInteger(StateHash, (int)GiantState.Idle);
+                animator.Play("Idle", 0, 0f);
+            }
+
+            yield return new WaitForSeconds(0.15f);
+
+            if (animator != null)
+            {
+                animator.Play("KnockedDown", 0, 0f);
+                animator.SetInteger(StateHash, (int)GiantState.KnockedDown);
+            }
         }
 
         #region Health & Damage
@@ -457,11 +658,18 @@ namespace HollowHost.AI
             currentHealth -= damage;
             Debug.Log($"[GiantAI] Took {damage} damage! Remaining Health: {currentHealth}");
 
+            // Red damage flash without interrupting animations
             if (spriteRenderer != null)
             {
-                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, Color.white, 0.08f);
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.25f, 0.25f, 1f), 0.08f);
             }
             CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.6f, 8);
+
+            // Update overhead health bar
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+            }
 
             if (currentHealth <= 0f)
             {
@@ -476,6 +684,17 @@ namespace HollowHost.AI
         private void MoveTowardsTarget(Vector2 targetPos, float speed)
         {
             FaceTarget(targetPos);
+
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, true);
+                animator.SetInteger(StateHash, (int)GiantState.Chase);
+                var stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+                if (!stateInfo.IsName("Walk") && !stateInfo.IsName("MeleeSmash") && !stateInfo.IsName("SlamAttack") && !stateInfo.IsName("KnockedDown"))
+                {
+                    animator.Play("Walk", 0);
+                }
+            }
 
             if (isPlatformer2D)
             {
@@ -494,6 +713,12 @@ namespace HollowHost.AI
             if (animator != null)
             {
                 animator.SetBool(IsWalkingHash, false);
+                animator.SetInteger(StateHash, (int)GiantState.Idle);
+                var stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+                if (stateInfo.IsName("Walk"))
+                {
+                    animator.Play("Idle", 0);
+                }
             }
 
             if (isPlatformer2D)
@@ -524,13 +749,21 @@ namespace HollowHost.AI
 #endif
         }
 
+        private int facingDirection = 1;
+        public int FacingDirection => facingDirection;
+
         private void FaceTarget(Vector2 targetPosition)
         {
             float directionX = targetPosition.x - transform.position.x;
             if (Mathf.Abs(directionX) > 0.05f)
             {
+                facingDirection = directionX > 0 ? 1 : -1;
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.flipX = facingDirection < 0;
+                }
                 Vector3 scale = transform.localScale;
-                scale.x = directionX > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
+                scale.x = Mathf.Abs(scale.x);
                 transform.localScale = scale;
             }
         }
@@ -542,16 +775,11 @@ namespace HollowHost.AI
 
         private Vector2 GetSlamImpactPosition()
         {
-            if (slamImpactPoint != null)
-                return slamImpactPoint.position;
-
-            float facingDirection = Mathf.Sign(transform.localScale.x);
-            return (Vector2)transform.position + new Vector2(slamPointOffset.x * facingDirection, slamPointOffset.y);
+            return (Vector2)transform.position + new Vector2(facingDirection * 2.2f, 0f);
         }
 
         private Vector2 GetMeleeHitboxCenter()
         {
-            float facingDirection = Mathf.Sign(transform.localScale.x);
             return (Vector2)transform.position + new Vector2(meleeHitboxOffset.x * facingDirection, meleeHitboxOffset.y);
         }
         #endregion

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using HollowHost.CameraSystem;
 using HollowHost.Host;
+using HollowHost.AI;
 
 namespace HollowHost.Soul
 {
@@ -127,6 +128,23 @@ namespace HollowHost.Soul
             }
         }
 
+        public static bool IsHostAvailableForPossession(HostController host)
+        {
+            if (host == null || host.IsPossessed || !host.IsKnockedDown) return false;
+
+            // Protection: Active fighting enemy AI can NEVER be possessed, only defeated/knocked-down ones
+            var needle = host.GetComponent<NeedleAI>();
+            if (needle != null && needle.enabled && !needle.IsKnockedDown) return false;
+
+            var giant = host.GetComponent<GiantAI>();
+            if (giant != null && giant.enabled && giant.CurrentState != GiantState.KnockedDown) return false;
+
+            var chime = host.GetComponent<ChimeAI>();
+            if (chime != null && chime.enabled && chime.CurrentState != ChimeState.KnockedDown) return false;
+
+            return true;
+        }
+
         private void UpdateCandidateHostDetection()
         {
             if (soulController == null) return;
@@ -138,7 +156,7 @@ namespace HollowHost.Soul
             for (int i = 0; i < registeredHosts.Count; i++)
             {
                 HostController host = registeredHosts[i];
-                if (host == null || !host.IsKnockedDown || host.IsPossessed) continue;
+                if (!IsHostAvailableForPossession(host)) continue;
 
                 float d = Vector2.Distance(soulPos, host.transform.position);
                 if (d <= closestDist)
@@ -170,7 +188,14 @@ namespace HollowHost.Soul
         {
             if (candidateHost == null || soulController == null) return;
 
-            // Check if player pressed E near candidate host
+            // Check if candidate is still valid and player pressed E near candidate host
+            if (!IsHostAvailableForPossession(candidateHost))
+            {
+                candidateHost.SetHighlight(false);
+                candidateHost = null;
+                return;
+            }
+
             if (soulController.WasInteractPressed())
             {
                 StartPossessionSequence(candidateHost);

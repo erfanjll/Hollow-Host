@@ -65,6 +65,7 @@ namespace HollowHost.Host
 
         [Header("State Info")]
         [SerializeField] protected bool isKnockedDown = false;
+        public bool StartKnockedDown => isKnockedDown;
         [SerializeField] protected bool isPossessed = false;
         [SerializeField] protected bool isStandingUp = false;
         [SerializeField] protected bool isJumping = false;
@@ -122,10 +123,32 @@ namespace HollowHost.Host
 
             SetupHighlightVisual();
 
+            Collider2D myCol = GetComponent<Collider2D>();
+            if (myCol != null)
+            {
+                Combat.CharacterCollisionManager.RegisterCharacter(gameObject);
+            }
+
             if (startKnockedDown)
             {
+                isKnockedDown = true;
                 SetKnockedDownRestVisual();
             }
+            else
+            {
+                isKnockedDown = false;
+            }
+        }
+
+        public static Transform GetCurrentPlayerTarget()
+        {
+            if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost != null)
+            {
+                return Soul.PossessionManager.Instance.CurrentHost.transform;
+            }
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null) return playerObj.transform;
+            return null;
         }
 
         protected virtual void Start()
@@ -138,9 +161,11 @@ namespace HollowHost.Host
             if (startKnockedDown)
             {
                 SetKnockedDown(true);
+                if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
             }
             else
             {
+                isKnockedDown = false;
                 SetHighlight(false);
             }
         }
@@ -318,7 +343,7 @@ namespace HollowHost.Host
         }
 
         #region Jump Routine (سینک کامل و بی‌نقص پرش با انیمیشن ۴۹ فریمی)
-        private IEnumerator PlayerJumpRoutine()
+        protected virtual IEnumerator PlayerJumpRoutine()
         {
             isJumping = true;
             jumpBufferCounter = 0f;
@@ -356,8 +381,13 @@ namespace HollowHost.Host
         private static readonly Coroutine CoroutineRunning = null;
         #endregion
 
+        protected virtual int DashAnimHash => AnimDash;
+        protected virtual Color DashShadowColor => new Color(0.18f, 0.22f, 0.32f, 0.88f);
+        protected virtual Color DashGhostColor => new Color(0.10f, 0.14f, 0.25f, 0.65f);
+        protected virtual float DashDirectionMultiplier => 1f;
+
         #region Dash Routine (دش فانتوم سایه‌ای با افکت تاری، سایه‌های شبح و تیرگی)
-        private IEnumerator PlayerDashRoutine()
+        protected virtual IEnumerator PlayerDashRoutine()
         {
             isDashing = true;
 
@@ -371,13 +401,18 @@ namespace HollowHost.Host
                     spriteRenderer.flipX = facingDirection < 0;
                 }
             }
+            else if (spriteRenderer != null)
+            {
+                // حفظ جهت نگاه از وضعیت فعلی اسپرایت
+                facingDirection = spriteRenderer.flipX ? -1 : 1;
+            }
 
             // پخش کامل انیمیشن دش ۴۹ فریمی
-            animator.Play(AnimDash, 0, 0f);
+            animator.Play(DashAnimHash, 0, 0f);
 
             // ذخیره رنگ اصلی و تیره/تار کردن کاراکتر در حین دش به حالت نینجای شبح
             Color originalColor = spriteRenderer != null ? spriteRenderer.color : Color.white;
-            Color dashShadowColor = new Color(0.18f, 0.22f, 0.32f, 0.88f);
+            Color dashShadowColor = DashShadowColor;
             if (spriteRenderer != null)
             {
                 spriteRenderer.color = dashShadowColor;
@@ -391,13 +426,15 @@ namespace HollowHost.Host
             float rushTime = dashDuration * 0.625f;    // فریم ۸ تا ۳۸ (~0.60s)
             float brakeTime = dashDuration * 0.3125f;  // فریم ۳۹ تا ۴۸ (~0.30s)
 
-            // فاز ۱: خیزش اولیه نینجا رو به جلو
-            rb.linearVelocity = new Vector2(facingDirection * 4.0f, 0f);
+            float dashDir = facingDirection * DashDirectionMultiplier;
+
+            // فاز ۱: خیزش اولیه نینجا
+            rb.linearVelocity = new Vector2(dashDir * 4.0f, 0f);
             yield return new WaitForSeconds(windupTime);
 
             // فاز ۲: راش فانتوم و پرواز برشی سرعتی همراه با رد سایه‌های شبح
             CombatEffects.Instance.SpawnDustPuff(transform.position, 1.4f);
-            rb.linearVelocity = new Vector2(facingDirection * dashSpeed, 0f);
+            rb.linearVelocity = new Vector2(dashDir * dashSpeed, 0f);
             Coroutine ghostTrail = StartCoroutine(SpawnDashGhostTrail(rushTime));
             yield return new WaitForSeconds(rushTime);
 
@@ -432,7 +469,7 @@ namespace HollowHost.Host
             isDashing = false;
         }
 
-        private IEnumerator SpawnDashGhostTrail(float duration)
+        protected IEnumerator SpawnDashGhostTrail(float duration)
         {
             float interval = 0.045f;
             float elapsed = 0f;
@@ -445,7 +482,7 @@ namespace HollowHost.Host
             }
         }
 
-        private void SpawnSingleShadowGhost()
+        protected void SpawnSingleShadowGhost()
         {
             if (spriteRenderer == null || spriteRenderer.sprite == null) return;
 
@@ -460,13 +497,13 @@ namespace HollowHost.Host
             gr.sortingOrder = spriteRenderer.sortingOrder - 1;
 
             // رنگ شبح تاریک و فانتوم با هاله اثیری
-            Color ghostColor = new Color(0.10f, 0.14f, 0.25f, 0.65f);
+            Color ghostColor = DashGhostColor;
             gr.color = ghostColor;
 
             StartCoroutine(FadeAndDestroyGhost(gr, ghost, 0.22f));
         }
 
-        private IEnumerator FadeAndDestroyGhost(SpriteRenderer gr, GameObject ghost, float fadeDuration)
+        protected IEnumerator FadeAndDestroyGhost(SpriteRenderer gr, GameObject ghost, float fadeDuration)
         {
             float t = 0f;
             Color startCol = gr.color;
@@ -622,14 +659,20 @@ namespace HollowHost.Host
                 string nameLower = hit.gameObject.name.ToLower();
 
                 // Ignore ground, platforms, etc.
-                if (hit.CompareTag("Ground") || hit.gameObject.layer == LayerMask.NameToLayer("Ground") ||
+                if (hit.gameObject.tag == "Ground" || hit.gameObject.layer == LayerMask.NameToLayer("Ground") ||
                     nameLower.Contains("ground") || nameLower.Contains("square") || nameLower.Contains("tilemap") || nameLower.Contains("platform"))
                 {
                     continue;
                 }
 
                 // Ignore player self / soul
-                if (hit.CompareTag("Player") || nameLower.Contains("soul"))
+                if (hit.gameObject.tag == "Player" || nameLower.Contains("soul"))
+                {
+                    continue;
+                }
+
+                // Ignore knocked-down / surrendered characters (completely invulnerable, no damage, no red flash)
+                if (Combat.CharacterCollisionManager.IsKnockedDown(hit.gameObject))
                 {
                     continue;
                 }
@@ -637,12 +680,7 @@ namespace HollowHost.Host
                 Debug.Log($"[{hostName}] {attackName} hit: {hit.name} for {damage} damage!");
                 hit.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
 
-                // Game Juice on valid hit: Damage Flash, HitStop, and Impact Sparks
-                SpriteRenderer enemySr = hit.GetComponentInChildren<SpriteRenderer>();
-                if (enemySr != null)
-                {
-                    CombatEffects.Instance.TriggerDamageFlash(enemySr);
-                }
+                // Game Juice on valid hit: HitStop and Impact Sparks (Damage flash is handled by recipient TakeDamage)
                 CombatEffects.Instance.SpawnImpactSparks(hit.bounds.center, attackName.Contains("HEAVY") ? 7 : 4);
                 CombatEffects.Instance.TriggerHitStop(attackName.Contains("HEAVY") ? 0.08f : 0.045f);
             }
@@ -650,6 +688,10 @@ namespace HollowHost.Host
 
         public virtual void TakeDamage(float damage)
         {
+            // Knocked-down characters are invulnerable - no damage, no red flash.
+            // Also only handle damage here when currently possessed by player (AI handles enemy damage).
+            if (isKnockedDown || !isPossessed) return;
+
             Debug.Log($"[{hostName}] Took {damage} damage!");
             if (spriteRenderer != null)
             {
@@ -687,6 +729,7 @@ namespace HollowHost.Host
             isDashing = false;
             isAttacking = false;
             SetHighlight(false);
+            gameObject.tag = "Player";
 
             if (needleAI != null)
             {
@@ -698,6 +741,14 @@ namespace HollowHost.Host
             rb.simulated = true;
             rb.gravityScale = playerGravityScale;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 25;
+            }
+
+            // Re-apply collision ignoring after physics state change
+            Combat.CharacterCollisionManager.RefreshIgnoreFor(gameObject);
 
             // Trigger cinematic Stand-Up routine (reversing knockdown animation while camera stays close)
             StartCoroutine(StandUpRoutine());
@@ -737,9 +788,11 @@ namespace HollowHost.Host
             isAttacking = false;
             isStandingUp = false;
             isKnockedDown = true;
+            gameObject.tag = "Untagged";
             rb.linearVelocity = Vector2.zero;
-            rb.gravityScale = 0f;
-            rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionY;
+            rb.gravityScale = playerGravityScale;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
 
             if (needleAI != null)
             {
@@ -753,6 +806,7 @@ namespace HollowHost.Host
         protected virtual IEnumerator KnockedDownCollapseRoutine()
         {
             isKnockedDown = true;
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
             AnimatorUpdateMode prevUpdateMode = animator != null ? animator.updateMode : AnimatorUpdateMode.Normal;
             if (animator != null)
             {
@@ -780,6 +834,7 @@ namespace HollowHost.Host
             isKnockedDown = knocked;
             if (isKnockedDown)
             {
+                if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
                 if (needleAI != null)
                 {
                     needleAI.KnockDown();
@@ -789,13 +844,15 @@ namespace HollowHost.Host
                     SetKnockedDownRestVisual();
                 }
                 rb.linearVelocity = Vector2.zero;
-                rb.gravityScale = 0f;
-                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionY;
+                rb.gravityScale = playerGravityScale;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+                Combat.CharacterCollisionManager.RefreshIgnoreFor(gameObject);
             }
         }
 
         protected virtual void SetKnockedDownRestVisual()
         {
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
             if (animator != null)
             {
                 animator.Play(AnimKnockedDownRest, 0, 0f);

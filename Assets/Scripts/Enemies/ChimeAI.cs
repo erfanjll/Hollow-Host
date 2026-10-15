@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using HollowHost.Host;
 
 namespace HollowHost.AI
 {
@@ -29,8 +30,15 @@ namespace HollowHost.AI
     {
         [Header("Current State Information")]
         [SerializeField] private ChimeState currentState = ChimeState.Patrol;
+        [SerializeField] private bool startKnockedDown = false;
         [SerializeField] private bool hasPerformedPanicDash = false;
         [SerializeField] private bool isSurrendered = false;
+
+        [Header("Health & Combat Stats")]
+        [SerializeField] private float maxHealth = 110f;
+        [SerializeField] private float currentHealth = 110f;
+        public float MaxHealth => maxHealth;
+        public float CurrentHealth => currentHealth;
 
         [Header("Target & Detection Settings")]
         [SerializeField] private Transform playerTransform;
@@ -42,27 +50,27 @@ namespace HollowHost.AI
         [SerializeField] private Transform[] patrolWaypoints;
         [SerializeField] private float patrolSpeed = 2f;
         [SerializeField] private float waypointThreshold = 0.25f;
-        [SerializeField] private float patrolWaitDuration = 1f;
+        [SerializeField] private float patrolWaitDuration = 1.5f;
 
         [Header("Straight Spear Attack Settings (Range: 2 - 8 Units)")]
         [SerializeField] private float minAttackRange = 2f;
         [SerializeField] private float maxAttackRange = 8f;
-        [SerializeField] private float attackCooldown = 2.5f;
+        [SerializeField] private float attackCooldown = 2.2f;
         [SerializeField] private float attackWindupDuration = 0.45f;
         [SerializeField] private float attackRecoveryDuration = 0.35f;
         [SerializeField] private Transform spearSpawnPoint;
         [SerializeField] private GameObject spearPrefabTypeA;
         [SerializeField] private GameObject spearPrefabTypeB;
-        [Tooltip("Tracks which spear type will be thrown next (Alternates between A and B).")]
-        [SerializeField] private bool nextIsTypeA = true;
-        [SerializeField] private float spearSpeed = 14f;
+        [SerializeField] private float spearSpeed = 28f;
         [SerializeField] private float spearDamage = 20f;
+        [SerializeField] private float bombSpearDamage = 40f;
+        [SerializeField] private float bombRadius = 3.2f;
 
-        [Header("Critical Distance & Surrender Settings (Range < 2 Units)")]
-        [Tooltip("Threshold where player gets dangerously close. Triggers backward dash (1st time) or surrender (subsequent times).")]
-        [SerializeField] private float criticalDistance = 2f;
-        [SerializeField] private float panicDashSpeed = 12f;
-        [SerializeField] private float panicDashDuration = 0.3f;
+        [Header("Critical Distance & Panic Dash (دش ۳ فاز فانتوم مشابه هاست)")]
+        [Tooltip("Threshold where player gets dangerously close. Triggers backward dash.")]
+        [SerializeField] private float criticalDistance = 2.2f;
+        [SerializeField] private float panicDashSpeed = 14.0f;
+        [SerializeField] private float panicDashDuration = 0.96f;
         [SerializeField] private float postDashRecoveryDuration = 0.2f;
 
         [Header("Movement & Physics Options")]
@@ -71,13 +79,19 @@ namespace HollowHost.AI
 
         [Header("Animation")]
         [SerializeField] private Animator animator;
+        [SerializeField] private SpriteRenderer spriteRenderer;
 
         // References & Internal Variables
         private Rigidbody2D rb;
         private int currentWaypointIndex = 0;
         private bool isWaitingAtWaypoint = false;
         private float attackCooldownTimer = 0f;
+        private float dashCooldownTimer = 0f;
         private Coroutine activeActionCoroutine = null;
+        private UI.EnemyHealthBar healthBar;
+
+        // Bomb spear counter (تناوب پرتاب همانند حالت هاست: پرتاب‌های زوج انفجاری هستند)
+        private int spearThrowCycle = 0;
 
         // Animator parameter hashes (matches JavelinAnimatorController)
         private static readonly int StateHash = Animator.StringToHash("State");
@@ -93,6 +107,14 @@ namespace HollowHost.AI
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = GetComponent<SpriteRenderer>();
+                if (spriteRenderer == null)
+                {
+                    spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+                }
+            }
             if (animator == null)
             {
                 animator = GetComponent<Animator>();
@@ -101,18 +123,76 @@ namespace HollowHost.AI
                     animator = GetComponentInChildren<Animator>();
                 }
             }
+
+            Collider2D col = GetComponent<Collider2D>();
+            if (col != null)
+            {
+                Combat.CharacterCollisionManager.RegisterCharacter(gameObject);
+            }
+
+
+            if (spearPrefabTypeA == null)
+            {
+#if UNITY_EDITOR
+                spearPrefabTypeA = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear.prefab");
+#endif
+            }
+            if (spearPrefabTypeB == null)
+            {
+#if UNITY_EDITOR
+                spearPrefabTypeB = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear1.prefab");
+#endif
+            }
+
+            var host = GetComponent<HollowHost.Host.HostController>();
+            if (host != null && host.StartKnockedDown)
+            {
+                startKnockedDown = true;
+            }
         }
 
         private void Start()
         {
+            var host = GetComponent<HollowHost.Host.HostController>();
+            if (host != null && host.StartKnockedDown)
+            {
+                startKnockedDown = true;
+            }
+
+            if (startKnockedDown)
+            {
+                TransitionToState(ChimeState.KnockedDown);
+                if (animator != null)
+                {
+                    animator.ResetTrigger("KnockDown");
+                    animator.Play("KnockedDown_Rest", 0, 0f);
+                    animator.Update(0f);
+                }
+                return;
+            }
+
+            // Active Enemy Mode
+            gameObject.tag = "Enemy";
+
+            // Physics & Gravity Setup: ensure Javelin falls to and stays grounded on the floor
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.simulated = true;
+            rb.gravityScale = 2.0f;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+            // Sorting Order: Active enemy renders behind player (25) and ahead of knocked down (5)
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 15;
+            }
+
+            // Spawn overhead health bar (positioned cleanly right above head)
+            healthBar = UI.EnemyHealthBar.Create(transform, 0.35f, "Javelin", maxHealth);
+
             // Auto-locate player if not assigned in Inspector
             if (playerTransform == null)
             {
-                GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
-                if (playerObj != null)
-                {
-                    playerTransform = playerObj.transform;
-                }
+                playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
             }
         }
 
@@ -125,10 +205,27 @@ namespace HollowHost.AI
                 return;
             }
 
-            // Decrement attack cooldown
+            // Dynamic player target tracking (ensures AI tracks player across host changes and astral soul mode)
+            Transform currentTarget = HollowHost.Host.HostController.GetCurrentPlayerTarget();
+            if (currentTarget != null && currentTarget != transform)
+            {
+                playerTransform = currentTarget;
+            }
+
+            // Always face towards the player whenever aware / in combat
+            if (playerTransform != null)
+            {
+                FaceTarget(playerTransform.position);
+            }
+
+            // Decrement attack & dash cooldowns
             if (attackCooldownTimer > 0f)
             {
                 attackCooldownTimer -= Time.deltaTime;
+            }
+            if (dashCooldownTimer > 0f)
+            {
+                dashCooldownTimer -= Time.deltaTime;
             }
 
             // State Machine Tick
@@ -250,24 +347,18 @@ namespace HollowHost.AI
                 animator.SetInteger(StateHash, 0);
             }
 
-            // 1. Critical Distance Check (< 2 units)
+            // 1. Critical Distance Check (< 2.2 units): Tactical backward dash to maintain distance
             if (distToPlayer < criticalDistance)
             {
-                if (!hasPerformedPanicDash)
+                if (dashCooldownTimer <= 0f)
                 {
-                    // First time: Panic Dash backwards
                     TransitionToState(ChimeState.PanicDash);
+                    return;
                 }
-                else
-                {
-                    // Subsequent times: Surrender & enter KnockedDown state
-                    TransitionToState(ChimeState.KnockedDown);
-                }
-                return;
             }
 
-            // 2. Spear Attack Range Check (Between 2 and 8 units)
-            if (distToPlayer >= minAttackRange && distToPlayer <= maxAttackRange && attackCooldownTimer <= 0f)
+            // 2. Spear Attack Range Check (within maxAttackRange)
+            if (distToPlayer <= maxAttackRange && attackCooldownTimer <= 0f)
             {
                 TransitionToState(ChimeState.ThrowAttack);
                 return;
@@ -275,7 +366,23 @@ namespace HollowHost.AI
         }
         #endregion
 
-        #region Straight Spear Throw Attack (Alternating Type A & Type B)
+        #region Straight Spear Throw Attack (Normal Spears & Bomb Spear Cycle - دقیقا مطابق هاست)
+        private void EnsureSpearPrefabs()
+        {
+            if (spearPrefabTypeA == null)
+            {
+#if UNITY_EDITOR
+                spearPrefabTypeA = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear.prefab");
+#endif
+            }
+            if (spearPrefabTypeB == null)
+            {
+#if UNITY_EDITOR
+                spearPrefabTypeB = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear1.prefab");
+#endif
+            }
+        }
+
         private IEnumerator ThrowAttackRoutine()
         {
             StopMovement();
@@ -285,136 +392,232 @@ namespace HollowHost.AI
                 FaceTarget(playerTransform.position);
             }
 
-            // Determine which spear type to throw this turn
-            GameObject chosenSpearPrefab = nextIsTypeA ? spearPrefabTypeA : spearPrefabTypeB;
-            string spearTypeName = nextIsTypeA ? "Spear Type A" : "Spear Type B";
-
             // Trigger Spear Throw Attack Animation (Windup through Release)
             if (animator != null)
             {
                 animator.SetBool(IsPatrollingHash, false);
                 animator.SetBool(IsWalkingHash, false);
-                animator.SetTrigger(ThrowAttackHash);
                 animator.SetInteger(StateHash, 2);
+                animator.Play("Attack", 0, 0f);
             }
-            // // TODO: Play Spear Windup Sound Effect / Weapon Raise Audio here
-            // // TODO: Show Throw Indicator / Aim Line VFX if desired
 
-            yield return new WaitForSeconds(attackWindupDuration);
+            // فاز ۱: آماده‌سازی و چرخش دست به پشت شانه (۰.۳۰ ثانیه)
+            yield return new WaitForSeconds(0.30f);
 
-            // Re-align facing before shooting
-            if (playerTransform != null)
+            // فاز ۲: گام کوتاه رو به جلو همگام با انیمیشن پا تا فریم ۱۳ (۰.۲۰ ثانیه)
+            float stepElapsed = 0f;
+            float stepDuration = 0.20f;
+            while (stepElapsed < stepDuration)
             {
-                FaceTarget(playerTransform.position);
+                stepElapsed += Time.deltaTime;
+                rb.linearVelocity = new Vector2(facingDirection * 1.8f, rb.linearVelocity.y);
+                yield return null;
             }
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // Calculate straight horizontal direction based on facing scale
-            float facingDirX = transform.localScale.x > 0 ? 1f : -1f;
-            Vector2 fireDirection = new Vector2(facingDirX, 0f);
+            // فاز ۳: دقیقاً در فریم ۱۳ (ثانیه ۰.۵۰) - پرتاب برق‌آسا و متناوب چاقو/تیغه از آستین
+            EnsureSpearPrefabs();
+            spearThrowCycle++;
+            // تناوب پرتاب: پرتاب‌های زوج تیغه انفجاری بمبی هستند دقیقا همانند حالت هاست
+            bool isBombSpear = (spearThrowCycle % 2 == 0);
+            GameObject chosenSpearPrefab = isBombSpear ? (spearPrefabTypeB != null ? spearPrefabTypeB : spearPrefabTypeA) : (spearPrefabTypeA != null ? spearPrefabTypeA : spearPrefabTypeB);
 
-            // Determine spawn location
-            Vector3 spawnPos = spearSpawnPoint != null ? spearSpawnPoint.position : transform.position + new Vector3(facingDirX * 0.7f, 0.2f, 0f);
-
-            // Instantiate and launch the chosen spear
+            // تعیین موقعیت دقیق پرتاب در ارتفاع دست
+            Vector3 spawnPos = spearSpawnPoint != null ? spearSpawnPoint.position : transform.position + new Vector3(facingDirection * 0.85f, 1.25f, 0f);
             if (chosenSpearPrefab != null)
             {
                 GameObject spearInstance = Instantiate(chosenSpearPrefab, spawnPos, Quaternion.identity);
-
-                // Initialize projectile straight flight
                 ChimeSpearProjectile projectile = spearInstance.GetComponent<ChimeSpearProjectile>();
                 if (projectile != null)
                 {
-                    projectile.Initialize(fireDirection, spearSpeed, spearDamage, playerTag);
-                }
-                else
-                {
-                    // Fallback if generic Rigidbody2D is used
-                    Rigidbody2D spearRb = spearInstance.GetComponent<Rigidbody2D>();
-                    if (spearRb != null)
+                    projectile.Initialize(new Vector2(facingDirection, 0f), 28.0f, isBombSpear ? bombSpearDamage : spearDamage, playerTag, GetComponent<Collider2D>());
+                    if (isBombSpear)
                     {
-                        spearRb.gravityScale = 0f;
-#if UNITY_6000_0_OR_NEWER
-                        spearRb.linearVelocity = fireDirection * spearSpeed;
-#else
-                        spearRb.velocity = fireDirection * spearSpeed;
-#endif
+                        projectile.SetExplosive(true, bombSpearDamage, bombRadius);
+                        Debug.Log("[ChimeAI] Enemy Javelin threw EXPLOSIVE BOMB SPEAR with fiery trail!");
                     }
                 }
             }
-            else
+
+            // افکت اسلش تیز و هاله چاقو در لحظه پرتاب از آستین دست (دقیقا همانند هاست)
+            Vector3 vfxPos = transform.position + new Vector3(facingDirection * 1.15f, 1.25f, 0f);
+            SwordSlashVFX.Spawn(SwordSlashType.Heavy, vfxPos, facingDirection, isBombSpear ? 1.15f : 0.85f, 31);
+
+            if (Combat.CombatEffects.Instance != null)
             {
-                Debug.LogWarning($"[ChimeAI] {spearTypeName} prefab is not assigned in the Inspector!", this);
+                Combat.CombatEffects.Instance.SpawnDustPuff(transform.position, isBombSpear ? 1.4f : 1.0f);
             }
 
-            // // TODO: Trigger Spear Throw Release Animation here (e.g. animator.SetTrigger("SpearRelease"))
-            // // TODO: Play Spear Throw Whoosh / Launch Audio here
-            // // TODO: Spawn Spear Throw Muzzle Flash / Dust VFX here
+            if (CameraSystem.CameraFollow.Instance != null)
+            {
+                CameraSystem.CameraFollow.Instance.DoShake(isBombSpear ? 0.14f : 0.09f, isBombSpear ? 0.09f : 0.06f);
+            }
 
-            // Toggle alternating spear type for next attack
-            nextIsTypeA = !nextIsTypeA;
+            // لگد تیز و مقطعی رو به عقب پرتاب چاقو (دقیقا همانند هاست)
+            rb.linearVelocity = new Vector2(-facingDirection * 1.2f, rb.linearVelocity.y);
+            yield return new WaitForSeconds(0.10f);
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            yield return new WaitForSeconds(attackRecoveryDuration);
+            // فاز ۴: تکمیل کشش دست و ریکاوری به آیدل (۰.۴۵ ثانیه)
+            yield return new WaitForSeconds(0.45f);
 
-            // Set attack cooldown
-            attackCooldownTimer = attackCooldown;
+            if (animator != null)
+            {
+                animator.SetInteger(StateHash, 0);
+                animator.Play("Idle", 0, 0f);
+            }
+
+            // تنظیم کول‌داون حمله
+            float dist = playerTransform != null ? GetDistance(transform.position, playerTransform.position) : 999f;
+            if (dist < criticalDistance + 0.6f)
+            {
+                attackCooldownTimer = 0.85f;
+            }
+            else
+            {
+                attackCooldownTimer = attackCooldown;
+            }
 
             activeActionCoroutine = null;
             TransitionToState(ChimeState.AlertStand);
         }
         #endregion
 
-        #region Panic Dash Logic (First time distance < 2 units)
+        #region Panic Dash Logic (دش ۳ فاز فانتوم با سایه‌های شبح - دقیقا مشابه هاست)
         private IEnumerator PanicDashRoutine()
         {
-            // Mark that the panic dash has been used once
             hasPerformedPanicDash = true;
-
             StopMovement();
 
-            // Calculate backward direction: strictly away from the player
-            float backwardDirectionX = 0f;
             if (playerTransform != null)
             {
-                // If player is on the right, backward is left (-1); if on the left, backward is right (+1)
-                backwardDirectionX = Mathf.Sign(transform.position.x - playerTransform.position.x);
-                // Keep eyes on the player even while dashing backwards
                 FaceTarget(playerTransform.position);
             }
-            else
+
+            if (animator != null)
             {
-                // Fallback: dash opposite to current facing direction
-                backwardDirectionX = transform.localScale.x > 0 ? -1f : 1f;
+                animator.Play("Dash", 0, 0f);
             }
 
-            // // TODO: Trigger Panic Dash / Backstep Animation here (e.g. animator.SetTrigger("PanicDash"))
-            // // TODO: Play Panic Gasp / Dash Audio here
-            // // TODO: Spawn Dash Dust / Trail VFX here
-
-            // Execute rapid backward dash
-            float elapsed = 0f;
-            while (elapsed < panicDashDuration)
+            // ذخیره رنگ اصلی و تیره/تار کردن کاراکتر در حین دش
+            Color originalColor = spriteRenderer != null ? spriteRenderer.color : Color.white;
+            Color dashShadowColor = new Color(0.12f, 0.14f, 0.22f, 0.90f);
+            if (spriteRenderer != null)
             {
-                elapsed += Time.deltaTime;
+                spriteRenderer.color = dashShadowColor;
+            }
 
-                if (isPlatformer2D)
-                {
-                    SetVelocity(new Vector2(backwardDirectionX * panicDashSpeed, GetCurrentVerticalVelocity()));
-                }
-                else
-                {
-                    SetVelocity(new Vector2(backwardDirectionX * panicDashSpeed, 0f));
-                }
+            float originalGrav = rb.gravityScale;
+            rb.gravityScale = 0f;
 
+            // فازبندی دقیق متناسب با dashDuration (۰.۹۶ ثانیه)
+            float dashDuration = 0.96f;
+            float dashSpeed = 14.0f;
+            float windupTime = dashDuration * 0.0625f; // فریم ۰ تا ۷ (~0.06s)
+            float rushTime = dashDuration * 0.625f;    // فریم ۸ تا ۳۸ (~0.60s)
+            float brakeTime = dashDuration * 0.3125f;  // فریم ۳۹ تا ۴۸ (~0.30s)
+
+            // ژاولین به عقب دش می‌زند (خلاف جهت نگاه)
+            float dashDir = -facingDirection;
+
+            // فاز ۱: خیزش اولیه نینجا
+            rb.linearVelocity = new Vector2(dashDir * 4.0f, 0f);
+            yield return new WaitForSeconds(windupTime);
+
+            // فاز ۲: راش فانتوم و پرواز برشی سرعتی همراه با رد سایه‌های شبح
+            if (Combat.CombatEffects.Instance != null)
+            {
+                Combat.CombatEffects.Instance.SpawnDustPuff(transform.position, 1.4f);
+            }
+            rb.linearVelocity = new Vector2(dashDir * dashSpeed, 0f);
+            Coroutine ghostTrail = StartCoroutine(SpawnDashGhostTrail(rushTime));
+            yield return new WaitForSeconds(rushTime);
+
+            if (ghostTrail != null)
+            {
+                StopCoroutine(ghostTrail);
+            }
+
+            // فاز ۳: اسلاید ترمز باوقار و بازگشت نرم رنگ و روشنایی کاراکتر
+            float brakeElapsed = 0f;
+            while (brakeElapsed < brakeTime)
+            {
+                brakeElapsed += Time.deltaTime;
+                float t = brakeElapsed / brakeTime;
+                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, 0f, 45f * Time.deltaTime);
+                rb.linearVelocity = new Vector2(currentVx, 0f);
+
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.color = Color.Lerp(dashShadowColor, originalColor, t);
+                }
                 yield return null;
             }
 
-            StopMovement();
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = originalColor;
+            }
 
-            // Brief recovery pause after dashing
-            yield return new WaitForSeconds(postDashRecoveryDuration);
+            rb.gravityScale = originalGrav;
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
+            dashCooldownTimer = 3.5f;
             activeActionCoroutine = null;
             TransitionToState(ChimeState.AlertStand);
+        }
+
+        private IEnumerator SpawnDashGhostTrail(float duration)
+        {
+            float interval = 0.045f;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                SpawnSingleShadowGhost();
+                yield return new WaitForSeconds(interval);
+                elapsed += interval;
+            }
+        }
+
+        private void SpawnSingleShadowGhost()
+        {
+            if (spriteRenderer == null || spriteRenderer.sprite == null) return;
+
+            GameObject ghost = new GameObject("DashShadowGhost");
+            ghost.transform.position = transform.position;
+            ghost.transform.localScale = transform.localScale;
+
+            SpriteRenderer gr = ghost.AddComponent<SpriteRenderer>();
+            gr.sprite = spriteRenderer.sprite;
+            gr.flipX = spriteRenderer.flipX;
+            gr.sortingLayerID = spriteRenderer.sortingLayerID;
+            gr.sortingOrder = spriteRenderer.sortingOrder - 1;
+
+            Color ghostColor = new Color(0.10f, 0.14f, 0.25f, 0.65f);
+            gr.color = ghostColor;
+
+            StartCoroutine(FadeAndDestroyGhost(gr, ghost, 0.22f));
+        }
+
+        private IEnumerator FadeAndDestroyGhost(SpriteRenderer gr, GameObject ghost, float fadeDuration)
+        {
+            float t = 0f;
+            Color startCol = gr.color;
+            while (t < fadeDuration)
+            {
+                t += Time.deltaTime;
+                if (gr != null)
+                {
+                    float a = Mathf.Lerp(startCol.a, 0f, t / fadeDuration);
+                    gr.color = new Color(startCol.r, startCol.g, startCol.b, a);
+                }
+                yield return null;
+            }
+            if (ghost != null)
+            {
+                Destroy(ghost);
+            }
         }
         #endregion
 
@@ -428,6 +631,27 @@ namespace HollowHost.AI
         {
             isSurrendered = true;
             StopMovement();
+            gameObject.tag = "Untagged";
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 5;
+            }
+
+            if (healthBar != null)
+            {
+                healthBar.gameObject.SetActive(false);
+            }
+
+            rb.linearVelocity = Vector2.zero;
+            rb.gravityScale = 2.0f;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+
+            var host = GetComponent<HollowHost.Host.JavelinHostController>();
+            if (host != null)
+            {
+                host.SetKnockedDown(true);
+            }
 
             if (activeActionCoroutine != null)
             {
@@ -435,12 +659,66 @@ namespace HollowHost.AI
                 activeActionCoroutine = null;
             }
 
-            // // TODO: Trigger Surrender / Knocked Down / Hands Up Animation here (e.g. animator.SetTrigger("Surrender"))
-            // // TODO: Play Surrender Groan / Weapon Drop SFX here
-            // // TODO: Spawn Surrender / Vulnerable State VFX (e.g. Sweat drops, broken spear, soul glow)
-            // // TODO: Enable Soul Host interaction prompt (IDamageable or IPossessable)
+            // Graceful transition: Idle first, then KnockedDown
+            if (startKnockedDown)
+            {
+                // Started knocked down - skip idle transition
+                if (animator != null)
+                {
+                    animator.SetBool(IsPatrollingHash, false);
+                    animator.SetBool(IsWalkingHash, false);
+                    animator.Play("KnockedDown_Rest", 0, 0f);
+                }
+            }
+            else
+            {
+                StartCoroutine(IdleToKnockDownRoutine());
+            }
 
-            Debug.Log($"[ChimeAI] {gameObject.name} has surrendered and entered KnockedDown / Vulnerable state!");
+            Debug.Log($"[ChimeAI] {gameObject.name} has been defeated and entered KnockedDown / Vulnerable state!");
+        }
+
+        /// <summary>
+        /// Public method to knock down Chime directly (called by HostController or game events).
+        /// </summary>
+        public void KnockDown()
+        {
+            TransitionToState(ChimeState.KnockedDown);
+        }
+
+        /// <summary>
+        /// Handles incoming damage, triggers red damage flash and updates health bar without interrupting attacks.
+        /// </summary>
+        public void TakeDamage(float damage)
+        {
+            if (currentState == ChimeState.KnockedDown) return;
+
+            currentHealth -= damage;
+            Debug.Log($"[ChimeAI] {gameObject.name} took {damage} damage! Remaining Health: {currentHealth}");
+
+            // Red damage flash without interrupting ongoing animations
+            if (spriteRenderer != null)
+            {
+                Combat.CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.25f, 0.25f, 1f), 0.08f);
+            }
+
+            if (Combat.CombatEffects.Instance != null)
+            {
+                Combat.CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.2f, 6);
+                Combat.CombatEffects.Instance.TriggerHitStop(0.045f);
+            }
+
+            // Update overhead health bar
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+            }
+
+            if (currentHealth <= 0f)
+            {
+                currentHealth = 0f;
+                KnockDown();
+            }
         }
 
         /// <summary>
@@ -451,8 +729,27 @@ namespace HollowHost.AI
             isSurrendered = false;
             hasPerformedPanicDash = false;
             TransitionToState(ChimeState.AlertStand);
+        }
 
-            // // TODO: Trigger Stand Up / Recovery Animation here
+        /// <summary>
+        /// Graceful knockdown: briefly show Idle animation before collapsing into KnockedDown.
+        /// </summary>
+        private IEnumerator IdleToKnockDownRoutine()
+        {
+            if (animator != null)
+            {
+                animator.SetBool(IsPatrollingHash, false);
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetInteger(StateHash, 0);
+                animator.Play("Idle", 0, 0f);
+            }
+
+            yield return new WaitForSeconds(0.15f);
+
+            if (animator != null)
+            {
+                animator.Play("KnockedDown", 0, 0f);
+            }
         }
         #endregion
 
@@ -554,13 +851,21 @@ namespace HollowHost.AI
 #endif
         }
 
+        private int facingDirection = 1;
+        public int FacingDirection => facingDirection;
+
         private void FaceTarget(Vector2 targetPosition)
         {
             float directionX = targetPosition.x - transform.position.x;
             if (Mathf.Abs(directionX) > 0.05f)
             {
+                facingDirection = directionX > 0 ? 1 : -1;
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.flipX = facingDirection < 0;
+                }
                 Vector3 scale = transform.localScale;
-                scale.x = directionX > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
+                scale.x = Mathf.Abs(scale.x);
                 transform.localScale = scale;
             }
         }
@@ -596,7 +901,8 @@ namespace HollowHost.AI
             Gizmos.DrawWireSphere(center, criticalDistance);
 
             // 4. Spear Spawn Point & Straight Trajectory Preview (Blue)
-            Vector3 spawnPos = spearSpawnPoint != null ? spearSpawnPoint.position : transform.position + new Vector3((transform.localScale.x > 0 ? 1 : -1) * 0.7f, 0.2f, 0f);
+            float gizmoDirX = (spriteRenderer != null && spriteRenderer.flipX) ? -1f : (transform.localScale.x > 0 ? 1f : -1f);
+            Vector3 spawnPos = spearSpawnPoint != null ? spearSpawnPoint.position : transform.position + new Vector3(gizmoDirX * 0.7f, 1.15f, 0f);
             Gizmos.color = Color.blue;
             Gizmos.DrawWireSphere(spawnPos, 0.15f);
             float dirX = transform.localScale.x > 0 ? 1f : -1f;

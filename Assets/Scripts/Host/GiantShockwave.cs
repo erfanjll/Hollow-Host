@@ -35,6 +35,7 @@ namespace HollowHost.Host
         private float animTimer = 0f;
         private float lifetimeTimer = 0f;
         private int currentFrameIndex = -1;
+        private bool isHostileToPlayer = false;
 
         // Reach of advancing electric head per frame (in world units from hammer contact point)
         private static readonly float[] FrameReaches = new float[]
@@ -57,7 +58,7 @@ namespace HollowHost.Host
             boxCollider = GetComponent<BoxCollider2D>();
         }
 
-        public void Initialize(int facingDir, float shockDamage, LayerMask layers, Transform anchor = null, Vector3 offset = default)
+        public void Initialize(int facingDir, float shockDamage, LayerMask layers, Transform anchor = null, Vector3 offset = default, bool hostileToPlayer = false)
         {
             direction = facingDir;
             damage = shockDamage;
@@ -65,6 +66,7 @@ namespace HollowHost.Host
             anchorTransform = anchor;
             anchorOffset = offset;
             startPosition = transform.position;
+            isHostileToPlayer = hostileToPlayer;
 
             // Flip visual & collider cleanly if facing left
             // Since sprite pivot is at x=0.015 (hammer point), flipping scale.x keeps origin at the hammer
@@ -238,31 +240,54 @@ namespace HollowHost.Host
 
         private void HandleCollision(Collider2D collision)
         {
-            if (collision == null || collision.isTrigger) return;
-            if (hitColliders.Contains(collision)) return;
+            // Never hit own caster
+            if (anchorTransform != null && (collision.transform == anchorTransform || collision.transform.root == anchorTransform.root))
+            {
+                return;
+            }
 
             string objName = collision.gameObject.name.ToLower();
 
-            // Ignore Player, Soul, and ground
-            if (collision.CompareTag("Player") || objName.Contains("soul")) return;
-            if (collision.CompareTag("Ground") || collision.gameObject.layer == LayerMask.NameToLayer("Ground") ||
+            // Ignore Ground and environment
+            if (collision.gameObject.tag == "Ground" || collision.gameObject.layer == LayerMask.NameToLayer("Ground") ||
                 objName.Contains("ground") || objName.Contains("square") || objName.Contains("tilemap") || objName.Contains("platform"))
             {
                 return;
             }
 
-            // Target enemy hit (Needle, Giant, Enemy tag, etc.)
+            // Ignore knocked-down / surrendered characters (invulnerable)
+            if (CombatEffects.Instance != null && Combat.CharacterCollisionManager.IsKnockedDown(collision.gameObject))
+            {
+                return;
+            }
+
+            // Distinguish Player vs Enemy target
+            var hostComp = collision.GetComponent<HostController>();
+            bool isPlayerTarget = collision.gameObject.CompareTag("Player") ||
+                (hostComp != null && hostComp.IsPossessed) ||
+                collision.GetComponent<Soul.SoulController>() != null ||
+                objName.Contains("soul");
+
+            if (isHostileToPlayer)
+            {
+                // Enemy Giant cast this: must ONLY damage Player / Host!
+                if (!isPlayerTarget) return;
+            }
+            else
+            {
+                // Player Giant cast this: must ONLY damage enemies!
+                if (isPlayerTarget) return;
+            }
+
             hitColliders.Add(collision);
-            Debug.Log($"[GiantShockwave] Anchored Ground Surge hit {collision.gameObject.name} for {damage} damage!");
+            Debug.Log($"[GiantShockwave] Anchored Ground Surge hit {collision.gameObject.name} for {damage} damage! (HostileToPlayer: {isHostileToPlayer})");
             collision.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
 
-            SpriteRenderer enemySr = collision.GetComponentInChildren<SpriteRenderer>();
-            if (enemySr != null)
+            if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.TriggerDamageFlash(enemySr);
+                CombatEffects.Instance.SpawnImpactSparks(collision.bounds.center, 6);
+                CombatEffects.Instance.TriggerHitStop(0.045f);
             }
-            CombatEffects.Instance.SpawnImpactSparks(collision.bounds.center, 5);
-            CombatEffects.Instance.TriggerHitStop(0.045f);
         }
     }
 }

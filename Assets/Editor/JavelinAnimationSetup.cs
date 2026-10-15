@@ -13,10 +13,7 @@ namespace HollowHost.Editor
     {
         private const string AnimDir = "Assets/Animations/Javelin";
         private const string ControllerPath = "Assets/Animations/Javelin/JavelinAnimatorController.controller";
-
-        private const string IdleTexturePath = "Assets/Sprites/Javelin/JavelinIdle.png";
-        private const string WalkTexturePath = "Assets/Sprites/Javelin/JavelinWalk.png";
-        private const string AttackTexturePath = "Assets/Sprites/Javelin/JavelinAttack.png";
+        private const int CurrentSetupVersion = 3;
 
         static JavelinAnimationSetup()
         {
@@ -27,18 +24,24 @@ namespace HollowHost.Editor
         public static void ForceSetup()
         {
             RunSetup(true);
+            EditorPrefs.SetInt("JavelinAnimSetupVersion", CurrentSetupVersion);
         }
 
         private static void CheckAndRunSetup()
         {
+            int savedVersion = EditorPrefs.GetInt("JavelinAnimSetupVersion", 0);
             bool clipsMissing = !File.Exists(Path.Combine(AnimDir, "Javelin_Idle.anim")) ||
                                 !File.Exists(Path.Combine(AnimDir, "Javelin_Walk.anim")) ||
                                 !File.Exists(Path.Combine(AnimDir, "Javelin_Attack.anim")) ||
+                                !File.Exists(Path.Combine(AnimDir, "Javelin_KnockedDown.anim")) ||
+                                !File.Exists(Path.Combine(AnimDir, "Javelin_KnockedDown_Rest.anim")) ||
+                                !File.Exists(Path.Combine(AnimDir, "Javelin_StandUp.anim")) ||
                                 !File.Exists(ControllerPath);
 
-            if (clipsMissing)
+            if (clipsMissing || savedVersion < CurrentSetupVersion)
             {
-                RunSetup(false);
+                RunSetup(true);
+                EditorPrefs.SetInt("JavelinAnimSetupVersion", CurrentSetupVersion);
             }
         }
 
@@ -53,48 +56,83 @@ namespace HollowHost.Editor
             }
 
             // Verify and load sprites from each texture
-            var idleSprites = LoadSpritesSorted(IdleTexturePath, "JavelinIdle");
-            var walkSprites = LoadSpritesSorted(WalkTexturePath, "JavelinWalk");
-            var attackSprites = LoadSpritesSorted(AttackTexturePath, "JavelinAttack");
+            var idleSprites = LoadSpritesSorted("Assets/Sprites/Javelin/JavelinIdle.png", "JavelinIdle");
+            var walkSprites = LoadSpritesSorted("Assets/Sprites/Javelin/JavelinWalk.png", "JavelinWalk");
+            var attackSprites = LoadSpritesSorted("Assets/Sprites/Javelin/JavelinAttack.png", "JavelinAttack");
+            var dieSprites = LoadSpritesSorted("Assets/Sprites/Javelin/JavelinDie.png", "JavelinDie");
 
-            if (idleSprites.Count == 0 || walkSprites.Count == 0 || attackSprites.Count == 0)
+            if (idleSprites.Count == 0 || walkSprites.Count == 0 || attackSprites.Count == 0 || dieSprites.Count == 0)
             {
                 Debug.LogWarning("[JavelinAnimationSetup] Sprites not fully loaded yet; reimporting sprite assets...");
-                AssetDatabase.ImportAsset(IdleTexturePath, ImportAssetOptions.ForceUpdate);
-                AssetDatabase.ImportAsset(WalkTexturePath, ImportAssetOptions.ForceUpdate);
-                AssetDatabase.ImportAsset(AttackTexturePath, ImportAssetOptions.ForceUpdate);
+                AssetDatabase.ImportAsset("Assets/Sprites/Javelin/JavelinIdle.png", ImportAssetOptions.ForceUpdate);
+                AssetDatabase.ImportAsset("Assets/Sprites/Javelin/JavelinWalk.png", ImportAssetOptions.ForceUpdate);
+                AssetDatabase.ImportAsset("Assets/Sprites/Javelin/JavelinAttack.png", ImportAssetOptions.ForceUpdate);
+                AssetDatabase.ImportAsset("Assets/Sprites/Javelin/JavelinDie.png", ImportAssetOptions.ForceUpdate);
 
-                idleSprites = LoadSpritesSorted(IdleTexturePath, "JavelinIdle");
-                walkSprites = LoadSpritesSorted(WalkTexturePath, "JavelinWalk");
-                attackSprites = LoadSpritesSorted(AttackTexturePath, "JavelinAttack");
+                idleSprites = LoadSpritesSorted("Assets/Sprites/Javelin/JavelinIdle.png", "JavelinIdle");
+                walkSprites = LoadSpritesSorted("Assets/Sprites/Javelin/JavelinWalk.png", "JavelinWalk");
+                attackSprites = LoadSpritesSorted("Assets/Sprites/Javelin/JavelinAttack.png", "JavelinAttack");
+                dieSprites = LoadSpritesSorted("Assets/Sprites/Javelin/JavelinDie.png", "JavelinDie");
             }
 
-            Debug.Log($"[JavelinAnimationSetup] Loaded Sprites: Idle={idleSprites.Count}, Walk={walkSprites.Count}, Attack={attackSprites.Count}");
+            Debug.Log($"[JavelinAnimationSetup] Loaded Sprites: Idle={idleSprites.Count}, Walk={walkSprites.Count}, Attack={attackSprites.Count}, Die={dieSprites.Count}");
 
-            if (idleSprites.Count == 0 || walkSprites.Count == 0 || attackSprites.Count == 0)
+            if (idleSprites.Count == 0 || walkSprites.Count == 0 || attackSprites.Count == 0 || dieSprites.Count == 0)
             {
                 Debug.LogError("[JavelinAnimationSetup] Failed to load sprites after reimport.");
                 return;
             }
 
-            // 1. Create Javelin_Idle clip (49 frames, looping)
+            // 1. Create Javelin_Idle clip (49 frames at 20 fps loop)
             AnimationClip idleClip = CreateOrUpdateClip("Javelin_Idle", idleSprites, 20f, true);
 
-            // 2. Create Javelin_Walk clip (33 frames, looping)
-            AnimationClip walkClip = CreateOrUpdateClip("Javelin_Walk", walkSprites, 20f, true);
+            // 2. Create Javelin_Walk clip (33 frames at 22 fps loop)
+            AnimationClip walkClip = CreateOrUpdateClip("Javelin_Walk", walkSprites, 22f, true);
 
-            // 3. Create Javelin_Attack clip (48 frames, non-looping)
-            AnimationClip attackClip = CreateOrUpdateClip("Javelin_Attack", attackSprites, 24f, false);
+            // 3. Create Javelin_Attack clip (48 frames at 26 fps non-loop)
+            AnimationClip attackClip = CreateOrUpdateClip("Javelin_Attack", attackSprites, 26f, false);
+
+            // 4. Create Javelin_KnockedDown clip (49 frames at 25 fps non-loop)
+            AnimationClip knockClip = CreateOrUpdateClip("Javelin_KnockedDown", dieSprites, 25f, false);
+
+            // 5. Create Javelin_KnockedDown_Rest clip (single frame JavelinDie_48)
+            var restSprites = new List<Sprite> { dieSprites.Last() };
+            AnimationClip restClip = CreateOrUpdateClip("Javelin_KnockedDown_Rest", restSprites, 10f, true);
+
+            // 6. Create Javelin_StandUp clip (reversing all 49 knockdown frames: JavelinDie_48 down to 0 at 35 fps)
+            var standUpSprites = dieSprites.AsEnumerable().Reverse().ToList();
+            AnimationClip standUpClip = CreateOrUpdateClip("Javelin_StandUp", standUpSprites, 35f, false);
 
             AssetDatabase.SaveAssets();
 
-            // 4. Create Animator Controller
-            CreateAnimatorController(idleClip, walkClip, attackClip);
+            // 7. Create/Update Animator Controller
+            CreateAnimatorController(idleClip, walkClip, attackClip, knockClip, restClip, standUpClip);
+
+            // 8. Ensure Prefabs have the resting sprite assigned to their SpriteRenderer
+            UpdatePrefabSprite("Assets/Prefabs/Javelin/Javelin.prefab", dieSprites.Last());
+            UpdatePrefabSprite("Assets/Prefabs/Characters/Javelin.prefab", dieSprites.Last());
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("<color=green>[JavelinAnimationSetup] Javelin Animation clips & Animator Controller successfully generated!</color>");
+            Debug.Log("<color=green>[JavelinAnimationSetup] Javelin Animation clips & Animator Controller successfully generated and verified!</color>");
+        }
+
+        private static void UpdatePrefabSprite(string path, Sprite sprite)
+        {
+            if (File.Exists(path) && sprite != null)
+            {
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab != null)
+                {
+                    var sr = prefab.GetComponent<SpriteRenderer>();
+                    if (sr != null)
+                    {
+                        sr.sprite = sprite;
+                        EditorUtility.SetDirty(prefab);
+                    }
+                }
+            }
         }
 
         private static int ExtractIndex(string name)
@@ -156,7 +194,7 @@ namespace HollowHost.Editor
             return clip;
         }
 
-        private static void CreateAnimatorController(AnimationClip idleClip, AnimationClip walkClip, AnimationClip attackClip)
+        private static void CreateAnimatorController(AnimationClip idleClip, AnimationClip walkClip, AnimationClip attackClip, AnimationClip knockClip, AnimationClip restClip, AnimationClip standUpClip)
         {
             AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
             if (controller == null)
@@ -171,10 +209,8 @@ namespace HollowHost.Editor
             EnsureParameter(controller, "Attack", AnimatorControllerParameterType.Trigger);
             EnsureParameter(controller, "ThrowAttack", AnimatorControllerParameterType.Trigger);
             EnsureParameter(controller, "SpearThrow", AnimatorControllerParameterType.Trigger);
-            EnsureParameter(controller, "SpearWindup", AnimatorControllerParameterType.Trigger);
-            EnsureParameter(controller, "SpearRelease", AnimatorControllerParameterType.Trigger);
-            EnsureParameter(controller, "PanicDash", AnimatorControllerParameterType.Trigger);
-            EnsureParameter(controller, "KnockedDown", AnimatorControllerParameterType.Trigger);
+            EnsureParameter(controller, "KnockDown", AnimatorControllerParameterType.Trigger);
+            EnsureParameter(controller, "StandUp", AnimatorControllerParameterType.Trigger);
             EnsureParameter(controller, "Recover", AnimatorControllerParameterType.Trigger);
 
             var rootStateMachine = controller.layers[0].stateMachine;
@@ -183,6 +219,9 @@ namespace HollowHost.Editor
             AnimatorState idleState = GetOrCreateState(rootStateMachine, "Idle", idleClip, new Vector3(250, 0, 0));
             AnimatorState walkState = GetOrCreateState(rootStateMachine, "Walk", walkClip, new Vector3(250, 120, 0));
             AnimatorState attackState = GetOrCreateState(rootStateMachine, "Attack", attackClip, new Vector3(560, 0, 0));
+            AnimatorState knockState = GetOrCreateState(rootStateMachine, "KnockedDown", knockClip, new Vector3(250, -120, 0));
+            AnimatorState restState = GetOrCreateState(rootStateMachine, "KnockedDown_Rest", restClip, new Vector3(560, -120, 0));
+            AnimatorState standUpState = GetOrCreateState(rootStateMachine, "StandUp", standUpClip, new Vector3(560, -60, 0));
 
             rootStateMachine.defaultState = idleState;
 
@@ -190,37 +229,24 @@ namespace HollowHost.Editor
             ClearTransitions(idleState);
             ClearTransitions(walkState);
             ClearTransitions(attackState);
+            ClearTransitions(knockState);
+            ClearTransitions(restState);
+            ClearTransitions(standUpState);
             ClearAnyStateTransitions(rootStateMachine);
 
-            // 1. Idle -> Walk (IsWalking == true OR IsPatrolling == true OR State == 1)
-            var i2w1 = idleState.AddTransition(walkState);
-            i2w1.hasExitTime = false;
-            i2w1.duration = 0.05f;
-            i2w1.AddCondition(AnimatorConditionMode.If, 0, "IsWalking");
+            // 1. Idle -> Walk
+            var i2w = idleState.AddTransition(walkState);
+            i2w.hasExitTime = false;
+            i2w.duration = 0.05f;
+            i2w.AddCondition(AnimatorConditionMode.If, 0, "IsWalking");
 
-            var i2w2 = idleState.AddTransition(walkState);
-            i2w2.hasExitTime = false;
-            i2w2.duration = 0.05f;
-            i2w2.AddCondition(AnimatorConditionMode.If, 0, "IsPatrolling");
+            // 2. Walk -> Idle
+            var w2i = walkState.AddTransition(idleState);
+            w2i.hasExitTime = false;
+            w2i.duration = 0.05f;
+            w2i.AddCondition(AnimatorConditionMode.IfNot, 0, "IsWalking");
 
-            var i2w3 = idleState.AddTransition(walkState);
-            i2w3.hasExitTime = false;
-            i2w3.duration = 0.05f;
-            i2w3.AddCondition(AnimatorConditionMode.Equals, 1, "State");
-
-            // 2. Walk -> Idle (IsWalking == false AND IsPatrolling == false OR State == 0)
-            var w2i1 = walkState.AddTransition(idleState);
-            w2i1.hasExitTime = false;
-            w2i1.duration = 0.05f;
-            w2i1.AddCondition(AnimatorConditionMode.IfNot, 0, "IsWalking");
-            w2i1.AddCondition(AnimatorConditionMode.IfNot, 0, "IsPatrolling");
-
-            var w2i2 = walkState.AddTransition(idleState);
-            w2i2.hasExitTime = false;
-            w2i2.duration = 0.05f;
-            w2i2.AddCondition(AnimatorConditionMode.Equals, 0, "State");
-
-            // 3. Any State -> Attack (Attack / ThrowAttack / SpearThrow / SpearWindup / State == 2)
+            // 3. Any State -> Attack (Trigger "Attack", Trigger "ThrowAttack", or State == 2)
             var any2Atk1 = rootStateMachine.AddAnyStateTransition(attackState);
             any2Atk1.hasExitTime = false;
             any2Atk1.duration = 0.05f;
@@ -233,29 +259,41 @@ namespace HollowHost.Editor
             any2Atk2.canTransitionToSelf = false;
             any2Atk2.AddCondition(AnimatorConditionMode.If, 0, "ThrowAttack");
 
-            var any2Atk3 = rootStateMachine.AddAnyStateTransition(attackState);
-            any2Atk3.hasExitTime = false;
-            any2Atk3.duration = 0.05f;
-            any2Atk3.canTransitionToSelf = false;
-            any2Atk3.AddCondition(AnimatorConditionMode.If, 0, "SpearThrow");
-
-            var any2Atk4 = rootStateMachine.AddAnyStateTransition(attackState);
-            any2Atk4.hasExitTime = false;
-            any2Atk4.duration = 0.05f;
-            any2Atk4.canTransitionToSelf = false;
-            any2Atk4.AddCondition(AnimatorConditionMode.If, 0, "SpearWindup");
-
-            var any2Atk5 = rootStateMachine.AddAnyStateTransition(attackState);
-            any2Atk5.hasExitTime = false;
-            any2Atk5.duration = 0.05f;
-            any2Atk5.canTransitionToSelf = false;
-            any2Atk5.AddCondition(AnimatorConditionMode.Equals, 2, "State");
-
-            // 4. Attack -> Idle upon completion
+            // Attack -> Idle upon finish
             var atk2Idle = attackState.AddTransition(idleState);
             atk2Idle.hasExitTime = true;
             atk2Idle.exitTime = 1.0f;
             atk2Idle.duration = 0.05f;
+
+            // 4. Any State -> KnockedDown (Trigger "KnockDown")
+            var any2Knock = rootStateMachine.AddAnyStateTransition(knockState);
+            any2Knock.hasExitTime = false;
+            any2Knock.duration = 0.05f;
+            any2Knock.canTransitionToSelf = false;
+            any2Knock.AddCondition(AnimatorConditionMode.If, 0, "KnockDown");
+
+            // KnockedDown -> KnockedDown_Rest
+            var knock2Rest = knockState.AddTransition(restState);
+            knock2Rest.hasExitTime = true;
+            knock2Rest.exitTime = 1.0f;
+            knock2Rest.duration = 0.05f;
+
+            // KnockedDown_Rest -> StandUp (Trigger "StandUp" or Trigger "Recover")
+            var rest2Stand1 = restState.AddTransition(standUpState);
+            rest2Stand1.hasExitTime = false;
+            rest2Stand1.duration = 0.05f;
+            rest2Stand1.AddCondition(AnimatorConditionMode.If, 0, "StandUp");
+
+            var rest2Stand2 = restState.AddTransition(standUpState);
+            rest2Stand2.hasExitTime = false;
+            rest2Stand2.duration = 0.05f;
+            rest2Stand2.AddCondition(AnimatorConditionMode.If, 0, "Recover");
+
+            // StandUp -> Idle
+            var stand2Idle = standUpState.AddTransition(idleState);
+            stand2Idle.hasExitTime = true;
+            stand2Idle.exitTime = 1.0f;
+            stand2Idle.duration = 0.05f;
 
             EditorUtility.SetDirty(controller);
         }
@@ -278,15 +316,12 @@ namespace HollowHost.Editor
                     return state.state;
                 }
             }
-
-            var newState = sm.AddState(name, position);
-            newState.motion = motion;
-            return newState;
+            return sm.AddState(name, position);
         }
 
         private static void ClearTransitions(AnimatorState state)
         {
-            var transitions = state.transitions;
+            var transitions = state.transitions.ToArray();
             foreach (var t in transitions)
             {
                 state.RemoveTransition(t);
@@ -295,7 +330,7 @@ namespace HollowHost.Editor
 
         private static void ClearAnyStateTransitions(AnimatorStateMachine sm)
         {
-            var transitions = sm.anyStateTransitions;
+            var transitions = sm.anyStateTransitions.ToArray();
             foreach (var t in transitions)
             {
                 sm.RemoveAnyStateTransition(t);

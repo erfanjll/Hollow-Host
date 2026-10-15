@@ -9,8 +9,21 @@ namespace HollowHost.CameraSystem
 
         [Header("Target Tracking")]
         [SerializeField] private Transform target;
-        [SerializeField] private Vector3 offset = new Vector3(0f, 0.8f, -10f);
+        [Tooltip("آفست عمودی دوربین نسبت به پلیر - در اینسپکتور قابل تغییر است")]
+        [SerializeField] private float yOffset = 1.2f;
+        [Tooltip("آفست سه‌بعدی دوربین نسبت به هدف")]
+        [SerializeField] private Vector3 offset = new Vector3(0f, 1.2f, -10f);
         [SerializeField] private float smoothTime = 0.2f;
+
+        public float YOffset
+        {
+            get => yOffset;
+            set
+            {
+                yOffset = value;
+                offset.y = value;
+            }
+        }
 
         [Header("Boundaries & Deadzone")]
         [SerializeField] private bool useBounds = false;
@@ -71,6 +84,11 @@ namespace HollowHost.CameraSystem
             }
         }
 
+        private void OnValidate()
+        {
+            offset.y = yOffset;
+        }
+
         private void LateUpdate()
         {
             if (target == null)
@@ -78,6 +96,9 @@ namespace HollowHost.CameraSystem
                 FindDefaultTarget();
                 if (target == null) return;
             }
+
+            // Sync inspector yOffset
+            offset.y = yOffset;
 
             // Smooth position follow
             Vector3 desiredPosition = target.position + offset;

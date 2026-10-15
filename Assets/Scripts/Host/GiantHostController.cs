@@ -65,6 +65,12 @@ namespace HollowHost.Host
                 giantAI = GetComponent<GiantAI>();
             }
 
+            Collider2D col = GetComponent<Collider2D>();
+            if (col != null)
+            {
+                CharacterCollisionManager.RegisterCharacter(gameObject);
+            }
+
             base.Awake();
         }
 
@@ -103,6 +109,7 @@ namespace HollowHost.Host
                 {
                     animator.SetBool(ParamIsWalking, true);
                     animator.SetInteger(ParamState, 1);
+                    PlayAnimationIfNotPlaying(AnimGiantWalk);
                 }
             }
             else
@@ -111,6 +118,7 @@ namespace HollowHost.Host
                 {
                     animator.SetBool(ParamIsWalking, false);
                     animator.SetInteger(ParamState, 0);
+                    PlayAnimationIfNotPlaying(AnimGiantIdle);
                 }
             }
         }
@@ -213,33 +221,35 @@ namespace HollowHost.Host
                 string nameLower = hit.gameObject.name.ToLower();
 
                 // زمین، پلتفرم و تایل‌مپ انمی محسوب نمی‌شوند
-                if (hit.CompareTag("Ground") || hit.gameObject.layer == LayerMask.NameToLayer("Ground") ||
+                if (hit.gameObject.tag == "Ground" || hit.gameObject.layer == LayerMask.NameToLayer("Ground") ||
                     nameLower.Contains("ground") || nameLower.Contains("square") || nameLower.Contains("tilemap") || nameLower.Contains("platform"))
                 {
                     continue;
                 }
 
                 // خود بازیکن و روح هم انمی نیستند
-                if (hit.CompareTag("Player") || nameLower.Contains("soul"))
+                if (hit.gameObject.tag == "Player" || nameLower.Contains("soul"))
                 {
                     continue;
                 }
 
                 // دشمن معتبر (کاراکترهای دیگر، انمی‌ها یا هاست‌های دیگر)
-                bool isValidEnemy = hit.CompareTag("Enemy") ||
+                bool isValidEnemy = hit.gameObject.tag == "Enemy" ||
                                     hit.GetComponent<NeedleAI>() != null ||
                                     hit.GetComponent<GiantAI>() != null ||
+                                    hit.GetComponent<HollowHost.AI.ChimeAI>() != null ||
                                     hit.GetComponent<HostController>() != null;
 
                 if (isValidEnemy)
                 {
+                    // Ignore knocked-down / surrendered characters (completely invulnerable, no damage, no red flash)
+                    if (Combat.CharacterCollisionManager.IsKnockedDown(hit.gameObject))
+                    {
+                        continue;
+                    }
+
                     hitEnemyDirectly = true;
                     hit.SendMessage("TakeDamage", slamDirectDamage, SendMessageOptions.DontRequireReceiver);
-                    SpriteRenderer enemySr = hit.GetComponentInChildren<SpriteRenderer>();
-                    if (enemySr != null)
-                    {
-                        CombatEffects.Instance.TriggerDamageFlash(enemySr);
-                    }
                     CombatEffects.Instance.SpawnImpactSparks(hit.bounds.center, 10);
                     CombatEffects.Instance.TriggerHitStop(0.10f);
                     Debug.Log($"[Giant Host] DIRECT HAMMER SLAM HIT ENEMY: {hit.name} for {slamDirectDamage} damage!");
@@ -317,6 +327,10 @@ namespace HollowHost.Host
 
         public override void TakeDamage(float damage)
         {
+            // Knocked-down characters are invulnerable - no damage, no red flash.
+            // Also only handle damage here when currently possessed by player (GiantAI handles enemy damage).
+            if (isKnockedDown || !isPossessed) return;
+
             Debug.Log($"[{hostName}] Took {damage} damage!");
             if (spriteRenderer != null)
             {
@@ -331,10 +345,12 @@ namespace HollowHost.Host
         {
             isPossessed = true;
             isKnockedDown = false;
+            allowJump = false;
             isJumping = false;
             isDashing = false;
             isAttacking = false;
             SetHighlight(false);
+            gameObject.tag = "Player";
 
             if (giantAI != null)
             {
@@ -345,6 +361,14 @@ namespace HollowHost.Host
             rb.simulated = true;
             rb.gravityScale = playerGravityScale;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 25;
+            }
+
+            // Re-apply collision ignoring after physics state change
+            CharacterCollisionManager.RefreshIgnoreFor(gameObject);
 
             StartCoroutine(GiantStandUpRoutine());
             Debug.Log($"[GiantHostController] Player possessed Giant! Playing reverse knockdown StandUp.");
@@ -393,9 +417,12 @@ namespace HollowHost.Host
             isAttacking = false;
             isStandingUp = false;
             isKnockedDown = true;
+            gameObject.tag = "Untagged";
             rb.linearVelocity = Vector2.zero;
-            rb.gravityScale = 0f;
-            rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionY;
+            rb.gravityScale = playerGravityScale;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+            CharacterCollisionManager.RefreshIgnoreFor(gameObject);
 
             if (giantAI != null)
             {
@@ -436,6 +463,7 @@ namespace HollowHost.Host
             isKnockedDown = knocked;
             if (isKnockedDown)
             {
+                gameObject.tag = "Untagged";
                 if (giantAI != null)
                 {
                     giantAI.KnockDown();
@@ -443,15 +471,18 @@ namespace HollowHost.Host
                 SetKnockedDownRestVisual();
 
                 rb.linearVelocity = Vector2.zero;
-                rb.gravityScale = 0f;
-                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionY;
+                rb.gravityScale = playerGravityScale;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+                CharacterCollisionManager.RefreshIgnoreFor(gameObject);
             }
         }
 
         protected override void SetKnockedDownRestVisual()
         {
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
             if (animator != null)
             {
+                animator.ResetTrigger("KnockDown");
                 animator.Play(AnimGiantKnockedDownRest, 0, 0f);
                 animator.Update(0f);
             }

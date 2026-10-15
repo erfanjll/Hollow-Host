@@ -1,0 +1,236 @@
+using System.Collections;
+using UnityEngine;
+using HollowHost.CameraSystem;
+
+namespace HollowHost.Combat
+{
+    /// <summary>
+    /// Handles the fiery bomb spear explosion VFX, glowing shockwave blast, screen shake, and AOE blast damage.
+    /// </summary>
+    public class ExplosionEffect : MonoBehaviour
+    {
+        [Header("Explosion Settings")]
+        [SerializeField] private float duration = 0.50f;
+        [SerializeField] private float damage = 40f;
+        [SerializeField] private float damageRadius = 2.4f;
+        [SerializeField] private LayerMask targetLayers;
+        [SerializeField] private string targetTag = "Player";
+        [SerializeField] private bool dealDamageOnSpawn = true;
+        [SerializeField] private float screenShakeMagnitude = 0.12f;
+        [SerializeField] private float screenShakeDuration = 0.15f;
+
+        private static Sprite cachedCircleSprite;
+        private static Sprite GetCircleSprite()
+        {
+            if (cachedCircleSprite == null)
+            {
+                int res = 64;
+                Texture2D tex = new Texture2D(res, res, TextureFormat.RGBA32, false);
+                tex.filterMode = FilterMode.Bilinear;
+                float center = res * 0.5f;
+                float radius = res * 0.48f;
+
+                for (int y = 0; y < res; y++)
+                {
+                    for (int x = 0; x < res; x++)
+                    {
+                        float dist = Vector2.Distance(new Vector2(x, y), new Vector2(center, center));
+                        if (dist <= radius)
+                        {
+                            float alpha = Mathf.Clamp01(1f - (dist / radius));
+                            alpha = Mathf.Pow(alpha, 0.7f); // smooth radial falloff
+                            tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                        }
+                        else
+                        {
+                            tex.SetPixel(x, y, Color.clear);
+                        }
+                    }
+                }
+                tex.Apply();
+                cachedCircleSprite = Sprite.Create(tex, new Rect(0, 0, res, res), new Vector2(0.5f, 0.5f), 100f);
+            }
+            return cachedCircleSprite;
+        }
+
+        private void Start()
+        {
+            if (targetLayers == 0)
+            {
+                targetLayers = LayerMask.GetMask("Default", "Enemy", "Player");
+            }
+
+            // Screen Shake & HitStop
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.DoShake(screenShakeDuration, screenShakeMagnitude);
+            }
+
+            if (CombatEffects.Instance != null)
+            {
+                CombatEffects.Instance.TriggerHitStop(0.06f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.6f);
+            }
+
+            // Spawn procedural multi-layered explosive fireballs & blast wave
+            StartCoroutine(AnimateExplosionFireball());
+            StartCoroutine(AnimateShockwaveRing());
+            SpawnEmberBurst();
+
+            // AOE Damage
+            if (dealDamageOnSpawn)
+            {
+                ApplyAoeDamage();
+            }
+
+            Destroy(gameObject, duration);
+        }
+
+        public void Initialize(float aoeDamage, float radius, string damageTag)
+        {
+            damage = aoeDamage;
+            damageRadius = radius;
+            targetTag = damageTag;
+        }
+
+        private IEnumerator AnimateExplosionFireball()
+        {
+            GameObject fireball = new GameObject("ExplosionFireball");
+            fireball.transform.position = transform.position;
+            fireball.transform.SetParent(transform);
+
+            SpriteRenderer sr = fireball.AddComponent<SpriteRenderer>();
+            sr.sprite = GetCircleSprite();
+            sr.sortingOrder = 35;
+            sr.material = new Material(Shader.Find("Sprites/Default"));
+
+            float elapsed = 0f;
+            float life = 0.38f;
+            Vector3 startScale = Vector3.one * 0.3f;
+            Vector3 targetScale = Vector3.one * (damageRadius * 1.8f);
+
+            Color coreColor = new Color(1f, 0.95f, 0.5f, 1f);     // Pure bright incandescent gold-white
+            Color fieryOrange = new Color(1f, 0.35f, 0.05f, 0.95f); // Searing explosion orange
+            Color smokeDark = new Color(0.25f, 0.1f, 0.05f, 0f);   // Smokey fadeout
+
+            while (elapsed < life)
+            {
+                elapsed += Time.deltaTime;
+                float t = elapsed / life;
+
+                fireball.transform.localScale = Vector3.Lerp(startScale, targetScale, Mathf.Sin(t * Mathf.PI * 0.5f));
+
+                if (t < 0.3f)
+                {
+                    sr.color = Color.Lerp(coreColor, fieryOrange, t / 0.3f);
+                }
+                else
+                {
+                    sr.color = Color.Lerp(fieryOrange, smokeDark, (t - 0.3f) / 0.7f);
+                }
+                yield return null;
+            }
+
+            Destroy(fireball);
+        }
+
+        private IEnumerator AnimateShockwaveRing()
+        {
+            GameObject ring = new GameObject("ShockwaveRing");
+            ring.transform.position = transform.position;
+            ring.transform.SetParent(transform);
+
+            SpriteRenderer sr = ring.AddComponent<SpriteRenderer>();
+            sr.sprite = GetCircleSprite();
+            sr.sortingOrder = 36;
+            sr.material = new Material(Shader.Find("Sprites/Default"));
+
+            float elapsed = 0f;
+            float life = 0.32f;
+            Vector3 startScale = Vector3.one * 0.5f;
+            Vector3 targetScale = Vector3.one * (damageRadius * 2.4f);
+
+            Color ringColor = new Color(1f, 0.85f, 0.4f, 0.8f);
+
+            while (elapsed < life)
+            {
+                elapsed += Time.deltaTime;
+                float t = elapsed / life;
+
+                ring.transform.localScale = Vector3.Lerp(startScale, targetScale, t);
+                ring.transform.localScale = new Vector3(ring.transform.localScale.x, ring.transform.localScale.y * 0.85f, 1f);
+                sr.color = new Color(ringColor.r, ringColor.g, ringColor.b, Mathf.Lerp(0.85f, 0f, t * t));
+                yield return null;
+            }
+
+            Destroy(ring);
+        }
+
+        private void SpawnEmberBurst()
+        {
+            int emberCount = 14;
+            for (int i = 0; i < emberCount; i++)
+            {
+                GameObject ember = new GameObject("ExplosionEmber");
+                ember.transform.position = transform.position;
+                ember.transform.SetParent(transform);
+
+                SpriteRenderer sr = ember.AddComponent<SpriteRenderer>();
+                sr.sprite = GetCircleSprite();
+                sr.sortingOrder = 37;
+                sr.color = Random.value > 0.5f ? new Color(1f, 0.8f, 0.2f, 1f) : new Color(1f, 0.3f, 0.05f, 1f);
+
+                float size = Random.Range(0.12f, 0.26f);
+                ember.transform.localScale = Vector3.one * size;
+
+                float angle = (i / (float)emberCount) * 360f + Random.Range(-15f, 15f);
+                float rad = angle * Mathf.Deg2Rad;
+                float speed = Random.Range(4.5f, 8.5f);
+                Vector2 velocity = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * speed;
+
+                StartCoroutine(AnimateEmber(ember, sr, velocity));
+            }
+        }
+
+        private IEnumerator AnimateEmber(GameObject ember, SpriteRenderer sr, Vector2 velocity)
+        {
+            float life = Random.Range(0.25f, 0.45f);
+            float elapsed = 0f;
+            Color startColor = sr.color;
+
+            while (elapsed < life && ember != null)
+            {
+                elapsed += Time.deltaTime;
+                ember.transform.position += (Vector3)velocity * Time.deltaTime;
+                velocity *= 0.88f; // Air resistance
+
+                float t = elapsed / life;
+                sr.color = new Color(startColor.r, startColor.g * (1f - t), startColor.b * (1f - t), 1f - t);
+                yield return null;
+            }
+
+            if (ember != null) Destroy(ember);
+        }
+
+        private void ApplyAoeDamage()
+        {
+            Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, damageRadius, targetLayers);
+            foreach (var hit in hits)
+            {
+                if (hit == null || hit.isTrigger) continue;
+                if (!string.IsNullOrEmpty(targetTag) && hit.gameObject.tag != targetTag)
+                {
+                    if (hit.transform.root.gameObject.tag != targetTag) continue;
+                }
+
+                hit.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+            }
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(transform.position, damageRadius);
+        }
+    }
+}

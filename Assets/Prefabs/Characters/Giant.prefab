@@ -194,7 +194,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8753028820a51a42834bfc86f616662, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.AI.GiantAI
-  currentState: 4
+  currentState: 0
+  startKnockedDown: 0
   playerTransform: {fileID: 0}
   playerTag: Player
   detectionRange: 10
@@ -234,7 +235,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.Host.GiantHostController
   hostName: Giant (The Colossus)
-  startKnockedDown: 1
+  startKnockedDown: 0
   allowJump: 0
   allowDash: 0
   moveSpeed: 1.9
@@ -261,6 +262,6 @@ MonoBehaviour:
   meleeSmashDamage: 45
   meleeHitboxOffset: {x: 1.7, y: 1.45}
   meleeHitboxSize: {x: 2.6, y: 2.1}
-  isKnockedDown: 1
+  isKnockedDown: 0
   isPossessed: 0
   isGrounded: 1
