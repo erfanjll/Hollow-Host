@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using HollowHost.Combat;
+using HollowHost.Host;
 
 namespace HollowHost.AI
 {
@@ -15,7 +16,8 @@ namespace HollowHost.AI
         [Header("Projectile Properties")]
         [SerializeField] private float speed = 28f;
         [SerializeField] private float damage = 20f;
-        [SerializeField] private float maxLifetime = 5f;
+        [Tooltip("مدت زمان ماندگاری بلید بر حسب ثانیه قبل از ناپدید شدن یا انفجار خودکار (پیش‌فرض ۲ ثانیه - قابل تنظیم در اینسپکتور)")]
+        [SerializeField] private float maxLifetime = 2.0f;
         [SerializeField] private string targetTag = "Player";
         [SerializeField] private LayerMask obstacleLayer;
 
@@ -32,12 +34,21 @@ namespace HollowHost.AI
         [Tooltip("If true, rotates the sprite to point left/right based on initial direction.")]
         [SerializeField] private bool autoAlignRotation = true;
 
+        [Header("Trail Settings (تنظیمات دنباله بلید)")]
+        [Tooltip("طول زمان دنباله بر حسب ثانیه (پیش‌فرض ۰.۰۵ ثانیه برای دنباله‌ای ظریف و جمع‌وجور)")]
+        [SerializeField] private float trailTime = 0.05f;
+        [Tooltip("ضخامت ابتدای دنباله متصل به بدنه تیغه")]
+        [SerializeField] private float trailStartWidth = 0.045f;
+        [Tooltip("ضخامت انتهای دنباله")]
+        [SerializeField] private float trailEndWidth = 0.002f;
+
         private Rigidbody2D rb;
         private Collider2D col;
         private Vector2 travelDirection = Vector2.right;
         private bool isInitialized = false;
         private GameObject shooter;
         private float spawnTime;
+        private Coroutine lifetimeCoroutine;
 
         private void Awake()
         {
@@ -74,8 +85,38 @@ namespace HollowHost.AI
 
         private void Start()
         {
-            // Auto destroy after lifetime
-            Destroy(gameObject, maxLifetime);
+            // Auto destroy / explode after configured lifetime (default 2s)
+            lifetimeCoroutine = StartCoroutine(LifetimeRoutine());
+        }
+
+        private IEnumerator LifetimeRoutine()
+        {
+            yield return new WaitForSeconds(maxLifetime);
+            OnLifetimeExpired();
+        }
+
+        private void OnLifetimeExpired()
+        {
+            if (isExplosive)
+            {
+                // Bomb blade EXPLODES after maxLifetime (default 2 seconds)!
+                TriggerExplosion(transform.position);
+            }
+            else
+            {
+                // Normal blade disappears with cutting spark & anime slash effect!
+                SpawnNormalBladeDisappearEffect(transform.position);
+            }
+            Destroy(gameObject);
+        }
+
+        private void SpawnNormalBladeDisappearEffect(Vector3 pos)
+        {
+            if (CombatEffects.Instance != null)
+            {
+                CombatEffects.Instance.SpawnImpactSparks(pos, 8);
+                CombatEffects.Instance.SpawnDustPuff(pos, 0.9f);
+            }
         }
 
         /// <summary>
@@ -155,21 +196,53 @@ namespace HollowHost.AI
 
             Shader unlitShader = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit");
             tr.material = new Material(unlitShader);
-
-            tr.time = 0.18f;
-            tr.startWidth = 0.20f;
-            tr.endWidth = 0.02f;
-            tr.sortingLayerName = "Default";
-            tr.sortingOrder = 32;
-
-            // Vibrant ethereal glowing red trail for standard spear
-            Gradient grad = new Gradient();
-            grad.SetKeys(
-                new GradientColorKey[] { new GradientColorKey(new Color(1.0f, 0.35f, 0.40f), 0.0f), new GradientColorKey(new Color(0.95f, 0.15f, 0.20f), 1.0f) },
-                new GradientAlphaKey[] { new GradientAlphaKey(0.85f, 0.0f), new GradientAlphaKey(0.0f, 1.0f) }
-            );
-            tr.colorGradient = grad;
+            tr.minVertexDistance = 0.04f;
             tr.autodestruct = false;
+
+            if (isExplosive)
+            {
+                // Bomb blade: fiery crimson-red trail (ظریف و باریک)
+                tr.time = trailTime * 1.35f;
+                tr.startWidth = trailStartWidth * 1.30f;
+                tr.endWidth = trailEndWidth * 2f;
+                tr.sortingLayerName = "Default";
+                tr.sortingOrder = 33;
+
+                Gradient grad = new Gradient();
+                grad.SetKeys(
+                    new GradientColorKey[] { 
+                        new GradientColorKey(new Color(1f, 0.35f, 0.15f), 0.0f), 
+                        new GradientColorKey(new Color(0.90f, 0.08f, 0.05f), 1.0f) 
+                    },
+                    new GradientAlphaKey[] { 
+                        new GradientAlphaKey(0.70f, 0.0f), 
+                        new GradientAlphaKey(0.0f, 1.0f) 
+                    }
+                );
+                tr.colorGradient = grad;
+            }
+            else
+            {
+                // Normal blade: sharp silver-white sleek cutting streak with subtle fade
+                tr.time = trailTime;
+                tr.startWidth = trailStartWidth;
+                tr.endWidth = trailEndWidth;
+                tr.sortingLayerName = "Default";
+                tr.sortingOrder = 32;
+
+                Gradient grad = new Gradient();
+                grad.SetKeys(
+                    new GradientColorKey[] { 
+                        new GradientColorKey(new Color(0.95f, 0.98f, 1.0f), 0.0f), 
+                        new GradientColorKey(new Color(0.70f, 0.85f, 1.0f), 1.0f) 
+                    },
+                    new GradientAlphaKey[] { 
+                        new GradientAlphaKey(0.60f, 0.0f), 
+                        new GradientAlphaKey(0.0f, 1.0f) 
+                    }
+                );
+                tr.colorGradient = grad;
+            }
         }
 
         private void FixedUpdate()
@@ -255,11 +328,15 @@ namespace HollowHost.AI
                     {
                         TriggerExplosion(transform.position);
                     }
-                    else if (CombatEffects.Instance != null)
+                    else
                     {
-                        CombatEffects.Instance.SpawnDustPuff(transform.position, 0.8f);
-                        CombatEffects.Instance.SpawnImpactSparks(transform.position, 3);
+                        if (CombatEffects.Instance != null)
+                        {
+                            CombatEffects.Instance.SpawnDustPuff(transform.position, 1.0f);
+                            CombatEffects.Instance.SpawnImpactSparks(transform.position, 8);
+                        }
                     }
+                    if (lifetimeCoroutine != null) StopCoroutine(lifetimeCoroutine);
                     Destroy(gameObject);
                     return;
                 }
@@ -314,13 +391,18 @@ namespace HollowHost.AI
                     Vector3 expPos = hitCol != null ? hitCol.bounds.center : transform.position;
                     TriggerExplosion(expPos);
                 }
-                else if (CombatEffects.Instance != null)
+                else
                 {
                     Vector3 sparkPos = hitCol != null ? hitCol.bounds.center : transform.position;
-                    CombatEffects.Instance.SpawnImpactSparks(sparkPos, 6);
-                    CombatEffects.Instance.TriggerHitStop(0.045f);
+                    if (CombatEffects.Instance != null)
+                    {
+                        CombatEffects.Instance.SpawnImpactSparks(sparkPos, 14);
+                        CombatEffects.Instance.SpawnDustPuff(sparkPos, 1.2f);
+                        CombatEffects.Instance.TriggerHitStop(0.05f);
+                    }
                 }
 
+                if (lifetimeCoroutine != null) StopCoroutine(lifetimeCoroutine);
                 Destroy(gameObject);
                 return;
             }
@@ -347,37 +429,10 @@ namespace HollowHost.AI
             isExplosive = explosive;
             explosionDamage = aoeDamage;
             explosionRadius = radius;
+            SetupTrail();
 
             if (isExplosive)
             {
-                TrailRenderer tr = GetComponent<TrailRenderer>();
-                if (tr == null)
-                {
-                    tr = gameObject.AddComponent<TrailRenderer>();
-                }
-                Shader unlitShader = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit");
-                tr.material = new Material(unlitShader);
-                // تریل باریک‌تر و ظریف‌تر طبق درخواست کاربر (startWidth = 0.22f, time = 0.16f)
-                tr.time = 0.16f;
-                tr.startWidth = 0.22f;
-                tr.endWidth = 0.03f;
-                tr.sortingLayerName = "Default";
-                tr.sortingOrder = 33;
-
-                // گرادیان زرشکی-سرخ درخشان با کاهش نارنجی و تمرکز روی رنگ سرخ آتشین
-                Gradient grad = new Gradient();
-                grad.SetKeys(
-                    new GradientColorKey[] { 
-                        new GradientColorKey(new Color(1f, 0.22f, 0.12f), 0.0f), 
-                        new GradientColorKey(new Color(0.85f, 0.05f, 0.08f), 1.0f) 
-                    },
-                    new GradientAlphaKey[] { 
-                        new GradientAlphaKey(0.92f, 0.0f), 
-                        new GradientAlphaKey(0.0f, 1.0f) 
-                    }
-                );
-                tr.colorGradient = grad;
-
                 // رنگ بدنه تیغه به سرخ زرشکی
                 SpriteRenderer sr = GetComponent<SpriteRenderer>();
                 if (sr != null)

@@ -54,6 +54,25 @@ namespace HollowHost.Combat
             return cachedCircleSprite;
         }
 
+        private static Sprite[] smokeSprites;
+        private static Sprite[] GetSmokeSprites()
+        {
+            if (smokeSprites == null || smokeSprites.Length < 5)
+            {
+#if UNITY_EDITOR
+                var all = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Effects/Explosion_5Frames.png");
+                var list = new List<Sprite>();
+                foreach (var obj in all)
+                {
+                    if (obj is Sprite sp) list.Add(sp);
+                }
+                list.Sort((a, b) => string.Compare(a.name, b.name));
+                smokeSprites = list.ToArray();
+#endif
+            }
+            return smokeSprites;
+        }
+
         private void Start()
         {
             if (targetLayers == 0)
@@ -70,11 +89,24 @@ namespace HollowHost.Combat
             if (CombatEffects.Instance != null)
             {
                 CombatEffects.Instance.TriggerHitStop(0.06f);
-                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.6f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.8f);
             }
 
-            // Spawn procedural explosive fireballs, dust puff, and ember burst (yellow halo removed)
-            StartCoroutine(AnimateExplosionFireball());
+            // Ensure SpriteRenderer renders with sortingOrder = 35 (in front of characters)
+            SpriteRenderer sr = GetComponent<SpriteRenderer>();
+            if (sr == null)
+            {
+                sr = gameObject.AddComponent<SpriteRenderer>();
+            }
+            sr.sortingOrder = 35;
+
+            // If Animator is missing, drive the 5-frame smoky explosion via coroutine
+            Animator anim = GetComponent<Animator>();
+            if (anim == null)
+            {
+                StartCoroutine(AnimateSmokeFrames(sr));
+            }
+
             SpawnEmberBurst();
 
             // AOE Damage
@@ -93,45 +125,18 @@ namespace HollowHost.Combat
             targetTag = damageTag;
         }
 
-        private IEnumerator AnimateExplosionFireball()
+        private IEnumerator AnimateSmokeFrames(SpriteRenderer sr)
         {
-            GameObject fireball = new GameObject("ExplosionFireball");
-            fireball.transform.position = transform.position;
-            fireball.transform.SetParent(transform);
-
-            SpriteRenderer sr = fireball.AddComponent<SpriteRenderer>();
-            sr.sprite = GetCircleSprite();
-            sr.sortingOrder = 35;
-            sr.material = new Material(Shader.Find("Sprites/Default"));
-
-            float elapsed = 0f;
-            float life = 0.38f;
-            Vector3 startScale = Vector3.one * 0.3f;
-            Vector3 targetScale = Vector3.one * (damageRadius * 1.8f);
-
-            Color coreColor = new Color(1f, 0.95f, 0.5f, 1f);     // Pure bright incandescent gold-white
-            Color fieryOrange = new Color(1f, 0.35f, 0.05f, 0.95f); // Searing explosion orange
-            Color smokeDark = new Color(0.25f, 0.1f, 0.05f, 0f);   // Smokey fadeout
-
-            while (elapsed < life)
+            Sprite[] frames = GetSmokeSprites();
+            if (frames != null && frames.Length > 0)
             {
-                elapsed += Time.deltaTime;
-                float t = elapsed / life;
-
-                fireball.transform.localScale = Vector3.Lerp(startScale, targetScale, Mathf.Sin(t * Mathf.PI * 0.5f));
-
-                if (t < 0.3f)
+                float[] delays = new float[] { 0.08f, 0.10f, 0.12f, 0.10f, 0.10f };
+                for (int i = 0; i < frames.Length && i < delays.Length; i++)
                 {
-                    sr.color = Color.Lerp(coreColor, fieryOrange, t / 0.3f);
+                    if (sr != null) sr.sprite = frames[i];
+                    yield return new WaitForSeconds(delays[i]);
                 }
-                else
-                {
-                    sr.color = Color.Lerp(fieryOrange, smokeDark, (t - 0.3f) / 0.7f);
-                }
-                yield return null;
             }
-
-            Destroy(fireball);
         }
 
         private void SpawnEmberBurst()

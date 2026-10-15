@@ -424,7 +424,7 @@ namespace HollowHost.AI
             if (animator != null)
             {
                 animator.SetBool(IsWalkingHash, false);
-                animator.SetTrigger(SlamAttackHash);
+                animator.ResetTrigger(SlamAttackHash);
                 animator.Play("SlamAttack", 0, 0f);
                 animator.SetInteger(StateHash, (int)GiantState.SlamAttack);
             }
@@ -465,6 +465,7 @@ namespace HollowHost.AI
 
             if (animator != null && currentState != GiantState.KnockedDown)
             {
+                animator.ResetTrigger(SlamAttackHash);
                 animator.SetInteger(StateHash, (int)GiantState.Idle);
                 animator.Play("Idle", 0, 0f);
             }
@@ -528,7 +529,7 @@ namespace HollowHost.AI
             if (animator != null)
             {
                 animator.SetBool(IsWalkingHash, false);
-                animator.SetTrigger(MeleeSmashHash);
+                animator.ResetTrigger(MeleeSmashHash);
                 animator.Play("MeleeSmash", 0, 0f);
                 animator.SetInteger(StateHash, (int)GiantState.MeleeSmash);
             }
@@ -537,11 +538,12 @@ namespace HollowHost.AI
             yield return new WaitForSeconds(meleeWindupTime);
 
             // 2. Active Swing: Powerful horizontal strike
+            float scaleMul = Mathf.Abs(transform.localScale.x);
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 1.5f, 0f, 0f), 1.8f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * (1.5f * scaleMul), 0f, 0f), 1.8f * scaleMul);
             }
-            SwordSlashVFX.Spawn(SwordSlashType.GiantSweep, transform.position + new Vector3(facingDirection * 1.80f, 1.45f, 0f), facingDirection, 1.75f);
+            SwordSlashVFX.Spawn(SwordSlashType.GiantSweep, transform.position + new Vector3(facingDirection * (1.80f * scaleMul), 1.45f * scaleMul, 0f), facingDirection, 1.75f * scaleMul);
             ApplyMeleeBoxDamage();
             if (CameraSystem.CameraFollow.Instance != null)
             {
@@ -563,6 +565,7 @@ namespace HollowHost.AI
 
             if (animator != null && currentState != GiantState.KnockedDown)
             {
+                animator.ResetTrigger(MeleeSmashHash);
                 animator.SetInteger(StateHash, (int)GiantState.Idle);
                 animator.Play("Idle", 0, 0f);
             }
@@ -661,8 +664,9 @@ namespace HollowHost.AI
         private void ApplyMeleeBoxDamage()
         {
             Vector2 boxCenter = GetMeleeHitboxCenter();
+            float scaleMul = Mathf.Abs(transform.localScale.x);
             // Use ~0 (all layers) to guarantee we never miss possessed hosts due to layer misconfiguration
-            Collider2D[] colliders = Physics2D.OverlapBoxAll(boxCenter, meleeHitboxSize, 0f, ~0);
+            Collider2D[] colliders = Physics2D.OverlapBoxAll(boxCenter, meleeHitboxSize * scaleMul, 0f, ~0);
             HashSet<GameObject> hitRoots = new HashSet<GameObject>();
 
             foreach (Collider2D hitCollider in colliders)
@@ -790,7 +794,7 @@ namespace HollowHost.AI
 
             if (spriteRenderer != null)
             {
-                spriteRenderer.sortingOrder = 5;
+                spriteRenderer.sortingOrder = HollowHost.Host.HostController.GetNextKnockedDownSortingOrder();
             }
 
             if (healthBar != null)
@@ -993,12 +997,14 @@ namespace HollowHost.AI
 
         private Vector2 GetSlamImpactPosition()
         {
-            return (Vector2)transform.position + new Vector2(facingDirection * 2.2f, 0f);
+            float scaleMul = Mathf.Abs(transform.localScale.x);
+            return (Vector2)transform.position + new Vector2(facingDirection * (2.2f * scaleMul), 0f);
         }
 
         private Vector2 GetMeleeHitboxCenter()
         {
-            return (Vector2)transform.position + new Vector2(meleeHitboxOffset.x * facingDirection, meleeHitboxOffset.y);
+            float scaleMul = Mathf.Abs(transform.localScale.x);
+            return (Vector2)transform.position + new Vector2(meleeHitboxOffset.x * facingDirection * scaleMul, meleeHitboxOffset.y * scaleMul);
         }
         #endregion
 

@@ -923,7 +923,7 @@ namespace HollowHost.AI
 
             if (spriteRenderer != null)
             {
-                spriteRenderer.sortingOrder = 5;
+                spriteRenderer.sortingOrder = HollowHost.Host.HostController.GetNextKnockedDownSortingOrder();
             }
 
             // Hide health bar

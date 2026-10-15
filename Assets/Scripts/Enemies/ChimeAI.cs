@@ -439,9 +439,7 @@ namespace HollowHost.AI
                 }
             }
 
-            // افکت اسلش تیز و هاله چاقو در لحظه پرتاب از آستین دست (دقیقا همانند هاست)
-            Vector3 vfxPos = transform.position + new Vector3(facingDirection * 1.15f, 1.25f, 0f);
-            SwordSlashVFX.Spawn(SwordSlashType.Heavy, vfxPos, facingDirection, isBombSpear ? 1.15f : 0.85f, 31);
+            // افکت گرد و خاک در لحظه پرتاب تیغه از آستین دست
 
             if (Combat.CombatEffects.Instance != null)
             {
@@ -635,7 +633,7 @@ namespace HollowHost.AI
 
             if (spriteRenderer != null)
             {
-                spriteRenderer.sortingOrder = 5;
+                spriteRenderer.sortingOrder = HollowHost.Host.HostController.GetNextKnockedDownSortingOrder();
             }
 
             if (healthBar != null)

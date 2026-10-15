@@ -269,10 +269,6 @@ namespace HollowHost.Host
                 SpawnSingleSpear(thrustSpear, 0f, false); // Normal blade on Left-Click!
             }
 
-            // افکت برشی تیز و هاله چاقو در لحظه پرتاب
-            Vector3 vfxPos = transform.position + new Vector3(facingDirection * 1.15f, 1.25f, 0f);
-            SwordSlashVFX.Spawn(SwordSlashType.Light1, vfxPos, facingDirection, 1.0f, 31);
-
             if (CombatEffects.Instance != null)
             {
                 CombatEffects.Instance.SpawnDustPuff(transform.position, 0.9f);
@@ -337,10 +333,6 @@ namespace HollowHost.Host
             {
                 SpawnSingleSpear(spearToThrow, 0f, true); // Bomb blade on Right-Click!
             }
-
-            // افکت اسلش تیز و هاله چاقو در لحظه پرتاب
-            Vector3 vfxPos = transform.position + new Vector3(facingDirection * 1.15f, 1.25f, 0f);
-            SwordSlashVFX.Spawn(SwordSlashType.Heavy, vfxPos, facingDirection, 1.15f, 31);
 
             if (CombatEffects.Instance != null)
             {
@@ -439,7 +431,14 @@ namespace HollowHost.Host
             // Also only handle damage here when currently possessed by player (ChimeAI handles enemy damage).
             if (isKnockedDown || !isPossessed) return;
 
-            Debug.Log($"[{hostName}] Took {damage} damage!");
+            currentHealth = Mathf.Max(0f, currentHealth - damage);
+            Debug.Log($"[{hostName}] Took {damage} damage! Remaining HP: {currentHealth}/{maxHealth}");
+
+            if (UI.PlayerHUD.Instance != null)
+            {
+                UI.PlayerHUD.Instance.OnHostDamaged(currentHealth, maxHealth);
+            }
+
             if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             if (spriteRenderer != null)
             {
@@ -450,6 +449,14 @@ namespace HollowHost.Host
             if (CameraFollow.Instance != null)
             {
                 CameraFollow.Instance.DoShake(0.12f, 0.08f);
+            }
+
+            if (currentHealth <= 0f)
+            {
+                if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost == this)
+                {
+                    Soul.PossessionManager.Instance.EjectSoulFromHost();
+                }
             }
         }
 
@@ -466,6 +473,13 @@ namespace HollowHost.Host
             isAttacking = false;
             SetHighlight(false);
             gameObject.tag = "Player";
+
+            // HP reset to 300 upon entering a new host and update HUD
+            currentHealth = maxHealth;
+            if (UI.PlayerHUD.Instance != null)
+            {
+                UI.PlayerHUD.Instance.SetHost(hostName);
+            }
 
             if (chimeAI != null)
             {
@@ -535,7 +549,8 @@ namespace HollowHost.Host
             rb.linearVelocity = Vector2.zero;
             rb.gravityScale = playerGravityScale;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+            currentKnockdownOrder = GetNextKnockedDownSortingOrder();
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             CharacterCollisionManager.RefreshIgnoreFor(gameObject);
 
             if (chimeAI != null)
@@ -550,7 +565,7 @@ namespace HollowHost.Host
         private IEnumerator JavelinKnockedDownCollapseRoutine()
         {
             isKnockedDown = true;
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             AnimatorUpdateMode prevUpdateMode = animator != null ? animator.updateMode : AnimatorUpdateMode.Normal;
             if (animator != null)
             {
@@ -579,7 +594,8 @@ namespace HollowHost.Host
             if (isKnockedDown)
             {
                 gameObject.tag = "Untagged";
-                if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+                currentKnockdownOrder = GetNextKnockedDownSortingOrder();
+                if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
                 if (chimeAI != null)
                 {
                     chimeAI.KnockDown();
@@ -595,7 +611,7 @@ namespace HollowHost.Host
 
         protected override void SetKnockedDownRestVisual()
         {
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             if (animator != null)
             {
                 animator.Play(AnimJavelinKnockedDownRest, 0, 0f);

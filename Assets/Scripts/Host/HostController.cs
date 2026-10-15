@@ -81,6 +81,23 @@ namespace HollowHost.Host
         [SerializeField] protected bool isDashing = false;
         [SerializeField] protected bool isGrounded = true;
 
+        [Header("Health & Stats")]
+        [SerializeField] protected float maxHealth = 300f;
+        [SerializeField] protected float currentHealth = 300f;
+        public float MaxHealth => maxHealth;
+        public float CurrentHealth => currentHealth;
+
+        // Anti-flicker sorting order for overlapping knocked-down bodies
+        protected static int globalKnockedDownOrderCounter = 5;
+        protected int currentKnockdownOrder = 5;
+
+        public static int GetNextKnockedDownSortingOrder()
+        {
+            int order = globalKnockedDownOrderCounter++;
+            if (globalKnockedDownOrderCounter > 14) globalKnockedDownOrderCounter = 5;
+            return order;
+        }
+
         // Components
         protected Rigidbody2D rb;
         protected Animator animator;
@@ -178,8 +195,9 @@ namespace HollowHost.Host
 
             if (startKnockedDown)
             {
+                currentKnockdownOrder = GetNextKnockedDownSortingOrder();
                 SetKnockedDown(true);
-                if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+                if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             }
             else
             {
@@ -631,7 +649,7 @@ namespace HollowHost.Host
                 yield return new WaitForSeconds(0.26f);
                 rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-                SwordSlashVFX.Spawn(SwordSlashType.Light2, transform.position + new Vector3(facingDirection * 1.05f, 0.95f, 0f), facingDirection, 1.1f);
+                SwordSlashVFX.Spawn(SwordSlashType.Light2, transform.position + new Vector3(facingDirection * 1.0f, 0.95f, 0f), facingDirection, 1.0f);
                 DealAttackDamage(lightDamage2, lightHitboxOffset, lightHitboxSize, "Light Spin Slash 2");
                 yield return new WaitForSeconds(0.08f);
 
@@ -648,7 +666,7 @@ namespace HollowHost.Host
                     yield return new WaitForSeconds(0.155f);
                     rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-                    SwordSlashVFX.Spawn(SwordSlashType.Light3, transform.position + new Vector3(facingDirection * 1.25f, 0.95f, 0f), facingDirection, 1.25f);
+                    SwordSlashVFX.Spawn(SwordSlashType.Light3, transform.position + new Vector3(facingDirection * 1.10f, 0.92f, 0f), facingDirection, 1.05f);
                     CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 0.8f, 0f, 0f), 1.2f);
                     DealAttackDamage(lightDamage3, lightHitboxOffset * 1.15f, lightHitboxSize * 1.2f, "Light Finisher 3");
 
@@ -805,7 +823,14 @@ namespace HollowHost.Host
             // Also only handle damage here when currently possessed by player (AI handles enemy damage).
             if (isKnockedDown || !isPossessed) return;
 
-            Debug.Log($"[{hostName}] Took {damage} damage!");
+            currentHealth = Mathf.Max(0f, currentHealth - damage);
+            Debug.Log($"[{hostName}] Took {damage} damage! Remaining HP: {currentHealth}/{maxHealth}");
+
+            if (UI.PlayerHUD.Instance != null)
+            {
+                UI.PlayerHUD.Instance.OnHostDamaged(currentHealth, maxHealth);
+            }
+
             if (spriteRenderer == null)
             {
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -819,6 +844,15 @@ namespace HollowHost.Host
             if (CameraFollow.Instance != null)
             {
                 CameraFollow.Instance.DoShake(0.12f, 0.08f);
+            }
+
+            if (currentHealth <= 0f)
+            {
+                // Host defeated -> Eject soul automatically and host collapses
+                if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost == this)
+                {
+                    Soul.PossessionManager.Instance.EjectSoulFromHost();
+                }
             }
         }
 
@@ -853,6 +887,13 @@ namespace HollowHost.Host
             isAttacking = false;
             SetHighlight(false);
             gameObject.tag = "Player";
+
+            // HP reset to 300 upon entering a new host and update HUD
+            currentHealth = maxHealth;
+            if (UI.PlayerHUD.Instance != null)
+            {
+                UI.PlayerHUD.Instance.SetHost(hostName);
+            }
 
             if (needleAI != null)
             {
@@ -915,7 +956,8 @@ namespace HollowHost.Host
             rb.linearVelocity = Vector2.zero;
             rb.gravityScale = playerGravityScale;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+            currentKnockdownOrder = GetNextKnockedDownSortingOrder();
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
 
             if (needleAI != null)
             {
@@ -929,7 +971,7 @@ namespace HollowHost.Host
         protected virtual IEnumerator KnockedDownCollapseRoutine()
         {
             isKnockedDown = true;
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             AnimatorUpdateMode prevUpdateMode = animator != null ? animator.updateMode : AnimatorUpdateMode.Normal;
             if (animator != null)
             {
@@ -957,7 +999,8 @@ namespace HollowHost.Host
             isKnockedDown = knocked;
             if (isKnockedDown)
             {
-                if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+                currentKnockdownOrder = GetNextKnockedDownSortingOrder();
+                if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
                 if (needleAI != null)
                 {
                     needleAI.KnockDown();
@@ -975,7 +1018,7 @@ namespace HollowHost.Host
 
         protected virtual void SetKnockedDownRestVisual()
         {
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             if (animator != null)
             {
                 animator.Play(AnimKnockedDownRest, 0, 0f);

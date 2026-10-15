@@ -205,7 +205,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.AI.ChimeSpearProjectile
   speed: 28
   damage: 25
-  maxLifetime: 5
+  maxLifetime: 2
   targetTag: Enemy
   obstacleLayer:
     serializedVersion: 2

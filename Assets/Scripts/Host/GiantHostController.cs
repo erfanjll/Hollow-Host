@@ -163,6 +163,7 @@ namespace HollowHost.Host
             {
                 animator.SetBool(ParamIsWalking, false);
                 animator.SetInteger(ParamState, 3);
+                animator.ResetTrigger(AnimGiantMelee);
                 animator.Play(AnimGiantMelee, 0, 0f);
             }
 
@@ -170,9 +171,10 @@ namespace HollowHost.Host
             yield return new WaitForSeconds(0.60f);
 
             // فاز ۲: لحظه اصابت ضربه افقی همراه با گرد و خاک ضربه و افکت هلالی عظیم چرخش پتک
-            CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 1.5f, 0f, 0f), 1.8f);
-            SwordSlashVFX.Spawn(SwordSlashType.GiantSweep, transform.position + new Vector3(facingDirection * 1.80f, 1.45f, 0f), facingDirection, 1.75f);
-            DealAttackDamage(meleeSmashDamage, meleeHitboxOffset, meleeHitboxSize, "GIANT MELEE SMASH");
+            float scaleMul = Mathf.Abs(transform.localScale.x);
+            CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * (1.5f * scaleMul), 0f, 0f), 1.8f * scaleMul);
+            SwordSlashVFX.Spawn(SwordSlashType.GiantSweep, transform.position + new Vector3(facingDirection * (1.80f * scaleMul), 1.45f * scaleMul, 0f), facingDirection, 1.75f * scaleMul);
+            DealAttackDamage(meleeSmashDamage, meleeHitboxOffset * scaleMul, meleeHitboxSize * scaleMul, "GIANT MELEE SMASH");
             if (CameraFollow.Instance != null)
             {
                 CameraFollow.Instance.DoShake(0.08f, 0.05f);
@@ -184,6 +186,7 @@ namespace HollowHost.Host
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             if (animator != null)
             {
+                animator.ResetTrigger(AnimGiantMelee);
                 animator.SetInteger(ParamState, 0);
                 animator.Play(AnimGiantIdle, 0, 0f);
             }
@@ -206,18 +209,20 @@ namespace HollowHost.Host
             {
                 animator.SetBool(ParamIsWalking, false);
                 animator.SetInteger(ParamState, 2);
+                animator.ResetTrigger(AnimGiantSlam);
                 animator.Play(AnimGiantSlam, 0, 0f);
             }
 
             // فاز ۱: بالا بردن پتک عظیم بالای سر تا لحظه فرود (۰.۷۰ ثانیه در ۲۵ فریم)
             yield return new WaitForSeconds(0.70f);
 
+            float scaleMul = Mathf.Abs(transform.localScale.x);
             // فرود پتک: غبار و خاک کوبش عظیم پتک بر زمین
-            CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 1.8f, 0f, 0f), 2.5f);
+            CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * (1.8f * scaleMul), 0f, 0f), 2.5f * scaleMul);
 
             // فاز ۲: لحظه فرود پتک - بررسی دقیق اصابت به انمی (نه به زمین یا دیوار!)
-            Vector2 hitCenter = (Vector2)transform.position + new Vector2(slamDirectHitOffset.x * facingDirection, slamDirectHitOffset.y);
-            Collider2D[] directHits = Physics2D.OverlapBoxAll(hitCenter, slamDirectHitSize, 0f, attackTargetLayers);
+            Vector2 hitCenter = (Vector2)transform.position + new Vector2(slamDirectHitOffset.x * facingDirection * scaleMul, slamDirectHitOffset.y * scaleMul);
+            Collider2D[] directHits = Physics2D.OverlapBoxAll(hitCenter, slamDirectHitSize * scaleMul, 0f, attackTargetLayers);
 
             bool hitEnemyDirectly = false;
             foreach (var hit in directHits)
@@ -277,6 +282,7 @@ namespace HollowHost.Host
 
                 if (animator != null)
                 {
+                    animator.ResetTrigger(AnimGiantSlam);
                     animator.SetInteger(ParamState, 0);
                     animator.Play(AnimGiantIdle, 0, 0f);
                 }
@@ -298,6 +304,7 @@ namespace HollowHost.Host
 
                 if (animator != null)
                 {
+                    animator.ResetTrigger(AnimGiantSlam);
                     animator.SetInteger(ParamState, 0);
                     animator.Play(AnimGiantIdle, 0, 0f);
                 }
@@ -307,7 +314,8 @@ namespace HollowHost.Host
 
         private void SpawnShockwave()
         {
-            Vector3 offset = new Vector3(facingDirection * 1.8f, groundSlamYOffset, 0f);
+            float scaleMul = Mathf.Abs(transform.localScale.x);
+            Vector3 offset = new Vector3(facingDirection * (1.8f * scaleMul), groundSlamYOffset, 0f);
             Vector3 spawnPos = transform.position + offset;
 
             GameObject prefabToSpawn = shockwavePrefab;
@@ -338,7 +346,14 @@ namespace HollowHost.Host
             // Also only handle damage here when currently possessed by player (GiantAI handles enemy damage).
             if (isKnockedDown || !isPossessed) return;
 
-            Debug.Log($"[{hostName}] Took {damage} damage!");
+            currentHealth = Mathf.Max(0f, currentHealth - damage);
+            Debug.Log($"[{hostName}] Took {damage} damage! Remaining HP: {currentHealth}/{maxHealth}");
+
+            if (UI.PlayerHUD.Instance != null)
+            {
+                UI.PlayerHUD.Instance.OnHostDamaged(currentHealth, maxHealth);
+            }
+
             if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             if (spriteRenderer != null)
             {
@@ -349,6 +364,14 @@ namespace HollowHost.Host
             if (CameraFollow.Instance != null)
             {
                 CameraFollow.Instance.DoShake(0.14f, 0.10f);
+            }
+
+            if (currentHealth <= 0f)
+            {
+                if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost == this)
+                {
+                    Soul.PossessionManager.Instance.EjectSoulFromHost();
+                }
             }
         }
 
@@ -366,9 +389,23 @@ namespace HollowHost.Host
             SetHighlight(false);
             gameObject.tag = "Player";
 
+            // HP reset to 300 upon entering a new host and update HUD
+            currentHealth = maxHealth;
+            if (UI.PlayerHUD.Instance != null)
+            {
+                UI.PlayerHUD.Instance.SetHost(hostName);
+            }
+
             if (giantAI != null)
             {
                 giantAI.enabled = false;
+            }
+
+            if (animator != null)
+            {
+                animator.ResetTrigger(AnimGiantMelee);
+                animator.ResetTrigger(AnimGiantSlam);
+                animator.ResetTrigger(AnimGiantKnockedDown);
             }
 
             rb.bodyType = RigidbodyType2D.Dynamic;
@@ -435,7 +472,8 @@ namespace HollowHost.Host
             rb.linearVelocity = Vector2.zero;
             rb.gravityScale = playerGravityScale;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+            currentKnockdownOrder = GetNextKnockedDownSortingOrder();
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             CharacterCollisionManager.RefreshIgnoreFor(gameObject);
 
             if (giantAI != null)
@@ -450,6 +488,7 @@ namespace HollowHost.Host
         private IEnumerator GiantKnockedDownCollapseRoutine()
         {
             isKnockedDown = true;
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             AnimatorUpdateMode prevUpdateMode = animator != null ? animator.updateMode : AnimatorUpdateMode.Normal;
             if (animator != null)
             {
@@ -478,6 +517,8 @@ namespace HollowHost.Host
             if (isKnockedDown)
             {
                 gameObject.tag = "Untagged";
+                currentKnockdownOrder = GetNextKnockedDownSortingOrder();
+                if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
                 if (giantAI != null)
                 {
                     giantAI.KnockDown();
@@ -493,7 +534,7 @@ namespace HollowHost.Host
 
         protected override void SetKnockedDownRestVisual()
         {
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = 5;
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             if (animator != null)
             {
                 animator.ResetTrigger("KnockDown");
