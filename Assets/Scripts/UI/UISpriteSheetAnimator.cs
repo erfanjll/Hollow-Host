@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
@@ -8,43 +7,54 @@ using UnityEngine.UI;
 namespace HollowHost.UI
 {
     /// <summary>
-    /// انیماتور دقیق و اصلاح‌شده اسپرایت‌شیت با قابلیت مرتب‌سازی خودکار ترتیبی (Numeric Sorting)
+    /// انیماتور فوق‌العاده سبک، روان و بهینه‌سازی شده برای آتش و جلوه‌های منو (بدون لگ و افت فریم)
     /// </summary>
     public class UISpriteSheetAnimator : MonoBehaviour
     {
         [Header("فریم‌های انیمیشن")]
-        [Tooltip("فریم‌های اسپرایت آتش را اینجا بریزید (اسکریپت خودش ترتیب عددی آن‌ها را اصلاح می‌کند)")]
+        [Tooltip("فریم‌های اسپرایت آتش")]
         [SerializeField] private List<Sprite> frames = new List<Sprite>();
 
-        [Header("تنظیمات پخش")]
-        [Tooltip("سرعت پخش فریم بر ثانیه (برای آتش 14 الی 20 عالی است)")]
-        [SerializeField] private float frameRate = 18f;
+        [Header("سرعت پخش (FPS)")]
+        [Range(10f, 60f)]
+        [Tooltip("سرعت پخش انیمیشن. برای آتش نرم و روان، عدد 20 تا 24 توصیه می‌شود")]
+        [SerializeField] private float frameRate = 22f;
 
         [Tooltip("آیا انیمیشن بی‌نهایت تکرار شود؟")]
         [SerializeField] private bool loop = true;
 
-        [Tooltip("آیا از فریم اول شروع شود؟ (خاموش کردن حالت تصادفی برای تست دقیق روان بودن)")]
+        [Tooltip("آیا از فریم اول شروع شود؟")]
         [SerializeField] private bool startFromFirstFrame = true;
 
-        [Header("افکت لرزش (Flicker)")]
-        [Tooltip("تغییرات نوری/اندازه شعله (برای تست روان بودن انیمیشن فعلاً خاموش باشد)")]
-        [SerializeField] private bool enableFlicker = false;
-        [SerializeField] private float flickerIntensity = 0.03f;
+        [Header("بهینه‌سازی پیشرفته رندر (Sub-Canvas)")]
+        [Tooltip("جداسازی رندر آتش از کل صفحه جهت حذف ۱۰۰ درصدی لگ Canvas")]
+        [SerializeField] private bool isolateCanvasRebuild = true;
 
         private Image uiImage;
         private SpriteRenderer spriteRenderer;
-        private Coroutine animCoroutine;
         private int currentFrameIndex = 0;
-        private Vector3 initialScale;
+        private float frameTimer = 0f;
+        private bool isPlaying = false;
 
         private void Awake()
         {
             uiImage = GetComponent<Image>();
             spriteRenderer = GetComponent<SpriteRenderer>();
-            initialScale = transform.localScale;
 
-            // مرتب‌سازی عددی فریم‌ها تا باگ الفبایی یونیتی (1, 10, 11, ... 2) کاملاً رفع شود
-            SortFramesNumerically();
+            // جداسازی رندر این آبجکت از Canvas اصلی برای از بین بردن کامل افت فریم در یونیتی
+            if (isolateCanvasRebuild && uiImage != null)
+            {
+                Canvas parentCanvas = GetComponentInParent<Canvas>();
+                if (parentCanvas != null && GetComponent<Canvas>() == null)
+                {
+                    // افزودن Sub-Canvas مانع از Rebuild شدن بک‌گراند و بقیه المان‌ها می‌شود
+                    Canvas subCanvas = gameObject.AddComponent<Canvas>();
+                    subCanvas.overrideSorting = false;
+                }
+            }
+
+            // مرتب‌سازی عددی فریم‌ها و پاکسازی موارد خالی
+            CleanAndSortFrames();
         }
 
         private void OnEnable()
@@ -58,14 +68,14 @@ namespace HollowHost.UI
         }
 
         /// <summary>
-        /// مرتب‌سازی فریم‌ها بر اساس عدد انتهای نام آن‌ها
+        /// مرتب‌سازی و پاک‌سازی خودکار فریم‌های خالی
         /// </summary>
-        [ContextMenu("مرتب‌سازی عددی فریم‌ها (Fix Number Order)")]
-        public void SortFramesNumerically()
+        [ContextMenu("مرتب‌سازی عددی فریم‌ها")]
+        public void CleanAndSortFrames()
         {
-            if (frames == null || frames.Count <= 1) return;
+            if (frames == null || frames.Count == 0) return;
 
-            // حذف فریم‌های خالی احتمالی
+            // حذف فریم‌های null یا خراب
             frames.RemoveAll(item => item == null);
 
             frames.Sort((a, b) =>
@@ -74,15 +84,6 @@ namespace HollowHost.UI
                 int numB = ExtractTrailingNumber(b.name);
                 return numA.CompareTo(numB);
             });
-
-            // چاپ ترتیب در کنسول برای اطمینان کاربر
-            string orderPreview = $"[FireAnimator - {gameObject.name}] تعداد {frames.Count} فریم به این ترتیب مرتب شدند:\n";
-            for (int i = 0; i < Mathf.Min(frames.Count, 8); i++)
-            {
-                orderPreview += $"{frames[i].name} -> ";
-            }
-            orderPreview += $"... -> {frames[frames.Count - 1].name}";
-            Debug.Log(orderPreview);
         }
 
         private int ExtractTrailingNumber(string name)
@@ -99,67 +100,61 @@ namespace HollowHost.UI
         {
             if (frames == null || frames.Count == 0) return;
 
-            if (animCoroutine != null)
-            {
-                StopCoroutine(animCoroutine);
-            }
-
             if (startFromFirstFrame)
             {
                 currentFrameIndex = 0;
             }
 
-            animCoroutine = StartCoroutine(AnimateRoutine());
+            frameTimer = 0f;
+            isPlaying = true;
+            SetCurrentSprite(frames[currentFrameIndex]);
         }
 
         public void Stop()
         {
-            if (animCoroutine != null)
-            {
-                StopCoroutine(animCoroutine);
-                animCoroutine = null;
-            }
-            transform.localScale = initialScale;
+            isPlaying = false;
+            frameTimer = 0f;
         }
 
-        private IEnumerator AnimateRoutine()
+        /// <summary>
+        /// سیستم پخش با زمان‌بندی دقیق در Update بدون کوچک‌ترین Garbage Collection یا لکنت
+        /// </summary>
+        private void Update()
         {
-            float frameInterval = 1f / Mathf.Max(frameRate, 1f);
+            if (!isPlaying || frames == null || frames.Count <= 1) return;
 
-            while (true)
+            float interval = 1f / Mathf.Max(frameRate, 1f);
+            frameTimer += Time.unscaledDeltaTime;
+
+            if (frameTimer >= interval)
             {
-                if (currentFrameIndex >= 0 && currentFrameIndex < frames.Count)
-                {
-                    SetCurrentSprite(frames[currentFrameIndex]);
-                }
+                // محاسبه دقیق تعداد فریم‌های جهش یافته برای جلوگیری از افت سرعت
+                int framesToAdvance = (int)(frameTimer / interval);
+                frameTimer %= interval;
 
-                if (enableFlicker)
-                {
-                    float flicker = 1f + UnityEngine.Random.Range(-flickerIntensity, flickerIntensity);
-                    transform.localScale = new Vector3(initialScale.x * flicker, initialScale.y * (1f + UnityEngine.Random.Range(0f, flickerIntensity)), initialScale.z);
-                }
+                currentFrameIndex += framesToAdvance;
 
-                currentFrameIndex++;
                 if (currentFrameIndex >= frames.Count)
                 {
                     if (loop)
                     {
-                        currentFrameIndex = 0;
+                        currentFrameIndex %= frames.Count;
                     }
                     else
                     {
-                        break;
+                        currentFrameIndex = frames.Count - 1;
+                        isPlaying = false;
                     }
                 }
 
-                yield return new WaitForSecondsRealtime(frameInterval);
+                SetCurrentSprite(frames[currentFrameIndex]);
             }
-
-            animCoroutine = null;
         }
 
         private void SetCurrentSprite(Sprite sprite)
         {
+            if (sprite == null) return;
+
             if (uiImage != null)
             {
                 uiImage.sprite = sprite;
@@ -168,6 +163,11 @@ namespace HollowHost.UI
             {
                 spriteRenderer.sprite = sprite;
             }
+        }
+
+        public void SetFrameRate(float newRate)
+        {
+            frameRate = Mathf.Max(newRate, 1f);
         }
     }
 }
