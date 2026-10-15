@@ -1,0 +1,1133 @@
+fileFormatVersion: 2
+guid: 245bc2017fcff4047a89fe069663b69e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3078615133148789314
+    second: DarkBack2_Bridge_Suspension_Rope
+  - first:
+      213: -7981888367852096299
+    second: DarkBack2_Ceiling_Overhang_Corner
+  - first:
+      213: 5554348953871034349
+    second: DarkBack2_Cliff_Overhang_Platform
+  - first:
+      213: 5733689723039949697
+    second: DarkBack2_Gate_Archway_LargeBanner
+  - first:
+      213: -3071188990553133115
+    second: DarkBack2_Gate_Gothic_RuinedArch
+  - first:
+      213: -2959677370369206512
+    second: DarkBack2_Ground_ArchBottom_02
+  - first:
+      213: 676947544693122110
+    second: DarkBack2_Ground_Flat_03
+  - first:
+      213: -6983852510607582170
+    second: DarkBack2_Ground_Long_01
+  - first:
+      213: 5622688723461406774
+    second: DarkBack2_Ground_Slope_Chunk_02
+  - first:
+      213: -7691622175162823334
+    second: DarkBack2_Ground_Slope_Ramp_01
+  - first:
+      213: 6391994884200863601
+    second: DarkBack2_Ground_Stepped_StairRock
+  - first:
+      213: 6809392735243498400
+    second: DarkBack2_Ground_Wide_Grass_04
+  - first:
+      213: 4560925907545401180
+    second: DarkBack2_Hanging_Rock_02
+  - first:
+      213: 4072651376553193816
+    second: DarkBack2_Hanging_Spike_Island_01
+  - first:
+      213: -5847354186205259313
+    second: DarkBack2_Hanging_Spike_Island_02
+  - first:
+      213: -6938666637842912495
+    second: DarkBack2_Island_Floating_01
+  - first:
+      213: 35787368941679611
+    second: DarkBack2_Island_Floating_02
+  - first:
+      213: -7208489743958321210
+    second: DarkBack2_Island_Floating_03
+  - first:
+      213: -6627491011924757048
+    second: DarkBack2_Island_Floating_Grass_04
+  - first:
+      213: 1220347434319259768
+    second: DarkBack2_Island_Floating_Grass_05
+  - first:
+      213: -3004661772453328402
+    second: DarkBack2_Island_Floating_Grass_06
+  - first:
+      213: -4672478423538388027
+    second: DarkBack2_Island_Grass_Large
+  - first:
+      213: -7250793568059218682
+    second: DarkBack2_Island_Grass_Medium
+  - first:
+      213: -7998551679831316613
+    second: DarkBack2_Ledge_Platform_ClothBanner
+  - first:
+      213: -2490853339904497403
+    second: DarkBack2_Ledge_Small_01
+  - first:
+      213: -2806533738113837550
+    second: DarkBack2_Ledge_Small_02
+  - first:
+      213: 1632464342727785284
+    second: DarkBack2_Pillar_Banner_Stand_02
+  - first:
+      213: 4329883594676834491
+    second: DarkBack2_Pillar_Block_Small_01
+  - first:
+      213: 3127123260896468773
+    second: DarkBack2_Pillar_Tall_Plain
+  - first:
+      213: -483176804303339575
+    second: DarkBack2_Pillar_Tall_RedVein
+  - first:
+      213: 2664214046819238617
+    second: DarkBack2_Pillar_Tall_Rune
+  - first:
+      213: 252577686288991994
+    second: DarkBack2_Platform_Stair_Cliff_Large
+  - first:
+      213: -4858206382853276834
+    second: DarkBack2_Prop_Banner_Hanging_01
+  - first:
+      213: 2032246228080466171
+    second: DarkBack2_Prop_Banner_Hanging_02
+  - first:
+      213: -4691283279231912234
+    second: DarkBack2_Prop_Banner_Hanging_03
+  - first:
+      213: 6747550983447107666
+    second: DarkBack2_Prop_Brazier_Flame_02
+  - first:
+      213: -6909832949664697008
+    second: DarkBack2_Prop_Flagpole_WindBanner
+  - first:
+      213: -2887550345347638874
+    second: DarkBack2_Rock_Cube_Small
+  - first:
+      213: -997753104349822685
+    second: DarkBack2_Wall_Corner_LShape
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 8192
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 100
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 100
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 100
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: DarkBack2_Bridge_Suspension_Rope
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 576
+        width: 348
+        height: 158
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5468fd8fc8645beee39c5596aee48b3
+      internalID: -3078615133148789314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ceiling_Overhang_Corner
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 782
+        width: 230
+        height: 232
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 913aa2d1bd5a74d583c2e786e710bdf4
+      internalID: -7981888367852096299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Cliff_Overhang_Platform
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 808
+        width: 276
+        height: 206
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d1502f2020ba7ed686930446c606662
+      internalID: 5554348953871034349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Gate_Archway_LargeBanner
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 770
+        width: 233
+        height: 244
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f92286cba1aa381efb51d4ed3f44b1e
+      internalID: 5733689723039949697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Gate_Gothic_RuinedArch
+      rect:
+        serializedVersion: 2
+        x: 1479
+        y: 824
+        width: 172
+        height: 190
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d560f1e28bfd6fc505e1da764440d195
+      internalID: -3071188990553133115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ground_ArchBottom_02
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 321
+        width: 276
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6ed1d1cd9619710ed6401e20ec19beb
+      internalID: -2959677370369206512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ground_Flat_03
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 441
+        width: 378
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 096500348d01a43e309cc8af24e3512c
+      internalID: 676947544693122110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ground_Long_01
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 426
+        width: 425
+        height: 122
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f145f24c583dc26ee162e3bd6a36734
+      internalID: -6983852510607582170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ground_Slope_Chunk_02
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 427
+        width: 166
+        height: 121
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e07cd9a8c830036a60b41952807045f
+      internalID: 5622688723461406774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ground_Slope_Ramp_01
+      rect:
+        serializedVersion: 2
+        x: 1397
+        y: 603
+        width: 245
+        height: 131
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9541de6236e70d5a4aa258633447b3b4
+      internalID: -7691622175162823334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ground_Stepped_StairRock
+      rect:
+        serializedVersion: 2
+        x: 1581
+        y: 443
+        width: 184
+        height: 105
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58b4ed7b1ee817713767bd021b2f903f
+      internalID: 6391994884200863601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ground_Wide_Grass_04
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 598
+        width: 323
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e7fd29d705073a0f9ed7e1195e97a04
+      internalID: 6809392735243498400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Hanging_Rock_02
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 316
+        width: 78
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f4ba9f2b61ea75c2b0bf2b44b29c7f8
+      internalID: 4560925907545401180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Hanging_Spike_Island_01
+      rect:
+        serializedVersion: 2
+        x: 1396
+        y: 441
+        width: 93
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3884f6d961757158286b8c68f96f9f51
+      internalID: 4072651376553193816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Hanging_Spike_Island_02
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 321
+        width: 72
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aeda0659275799cf7abc41fbce8cb5b3
+      internalID: -5847354186205259313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Island_Floating_01
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 323
+        width: 116
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fb4e7749c84eb119f2dfb75ce562117
+      internalID: -6938666637842912495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Island_Floating_02
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 324
+        width: 113
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 007f246c2536f3fb0e6760766b07b2f6
+      internalID: 35787368941679611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Island_Floating_03
+      rect:
+        serializedVersion: 2
+        x: 1200
+        y: 441
+        width: 186
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bf64cc5245157c67d2bea2739c1e71e
+      internalID: -7208489743958321210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Island_Floating_Grass_04
+      rect:
+        serializedVersion: 2
+        x: 1877
+        y: 447
+        width: 144
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4066c09e22175c8498a6826261853b3
+      internalID: -6627491011924757048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Island_Floating_Grass_05
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 433
+        width: 181
+        height: 115
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10ef8b869d28a878182362eefe26a94b
+      internalID: 1220347434319259768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Island_Floating_Grass_06
+      rect:
+        serializedVersion: 2
+        x: 1652
+        y: 605
+        width: 143
+        height: 129
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d64d4c098eb949ee49e378e9900ea3c0
+      internalID: -3004661772453328402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Island_Grass_Large
+      rect:
+        serializedVersion: 2
+        x: 1859
+        y: 837
+        width: 136
+        height: 177
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf2805a1305133c5f994177f8aec9929
+      internalID: -4672478423538388027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Island_Grass_Medium
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 597
+        width: 109
+        height: 137
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b6001aa8c24a506db4844784d2515b7
+      internalID: -7250793568059218682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ledge_Platform_ClothBanner
+      rect:
+        serializedVersion: 2
+        x: 1805
+        y: 606
+        width: 216
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90ff6fa0160ce77b24afd4df61e5cf26
+      internalID: -7998551679831316613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ledge_Small_01
+      rect:
+        serializedVersion: 2
+        x: 1499
+        y: 441
+        width: 72
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd6eb6159f65a905600b52505ea70789
+      internalID: -2490853339904497403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Ledge_Small_02
+      rect:
+        serializedVersion: 2
+        x: 1775
+        y: 444
+        width: 92
+        height: 104
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d90d306f5193561293e3ef14bb3fd83d
+      internalID: -2806533738113837550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Pillar_Banner_Stand_02
+      rect:
+        serializedVersion: 2
+        x: 1371
+        y: 823
+        width: 98
+        height: 191
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16a7adaba8c7fb44cc6ab0fba867f02b
+      internalID: 1632464342727785284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Pillar_Block_Small_01
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 334
+        width: 77
+        height: 82
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c16d6304b8110bb5f51aacd1a1b07da
+      internalID: 4329883594676834491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Pillar_Tall_Plain
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 795
+        width: 78
+        height: 219
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b65c6099e985f256a662bac14d40be5
+      internalID: 3127123260896468773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Pillar_Tall_RedVein
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 762
+        width: 95
+        height: 252
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f94b6941a7ca7fc915ca79a358c3189d
+      internalID: -483176804303339575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Pillar_Tall_Rune
+      rect:
+        serializedVersion: 2
+        x: 1301
+        y: 810
+        width: 60
+        height: 204
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24f9308f5a4442d93408173aab31157b
+      internalID: 2664214046819238617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Platform_Stair_Cliff_Large
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 558
+        width: 392
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03815611457206fa9fde70fdc9edff66
+      internalID: 252577686288991994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Prop_Banner_Hanging_01
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 809
+        width: 75
+        height: 205
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc942f08e07ebb5e103e9ffdc62736aa
+      internalID: -4858206382853276834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Prop_Banner_Hanging_02
+      rect:
+        serializedVersion: 2
+        x: 1774
+        y: 835
+        width: 75
+        height: 179
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c33fd2d58dd18fb91c7c4ae69e9464d
+      internalID: 2032246228080466171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Prop_Banner_Hanging_03
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 575
+        width: 83
+        height: 159
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bee536b688a6f6d656bc46470201fc90
+      internalID: -4691283279231912234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Prop_Brazier_Flame_02
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 587
+        width: 72
+        height: 147
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5da41dde9033d852928f1e47221bcfd3
+      internalID: 6747550983447107666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Prop_Flagpole_WindBanner
+      rect:
+        serializedVersion: 2
+        x: 1661
+        y: 832
+        width: 103
+        height: 182
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a01b578ac9f23550b4937e6a6743f4a7
+      internalID: -6909832949664697008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Rock_Cube_Small
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 322
+        width: 67
+        height: 94
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7ed5c42827f59a60b80cc10ad2f6c6f
+      internalID: -2887550345347638874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DarkBack2_Wall_Corner_LShape
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 744
+        width: 234
+        height: 270
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f22744d681af8123041e6511e46027bb
+      internalID: -997753104349822685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      DarkBack2_Bridge_Suspension_Rope: -3078615133148789314
+      DarkBack2_Ceiling_Overhang_Corner: -7981888367852096299
+      DarkBack2_Cliff_Overhang_Platform: 5554348953871034349
+      DarkBack2_Gate_Archway_LargeBanner: 5733689723039949697
+      DarkBack2_Gate_Gothic_RuinedArch: -3071188990553133115
+      DarkBack2_Ground_ArchBottom_02: -2959677370369206512
+      DarkBack2_Ground_Flat_03: 676947544693122110
+      DarkBack2_Ground_Long_01: -6983852510607582170
+      DarkBack2_Ground_Slope_Chunk_02: 5622688723461406774
+      DarkBack2_Ground_Slope_Ramp_01: -7691622175162823334
+      DarkBack2_Ground_Stepped_StairRock: 6391994884200863601
+      DarkBack2_Ground_Wide_Grass_04: 6809392735243498400
+      DarkBack2_Hanging_Rock_02: 4560925907545401180
+      DarkBack2_Hanging_Spike_Island_01: 4072651376553193816
+      DarkBack2_Hanging_Spike_Island_02: -5847354186205259313
+      DarkBack2_Island_Floating_01: -6938666637842912495
+      DarkBack2_Island_Floating_02: 35787368941679611
+      DarkBack2_Island_Floating_03: -7208489743958321210
+      DarkBack2_Island_Floating_Grass_04: -6627491011924757048
+      DarkBack2_Island_Floating_Grass_05: 1220347434319259768
+      DarkBack2_Island_Floating_Grass_06: -3004661772453328402
+      DarkBack2_Island_Grass_Large: -4672478423538388027
+      DarkBack2_Island_Grass_Medium: -7250793568059218682
+      DarkBack2_Ledge_Platform_ClothBanner: -7998551679831316613
+      DarkBack2_Ledge_Small_01: -2490853339904497403
+      DarkBack2_Ledge_Small_02: -2806533738113837550
+      DarkBack2_Pillar_Banner_Stand_02: 1632464342727785284
+      DarkBack2_Pillar_Block_Small_01: 4329883594676834491
+      DarkBack2_Pillar_Tall_Plain: 3127123260896468773
+      DarkBack2_Pillar_Tall_RedVein: -483176804303339575
+      DarkBack2_Pillar_Tall_Rune: 2664214046819238617
+      DarkBack2_Platform_Stair_Cliff_Large: 252577686288991994
+      DarkBack2_Prop_Banner_Hanging_01: -4858206382853276834
+      DarkBack2_Prop_Banner_Hanging_02: 2032246228080466171
+      DarkBack2_Prop_Banner_Hanging_03: -4691283279231912234
+      DarkBack2_Prop_Brazier_Flame_02: 6747550983447107666
+      DarkBack2_Prop_Flagpole_WindBanner: -6909832949664697008
+      DarkBack2_Rock_Cube_Small: -2887550345347638874
+      DarkBack2_Wall_Corner_LShape: -997753104349822685
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
