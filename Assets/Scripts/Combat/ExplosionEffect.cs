@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using HollowHost.CameraSystem;
 
@@ -57,7 +58,7 @@ namespace HollowHost.Combat
         {
             if (targetLayers == 0)
             {
-                targetLayers = LayerMask.GetMask("Default", "Enemy", "Player");
+                targetLayers = ~0; // Include all layers so explosion detection never misses targets
             }
 
             // Screen Shake & HitStop
@@ -72,9 +73,8 @@ namespace HollowHost.Combat
                 CombatEffects.Instance.SpawnDustPuff(transform.position, 1.6f);
             }
 
-            // Spawn procedural multi-layered explosive fireballs & blast wave
+            // Spawn procedural explosive fireballs, dust puff, and ember burst (yellow halo removed)
             StartCoroutine(AnimateExplosionFireball());
-            StartCoroutine(AnimateShockwaveRing());
             SpawnEmberBurst();
 
             // AOE Damage
@@ -134,38 +134,6 @@ namespace HollowHost.Combat
             Destroy(fireball);
         }
 
-        private IEnumerator AnimateShockwaveRing()
-        {
-            GameObject ring = new GameObject("ShockwaveRing");
-            ring.transform.position = transform.position;
-            ring.transform.SetParent(transform);
-
-            SpriteRenderer sr = ring.AddComponent<SpriteRenderer>();
-            sr.sprite = GetCircleSprite();
-            sr.sortingOrder = 36;
-            sr.material = new Material(Shader.Find("Sprites/Default"));
-
-            float elapsed = 0f;
-            float life = 0.32f;
-            Vector3 startScale = Vector3.one * 0.5f;
-            Vector3 targetScale = Vector3.one * (damageRadius * 2.4f);
-
-            Color ringColor = new Color(1f, 0.85f, 0.4f, 0.8f);
-
-            while (elapsed < life)
-            {
-                elapsed += Time.deltaTime;
-                float t = elapsed / life;
-
-                ring.transform.localScale = Vector3.Lerp(startScale, targetScale, t);
-                ring.transform.localScale = new Vector3(ring.transform.localScale.x, ring.transform.localScale.y * 0.85f, 1f);
-                sr.color = new Color(ringColor.r, ringColor.g, ringColor.b, Mathf.Lerp(0.85f, 0f, t * t));
-                yield return null;
-            }
-
-            Destroy(ring);
-        }
-
         private void SpawnEmberBurst()
         {
             int emberCount = 14;
@@ -215,15 +183,53 @@ namespace HollowHost.Combat
         private void ApplyAoeDamage()
         {
             Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, damageRadius, targetLayers);
+            HashSet<GameObject> damagedRoots = new HashSet<GameObject>();
+
             foreach (var hit in hits)
             {
-                if (hit == null || hit.isTrigger) continue;
-                if (!string.IsNullOrEmpty(targetTag) && hit.gameObject.tag != targetTag)
-                {
-                    if (hit.transform.root.gameObject.tag != targetTag) continue;
-                }
+                if (hit == null) continue;
 
-                hit.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                var targetHost = hit.GetComponentInParent<Host.HostController>();
+                var targetSoul = hit.GetComponentInParent<Soul.SoulController>();
+                var targetNeedle = hit.GetComponentInParent<AI.NeedleAI>();
+                var targetGiant = hit.GetComponentInParent<AI.GiantAI>();
+                var targetChime = hit.GetComponentInParent<AI.ChimeAI>();
+
+                bool isChar = targetHost != null || targetSoul != null || targetNeedle != null || targetGiant != null || targetChime != null;
+                if (!isChar && hit.isTrigger) continue;
+
+                // Identify root object to prevent duplicate hits from multiple colliders on same character
+                GameObject rootObj = hit.transform.root.gameObject;
+                if (damagedRoots.Contains(rootObj)) continue;
+
+                if (CharacterCollisionManager.IsKnockedDown(hit.gameObject) || (targetHost != null && targetHost.IsKnockedDown)) continue;
+
+                // Target filtering and priority damage routing
+                if (targetTag == "Enemy")
+                {
+                    bool isEnemy = (targetHost != null && !targetHost.IsPossessed) || targetNeedle != null || targetGiant != null || targetChime != null || hit.CompareTag("Enemy") || rootObj.CompareTag("Enemy");
+                    if (!isEnemy) continue;
+
+                    damagedRoots.Add(rootObj);
+
+                    // When targeting enemies, prioritize AI components first since dormant HostController ignores damage on unpossessed hosts!
+                    if (targetNeedle != null) targetNeedle.TakeDamage(damage);
+                    else if (targetGiant != null) targetGiant.TakeDamage(damage);
+                    else if (targetChime != null) targetChime.TakeDamage(damage);
+                    else if (targetHost != null && !targetHost.IsPossessed) targetHost.TakeDamage(damage);
+                    else hit.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                }
+                else // targetTag == "Player"
+                {
+                    bool isPlayer = (targetHost != null && targetHost.IsPossessed) || targetSoul != null || hit.CompareTag("Player") || rootObj.CompareTag("Player");
+                    if (!isPlayer) continue;
+
+                    damagedRoots.Add(rootObj);
+
+                    if (targetHost != null && targetHost.IsPossessed) targetHost.TakeDamage(damage);
+                    else if (targetSoul != null) targetSoul.TakeDamage(damage);
+                    else hit.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                }
             }
         }
 

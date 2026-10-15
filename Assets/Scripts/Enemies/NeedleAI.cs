@@ -57,10 +57,17 @@ namespace HollowHost.AI
         [SerializeField] private float heavyLungeDistance = 1.0f;
         [SerializeField] private float heavyLungeDuration = 0.25f;
 
-        [Header("Heavy Attack Hitbox (کولایدر و محدوده اصابت تیغه)")]
+        [Header("Attack Hitbox Settings (تنظیم ابعاد و موقعیت کولایدر ضربه ران در اینسپکتور)")]
+        [Tooltip("فاصله مرکز کولایدر ضربه سبک از کاراکتر - فیروزه‌ای در Scene")]
+        [SerializeField] private Vector2 lightHitboxOffset = new Vector2(1.35f, 0.95f);
+        [Tooltip("ابعاد کولایدر ضربه سبک")]
+        [SerializeField] private Vector2 lightHitboxSize = new Vector2(2.50f, 1.60f);
+
+        [Tooltip("فاصله مرکز کولایدر ضربه سنگین از کاراکتر - بنفش/سرخابی در Scene")]
+        [SerializeField] private Vector2 hitboxOffset = new Vector2(1.65f, 0.90f);
+        [Tooltip("ابعاد کولایدر ضربه سنگین")]
+        [SerializeField] private Vector2 hitboxSize = new Vector2(3.10f, 1.65f);
         [SerializeField] private Collider2D heavyAttackHitbox;
-        [SerializeField] private Vector2 hitboxOffset = new Vector2(1.10f, 0.85f);
-        [SerializeField] private Vector2 hitboxSize = new Vector2(1.60f, 1.50f);
         [SerializeField] private LayerMask targetLayers;
 
         [Header("Dash Attack Settings (دش سرعتی دقیق به نزدیکی پلیر و اجرای حمله سنگین)")]
@@ -130,7 +137,7 @@ namespace HollowHost.AI
             // Setup layer mask fallback for Player if not configured
             if (targetLayers == 0)
             {
-                targetLayers = LayerMask.GetMask("Player", "Default");
+                targetLayers = ~0; // Include ALL layers so OverlapBox always finds targets; filtering is done by component check
             }
 
             // Ensure attack hitbox starts disabled
@@ -271,10 +278,13 @@ namespace HollowHost.AI
                     break;
 
                 case NeedleState.HeavyAttack:
-                case NeedleState.DashAttack:
                 case NeedleState.LightAttack:
+                    StopMovement();
+                    break;
+
+                case NeedleState.DashAttack:
                 case NeedleState.EvasionDash:
-                    // Attack execution is driven by Coroutines
+                    // Dash execution is driven by Coroutines
                     break;
             }
         }
@@ -431,31 +441,18 @@ namespace HollowHost.AI
             PlayAnimation(AnimHeavy, true);
 
             // Phase 1: Wind-Up & Stance Preparation (~0.60s)
+            StopMovement();
             yield return new WaitForSeconds(0.60f);
 
-            // Phase 2: Forward Lunge & Thrust Strike (~0.25s)
-            float lungeElapsed = 0f;
-            float lungeSpeed = heavyLungeDistance / Mathf.Max(0.05f, heavyLungeDuration);
-
+            // Phase 2: Stationary Katana Strike (~0.25s)
+            StopMovement();
             if (heavyAttackHitbox != null) heavyAttackHitbox.gameObject.SetActive(true);
 
             // Spawn visual slash effect & apply damage
-            SwordSlashVFX.Spawn(SwordSlashType.Heavy, transform.position + new Vector3(facingDirection * (1.40f + targetExtra * 0.4f), 0.92f, 0f), facingDirection, 1.35f);
+            SwordSlashVFX.Spawn(SwordSlashType.Heavy, transform.position + new Vector3(facingDirection * (1.65f + targetExtra * 0.4f), 0.92f, 0f), facingDirection, 1.45f);
             CheckAndApplyHeavyAttackDamage();
 
-            float minStopDist = 1.65f + targetExtra;
-            while (lungeElapsed < heavyLungeDuration)
-            {
-                lungeElapsed += Time.deltaTime;
-                // گارد فاصله: اگر در طول لانژ به پلیر خیلی نزدیک شدیم، پیشروی متوقف می‌شود تا هرگز داخل بدن پلیر نرود
-                if (playerTransform != null && Mathf.Abs(transform.position.x - playerTransform.position.x) < minStopDist)
-                {
-                    break;
-                }
-                SetVelocity(new Vector2(facingDirection * lungeSpeed, GetCurrentVerticalVelocity()));
-                yield return null;
-            }
-
+            yield return new WaitForSeconds(heavyLungeDuration);
             StopMovement();
 
             // Phase 3: Blade Impact Hold (~0.35s)
@@ -475,21 +472,42 @@ namespace HollowHost.AI
         private void CheckAndApplyHeavyAttackDamage()
         {
             Vector2 boxCenter = GetHitboxCenter();
-            Collider2D[] hits = Physics2D.OverlapBoxAll(boxCenter, hitboxSize, 0f, targetLayers);
+            // Use ~0 (all layers) to guarantee we never miss possessed hosts due to layer misconfiguration
+            Collider2D[] hits = Physics2D.OverlapBoxAll(boxCenter, hitboxSize, 0f, ~0);
             foreach (Collider2D hit in hits)
             {
                 if (hit != null && hit.gameObject != gameObject && !hit.isTrigger)
                 {
                     if (Combat.CharacterCollisionManager.IsKnockedDown(hit.gameObject)) continue;
 
-                    var targetHost = hit.GetComponent<HollowHost.Host.HostController>();
-                    bool isPlayerTarget = hit.CompareTag(playerTag) ||
-                        (targetHost != null && targetHost.IsPossessed) ||
-                        hit.GetComponent<HollowHost.Soul.SoulController>() != null;
+                    var targetHost = hit.GetComponentInParent<HollowHost.Host.HostController>();
+                    var targetSoul = hit.GetComponentInParent<HollowHost.Soul.SoulController>();
+                    bool isPlayerTarget = (targetHost != null && targetHost.IsPossessed) ||
+                        targetSoul != null ||
+                        hit.CompareTag(playerTag) ||
+                        (hit.transform.root != null && hit.transform.root.CompareTag(playerTag));
 
                     if (!isPlayerTarget) continue;
 
-                    hit.SendMessage("TakeDamage", heavyDamage, SendMessageOptions.DontRequireReceiver);
+                    Debug.Log($"[NeedleAI] Heavy Attack HIT PLAYER: {hit.name} (Host: {targetHost != null}, Possessed: {targetHost?.IsPossessed}) for {heavyDamage} damage!");
+
+                    if (targetHost != null && targetHost.IsPossessed)
+                    {
+                        targetHost.TakeDamage(heavyDamage);
+                    }
+                    else if (targetSoul != null)
+                    {
+                        targetSoul.TakeDamage(heavyDamage);
+                    }
+                    else if (targetHost != null)
+                    {
+                        targetHost.TakeDamage(heavyDamage);
+                    }
+                    else
+                    {
+                        hit.SendMessageUpwards("TakeDamage", heavyDamage, SendMessageOptions.DontRequireReceiver);
+                    }
+
                     if (CameraFollow.Instance != null)
                     {
                         CameraFollow.Instance.DoShake(0.12f, 0.08f);
@@ -515,11 +533,11 @@ namespace HollowHost.AI
             // --- HIT 1 ---
             PlayAnimation(AnimLight, true);
 
-            // فاز شارژ ضربه اول (۰.۴۶ ثانیه)
-            yield return new WaitForSeconds(0.46f);
+            // فاز شارژ ضربه اول (۰.۲۲ ثانیه سریع و تیز)
+            yield return new WaitForSeconds(0.22f);
 
             SwordSlashVFX.Spawn(SwordSlashType.Light1, transform.position + new Vector3(facingDirection * (1.0f + targetExtra * 0.4f), 0.95f, 0f), facingDirection, 1.0f);
-            CheckAndApplyMeleeDamage(lightDamage, new Vector2(1.10f + targetExtra * 0.4f, 0.95f), new Vector2(1.50f + targetExtra, 1.20f));
+            CheckAndApplyMeleeDamage(lightDamage, new Vector2(lightHitboxOffset.x + targetExtra * 0.4f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x + targetExtra, lightHitboxSize.y));
             yield return new WaitForSeconds(0.14f);
 
             // --- HIT 2 (چرخش ۳۶۰ درجه و ضربه دوم کمبو) ---
@@ -527,11 +545,11 @@ namespace HollowHost.AI
             {
                 FaceTarget(playerTransform.position);
             }
-            yield return new WaitForSeconds(0.50f);
+            yield return new WaitForSeconds(0.22f);
 
             SwordSlashVFX.Spawn(SwordSlashType.Light2, transform.position + new Vector3(facingDirection * (1.05f + targetExtra * 0.4f), 0.95f, 0f), facingDirection, 1.1f);
-            CheckAndApplyMeleeDamage(lightDamage * 1.15f, new Vector2(1.15f + targetExtra * 0.4f, 0.95f), new Vector2(1.60f + targetExtra, 1.25f));
-            yield return new WaitForSeconds(0.18f);
+            CheckAndApplyMeleeDamage(lightDamage * 1.15f, new Vector2(lightHitboxOffset.x + targetExtra * 0.4f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x + targetExtra, lightHitboxSize.y));
+            yield return new WaitForSeconds(0.14f);
 
             // --- HIT 3 (فینیشر سوم شمشیر) ---
             if (playerTransform != null)
@@ -542,8 +560,8 @@ namespace HollowHost.AI
 
             SwordSlashVFX.Spawn(SwordSlashType.Light3, transform.position + new Vector3(facingDirection * (1.25f + targetExtra * 0.5f), 0.95f, 0f), facingDirection, 1.25f);
             CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 0.8f, 0f, 0f), 1.2f);
-            CheckAndApplyMeleeDamage(lightDamage * 1.45f, new Vector2(1.30f + targetExtra * 0.5f, 0.95f), new Vector2(1.90f + targetExtra, 1.35f));
-            yield return new WaitForSeconds(0.45f);
+            CheckAndApplyMeleeDamage(lightDamage * 1.45f, new Vector2(lightHitboxOffset.x * 1.2f + targetExtra * 0.5f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x * 1.2f + targetExtra, lightHitboxSize.y * 1.1f));
+            yield return new WaitForSeconds(0.35f);
 
             PlayAnimation(AnimIdle);
             lightCooldownTimer = lightCooldown;
@@ -554,28 +572,48 @@ namespace HollowHost.AI
         private void CheckAndApplyMeleeDamage(float damage, Vector2 offset, Vector2 size)
         {
             Vector2 boxCenter = (Vector2)transform.position + new Vector2(offset.x * facingDirection, offset.y);
-            Collider2D[] hits = Physics2D.OverlapBoxAll(boxCenter, size, 0f, targetLayers);
+            // Use ~0 (all layers) to guarantee we never miss possessed hosts due to layer misconfiguration
+            Collider2D[] hits = Physics2D.OverlapBoxAll(boxCenter, size, 0f, ~0);
             foreach (Collider2D hit in hits)
             {
                 if (hit != null && hit.gameObject != gameObject && !hit.isTrigger)
                 {
                     if (Combat.CharacterCollisionManager.IsKnockedDown(hit.gameObject)) continue;
 
-                    var targetHost = hit.GetComponent<HollowHost.Host.HostController>();
-                    bool isPlayerTarget = hit.CompareTag(playerTag) ||
-                        (targetHost != null && targetHost.IsPossessed) ||
-                        hit.GetComponent<HollowHost.Soul.SoulController>() != null;
+                    var targetHost = hit.GetComponentInParent<HollowHost.Host.HostController>();
+                    var targetSoul = hit.GetComponentInParent<HollowHost.Soul.SoulController>();
+                    bool isPlayerTarget = (targetHost != null && targetHost.IsPossessed) ||
+                        targetSoul != null ||
+                        hit.CompareTag(playerTag) ||
+                        (hit.transform.root != null && hit.transform.root.CompareTag(playerTag));
 
                     if (!isPlayerTarget) continue;
 
-                    hit.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                    Debug.Log($"[NeedleAI] Light Attack HIT PLAYER: {hit.name} (Host: {targetHost != null}, Possessed: {targetHost?.IsPossessed}) for {damage} damage!");
+
+                    if (targetHost != null && targetHost.IsPossessed)
+                    {
+                        targetHost.TakeDamage(damage);
+                    }
+                    else if (targetSoul != null)
+                    {
+                        targetSoul.TakeDamage(damage);
+                    }
+                    else if (targetHost != null)
+                    {
+                        targetHost.TakeDamage(damage);
+                    }
+                    else
+                    {
+                        hit.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                    }
                     break;
                 }
             }
         }
         #endregion
 
-        #region Dash Attack Logic (دش سرعتی فانتوم ۳ فاز دقیقا مشابه حالت هاست)
+        #region Dash Attack Logic (دش سرعتی که دقیقاً روبروی پلیر می‌ایستد و از او رد نمی‌شود)
         private IEnumerator DashAttackRoutine()
         {
             StopMovement();
@@ -586,7 +624,15 @@ namespace HollowHost.AI
             }
 
             float targetExtra = GetTargetExtraRadius();
-            float desiredDistance = 2.0f + targetExtra;
+            // فاصله توقف دقیقاً در محدوده ضربه شمشیر روبروی پلیر
+            float desiredDistance = 1.85f + targetExtra;
+
+            float dashDir = (playerTransform != null && playerTransform.position.x < transform.position.x) ? -1f : 1f;
+            facingDirection = (int)dashDir;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.flipX = facingDirection < 0;
+            }
 
             PlayAnimation(AnimDash, true);
 
@@ -600,34 +646,40 @@ namespace HollowHost.AI
             float originalGrav = rb.gravityScale;
             rb.gravityScale = 0f;
 
-            float windupTime = dashDuration * 0.0625f; // فریم ۰ تا ۷ (~0.06s)
-            float rushTime = dashDuration * 0.625f;    // فریم ۸ تا ۳۸ (~0.60s)
-            float brakeTime = dashDuration * 0.3125f;  // فریم ۳۹ تا ۴۸ (~0.30s)
+            // فاز ۱: خیزش لحظه‌ای بسیار کوتاه
+            rb.linearVelocity = new Vector2(dashDir * 5.0f, 0f);
+            yield return new WaitForSeconds(0.04f);
 
-            float dashDir = facingDirection;
-
-            // فاز ۱: خیزش اولیه نینجا
-            rb.linearVelocity = new Vector2(dashDir * 4.0f, 0f);
-            yield return new WaitForSeconds(windupTime);
-
-            // فاز ۲: راش فانتوم و پرواز برشی سرعتی همراه با رد سایه‌های شبح
+            // فاز ۲: راش سرعتی رو به پلیر با بررسی هر فریم برای توقف در محل دقیق
             CombatEffects.Instance.SpawnDustPuff(transform.position, 1.4f);
-            rb.linearVelocity = new Vector2(dashDir * dashSpeed, 0f);
-            Coroutine ghostTrail = StartCoroutine(SpawnDashGhostTrail(rushTime));
+            Coroutine ghostTrail = StartCoroutine(SpawnDashGhostTrail(0.7f));
 
-            float rushElapsed = 0f;
-            while (rushElapsed < rushTime)
+            float maxRushDuration = 0.55f;
+            float elapsed = 0f;
+
+            while (elapsed < maxRushDuration)
             {
-                rushElapsed += Time.deltaTime;
-                // گارد فاصله: اگر به نزدیکی مطلوب رسیدیم، بلافاصله وارد فاز ترمز می‌شویم تا داخل بدن حریف نرود
+                elapsed += Time.deltaTime;
+
                 if (playerTransform != null)
                 {
-                    float currentDist = Mathf.Abs(playerTransform.position.x - transform.position.x);
-                    if (currentDist <= desiredDistance)
+                    float targetX = playerTransform.position.x - dashDir * desiredDistance;
+                    float currentDistX = Mathf.Abs(playerTransform.position.x - transform.position.x);
+
+                    // بررسی رسیدن یا عبور از مرز توقف روبروی پلیر
+                    bool reached = (dashDir > 0 && transform.position.x >= targetX) ||
+                                   (dashDir < 0 && transform.position.x <= targetX) ||
+                                   (currentDistX <= desiredDistance);
+
+                    if (reached)
                     {
+                        // دقیقاً در موقعیت روبروی پلیر متوقف می‌شود بدون اینکه از او رد شود
+                        transform.position = new Vector3(targetX, transform.position.y, transform.position.z);
                         break;
                     }
                 }
+
+                rb.linearVelocity = new Vector2(dashDir * dashSpeed, 0f);
                 yield return null;
             }
 
@@ -636,38 +688,26 @@ namespace HollowHost.AI
                 StopCoroutine(ghostTrail);
             }
 
-            // فاز ۳: اسلاید ترمز باوقار و بازگشت نرم رنگ و روشنایی کاراکتر
-            float brakeElapsed = 0f;
-            while (brakeElapsed < brakeTime)
-            {
-                brakeElapsed += Time.deltaTime;
-                float t = brakeElapsed / brakeTime;
-                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, 0f, 45f * Time.deltaTime);
-                rb.linearVelocity = new Vector2(currentVx, 0f);
-
-                if (spriteRenderer != null)
-                {
-                    spriteRenderer.color = Color.Lerp(dashShadowColor, originalColor, t);
-                }
-                yield return null;
-            }
+            // فاز ۳: توقف فوری و مستقیم، خروج سریع از انیمیشن دش و ورود به کمبت
+            rb.linearVelocity = new Vector2(0f, 0f);
+            rb.gravityScale = originalGrav;
 
             if (spriteRenderer != null)
             {
                 spriteRenderer.color = originalColor;
             }
 
-            rb.gravityScale = originalGrav;
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-
-            // Re-face the player after dash
             if (playerTransform != null)
             {
                 FaceTarget(playerTransform.position);
             }
 
             dashCooldownTimer = dashCooldown;
+            // دادن مهلت به ران تا بعد از رسیدن فوراً دش عقب‌نشینی نزند و ضربه شمشیر را بزند
+            evasionDashCooldownTimer = 1.8f;
             activeAttackCoroutine = null;
+
+            PlayAnimation(AnimIdle);
             TransitionToState(NeedleState.Chase);
         }
         #endregion
@@ -1059,12 +1099,13 @@ namespace HollowHost.AI
             currentHealth -= damage;
             Debug.Log($"[NeedleAI] Took {damage} damage! Remaining Health: {currentHealth}");
 
-            // Red damage flash without interrupting animations
+            if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             if (spriteRenderer != null)
             {
-                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.25f, 0.25f, 1f), 0.08f);
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.12f, 0.12f, 1f), 0.20f);
             }
             CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 0.9f, 6);
+            CombatEffects.Instance.TriggerHitStop(0.045f);
 
             // Update overhead health bar
             if (healthBar != null)
@@ -1109,9 +1150,14 @@ namespace HollowHost.AI
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(transform.position, heavyAttackRange);
 
-            // 4. Heavy Katana Thrust Hitbox (Red Solid/Wire Box)
-            Gizmos.color = new Color(1f, 0.1f, 0.1f, 0.6f);
+            // 4. Light Attack Hitbox (Cyan)
+            Gizmos.color = Color.cyan;
             int dir = spriteRenderer != null && spriteRenderer.flipX ? -1 : 1;
+            Vector2 lightCenter = (Vector2)transform.position + new Vector2(lightHitboxOffset.x * dir, lightHitboxOffset.y);
+            Gizmos.DrawWireCube(lightCenter, lightHitboxSize);
+
+            // 5. Heavy Katana Thrust Hitbox (Magenta / Violet)
+            Gizmos.color = new Color(1f, 0.15f, 0.85f, 0.9f);
             Vector2 boxCenter = (Vector2)transform.position + new Vector2(hitboxOffset.x * dir, hitboxOffset.y);
             Gizmos.DrawWireCube(boxCenter, hitboxSize);
 

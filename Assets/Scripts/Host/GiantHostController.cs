@@ -22,16 +22,23 @@ namespace HollowHost.Host
         [Header("Giant Combat Settings")]
         [SerializeField] private GiantAI giantAI;
         [SerializeField] private GameObject shockwavePrefab;
-        [SerializeField] private float slamDirectDamage = 85f;
-        [SerializeField] private Vector2 slamDirectHitOffset = new Vector2(2.35f, 1.70f);
-        [SerializeField] private Vector2 slamDirectHitSize = new Vector2(1.80f, 3.20f);
 
+        [Header("Attack Hitbox Settings (تنظیم ابعاد و موقعیت کولایدر ضربات جاینت در اینسپکتور)")]
+        [Tooltip("فاصله کولایدر ضربه مشت/اسمش افقی از جاینت - زرد در Scene")]
+        [SerializeField] private Vector2 meleeHitboxOffset = new Vector2(1.70f, 1.45f);
+        [Tooltip("ابعاد کولایدر ضربه مشت/اسمش افقی")]
+        [SerializeField] private Vector2 meleeHitboxSize = new Vector2(2.60f, 2.10f);
+        [SerializeField] private float meleeSmashDamage = 45f;
+
+        [Tooltip("فاصله مرکز کولایدر کوبش مستقیم پتک به زمین - قرمز/نارنجی در Scene")]
+        [SerializeField] private Vector2 slamDirectHitOffset = new Vector2(2.35f, 1.70f);
+        [Tooltip("ابعاد کولایدر کوبش مستقیم پتک به زمین")]
+        [SerializeField] private Vector2 slamDirectHitSize = new Vector2(1.80f, 3.20f);
+        [SerializeField] private float slamDirectDamage = 85f;
+
+        [Header("Ground Shockwave Settings (موج انرژی ساطع شونده)")]
         [SerializeField] private float shockwaveDamage = 35f;
         [SerializeField] private float groundSlamYOffset = 0.0f;
-
-        [SerializeField] private float meleeSmashDamage = 45f;
-        [SerializeField] private Vector2 meleeHitboxOffset = new Vector2(1.70f, 1.45f);
-        [SerializeField] private Vector2 meleeHitboxSize = new Vector2(2.60f, 2.10f);
 
         // Giant Animation State Hashes
         private static readonly int AnimGiantIdle = Animator.StringToHash("Idle");
@@ -332,12 +339,19 @@ namespace HollowHost.Host
             if (isKnockedDown || !isPossessed) return;
 
             Debug.Log($"[{hostName}] Took {damage} damage!");
+            if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             if (spriteRenderer != null)
             {
-                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.35f, 0.35f, 1f), 0.08f);
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.12f, 0.12f, 1f), 0.22f);
             }
             CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.6f, 8);
+            CombatEffects.Instance.TriggerHitStop(0.06f);
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.DoShake(0.14f, 0.10f);
+            }
         }
+
         #endregion
 
         #region Possession Transition Handlers (بلند شدن برعکس ناک‌داون و خوابیدن هنگام خروج)
@@ -504,25 +518,25 @@ namespace HollowHost.Host
         #endregion
 
         #region Gizmos & Debug Visualizers
-        private void OnDrawGizmosSelected()
+        protected override void OnDrawGizmosSelected()
         {
             // Ground Check Wire Sphere
             Gizmos.color = Color.green;
             Vector2 checkPos = groundCheckPoint != null ? (Vector2)groundCheckPoint.position : (Vector2)transform.position + Vector2.up * 0.15f;
             Gizmos.DrawWireSphere(checkPos, groundCheckRadius);
 
-            // 1. Horizontal Melee Smash Hitbox (Cyan)
-            Gizmos.color = new Color(0.1f, 0.9f, 1f, 0.8f);
+            // 1. Horizontal Melee Smash Hitbox (Yellow)
+            Gizmos.color = Color.yellow;
             Vector2 meleeCenter = (Vector2)transform.position + new Vector2(meleeHitboxOffset.x * facingDirection, meleeHitboxOffset.y);
             Gizmos.DrawWireCube(meleeCenter, meleeHitboxSize);
 
-            // 2. Direct Hammer Slam Hitbox (Orange / Red - frames hammer head at impact)
-            Gizmos.color = new Color(1f, 0.45f, 0.1f, 0.85f);
+            // 2. Direct Hammer Slam Hitbox (Red / Orange)
+            Gizmos.color = new Color(1f, 0.35f, 0.1f, 0.9f);
             Vector2 slamCenter = (Vector2)transform.position + new Vector2(slamDirectHitOffset.x * facingDirection, slamDirectHitOffset.y);
             Gizmos.DrawWireCube(slamCenter, slamDirectHitSize);
 
-            // 3. Shockwave Spawn & Ground Reach (Yellow Line from hammer out to 3.45m)
-            Gizmos.color = Color.yellow;
+            // 3. Shockwave Spawn & Ground Reach (Orange Line from hammer out to 3.45m)
+            Gizmos.color = new Color(1f, 0.5f, 0f, 0.8f);
             Vector3 swOrigin = transform.position + new Vector3(facingDirection * 1.8f, groundSlamYOffset, 0f);
             Vector3 swEnd = swOrigin + new Vector3(facingDirection * 3.45f, 0f, 0f);
             Gizmos.DrawLine(swOrigin, swEnd);

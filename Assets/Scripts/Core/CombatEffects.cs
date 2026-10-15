@@ -28,6 +28,8 @@ namespace HollowHost.Combat
         }
 
         private Coroutine activeHitStopRoutine;
+        private readonly System.Collections.Generic.Dictionary<SpriteRenderer, Coroutine> activeFlashes = new System.Collections.Generic.Dictionary<SpriteRenderer, Coroutine>();
+        private readonly System.Collections.Generic.Dictionary<SpriteRenderer, Color> baseColors = new System.Collections.Generic.Dictionary<SpriteRenderer, Color>();
 
         private void Awake()
         {
@@ -63,31 +65,61 @@ namespace HollowHost.Combat
         }
 
         /// <summary>
-        /// Flashes the target SpriteRenderer bright white/crimson for duration, then restores original color.
+        /// Flashes the target SpriteRenderer bright crimson red for duration, then restores original color.
+        /// Guaranteed not to get stuck on red even when receiving multiple rapid hits.
         /// </summary>
-        public void TriggerDamageFlash(SpriteRenderer sr, Color flashColor = default, float duration = 0.08f)
+        public void TriggerDamageFlash(SpriteRenderer sr, Color flashColor = default, float duration = 0.22f)
         {
             if (sr == null) return;
-            if (flashColor == default) flashColor = new Color(1f, 0.35f, 0.35f, 1f); // Neon red flash
+            if (flashColor == default) flashColor = new Color(1f, 0.12f, 0.12f, 1f); // Bright crimson red
 
-            StartCoroutine(DamageFlashRoutine(sr, flashColor, duration));
+            // If already flashing, stop existing routine and reuse stored base color
+            if (activeFlashes.TryGetValue(sr, out Coroutine existingRoutine) && existingRoutine != null)
+            {
+                StopCoroutine(existingRoutine);
+            }
+            else
+            {
+                baseColors[sr] = sr.color;
+            }
+
+            activeFlashes[sr] = StartCoroutine(DamageFlashRoutine(sr, flashColor, duration));
         }
 
         private IEnumerator DamageFlashRoutine(SpriteRenderer sr, Color flashColor, float duration)
         {
-            Color original = sr.color;
+            Color original = baseColors.TryGetValue(sr, out Color baseCol) ? baseCol : Color.white;
             sr.color = flashColor;
 
+            float holdDuration = duration * 0.55f;
+            float fadeDuration = duration - holdDuration;
+
+            // Phase 1: Solid bright flash hold
             float elapsed = 0f;
-            while (elapsed < duration)
+            while (elapsed < holdDuration)
             {
                 elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            // Phase 2: Smooth fade back to original character color
+            float fadeElapsed = 0f;
+            while (fadeElapsed < fadeDuration)
+            {
+                fadeElapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(fadeElapsed / fadeDuration);
+                if (sr != null)
+                {
+                    sr.color = Color.Lerp(flashColor, original, t);
+                }
                 yield return null;
             }
 
             if (sr != null)
             {
                 sr.color = original;
+                activeFlashes.Remove(sr);
+                baseColors.Remove(sr);
             }
         }
 

@@ -240,9 +240,10 @@ namespace HollowHost.Host
         }
 
         /// <summary>
-        /// اتک سبک نیزه (Spear Thrust - کلیک چپ):
-        /// - خیزش و گام رو به جلو کاملاً هماهنگ با انیمیشن پا
-        /// - شلیک چاقوی پرسرعت از آستین دقیقاً در فریم ۱۳ (یک فریم قبل از صاف شدن کامل دست)
+        /// اتک سبک نیزه (Normal Blade Throw - کلیک چپ):
+        /// - پرتاب تیغه عادی تیز و پرسرعت (تیغه عادی طبق درخواست)
+        /// - کاراکتر کاملاً در جای خود ثابت می‌ماند (بدون سر خوردن یا حرکت رو به جلو)
+        /// - امکان دش کنسل (Dash-Cancel) در فاز ریکاوری
         /// </summary>
         private IEnumerator JavelinMeleeThrustRoutine()
         {
@@ -256,46 +257,47 @@ namespace HollowHost.Host
                 animator.Play(AnimJavelinAttack, 0, 0f);
             }
 
-            // فاز ۱: آماده‌سازی و بردن دست به پشت شانه (فریم ۰ تا ۸: ۰.۳۰ ثانیه)
-            yield return new WaitForSeconds(0.30f);
-
-            // فاز ۲: گام رو به جلو همگام با انیمیشن پا تا فریم ۱۳ (۰.۲۰ ثانیه)
-            float stepElapsed = 0f;
-            float stepDuration = 0.20f;
-            while (stepElapsed < stepDuration)
-            {
-                stepElapsed += Time.deltaTime;
-                rb.linearVelocity = new Vector2(facingDirection * 1.9f, rb.linearVelocity.y);
-                yield return null;
-            }
+            // فاز ۱: آماده‌سازی سریع و کشیدن دست (۰.۱۸ ثانیه کاملاً ثابت در محل)
+            yield return new WaitForSeconds(0.18f);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۳: دقیقاً در فریم ۱۳ (ثانیه ۰.۵۰) - یک فریم قبل از صاف شدن کامل دست
-            DealAttackDamage(thrustDamage, thrustHitboxOffset, thrustHitboxSize, "JAVELIN MELEE THRUST");
-
-            // پرتاب چاقوی پرسرعت (Spear Type B) از آستین
+            // فاز ۲: پرتاب تیغه عادی (Normal Blade - کلیک چپ)
             EnsureSpearPrefabs();
-            GameObject thrustSpear = spearPrefabTypeB != null ? spearPrefabTypeB : spearPrefabTypeA;
+            GameObject thrustSpear = spearPrefabTypeA != null ? spearPrefabTypeA : spearPrefabTypeB;
             if (thrustSpear != null)
             {
-                SpawnSingleSpear(thrustSpear, 0f);
+                SpawnSingleSpear(thrustSpear, 0f, false); // Normal blade on Left-Click!
             }
+
+            // افکت برشی تیز و هاله چاقو در لحظه پرتاب
+            Vector3 vfxPos = transform.position + new Vector3(facingDirection * 1.15f, 1.25f, 0f);
+            SwordSlashVFX.Spawn(SwordSlashType.Light1, vfxPos, facingDirection, 1.0f, 31);
 
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnDustPuff(transform.position, 0.8f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 0.9f);
             }
 
             if (CameraFollow.Instance != null)
             {
-                CameraFollow.Instance.DoShake(0.06f, 0.04f);
+                CameraFollow.Instance.DoShake(0.08f, 0.05f);
             }
 
-            // فاز ۴: تکمیل پوز ضربه و بازگشت نرم به حالت آیدل (۰.۴۰ ثانیه)
-            yield return new WaitForSeconds(0.40f);
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۵: ریکاوری نهایی (۰.۲۰ ثانیه)
-            yield return new WaitForSeconds(0.20f);
+            // فاز ۳: ریکاوری چابک با امکان Dash-Cancel
+            float recoveryElapsed = 0f;
+            float recoveryDuration = 0.22f;
+            while (recoveryElapsed < recoveryDuration)
+            {
+                recoveryElapsed += Time.deltaTime;
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                if (allowDash && WasDashPressed())
+                {
+                    break;
+                }
+                yield return null;
+            }
 
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             if (animator != null)
@@ -307,10 +309,10 @@ namespace HollowHost.Host
         }
 
         /// <summary>
-        /// پرتاب چاقوی سنگین سرخ از آستین دست (Spear Throw - کلیک راست):
-        /// - خیزش هماهنگ با انیمیشن پا
-        /// - پرتاب چاقوی باریک، پرسرعت و سرخ دقیقاً در فریم ۱۳ (یک فریم قبل از صاف شدن کامل دست)
-        /// - هاله و افکت برشی تیز (SwordSlashVFX) در لحظه رها شدن چاقو از آستین
+        /// پرتاب تیغه بمبی سنگین (Bomb Blade Throw - کلیک راست):
+        /// - پرتاب تیغه بمبی انفجاری (تیغه بمبی طبق درخواست)
+        /// - کاراکتر کاملاً در جای خود ثابت می‌ماند (بدون حرکت رو به جلو)
+        /// - لرزش دوربین، افکت گرد و خاک و ریکاوری چابک با امکان دش کنسل
         /// </summary>
         private IEnumerator JavelinSpearThrowRoutine()
         {
@@ -324,49 +326,47 @@ namespace HollowHost.Host
                 animator.Play(AnimJavelinAttack, 0, 0f);
             }
 
-            // فاز ۱: آماده‌سازی و چرخش دست به پشت شانه (۰.۳۰ ثانیه)
-            yield return new WaitForSeconds(0.30f);
-
-            // فاز ۲: گام کوتاه رو به جلو همگام با انیمیشن پا تا فریم ۱۳ (۰.۲۰ ثانیه)
-            float stepElapsed = 0f;
-            float stepDuration = 0.20f;
-            while (stepElapsed < stepDuration)
-            {
-                stepElapsed += Time.deltaTime;
-                rb.linearVelocity = new Vector2(facingDirection * 1.8f, rb.linearVelocity.y);
-                yield return null;
-            }
+            // فاز ۱: آماده‌سازی قدرتمند دست (۰.۲۰ ثانیه کاملاً ثابت در محل)
+            yield return new WaitForSeconds(0.20f);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۳: دقیقاً در فریم ۱۳ (ثانیه ۰.۵۰) - یک فریم قبل از صاف شدن کامل دست: پرتاب برق‌آسای چاقو/تیغه از آستین
+            // فاز ۲: پرتاب تیغه بمبی (Bomb Blade - کلیک راست)
             EnsureSpearPrefabs();
-            spearThrowCycle++;
-            // تناوب پرتاب: پرتاب‌های زوج تیغه انفجاری بمبی هستند
-            bool isBombSpear = (spearThrowCycle % 2 == 0);
-            GameObject spearToThrow = isBombSpear ? (spearPrefabTypeB != null ? spearPrefabTypeB : spearPrefabTypeA) : (spearPrefabTypeA != null ? spearPrefabTypeA : spearPrefabTypeB);
-            SpawnSingleSpear(spearToThrow, 0f, isBombSpear);
+            GameObject spearToThrow = spearPrefabTypeB != null ? spearPrefabTypeB : spearPrefabTypeA;
+            if (spearToThrow != null)
+            {
+                SpawnSingleSpear(spearToThrow, 0f, true); // Bomb blade on Right-Click!
+            }
 
-            // افکت اسلش تیز و هاله چاقو در لحظه پرتاب از آستین دست
+            // افکت اسلش تیز و هاله چاقو در لحظه پرتاب
             Vector3 vfxPos = transform.position + new Vector3(facingDirection * 1.15f, 1.25f, 0f);
-            SwordSlashVFX.Spawn(SwordSlashType.Heavy, vfxPos, facingDirection, isBombSpear ? 1.15f : 0.85f, 31);
+            SwordSlashVFX.Spawn(SwordSlashType.Heavy, vfxPos, facingDirection, 1.15f, 31);
 
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnDustPuff(transform.position, isBombSpear ? 1.4f : 1.0f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.3f);
             }
 
             if (CameraFollow.Instance != null)
             {
-                CameraFollow.Instance.DoShake(isBombSpear ? 0.14f : 0.09f, isBombSpear ? 0.09f : 0.06f);
+                CameraFollow.Instance.DoShake(0.14f, 0.08f);
             }
 
-            // لگد تیز و مقطعی رو به عقب پرتاب چاقو
-            rb.linearVelocity = new Vector2(-facingDirection * 1.2f, rb.linearVelocity.y);
-            yield return new WaitForSeconds(0.10f);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۴: تکمیل کشش دست (فریم ۱۴) و ریکاوری به آیدل (۰.۴۵ ثانیه)
-            yield return new WaitForSeconds(0.45f);
+            // فاز ۳: ریکاوری چابک با امکان دش کنسل
+            float recoveryElapsed = 0f;
+            float recoveryDuration = 0.24f;
+            while (recoveryElapsed < recoveryDuration)
+            {
+                recoveryElapsed += Time.deltaTime;
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                if (allowDash && WasDashPressed())
+                {
+                    break;
+                }
+                yield return null;
+            }
 
             if (animator != null)
             {
@@ -416,10 +416,11 @@ namespace HollowHost.Host
 
             if (proj != null)
             {
-                proj.Initialize(new Vector2(facingDirection, 0f), throwSpearSpeed, throwDamage, "Enemy", myCol, attackTargetLayers);
+                float currentDmg = isBombSpear ? throwDamage : thrustDamage;
+                proj.Initialize(new Vector2(facingDirection, 0f), throwSpearSpeed, currentDmg, "Enemy", myCol, attackTargetLayers);
                 if (isBombSpear)
                 {
-                    proj.SetExplosive(true, throwDamage * 1.5f, 2.8f);
+                    proj.SetExplosive(true, currentDmg * 1.5f, 2.8f);
                     Debug.Log("[JavelinHostController] Player threw EXPLOSIVE BOMB BLADE with fiery trail!");
                 }
             }
@@ -439,12 +440,19 @@ namespace HollowHost.Host
             if (isKnockedDown || !isPossessed) return;
 
             Debug.Log($"[{hostName}] Took {damage} damage!");
+            if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             if (spriteRenderer != null)
             {
-                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.35f, 0.35f, 1f), 0.08f);
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.12f, 0.12f, 1f), 0.22f);
             }
             CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.2f, 6);
+            CombatEffects.Instance.TriggerHitStop(0.06f);
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.DoShake(0.12f, 0.08f);
+            }
         }
+
         #endregion
 
         #region Possession Transition Handlers
@@ -616,7 +624,7 @@ namespace HollowHost.Host
         #endregion
 
         #region Gizmos & Debug Visualizers
-        private void OnDrawGizmosSelected()
+        protected override void OnDrawGizmosSelected()
         {
             // Ground Check Wire Sphere
             Gizmos.color = Color.green;

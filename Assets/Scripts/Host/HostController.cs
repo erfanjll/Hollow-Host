@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using HollowHost.AI;
 using HollowHost.Soul;
@@ -42,18 +43,25 @@ namespace HollowHost.Host
         [SerializeField] protected float groundCheckRadius = 0.25f;
         [SerializeField] protected LayerMask groundLayers;
 
-        [Header("Light Attack Settings (کلیک چپ - کمبوی ۳ تایی)")]
+        [Header("Attack Hitbox Settings (تنظیم ابعاد و موقعیت کولایدر ضربه ران در اینسپکتور)")]
+        [Tooltip("فاصله مرکز کولایدر ضربه سبک از کاراکتر (X: فاصله رو به جلو، Y: ارتفاع)")]
+        [SerializeField] protected Vector2 lightHitboxOffset = new Vector2(0.95f, 0.95f);
+        [Tooltip("ابعاد کولایدر ضربه سبک (X: عرض/بُرد، Y: ارتفاع) - فیروزه‌ای در Scene")]
+        [SerializeField] protected Vector2 lightHitboxSize = new Vector2(1.65f, 1.55f);
+
+        [Tooltip("فاصله مرکز کولایدر ضربه سنگین از کاراکتر")]
+        [SerializeField] protected Vector2 heavyHitboxOffset = new Vector2(1.15f, 0.90f);
+        [Tooltip("ابعاد کولایدر ضربه سنگین (بزرگ‌تر و کشیده‌تر) - بنفش/سرخابی در Scene")]
+        [SerializeField] protected Vector2 heavyHitboxSize = new Vector2(1.95f, 1.65f);
+        [SerializeField] protected LayerMask attackTargetLayers;
+
+        [Header("Light Attack Damage (دمیج کمبوی سبک)")]
         [SerializeField] protected float lightDamage1 = 25f;
         [SerializeField] protected float lightDamage2 = 30f;
         [SerializeField] protected float lightDamage3 = 45f;
-        [SerializeField] protected Vector2 lightHitboxOffset = new Vector2(0.85f, 0.95f);
-        [SerializeField] protected Vector2 lightHitboxSize = new Vector2(1.30f, 1.40f);
 
-        [Header("Heavy Attack Settings (کلیک راست - اتک سنگین کاتانا)")]
+        [Header("Heavy Attack Damage (دمیج اتک سنگین)")]
         [SerializeField] protected float heavyDamage = 65f;
-        [SerializeField] protected Vector2 heavyHitboxOffset = new Vector2(1.10f, 0.85f);
-        [SerializeField] protected Vector2 heavyHitboxSize = new Vector2(1.60f, 1.50f);
-        [SerializeField] protected LayerMask attackTargetLayers;
 
         [Header("Aura & Visual Highlight")]
         [SerializeField] protected GameObject highlightVisual;
@@ -88,6 +96,12 @@ namespace HollowHost.Host
         protected bool comboQueued = false;
         protected Coroutine currentActionRoutine;
 
+        // Attack Input Buffering (ثبت و ذخیره کلیک‌های اتک در حین انیمیشن برای اجرای روان و بی‌نقص)
+        protected enum BufferedAttackType { None, Light, Heavy }
+        protected BufferedAttackType bufferedAttack = BufferedAttackType.None;
+        protected float attackBufferTimer = 0f;
+        protected const float AttackBufferDuration = 0.22f;
+
         // Animation Hashes
         private static readonly int AnimIdle = Animator.StringToHash("Ran_Idle");
         private static readonly int AnimWalk = Animator.StringToHash("Ran_Walk");
@@ -110,6 +124,10 @@ namespace HollowHost.Host
             rb = GetComponent<Rigidbody2D>();
             animator = GetComponent<Animator>();
             spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            }
             needleAI = GetComponent<NeedleAI>();
 
             if (groundLayers == 0)
@@ -206,12 +224,28 @@ namespace HollowHost.Host
             {
                 jumpBufferCounter -= Time.deltaTime;
             }
+
+            if (attackBufferTimer > 0f)
+            {
+                attackBufferTimer -= Time.deltaTime;
+                if (attackBufferTimer <= 0f)
+                {
+                    bufferedAttack = BufferedAttackType.None;
+                }
+            }
         }
 
         #region Player Controls (حرکت نرم، وزین و کاملاً سینک)
         protected virtual void HandlePlayerMovement()
         {
-            if (isAttacking || isDashing) return;
+            // در حین اتک یا ایستادن، سرعت افقی اکیداً صفر شده و هیچ سر خوردنی رخ نمی‌دهد
+            if (isAttacking || isStandingUp)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                return;
+            }
+
+            if (isDashing) return;
 
             float inputX = GetHorizontalInput();
 
@@ -303,23 +337,52 @@ namespace HollowHost.Host
                 }
             }
 
-            // 3. Light Attack Combo (کلیک چپ ماوس یا کلید J)
+            // 3. Attack Input Buffer Consumption
+            if (!isAttacking && !isStandingUp && attackBufferTimer > 0f)
+            {
+                BufferedAttackType toExec = bufferedAttack;
+                bufferedAttack = BufferedAttackType.None;
+                attackBufferTimer = 0f;
+
+                if (toExec == BufferedAttackType.Light)
+                {
+                    StartLightAttack();
+                    return;
+                }
+                else if (toExec == BufferedAttackType.Heavy)
+                {
+                    StartHeavyAttack();
+                    return;
+                }
+            }
+
+            // 4. Light Attack Combo (کلیک چپ ماوس یا کلید J)
             if (WasLightAttackPressed())
             {
-                if (!isAttacking)
+                if (!isAttacking && !isStandingUp)
                 {
                     StartLightAttack();
                 }
                 else
                 {
                     comboQueued = true;
+                    bufferedAttack = BufferedAttackType.Light;
+                    attackBufferTimer = AttackBufferDuration;
                 }
             }
 
-            // 4. Heavy Attack (کلیک راست ماوس یا کلید U)
-            if (WasHeavyAttackPressed() && !isAttacking)
+            // 5. Heavy Attack (کلیک راست ماوس یا کلید U)
+            if (WasHeavyAttackPressed())
             {
-                StartHeavyAttack();
+                if (!isAttacking && !isStandingUp)
+                {
+                    StartHeavyAttack();
+                }
+                else
+                {
+                    bufferedAttack = BufferedAttackType.Heavy;
+                    attackBufferTimer = AttackBufferDuration;
+                }
             }
 
             // 5. Eject Soul (کلید E)
@@ -526,70 +589,93 @@ namespace HollowHost.Host
 
         #region Attack Routines (کمبوی سبک ۳ ضربه‌ای با ریورس تک‌کلیک و حمله سنگین با گام رو به جلو)
         /// <summary>
-        /// کمبوی ۳ ضربه‌ای اتک سبک (ranHeavt):
-        /// - ضربه ۱: در تک‌کلیک، انیمیشن ریورس Ran_Attack_Light_1_Return پخش شده و باوقار غلاف می‌شود.
-        /// - در دو و سه کلیک، کمبو ادامه می‌یابد.
+        /// کمبوی ۳ ضربه‌ای اتک سبک (Ran Attack Combo):
+        /// - با مقیاس سرعت انیماتور (animator.speed = 1.6f)، فریم‌های انیمیشن و افکت‌های SwordSlashVFX میلی‌ثانیه به میلی‌ثانیه سینک هستند.
+        /// - ضربه ۱: اصابت دقیق در فریم ۱۱ (ثانیه ۰.۲۸۵)
+        /// - ضربه ۲: چرخش ۳۶۰ درجه و اصابت دقیق در فریم ۲۴ (ثانیه ۰.۲۶۰)
+        /// - ضربه ۳: فرود تیغه رو به پایین در فریم ۳۳ (ثانیه ۰.۱۵۵)
+        /// - در تمام طول اتک، کاراکتر کاملاً در جای خود ثابت می‌ماند (LinearVelocity = 0).
         /// </summary>
         private IEnumerator LightAttackComboRoutine()
         {
             isAttacking = true;
             comboQueued = false;
+            bufferedAttack = BufferedAttackType.None;
+            attackBufferTimer = 0f;
 
-            // --- HIT 1 ---
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+            float prevAnimSpeed = animator != null ? animator.speed : 1f;
+            if (animator != null) animator.speed = 1.6f;
+
+            // --- HIT 1 (برش اول شمشیر - اصابت دقیق در فریم ۱۱ انیمیشن) ---
             animator.Play(AnimLight, 0, 0f);
 
-            // فاز شارژ تا ثانیه ۰.۴۶ (بدون تکان خوردن)
-            yield return new WaitForSeconds(0.46f);
+            yield return new WaitForSeconds(0.285f);
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // لحظه اصابت ضربه ۱ (ثانیه ۰.۵۰)
             SwordSlashVFX.Spawn(SwordSlashType.Light1, transform.position + new Vector3(facingDirection * 1.0f, 0.95f, 0f), facingDirection, 1.0f);
             DealAttackDamage(lightDamage1, lightHitboxOffset, lightHitboxSize, "Light Slash 1");
-            yield return new WaitForSeconds(0.14f);
+            yield return new WaitForSeconds(0.08f);
 
-            // پنجره کمبو برای ضربه ۲
-            if (comboQueued)
+            // پنجره کمبو برای ضربه ۲ (پشتیبانی از کمبو کوئی و بافر ورودی)
+            if (comboQueued || (bufferedAttack == BufferedAttackType.Light && attackBufferTimer > 0f))
             {
                 comboQueued = false;
+                bufferedAttack = BufferedAttackType.None;
+                attackBufferTimer = 0f;
 
-                // --- HIT 2 (چرخش ۳۶۰ درجه و برش معکوس) ---
+                // --- HIT 2 (چرخش ۳۶۰ درجه و برش معکوس - اصابت در فریم ۲۴) ---
                 rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-                yield return new WaitForSeconds(0.50f);
+                yield return new WaitForSeconds(0.26f);
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
                 SwordSlashVFX.Spawn(SwordSlashType.Light2, transform.position + new Vector3(facingDirection * 1.05f, 0.95f, 0f), facingDirection, 1.1f);
                 DealAttackDamage(lightDamage2, lightHitboxOffset, lightHitboxSize, "Light Spin Slash 2");
-                yield return new WaitForSeconds(0.18f);
+                yield return new WaitForSeconds(0.08f);
 
                 // پنجره کمبو برای ضربه ۳
-                if (comboQueued)
+                if (comboQueued || (bufferedAttack == BufferedAttackType.Light && attackBufferTimer > 0f))
                 {
                     comboQueued = false;
+                    bufferedAttack = BufferedAttackType.None;
+                    attackBufferTimer = 0f;
 
-                    // --- HIT 3 (فینیشر) ---
+                    // --- HIT 3 (فینیشر سوم شمشیر - لحظه فرود تیغه در فریم ۳۳) ---
                     rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-                    // کاهش تاخیر از ۰.۴۰ ثانیه به ۰.۱۴ ثانیه تا افکت دقیقاً در لحظه فرود تیغه سوم ظاهر شود
-                    yield return new WaitForSeconds(0.14f);
+                    yield return new WaitForSeconds(0.155f);
+                    rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
                     SwordSlashVFX.Spawn(SwordSlashType.Light3, transform.position + new Vector3(facingDirection * 1.25f, 0.95f, 0f), facingDirection, 1.25f);
                     CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 0.8f, 0f, 0f), 1.2f);
-                    DealAttackDamage(lightDamage3, lightHitboxOffset * 1.2f, lightHitboxSize * 1.3f, "Light Finisher 3");
-                    yield return new WaitForSeconds(0.45f);
+                    DealAttackDamage(lightDamage3, lightHitboxOffset * 1.15f, lightHitboxSize * 1.2f, "Light Finisher 3");
+
+                    // ریکاوری با امکان دش کنسل
+                    float rec3 = 0f;
+                    while (rec3 < 0.25f)
+                    {
+                        rec3 += Time.deltaTime;
+                        rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                        if (allowDash && WasDashPressed()) break;
+                        yield return null;
+                    }
                 }
             }
             else
             {
-                // تک‌کلیک: پخش شمرده، سنگین و باوقار انیمیشن غلاف معکوس شمشیر (۰.۸۰ ثانیه)
+                // تک‌کلیک: پخش انیمیشن غلاف شمشیر با سرعت طبیعی
+                if (animator != null) animator.speed = 1.0f;
                 animator.Play(AnimAttackLight1Return, 0, 0f);
                 float returnElapsed = 0f;
-                float returnDuration = 0.80f;
+                float returnDuration = 0.50f;
 
                 while (returnElapsed < returnDuration)
                 {
                     returnElapsed += Time.deltaTime;
-                    // پس از ۰.۲۵ ثانیه ابتدایی اگر بازیکن کلید جهت یا پرش یا دش را زد، کنسل نرم صورت می‌گیرد
-                    if (returnElapsed > 0.25f && (Mathf.Abs(GetHorizontalInput()) > 0.1f || WasJumpPressed() || WasDashPressed()))
+                    rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                    if (returnElapsed > 0.12f && (Mathf.Abs(GetHorizontalInput()) > 0.1f || WasJumpPressed() || WasDashPressed()))
                     {
                         break;
                     }
@@ -599,51 +685,61 @@ namespace HollowHost.Host
 
             comboQueued = false;
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-            animator.Play(AnimIdle, 0, 0f);
+            if (animator != null)
+            {
+                animator.speed = prevAnimSpeed;
+                animator.Play(AnimIdle, 0, 0f);
+            }
             isAttacking = false;
         }
 
         /// <summary>
-        /// حمله سنگین کاتانا (RanHeavy):
-        /// فاز آماده‌سازی رو به بالا: ۰.۰ تا ۰.۶۰ ثانیه (ثابت در جای خود)
-        /// گام کوتاه رو به جلو چند فریم قبل از ضرب: ۰.۶۰ تا ۰.۸۰ ثانیه (وقتی پای عقب باز می‌شود)
-        /// لحظه اصابت سهمگین: ثانیه ۰.۸۳ همراه با لرزش دوربین
-        /// ریکاوری و غلاف: ۱.۰۰ تا ۱.۴۵ ثانیه
+        /// حمله سنگین کاتانا (Ran Heavy Cleave):
+        /// - انیمیشن با سرعت ۱.۶۵x پخش شده و ضربه دقیقا در فریم ۲۰ (ثانیه ۰.۵۰) به زمین می‌خورد.
+        /// - کاراکتر کاملاً در جای خود ثابت می‌ماند (بدون لانژ رو به جلو).
+        /// - لرزش دوربین، افکت موج برشی بزرگ و ریکاوری با قابلیت Dash-Cancel
         /// </summary>
         private IEnumerator HeavyAttackRoutine()
         {
             isAttacking = true;
+            bufferedAttack = BufferedAttackType.None;
+            attackBufferTimer = 0f;
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+            float prevAnimSpeed = animator != null ? animator.speed : 1f;
+            if (animator != null) animator.speed = 1.65f;
 
             animator.Play(AnimHeavy, 0, 0f);
 
-            // Phase 1a: Stationary Wind-Up (0.0s -> 0.60s)
-            yield return new WaitForSeconds(0.60f);
-
-            // Phase 1b: Subtle step forward right before cleave (0.60s -> 0.80s, پای عقب باز می‌شود)
-            CombatEffects.Instance.SpawnDustPuff(transform.position, 1.0f);
-            rb.linearVelocity = new Vector2(facingDirection * 1.4f, rb.linearVelocity.y);
-            yield return new WaitForSeconds(0.20f);
-
-            // توقف حرکت رو به جلو دقیقاً در لحظه فرود شمشیر
+            // فاز ۱: بالا بردن پرقدرت کاتانا (۰.۵۰ ثانیه همگام با فریم ۲۰ انیمیشن در سرعت ۱.۶۵)
+            yield return new WaitForSeconds(0.50f);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // Phase 2: Forward Heavy Katana Cleave Impact (0.83s) - افکت برشی کاملاً افقی و در امتداد تیغه شمشیر
+            // فاز ۲: اصابت سهمگین شمشیر سنگین دقیقا در لحظه برخورد تیغه با هوا/زمین
             SwordSlashVFX.Spawn(SwordSlashType.Heavy, transform.position + new Vector3(facingDirection * 1.50f, 0.92f, 0f), facingDirection, 1.45f);
             CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 1.1f, 0f, 0f), 1.5f);
             DealAttackDamage(heavyDamage, heavyHitboxOffset, heavyHitboxSize, "HEAVY KATANA CLEAVE");
             if (CameraFollow.Instance != null)
             {
-                CameraFollow.Instance.DoShake(0.12f, 0.08f);
+                CameraFollow.Instance.DoShake(0.14f, 0.09f);
             }
 
-            yield return new WaitForSeconds(0.20f);
+            // فاز ۳: ریکاوری با قابلیت Dash-Cancel
+            float recHeavy = 0f;
+            while (recHeavy < 0.28f)
+            {
+                recHeavy += Time.deltaTime;
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                if (allowDash && WasDashPressed()) break;
+                yield return null;
+            }
 
-            // Phase 3: Hold & Recovery (0.45s)
+            if (animator != null)
+            {
+                animator.speed = prevAnimSpeed;
+                animator.Play(AnimIdle, 0, 0f);
+            }
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-            yield return new WaitForSeconds(0.45f);
-
-            animator.Play(AnimIdle, 0, 0f);
             isAttacking = false;
         }
 
@@ -651,6 +747,8 @@ namespace HollowHost.Host
         {
             Vector2 center = (Vector2)transform.position + new Vector2(offset.x * facingDirection, offset.y);
             Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, attackTargetLayers);
+            HashSet<GameObject> hitRoots = new HashSet<GameObject>();
+
             foreach (var hit in hits)
             {
                 if (hit == null || hit.gameObject == gameObject || hit.isTrigger) continue;
@@ -671,17 +769,32 @@ namespace HollowHost.Host
                     continue;
                 }
 
-                // Ignore knocked-down / surrendered characters (completely invulnerable, no damage, no red flash)
+                GameObject rootObj = hit.transform.root.gameObject;
+                if (hitRoots.Contains(rootObj)) continue;
+
+                // Ignore knocked-down / surrendered characters (completely invulnerable)
                 if (Combat.CharacterCollisionManager.IsKnockedDown(hit.gameObject))
                 {
                     continue;
                 }
 
-                Debug.Log($"[{hostName}] {attackName} hit: {hit.name} for {damage} damage!");
-                hit.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                hitRoots.Add(rootObj);
 
-                // Game Juice on valid hit: HitStop and Impact Sparks (Damage flash is handled by recipient TakeDamage)
-                CombatEffects.Instance.SpawnImpactSparks(hit.bounds.center, attackName.Contains("HEAVY") ? 7 : 4);
+                Debug.Log($"[{hostName}] {attackName} hit: {hit.name} for {damage} damage!");
+
+                var aiNeedle = hit.GetComponentInParent<NeedleAI>();
+                var aiGiant = hit.GetComponentInParent<GiantAI>();
+                var aiChime = hit.GetComponentInParent<ChimeAI>();
+                var otherHost = hit.GetComponentInParent<HostController>();
+
+                if (aiNeedle != null) aiNeedle.TakeDamage(damage);
+                else if (aiGiant != null) aiGiant.TakeDamage(damage);
+                else if (aiChime != null) aiChime.TakeDamage(damage);
+                else if (otherHost != null && otherHost != this) otherHost.TakeDamage(damage);
+                else hit.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+
+                // Game Juice on valid hit: HitStop and Impact Sparks
+                CombatEffects.Instance.SpawnImpactSparks(hit.bounds.center, attackName.Contains("HEAVY") ? 8 : 5);
                 CombatEffects.Instance.TriggerHitStop(attackName.Contains("HEAVY") ? 0.08f : 0.045f);
             }
         }
@@ -693,12 +806,22 @@ namespace HollowHost.Host
             if (isKnockedDown || !isPossessed) return;
 
             Debug.Log($"[{hostName}] Took {damage} damage!");
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            }
             if (spriteRenderer != null)
             {
-                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.35f, 0.35f, 1f), 0.08f);
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.12f, 0.12f, 1f), 0.22f);
             }
-            CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 0.9f, 5);
+            CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 0.9f, 6);
+            CombatEffects.Instance.TriggerHitStop(0.06f);
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.DoShake(0.12f, 0.08f);
+            }
         }
+
         #endregion
 
         protected virtual void CheckGround()
@@ -1063,20 +1186,20 @@ namespace HollowHost.Host
         }
         #endregion
 
-        private void OnDrawGizmosSelected()
+        protected virtual void OnDrawGizmosSelected()
         {
             // Ground Check Wire Sphere
             Gizmos.color = Color.green;
             Vector2 checkPos = groundCheckPoint != null ? (Vector2)groundCheckPoint.position : (Vector2)transform.position + Vector2.up * 0.15f;
             Gizmos.DrawWireSphere(checkPos, groundCheckRadius);
 
-            // Light Attack Hitbox
+            // Light Attack Hitbox (Cyan)
             Gizmos.color = Color.cyan;
             Vector2 lightCenter = (Vector2)transform.position + new Vector2(lightHitboxOffset.x * facingDirection, lightHitboxOffset.y);
             Gizmos.DrawWireCube(lightCenter, lightHitboxSize);
 
-            // Heavy Katana Hitbox
-            Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.7f);
+            // Heavy Katana Hitbox (Magenta / Violet)
+            Gizmos.color = new Color(1f, 0.15f, 0.85f, 0.9f);
             Vector2 heavyCenter = (Vector2)transform.position + new Vector2(heavyHitboxOffset.x * facingDirection, heavyHitboxOffset.y);
             Gizmos.DrawWireCube(heavyCenter, heavyHitboxSize);
         }

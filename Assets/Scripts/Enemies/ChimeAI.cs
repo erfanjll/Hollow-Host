@@ -696,10 +696,10 @@ namespace HollowHost.AI
             currentHealth -= damage;
             Debug.Log($"[ChimeAI] {gameObject.name} took {damage} damage! Remaining Health: {currentHealth}");
 
-            // Red damage flash without interrupting ongoing animations
+            if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             if (spriteRenderer != null)
             {
-                Combat.CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.25f, 0.25f, 1f), 0.08f);
+                Combat.CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.12f, 0.12f, 1f), 0.20f);
             }
 
             if (Combat.CombatEffects.Instance != null)

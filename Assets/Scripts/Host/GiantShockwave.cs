@@ -246,6 +246,12 @@ namespace HollowHost.Host
                 return;
             }
 
+            // Prevent duplicate hits on same collider (critical: was missing Contains check)
+            if (hitColliders.Contains(collision))
+            {
+                return;
+            }
+
             string objName = collision.gameObject.name.ToLower();
 
             // Ignore Ground and environment
@@ -256,16 +262,22 @@ namespace HollowHost.Host
             }
 
             // Ignore knocked-down / surrendered characters (invulnerable)
-            if (CombatEffects.Instance != null && Combat.CharacterCollisionManager.IsKnockedDown(collision.gameObject))
+            if (Combat.CharacterCollisionManager.IsKnockedDown(collision.gameObject))
             {
                 return;
             }
 
             // Distinguish Player vs Enemy target
-            var hostComp = collision.GetComponent<HostController>();
+            var hostComp = collision.GetComponentInParent<HostController>();
+            var soulComp = collision.GetComponentInParent<Soul.SoulController>();
+            var needleComp = collision.GetComponentInParent<AI.NeedleAI>();
+            var giantComp = collision.GetComponentInParent<AI.GiantAI>();
+            var chimeComp = collision.GetComponentInParent<AI.ChimeAI>();
+
             bool isPlayerTarget = collision.gameObject.CompareTag("Player") ||
+                (collision.transform.root != null && collision.transform.root.CompareTag("Player")) ||
                 (hostComp != null && hostComp.IsPossessed) ||
-                collision.GetComponent<Soul.SoulController>() != null ||
+                soulComp != null ||
                 objName.Contains("soul");
 
             if (isHostileToPlayer)
@@ -281,7 +293,25 @@ namespace HollowHost.Host
 
             hitColliders.Add(collision);
             Debug.Log($"[GiantShockwave] Anchored Ground Surge hit {collision.gameObject.name} for {damage} damage! (HostileToPlayer: {isHostileToPlayer})");
-            collision.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+
+            // Route damage to the correct component with proper priority
+            if (isHostileToPlayer)
+            {
+                // Hitting the player/host
+                if (hostComp != null && hostComp.IsPossessed) hostComp.TakeDamage(damage);
+                else if (soulComp != null) soulComp.TakeDamage(damage);
+                else if (hostComp != null) hostComp.TakeDamage(damage);
+                else collision.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+            }
+            else
+            {
+                // Hitting enemies — prioritize AI components since dormant HostController ignores damage
+                if (needleComp != null) needleComp.TakeDamage(damage);
+                else if (giantComp != null) giantComp.TakeDamage(damage);
+                else if (chimeComp != null) chimeComp.TakeDamage(damage);
+                else if (hostComp != null) hostComp.TakeDamage(damage);
+                else collision.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+            }
 
             if (CombatEffects.Instance != null)
             {

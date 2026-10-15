@@ -107,17 +107,25 @@ namespace HollowHost.Combat
         {
             if (obj == null) return false;
 
-            var host = obj.GetComponent<Host.HostController>();
+            // 1. If currently possessed by player, the character is the ACTIVE player and NEVER knocked down!
+            var host = obj.GetComponentInParent<Host.HostController>();
+            if (host != null && host.IsPossessed)
+            {
+                return false;
+            }
+
+            // 2. If the host controller itself is explicitly marked knocked down
             if (host != null && host.IsKnockedDown) return true;
 
-            var needle = obj.GetComponent<AI.NeedleAI>();
-            if (needle != null && needle.CurrentState == AI.NeedleState.KnockedDown) return true;
+            // 3. Enemy AI knocked-down checks (only when AI is active/enabled so dormant scripts don't falsely mark player)
+            var needle = obj.GetComponentInParent<AI.NeedleAI>();
+            if (needle != null && needle.enabled && needle.CurrentState == AI.NeedleState.KnockedDown) return true;
 
-            var giant = obj.GetComponent<AI.GiantAI>();
-            if (giant != null && giant.CurrentState == AI.GiantState.KnockedDown) return true;
+            var giant = obj.GetComponentInParent<AI.GiantAI>();
+            if (giant != null && giant.enabled && giant.CurrentState == AI.GiantState.KnockedDown) return true;
 
-            var chime = obj.GetComponent<AI.ChimeAI>();
-            if (chime != null && (chime.CurrentState == AI.ChimeState.KnockedDown || chime.IsSurrendered)) return true;
+            var chime = obj.GetComponentInParent<AI.ChimeAI>();
+            if (chime != null && chime.enabled && (chime.CurrentState == AI.ChimeState.KnockedDown || chime.IsSurrendered)) return true;
 
             return false;
         }

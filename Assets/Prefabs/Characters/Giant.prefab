@@ -208,16 +208,16 @@ MonoBehaviour:
   shockwaveRadius: 5.5
   slamDamage: 45
   slamCooldown: 7
-  slamWindupTime: 0.68
-  slamRecoveryTime: 0.8
+  slamWindupTime: 0.7
+  slamRecoveryTime: 1.26
   slamImpactPoint: {fileID: 0}
   slamPointOffset: {x: 2.35, y: 1.7}
   meleeSmashRange: 2.8
   meleeDamage: 35
   meleeCooldown: 3.5
-  meleeWindupTime: 0.45
+  meleeWindupTime: 0.6
   meleeActiveTime: 0.25
-  meleeRecoveryTime: 0.65
+  meleeRecoveryTime: 1.033
   meleeHitboxSize: {x: 2.6, y: 2.1}
   meleeHitboxOffset: {x: 1.7, y: 1.45}
   isPlatformer2D: 1

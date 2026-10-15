@@ -413,5 +413,26 @@ namespace HollowHost.Soul
             SetInputEnabled(true);
             StateMachine.ChangeState(ExitHostState);
         }
+
+        /// <summary>
+        /// Handles damage when player is in Soul form.
+        /// Flashes bright crimson red, spawns impact sparks, and shakes camera.
+        /// </summary>
+        public void TakeDamage(float damage)
+        {
+            if (isPossessing || isTransitioning) return;
+
+            Debug.Log($"[SoulController] Soul took {damage} damage!");
+            if (spriteRenderer != null)
+            {
+                Combat.CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.12f, 0.12f, 1f), 0.22f);
+            }
+            Combat.CombatEffects.Instance.SpawnImpactSparks(transform.position, 6);
+            Combat.CombatEffects.Instance.TriggerHitStop(0.05f);
+            if (CameraSystem.CameraFollow.Instance != null)
+            {
+                CameraSystem.CameraFollow.Instance.DoShake(0.12f, 0.08f);
+            }
+        }
     }
 }

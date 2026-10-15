@@ -216,75 +216,98 @@ namespace HollowHost.AI
                 }
             }
 
+            // Check for character components anywhere in parent hierarchy
+            var targetHost = hitObject.GetComponentInParent<HollowHost.Host.HostController>();
+            var targetSoul = hitObject.GetComponentInParent<HollowHost.Soul.SoulController>();
+            var targetNeedle = hitObject.GetComponentInParent<HollowHost.AI.NeedleAI>();
+            var targetGiant = hitObject.GetComponentInParent<HollowHost.AI.GiantAI>();
+            var targetChime = hitObject.GetComponentInParent<HollowHost.AI.ChimeAI>();
+            bool isCharacter = targetHost != null || targetSoul != null || targetNeedle != null || targetGiant != null || targetChime != null;
+
             Collider2D hitCol = hitObject.GetComponent<Collider2D>();
 
-            // If it's a trigger and not a solid body (e.g. prompt trigger, zone trigger, soul detection), ignore it!
-            if (hitCol != null && hitCol.isTrigger)
+            // If it's a trigger and not a character body, ignore it (e.g. prompt trigger, zone trigger)
+            if (hitCol != null && hitCol.isTrigger && !isCharacter)
             {
                 return;
             }
 
-            // 1. Environment Obstacle Check (solid ground/walls) - NEVER a combat target!
-            string nameLower = hitObject.name.ToLower();
-            bool isEnvironment = hitObject.gameObject.tag == "Ground" || 
-                                 hitObject.layer == LayerMask.NameToLayer("Ground") ||
-                                 nameLower.Contains("ground") || 
-                                 nameLower.Contains("square") || 
-                                 nameLower.Contains("tilemap") || 
-                                 nameLower.Contains("platform") ||
-                                 nameLower.Contains("wall");
-
-            if (isEnvironment)
+            // 1. Environment Obstacle Check (solid ground/walls) - ONLY if not a character
+            if (!isCharacter)
             {
-                // Grace period: allow 0.04s for the spear to leave immediate vicinity of shooter
-                if (Time.time - spawnTime < 0.04f)
+                string nameLower = hitObject.name.ToLower();
+                bool isEnvironment = hitObject.gameObject.tag == "Ground" || 
+                                     hitObject.layer == LayerMask.NameToLayer("Ground") ||
+                                     nameLower.Contains("ground") || 
+                                     nameLower.Contains("square") || 
+                                     nameLower.Contains("tilemap") || 
+                                     nameLower.Contains("platform") ||
+                                     nameLower.Contains("wall");
+
+                if (isEnvironment)
                 {
+                    if (Time.time - spawnTime < 0.04f)
+                    {
+                        return;
+                    }
+
+                    if (isExplosive)
+                    {
+                        TriggerExplosion(transform.position);
+                    }
+                    else if (CombatEffects.Instance != null)
+                    {
+                        CombatEffects.Instance.SpawnDustPuff(transform.position, 0.8f);
+                        CombatEffects.Instance.SpawnImpactSparks(transform.position, 3);
+                    }
+                    Destroy(gameObject);
                     return;
                 }
-
-                if (isExplosive)
-                {
-                    TriggerExplosion(transform.position);
-                }
-                else if (CombatEffects.Instance != null)
-                {
-                    CombatEffects.Instance.SpawnDustPuff(transform.position, 0.8f);
-                    CombatEffects.Instance.SpawnImpactSparks(transform.position, 3);
-                }
-                Destroy(gameObject);
-                return;
             }
 
             // 2. Combat Target Check (Enemies, Players, Hosts)
             bool isTarget = false;
             if (targetTag == "Enemy")
             {
-                isTarget = hitObject.gameObject.tag == "Enemy" || 
-                           hitObject.GetComponent<HollowHost.AI.NeedleAI>() != null || 
-                           hitObject.GetComponent<HollowHost.AI.GiantAI>() != null ||
-                           hitObject.GetComponent<HollowHost.AI.ChimeAI>() != null;
+                isTarget = (targetHost != null && !targetHost.IsPossessed) ||
+                           targetNeedle != null || targetGiant != null || targetChime != null ||
+                           hitObject.CompareTag("Enemy") || (hitObject.transform.root != null && hitObject.transform.root.CompareTag("Enemy"));
             }
             else if (targetTag == "Player")
             {
-                isTarget = hitObject.gameObject.tag == "Player" || 
-                           hitObject.GetComponent<HollowHost.Host.HostController>() != null || 
-                           hitObject.GetComponent<HollowHost.Soul.SoulController>() != null;
+                isTarget = (targetHost != null && targetHost.IsPossessed) ||
+                           targetSoul != null ||
+                           hitObject.CompareTag("Player") || (hitObject.transform.root != null && hitObject.transform.root.CompareTag("Player"));
             }
             else
             {
-                isTarget = hitObject.gameObject.tag == targetTag;
+                isTarget = hitObject.CompareTag(targetTag) || (hitObject.transform.root != null && hitObject.transform.root.CompareTag(targetTag));
             }
 
             if (isTarget)
             {
-                // Ignore knocked-down / surrendered characters (completely invulnerable, no damage, no red flash)
-                if (Combat.CharacterCollisionManager.IsKnockedDown(hitObject))
+                // Ignore knocked-down / surrendered characters (invulnerable)
+                if (Combat.CharacterCollisionManager.IsKnockedDown(hitObject) || (targetHost != null && targetHost.IsKnockedDown))
                 {
                     return;
                 }
 
-                Debug.Log($"[ChimeSpearProjectile] Hit target: {hitObject.name} for {damage} damage!");
-                hitObject.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                // Apply damage directly to component for 100% reliable execution
+                if (targetTag == "Enemy")
+                {
+                    // Prioritize AI components because dormant HostController ignores damage on unpossessed enemies!
+                    if (targetNeedle != null) targetNeedle.TakeDamage(damage);
+                    else if (targetGiant != null) targetGiant.TakeDamage(damage);
+                    else if (targetChime != null) targetChime.TakeDamage(damage);
+                    else if (targetHost != null && !targetHost.IsPossessed) targetHost.TakeDamage(damage);
+                    else hitObject.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                }
+                else // targetTag == "Player"
+                {
+                    if (targetHost != null && targetHost.IsPossessed) targetHost.TakeDamage(damage);
+                    else if (targetSoul != null) targetSoul.TakeDamage(damage);
+                    else hitObject.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                }
 
                 if (isExplosive)
                 {
@@ -334,25 +357,32 @@ namespace HollowHost.AI
                 }
                 Shader unlitShader = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit");
                 tr.material = new Material(unlitShader);
-                tr.time = 0.28f;
-                tr.startWidth = 0.40f;
-                tr.endWidth = 0.05f;
+                // تریل باریک‌تر و ظریف‌تر طبق درخواست کاربر (startWidth = 0.22f, time = 0.16f)
+                tr.time = 0.16f;
+                tr.startWidth = 0.22f;
+                tr.endWidth = 0.03f;
                 tr.sortingLayerName = "Default";
                 tr.sortingOrder = 33;
 
-                // Glowing fiery orange-red gradient for explosive projectile
+                // گرادیان زرشکی-سرخ درخشان با کاهش نارنجی و تمرکز روی رنگ سرخ آتشین
                 Gradient grad = new Gradient();
                 grad.SetKeys(
-                    new GradientColorKey[] { new GradientColorKey(new Color(1f, 0.70f, 0.15f), 0.0f), new GradientColorKey(new Color(0.95f, 0.20f, 0.05f), 1.0f) },
-                    new GradientAlphaKey[] { new GradientAlphaKey(0.95f, 0.0f), new GradientAlphaKey(0.0f, 1.0f) }
+                    new GradientColorKey[] { 
+                        new GradientColorKey(new Color(1f, 0.22f, 0.12f), 0.0f), 
+                        new GradientColorKey(new Color(0.85f, 0.05f, 0.08f), 1.0f) 
+                    },
+                    new GradientAlphaKey[] { 
+                        new GradientAlphaKey(0.92f, 0.0f), 
+                        new GradientAlphaKey(0.0f, 1.0f) 
+                    }
                 );
                 tr.colorGradient = grad;
 
-                // Tint blade sprite to fiery crimson/orange
+                // رنگ بدنه تیغه به سرخ زرشکی
                 SpriteRenderer sr = GetComponent<SpriteRenderer>();
                 if (sr != null)
                 {
-                    sr.color = new Color(1.0f, 0.45f, 0.25f, 1f);
+                    sr.color = new Color(1.0f, 0.25f, 0.25f, 1f);
                 }
             }
         }
