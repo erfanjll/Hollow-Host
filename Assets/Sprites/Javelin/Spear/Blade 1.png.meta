@@ -1,0 +1,691 @@
+fileFormatVersion: 2
+guid: 2bef342c4e2408a48a79786bc0630f1e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8177293500891787485
+    second: Blade 1_0
+  - first:
+      213: -5278245052459515815
+    second: Blade 1_1
+  - first:
+      213: -8763713152109962095
+    second: Blade 1_2
+  - first:
+      213: -9055998162684377351
+    second: Blade 1_3
+  - first:
+      213: 6617411700388631083
+    second: Blade 1_4
+  - first:
+      213: -3832391050459327243
+    second: Blade 1_5
+  - first:
+      213: -6982204579377179627
+    second: Blade 1_6
+  - first:
+      213: 7612220254976052055
+    second: Blade 1_7
+  - first:
+      213: 6881598181140385960
+    second: Blade 1_8
+  - first:
+      213: 6155361680183664780
+    second: Blade 1_9
+  - first:
+      213: -2254113050597840948
+    second: Blade 1_10
+  - first:
+      213: 7291731807440064831
+    second: Blade 1_11
+  - first:
+      213: 2835114744728077909
+    second: Blade 1_12
+  - first:
+      213: 7149995408069483577
+    second: Blade 1_13
+  - first:
+      213: -4301074663414760778
+    second: Blade 1_14
+  - first:
+      213: 4917721782328763534
+    second: Blade 1_15
+  - first:
+      213: 7281780209800750197
+    second: Blade 1_16
+  - first:
+      213: 8870402057394530726
+    second: Blade 1_17
+  - first:
+      213: 5652479289568136832
+    second: Blade 1_18
+  - first:
+      213: 1781406122216309427
+    second: Blade 1_19
+  - first:
+      213: 4650874908610601605
+    second: Blade 1_20
+  - first:
+      213: -7210926579429107103
+    second: Blade 1_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Blade 1_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3384
+        width: 696
+        height: 156
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd0f3c82d159b7170800000000000000
+      internalID: 8177293500891787485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_1
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 3380
+        width: 698
+        height: 157
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95000b21718efb6b0800000000000000
+      internalID: -5278245052459515815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_2
+      rect:
+        serializedVersion: 2
+        x: 1535
+        y: 3396
+        width: 697
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19c111ff159016680800000000000000
+      internalID: -8763713152109962095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_3
+      rect:
+        serializedVersion: 2
+        x: 2303
+        y: 3402
+        width: 697
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f68b9ad6a1a25280800000000000000
+      internalID: -9055998162684377351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_4
+      rect:
+        serializedVersion: 2
+        x: 3071
+        y: 3394
+        width: 696
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b229d2681e4c5db50800000000000000
+      internalID: 6617411700388631083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2619
+        width: 695
+        height: 153
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f45cfcf4ac90dac0800000000000000
+      internalID: -3832391050459327243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_6
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 2614
+        width: 697
+        height: 154
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5141e19ade93a1f90800000000000000
+      internalID: -6982204579377179627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_7
+      rect:
+        serializedVersion: 2
+        x: 1535
+        y: 2616
+        width: 698
+        height: 152
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75b81e99df904a960800000000000000
+      internalID: 7612220254976052055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_8
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 2633
+        width: 698
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a0d8d1e519508f50800000000000000
+      internalID: 6881598181140385960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_9
+      rect:
+        serializedVersion: 2
+        x: 3071
+        y: 2629
+        width: 699
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c80266be5dc3c6550800000000000000
+      internalID: 6155361680183664780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1852
+        width: 697
+        height: 149
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc72b8f8f18c7b0e0800000000000000
+      internalID: -2254113050597840948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_11
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 1852
+        width: 698
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f31d1e3127f613560800000000000000
+      internalID: 7291731807440064831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_12
+      rect:
+        serializedVersion: 2
+        x: 1535
+        y: 1862
+        width: 697
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5564df8d6d9585720800000000000000
+      internalID: 2835114744728077909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_13
+      rect:
+        serializedVersion: 2
+        x: 2303
+        y: 1863
+        width: 697
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93cd7abf0f2e93360800000000000000
+      internalID: 7149995408069483577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_14
+      rect:
+        serializedVersion: 2
+        x: 3071
+        y: 1854
+        width: 696
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bafab6b1638f44c0800000000000000
+      internalID: -4301074663414760778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1083
+        width: 695
+        height: 153
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8428e3e7e14f3440800000000000000
+      internalID: 4917721782328763534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_16
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 1080
+        width: 695
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 574a4a135841e0560800000000000000
+      internalID: 7281780209800750197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_17
+      rect:
+        serializedVersion: 2
+        x: 1535
+        y: 1079
+        width: 697
+        height: 147
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a925ed7caff91b70800000000000000
+      internalID: 8870402057394530726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_18
+      rect:
+        serializedVersion: 2
+        x: 2303
+        y: 1078
+        width: 697
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08e06fa37f3a17e40800000000000000
+      internalID: 5652479289568136832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_19
+      rect:
+        serializedVersion: 2
+        x: 3071
+        y: 1101
+        width: 697
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b2c86b0e63d8b810800000000000000
+      internalID: 1781406122216309427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 325
+        width: 697
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5822386861a3b8040800000000000000
+      internalID: 4650874908610601605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blade 1_21
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 313
+        width: 697
+        height: 155
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16a94bb2b74adeb90800000000000000
+      internalID: -7210926579429107103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Blade 1_0: 8177293500891787485
+      Blade 1_1: -5278245052459515815
+      Blade 1_10: -2254113050597840948
+      Blade 1_11: 7291731807440064831
+      Blade 1_12: 2835114744728077909
+      Blade 1_13: 7149995408069483577
+      Blade 1_14: -4301074663414760778
+      Blade 1_15: 4917721782328763534
+      Blade 1_16: 7281780209800750197
+      Blade 1_17: 8870402057394530726
+      Blade 1_18: 5652479289568136832
+      Blade 1_19: 1781406122216309427
+      Blade 1_2: -8763713152109962095
+      Blade 1_20: 4650874908610601605
+      Blade 1_21: -7210926579429107103
+      Blade 1_3: -9055998162684377351
+      Blade 1_4: 6617411700388631083
+      Blade 1_5: -3832391050459327243
+      Blade 1_6: -6982204579377179627
+      Blade 1_7: 7612220254976052055
+      Blade 1_8: 6881598181140385960
+      Blade 1_9: 6155361680183664780
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

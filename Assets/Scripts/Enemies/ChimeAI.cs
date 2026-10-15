@@ -69,12 +69,21 @@ namespace HollowHost.AI
         [Tooltip("If true, treats character as a 2D Platformer (moves along X axis, keeps gravity intact). If false, moves freely in 2D (Top-Down).")]
         [SerializeField] private bool isPlatformer2D = true;
 
+        [Header("Animation")]
+        [SerializeField] private Animator animator;
+
         // References & Internal Variables
         private Rigidbody2D rb;
         private int currentWaypointIndex = 0;
         private bool isWaitingAtWaypoint = false;
         private float attackCooldownTimer = 0f;
         private Coroutine activeActionCoroutine = null;
+
+        // Animator parameter hashes (matches JavelinAnimatorController)
+        private static readonly int StateHash = Animator.StringToHash("State");
+        private static readonly int IsWalkingHash = Animator.StringToHash("IsWalking");
+        private static readonly int IsPatrollingHash = Animator.StringToHash("IsPatrolling");
+        private static readonly int ThrowAttackHash = Animator.StringToHash("ThrowAttack");
 
         // Public Accessors
         public ChimeState CurrentState => currentState;
@@ -84,6 +93,14 @@ namespace HollowHost.AI
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            if (animator == null)
+            {
+                animator = GetComponent<Animator>();
+                if (animator == null)
+                {
+                    animator = GetComponentInChildren<Animator>();
+                }
+            }
         }
 
         private void Start()
@@ -159,7 +176,13 @@ namespace HollowHost.AI
             // Move towards the current waypoint
             MoveTowardsTarget(targetWaypoint.position, patrolSpeed);
 
-            // // TODO: Trigger Walk / Patrol Animation here (e.g. animator.SetBool("IsPatrolling", true))
+            // Trigger Walk / Patrol Animation
+            if (animator != null)
+            {
+                animator.SetBool(IsPatrollingHash, true);
+                animator.SetBool(IsWalkingHash, true);
+                animator.SetInteger(StateHash, 1);
+            }
 
             // Check if reached current waypoint
             float distanceToWaypoint = GetDistance(transform.position, targetWaypoint.position);
@@ -174,7 +197,13 @@ namespace HollowHost.AI
             isWaitingAtWaypoint = true;
             StopMovement();
 
-            // // TODO: Trigger Patrol Idle / Pause Animation here
+            // Trigger Patrol Idle / Pause Animation
+            if (animator != null)
+            {
+                animator.SetBool(IsPatrollingHash, false);
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetInteger(StateHash, 0);
+            }
             // // TODO: Play Footstep Stop SFX here
 
             yield return new WaitForSeconds(patrolWaitDuration);
@@ -213,7 +242,13 @@ namespace HollowHost.AI
             StopMovement();
             FaceTarget(playerTransform.position);
 
-            // // TODO: Trigger Alert Idle Animation here (e.g. animator.SetBool("IsAlert", true))
+            // Trigger Alert Idle Animation
+            if (animator != null)
+            {
+                animator.SetBool(IsPatrollingHash, false);
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetInteger(StateHash, 0);
+            }
 
             // 1. Critical Distance Check (< 2 units)
             if (distToPlayer < criticalDistance)
@@ -254,7 +289,14 @@ namespace HollowHost.AI
             GameObject chosenSpearPrefab = nextIsTypeA ? spearPrefabTypeA : spearPrefabTypeB;
             string spearTypeName = nextIsTypeA ? "Spear Type A" : "Spear Type B";
 
-            // // TODO: Trigger Spear Throw Windup Animation here (e.g. animator.SetTrigger("SpearWindup"))
+            // Trigger Spear Throw Attack Animation (Windup through Release)
+            if (animator != null)
+            {
+                animator.SetBool(IsPatrollingHash, false);
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetTrigger(ThrowAttackHash);
+                animator.SetInteger(StateHash, 2);
+            }
             // // TODO: Play Spear Windup Sound Effect / Weapon Raise Audio here
             // // TODO: Show Throw Indicator / Aim Line VFX if desired
 
@@ -436,6 +478,12 @@ namespace HollowHost.AI
 
                 case ChimeState.AlertStand:
                     StopMovement();
+                    if (animator != null)
+                    {
+                        animator.SetBool(IsPatrollingHash, false);
+                        animator.SetBool(IsWalkingHash, false);
+                        animator.SetInteger(StateHash, 0);
+                    }
                     break;
 
                 case ChimeState.ThrowAttack:
@@ -472,6 +520,12 @@ namespace HollowHost.AI
 
         private void StopMovement()
         {
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetBool(IsPatrollingHash, false);
+            }
+
             if (isPlatformer2D)
             {
                 SetVelocity(new Vector2(0f, GetCurrentVerticalVelocity()));
