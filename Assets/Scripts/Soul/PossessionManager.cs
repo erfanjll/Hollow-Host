@@ -278,6 +278,16 @@ namespace HollowHost.Soul
         }
 
         /// <summary>
+        /// ورود و تسخیر مستقیم هاست بدون فاز ترنزیشن پرواز روح (برای لود بازی از چک‌پوینت)
+        /// </summary>
+        public void PossessHostInstant(HostController host)
+        {
+            if (host == null) return;
+            candidateHost = host;
+            OnEnterHostAnimationFinished();
+        }
+
+        /// <summary>
         /// Called when the player presses E while controlling a host.
         /// </summary>
         public void EjectSoulFromHost()

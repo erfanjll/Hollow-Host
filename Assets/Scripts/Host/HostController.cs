@@ -13,7 +13,7 @@ namespace HollowHost.Host
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(Collider2D))]
-    public class HostController : MonoBehaviour
+    public class HostController : MonoBehaviour, Combat.ISkillDrainable
     {
         [Header("Host Identity")]
         [SerializeField] protected string hostName = "Ran (The Needle)";
@@ -350,6 +350,11 @@ namespace HollowHost.Host
             {
                 if (WasDashPressed() && !isAttacking)
                 {
+                    if (UI.PlayerHUD.Instance != null && !UI.PlayerHUD.Instance.TryUseDashAbility())
+                    {
+                        // Dash ability is on cooldown - cannot dash!
+                        return;
+                    }
                     currentActionRoutine = StartCoroutine(PlayerDashRoutine());
                     return;
                 }
@@ -369,12 +374,17 @@ namespace HollowHost.Host
                 }
                 else if (toExec == BufferedAttackType.Heavy)
                 {
+                    if (UI.PlayerHUD.Instance != null && !UI.PlayerHUD.Instance.TryUseWeaponAbility())
+                    {
+                        // Weapon ability is on cooldown - cannot execute!
+                        return;
+                    }
                     StartHeavyAttack();
                     return;
                 }
             }
 
-            // 4. Light Attack Combo (کلیک چپ ماوس یا کلید J)
+            // 4. Light Attack Combo (کلیک چپ ماوس - بدون کول‌داون)
             if (WasLightAttackPressed())
             {
                 if (!isAttacking && !isStandingUp)
@@ -389,11 +399,16 @@ namespace HollowHost.Host
                 }
             }
 
-            // 5. Heavy Attack (کلیک راست ماوس یا کلید U)
+            // 5. Heavy Attack (کلیک راست ماوس یا کلید U - شارژی با کول‌داون)
             if (WasHeavyAttackPressed())
             {
-                if (!isAttacking && !isStandingUp)
+                if (UI.PlayerHUD.Instance != null && !UI.PlayerHUD.Instance.CanUseWeaponAbility())
                 {
+                    // ابیلیتی سنگین هنوز شارژ نشده است
+                }
+                else if (!isAttacking && !isStandingUp)
+                {
+                    if (UI.PlayerHUD.Instance != null) UI.PlayerHUD.Instance.TryUseWeaponAbility();
                     StartHeavyAttack();
                 }
                 else
@@ -856,6 +871,14 @@ namespace HollowHost.Host
             }
         }
 
+        public virtual void DrainSkill(float duration)
+        {
+            if (isPossessed && UI.PlayerHUD.Instance != null)
+            {
+                UI.PlayerHUD.Instance.DrainAbilities(duration);
+            }
+        }
+
         #endregion
 
         protected virtual void CheckGround()
@@ -889,10 +912,12 @@ namespace HollowHost.Host
             gameObject.tag = "Player";
 
             // HP reset to 300 upon entering a new host and update HUD
-            currentHealth = maxHealth;
+            maxHealth = 300f;
+            currentHealth = 300f;
             if (UI.PlayerHUD.Instance != null)
             {
                 UI.PlayerHUD.Instance.SetHost(hostName);
+                UI.PlayerHUD.Instance.UpdateHealth(300f, 300f);
             }
 
             if (needleAI != null)
@@ -966,6 +991,16 @@ namespace HollowHost.Host
 
             StartCoroutine(KnockedDownCollapseRoutine());
             Debug.Log($"[HostController] Soul ejected. Host {hostName} playing knockdown collapse animation.");
+        }
+
+        public virtual void RestoreHealth(float hp)
+        {
+            currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
+        }
+
+        public virtual void ForceKnockDownState()
+        {
+            OnEjectedByPlayer();
         }
 
         protected virtual IEnumerator KnockedDownCollapseRoutine()
@@ -1178,10 +1213,9 @@ namespace HollowHost.Host
         {
 #if ENABLE_INPUT_SYSTEM
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) return true;
-            if (Keyboard.current != null && Keyboard.current.jKey.wasPressedThisFrame) return true;
             return false;
 #else
-            return Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.J);
+            return Input.GetMouseButtonDown(0);
 #endif
         }
 

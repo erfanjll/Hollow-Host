@@ -475,10 +475,12 @@ namespace HollowHost.Host
             gameObject.tag = "Player";
 
             // HP reset to 300 upon entering a new host and update HUD
-            currentHealth = maxHealth;
+            maxHealth = 300f;
+            currentHealth = 300f;
             if (UI.PlayerHUD.Instance != null)
             {
                 UI.PlayerHUD.Instance.SetHost(hostName);
+                UI.PlayerHUD.Instance.UpdateHealth(300f, 300f);
             }
 
             if (chimeAI != null)

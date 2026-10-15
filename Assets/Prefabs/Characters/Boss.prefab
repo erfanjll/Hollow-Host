@@ -11,9 +11,12 @@ GameObject:
   - component: {fileID: 1743776322663221361}
   - component: {fileID: 5300221326488422501}
   - component: {fileID: 8458397837565988185}
+  - component: {fileID: 6000000000000000005}
+  - component: {fileID: 6000000000000000006}
+  - component: {fileID: 6000000000000000007}
   m_Layer: 0
   m_Name: Boss
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -27,8 +30,8 @@ Transform:
   m_GameObject: {fileID: 7031820779622894433}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.1993313, y: -1.7909104, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.55, y: 0.55, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -80,7 +83,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 18
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7773437158841553248, guid: beed72ad19ae81a4aae01074ac88d234, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -115,3 +118,122 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!50 &6000000000000000005
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7031820779622894433}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 10
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 2.5
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 1
+  m_SleepingMode: 1
+  m_CollisionDetection: 1
+  m_Constraints: 4
+--- !u!70 &6000000000000000006
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7031820779622894433}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 2.2}
+  m_Size: {x: 1.8, y: 4.4}
+  m_Direction: 0
+--- !u!114 &6000000000000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7031820779622894433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 777f63bf999e1554dac9f6ebf6f801db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HollowHost.AI.BossAI
+  currentPhase: 0
+  currentState: 0
+  phase2HealthThreshold: 0.5
+  maxHealth: 500
+  currentHealth: 500
+  isInvulnerable: 0
+  playerTransform: {fileID: 0}
+  playerTag: Player
+  detectionRange: 12
+  engageDistanceThreshold: 4
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  chaseSpeed: 3.5
+  rushSpeed: 7.5
+  rushDuration: 0.25
+  backstepSpeed: 6.5
+  backstepDuration: 0.35
+  attackSequenceCooldown: 1.5
+  groundAcceleration: 18
+  groundDeceleration: 24
+  slash1Damage: 25
+  slash2Damage: 35
+  slash1Windup: 0.42
+  comboInterval: 0.38
+  slash2Windup: 0.1
+  comboRecoveryTime: 0.55
+  swordHitboxSize: {x: 2.4, y: 1.8}
+  swordHitboxOffset: {x: 1.2, y: 1.2}
+  swordAttacksToTriggerSpecial: 3
+  currentSwordAttackCount: 0
+  specialAbilityWindup: 0.85
+  specialAbilityDuration: 1.15
+  specialAbilityDamage: 60
+  specialAbilityRadius: 5.5
+  isSwordEmpowered: 0
+  maxEmpoweredStrikes: 3
+  empoweredStrikesRemaining: 0
+  empoweredBonusDamage: 15
+  skillDrainDuration: 4
+  phaseTransitionDuration: 1.6
+  isPlatformer2D: 1
+  animator: {fileID: 8458397837565988185}

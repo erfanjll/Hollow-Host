@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using HollowHost.Combat;
+using HollowHost.CameraSystem;
 
 namespace HollowHost.AI
 {
@@ -54,25 +55,30 @@ namespace HollowHost.AI
         [SerializeField] private float backstepDuration = 0.35f;
         [Tooltip("Cooldown period between complete attack sequences.")]
         [SerializeField] private float attackSequenceCooldown = 1.5f;
+        [Tooltip("شتاب و نرمی افزایش سرعت باس")]
+        [SerializeField] private float groundAcceleration = 18f;
+        [Tooltip("شتاب ترمز و نرمی توقف باس")]
+        [SerializeField] private float groundDeceleration = 24f;
 
         [Header("Sword Combo Settings (2 Consecutive Strikes)")]
         [SerializeField] private float slash1Damage = 25f;
         [SerializeField] private float slash2Damage = 35f;
-        [SerializeField] private float slash1Windup = 0.25f;
-        [SerializeField] private float comboInterval = 0.2f;
-        [SerializeField] private float slash2Windup = 0.3f;
-        [SerializeField] private float comboRecoveryTime = 0.35f;
-        [SerializeField] private Vector2 swordHitboxSize = new Vector2(2.2f, 1.6f);
-        [SerializeField] private Vector2 swordHitboxOffset = new Vector2(1.2f, 0.5f);
+        [SerializeField] private float slash1Windup = 0.42f;
+        [SerializeField] private float comboInterval = 0.38f;
+        [SerializeField] private float slash2Windup = 0.10f;
+        [SerializeField] private float comboRecoveryTime = 0.55f;
+        [SerializeField] private Vector2 swordHitboxSize = new Vector2(2.4f, 1.8f);
+        [SerializeField] private Vector2 swordHitboxOffset = new Vector2(1.2f, 1.2f);
 
         [Header("Special Ability Settings")]
         [Tooltip("Number of successful sword combo sequences required to trigger the Special Ability (default 3).")]
         [SerializeField] private int swordAttacksToTriggerSpecial = 3;
         [Tooltip("Current counter tracking completed sword attacks.")]
         [SerializeField] private int currentSwordAttackCount = 0;
-        [SerializeField] private float specialAbilityWindup = 0.8f;
-        [SerializeField] private float specialAbilityDuration = 1.2f;
+        [SerializeField] private float specialAbilityWindup = 0.85f;
+        [SerializeField] private float specialAbilityDuration = 1.15f;
         [SerializeField] private float specialAbilityDamage = 60f;
+        [SerializeField] private float specialAbilityRadius = 5.5f;
 
         [Header("Phase 2: Empowered Sword & Skill-Drain Settings")]
         [Tooltip("True when the sword is empowered with skill-draining energy.")]
@@ -103,6 +109,7 @@ namespace HollowHost.AI
         private Coroutine activeActionRoutine = null;
         private float attackCooldownTimer = 0f;
         private bool hasEnteredPhase2 = false;
+        private UI.EnemyHealthBar healthBar;
 
         // Animation Hashes & Parameters
         private static readonly int AnimIdle = Animator.StringToHash("Idle");
@@ -131,6 +138,12 @@ namespace HollowHost.AI
         {
             rb = GetComponent<Rigidbody2D>();
             spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 18;
+            }
+
+            CharacterCollisionManager.RegisterCharacter(gameObject);
 
             if (animator == null)
             {
@@ -160,6 +173,8 @@ namespace HollowHost.AI
             {
                 playerTransform = GetPlayerTarget();
             }
+
+            healthBar = UI.EnemyHealthBar.Create(transform, 0.45f, "Boss", maxHealth);
         }
 
         private void Update()
@@ -268,10 +283,10 @@ namespace HollowHost.AI
         #region Engage Sequence (Forward Rush -> 2-Hit Sword Combo -> Backstep)
         /// <summary>
         /// Executes the complete engagement loop:
-        /// 1. Forward Rush towards player to close the gap
-        /// 2. 2 Consecutive Sword Strikes (Hit 1 -> Pause -> Hit 2)
+        /// 1. Forward Rush towards player to close the gap with smooth acceleration
+        /// 2. 2 Consecutive Sword Strikes synchronized with actual animation swing frames
         /// 3. In Phase 2, if empowered, hits also drain player skill and decrement empowered count
-        /// 4. Backstep / Disengage away from player to create space
+        /// 4. Backstep / Disengage away from player with smooth deceleration
         /// 5. Checks counter: If 3 successful attacks reached -> triggers Special Ability
         /// </summary>
         private IEnumerator EngageSequenceRoutine()
@@ -281,18 +296,27 @@ namespace HollowHost.AI
                 FaceTarget(playerTransform.position);
             }
 
-            // --- STEP 1: FORWARD RUSH ---
-            // // TODO: Trigger Forward Rush / Sprint Animation & Trail VFX here
+            // --- STEP 1: FORWARD RUSH (Smooth Acceleration & Brake) ---
             float rushTimer = 0f;
             Vector2 rushDirection = playerTransform != null ? GetHorizontalDirection(playerTransform.position) : (Vector2)transform.right;
 
             while (rushTimer < rushDuration)
             {
                 rushTimer += Time.deltaTime;
-                SetMovementVelocity(rushDirection * rushSpeed);
+                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, rushDirection.x * rushSpeed, 45f * Time.deltaTime);
+                SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
                 yield return null;
             }
 
+            // Smooth brake before striking
+            float brakeTimer = 0f;
+            while (brakeTimer < 0.08f)
+            {
+                brakeTimer += Time.deltaTime;
+                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, 0f, 50f * Time.deltaTime);
+                SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
+                yield return null;
+            }
             StopMovement();
 
             if (playerTransform != null)
@@ -300,14 +324,13 @@ namespace HollowHost.AI
                 FaceTarget(playerTransform.position);
             }
 
-            // --- STEP 2: SWORD STRIKE 1 ---
+            // --- STEP 2: SWORD STRIKE 1 (Synchronized with swing frame 14) ---
             PlayAnimation(AnimNormalAttack, true);
-            // // TODO: Play Sword Swing SFX
             yield return new WaitForSeconds(slash1Windup);
 
             ExecuteSwordHit(slash1Damage);
 
-            // Brief pause between combo hits
+            // Brief pause as animation transitions into Strike 2 (Frame 28)
             yield return new WaitForSeconds(comboInterval);
 
             if (playerTransform != null)
@@ -315,27 +338,33 @@ namespace HollowHost.AI
                 FaceTarget(playerTransform.position);
             }
 
-            // --- STEP 3: SWORD STRIKE 2 ---
-            // // TODO: Trigger Sword Slash 2 Animation here
-            // // TODO: Play Sword Heavy Slash SFX
-            yield return new WaitForSeconds(slash2Windup);
-
+            // --- STEP 3: SWORD STRIKE 2 (Synchronized with heavy swing frame 28) ---
             ExecuteSwordHit(slash2Damage);
 
+            // Recovery: allow swing follow-through and return to stance before backstep
             yield return new WaitForSeconds(comboRecoveryTime);
 
-            // --- STEP 4: BACKSTEP / DISENGAGE ---
-            // // TODO: Trigger Backstep / Dodge Animation & Shadow Trail VFX here
+            // --- STEP 4: BACKSTEP / DISENGAGE (Smooth leap & deceleration) ---
             float backstepTimer = 0f;
             Vector2 backstepDirection = playerTransform != null ? -GetHorizontalDirection(playerTransform.position) : -(Vector2)transform.right;
 
             while (backstepTimer < backstepDuration)
             {
                 backstepTimer += Time.deltaTime;
-                SetMovementVelocity(backstepDirection * backstepSpeed);
+                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, backstepDirection.x * backstepSpeed, 40f * Time.deltaTime);
+                SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
                 yield return null;
             }
 
+            // Smooth stop
+            float backBrakeTimer = 0f;
+            while (backBrakeTimer < 0.1f)
+            {
+                backBrakeTimer += Time.deltaTime;
+                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, 0f, 45f * Time.deltaTime);
+                SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
+                yield return null;
+            }
             StopMovement();
 
             // --- STEP 5: COUNTER CHECK & SPECIAL ABILITY TRIGGER ---
@@ -392,7 +421,6 @@ namespace HollowHost.AI
                         CombatEffects.Instance.SpawnImpactSparks(hitboxCenter, isSwordEmpowered ? 10 : 6);
                     }
 
-                    // // TODO: Trigger Sword Impact VFX & SFX
                     Debug.Log($"[BossAI] Sword hit player for {totalDamage} damage! Empowered: {isSwordEmpowered}");
                 }
             }
@@ -428,11 +456,13 @@ namespace HollowHost.AI
 
             // 1. Windup & Telegraph: SwordRaise Animation
             PlayAnimation(AnimSwordRaise, true);
-            // // TODO: Play Special Ability Charge SFX & Warning VFX
             yield return new WaitForSeconds(specialAbilityWindup);
 
-            // 2. Execution of Special Ability
-            // // TODO: Implement Special Ability VFX & Hitbox
+            // 2. Sword swings down towards ground (impact on frame 30!)
+            PlayAnimation(AnimSwordLower, true);
+            yield return new WaitForSeconds(0.28f);
+
+            // 3. Execution of Special Ability on ground impact
             ExecuteSpecialAbilityAttack();
 
             if (currentPhase == BossPhase.Phase2)
@@ -440,9 +470,8 @@ namespace HollowHost.AI
                 ActivateEmpoweredState();
             }
 
-            // 3. SwordLower Animation & Return to baseline state
-            PlayAnimation(AnimSwordLower, true);
-            yield return new WaitForSeconds(specialAbilityDuration);
+            // Remaining recovery of SwordLower
+            yield return new WaitForSeconds(Mathf.Max(0.1f, specialAbilityDuration - 0.28f));
 
             // Finish and return to Chase
             attackCooldownTimer = attackSequenceCooldown;
@@ -452,24 +481,24 @@ namespace HollowHost.AI
 
         private void ExecuteSpecialAbilityAttack()
         {
-            // // TODO: Implement Special Ability VFX & Hitbox
-            // Placeholder: Applies radial special damage to player if within range
             if (playerTransform != null)
             {
                 float dist = GetDistance(transform.position, playerTransform.position);
-                if (dist <= 5.5f)
+                if (dist <= specialAbilityRadius)
                 {
-                    playerTransform.SendMessage("TakeDamage", specialAbilityDamage, SendMessageOptions.DontRequireReceiver);
+                    playerTransform.SendMessageUpwards("TakeDamage", specialAbilityDamage, SendMessageOptions.DontRequireReceiver);
                     if (CombatEffects.Instance != null)
                     {
-                        CombatEffects.Instance.TriggerHitStop(0.1f);
-                        CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up, 12);
+                        CombatEffects.Instance.TriggerHitStop(0.12f);
+                        CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.0f, 15);
+                    }
+                    if (CameraFollow.Instance != null)
+                    {
+                        CameraFollow.Instance.DoShake(0.25f, 0.20f);
                     }
                     Debug.Log($"[BossAI] Special Ability hit player for {specialAbilityDamage} damage!");
                 }
             }
-
-            // // TODO: Trigger Screenshake & Ground Rupture VFX
         }
         #endregion
 
@@ -535,6 +564,11 @@ namespace HollowHost.AI
 
             currentHealth -= damage;
             if (currentHealth < 0f) currentHealth = 0f;
+
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+            }
 
             Debug.Log($"[BossAI] Took {damage} damage! Remaining Health: {currentHealth}/{maxHealth} ({(currentHealth / maxHealth) * 100f:F1}%)");
 
@@ -687,12 +721,23 @@ namespace HollowHost.AI
             if (isPlatformer2D)
             {
                 float directionX = Mathf.Sign(targetPos.x - transform.position.x);
-                SetMovementVelocity(new Vector2(directionX * speed, GetCurrentVerticalVelocity()));
+                float targetVx = directionX * speed;
+                float currentVx = GetCurrentHorizontalVelocity();
+                float accelRate = Mathf.Abs(targetVx) > 0.01f ? groundAcceleration : groundDeceleration;
+                float newVx = Mathf.MoveTowards(currentVx, targetVx, accelRate * Time.deltaTime);
+                SetMovementVelocity(new Vector2(newVx, GetCurrentVerticalVelocity()));
             }
             else
             {
-                Vector2 direction = (targetPos - (Vector2)transform.position).normalized;
-                SetMovementVelocity(direction * speed);
+                Vector2 targetVel = (targetPos - (Vector2)transform.position).normalized * speed;
+                Vector2 currentVel;
+#if UNITY_6000_0_OR_NEWER
+                currentVel = rb != null ? rb.linearVelocity : Vector2.zero;
+#else
+                currentVel = rb != null ? rb.velocity : Vector2.zero;
+#endif
+                Vector2 newVel = Vector2.MoveTowards(currentVel, targetVel, groundAcceleration * Time.deltaTime);
+                SetMovementVelocity(newVel);
             }
         }
 
@@ -700,11 +745,20 @@ namespace HollowHost.AI
         {
             if (isPlatformer2D)
             {
-                SetMovementVelocity(new Vector2(0f, GetCurrentVerticalVelocity()));
+                float currentVx = GetCurrentHorizontalVelocity();
+                float newVx = Mathf.MoveTowards(currentVx, 0f, groundDeceleration * Time.deltaTime);
+                SetMovementVelocity(new Vector2(newVx, GetCurrentVerticalVelocity()));
             }
             else
             {
-                SetMovementVelocity(Vector2.zero);
+                Vector2 currentVel;
+#if UNITY_6000_0_OR_NEWER
+                currentVel = rb != null ? rb.linearVelocity : Vector2.zero;
+#else
+                currentVel = rb != null ? rb.velocity : Vector2.zero;
+#endif
+                Vector2 newVel = Vector2.MoveTowards(currentVel, Vector2.zero, groundDeceleration * Time.deltaTime);
+                SetMovementVelocity(newVel);
             }
         }
 
@@ -717,12 +771,21 @@ namespace HollowHost.AI
 #endif
         }
 
+        private float GetCurrentHorizontalVelocity()
+        {
+#if UNITY_6000_0_OR_NEWER
+            return rb != null ? rb.linearVelocity.x : 0f;
+#else
+            return rb != null ? rb.velocity.x : 0f;
+#endif
+        }
+
         private float GetCurrentVerticalVelocity()
         {
 #if UNITY_6000_0_OR_NEWER
-            return rb.linearVelocity.y;
+            return rb != null ? rb.linearVelocity.y : 0f;
 #else
-            return rb.velocity.y;
+            return rb != null ? rb.velocity.y : 0f;
 #endif
         }
 
