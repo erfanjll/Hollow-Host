@@ -70,8 +70,12 @@ namespace HollowHost.AI
         [SerializeField] private int swordAttacksToTriggerSpecial = 3;
         [Tooltip("Current counter tracking completed sword attacks.")]
         [SerializeField] private int currentSwordAttackCount = 0;
-        [SerializeField] private float specialAbilityWindup = 0.8f;
-        [SerializeField] private float specialAbilityDuration = 1.2f;
+        [Tooltip("Duration to play the SwordRaise animation before executing the special ability.")]
+        [SerializeField] private float swordRaiseDuration = 1.2f;
+        [Tooltip("Duration of the special ability execution / impact hold.")]
+        [SerializeField] private float specialAbilityDuration = 1.0f;
+        [Tooltip("Duration to play the SwordLower animation before returning to combat stance.")]
+        [SerializeField] private float swordLowerDuration = 1.2f;
         [SerializeField] private float specialAbilityDamage = 60f;
 
         [Header("Phase 2: Empowered Sword & Skill-Drain Settings")]
@@ -94,6 +98,18 @@ namespace HollowHost.AI
         [Tooltip("If true, treats character as a 2D Platformer (moves along X axis, keeps gravity intact). If false, moves freely in 2D (Top-Down).")]
         [SerializeField] private bool isPlatformer2D = true;
 
+        [Header("Animation Settings")]
+        [SerializeField] private Animator animator;
+
+        // Animation Hashes
+        private static readonly int AnimIdle = Animator.StringToHash("Idle");
+        private static readonly int AnimWalk = Animator.StringToHash("Walk");
+        private static readonly int AnimRun = Animator.StringToHash("Run");
+        private static readonly int AnimNormalAttack = Animator.StringToHash("NormalAttack");
+        private static readonly int AnimSwordRaise = Animator.StringToHash("SwordRaise");
+        private static readonly int AnimSwordLower = Animator.StringToHash("SwordLower");
+        private static readonly int AnimNock = Animator.StringToHash("Nock");
+
         // References & Internal State
         private Rigidbody2D rb;
         private SpriteRenderer spriteRenderer;
@@ -114,6 +130,15 @@ namespace HollowHost.AI
         {
             rb = GetComponent<Rigidbody2D>();
             spriteRenderer = GetComponent<SpriteRenderer>();
+
+            if (animator == null)
+            {
+                animator = GetComponent<Animator>();
+                if (animator == null)
+                {
+                    animator = GetComponentInChildren<Animator>();
+                }
+            }
 
             if (targetLayers == 0)
             {
@@ -167,8 +192,7 @@ namespace HollowHost.AI
         private void HandleIdle()
         {
             StopMovement();
-
-            // // TODO: Trigger Boss Idle Animation here
+            PlayAnimation(AnimIdle);
 
             if (playerTransform == null)
                 return;
@@ -208,8 +232,7 @@ namespace HollowHost.AI
 
             // Continue chasing player
             MoveTowardsTarget(playerTransform.position, chaseSpeed);
-
-            // // TODO: Trigger Boss Run / Chase Animation here
+            PlayAnimation(AnimRun);
         }
         #endregion
 
@@ -230,6 +253,7 @@ namespace HollowHost.AI
             }
 
             // --- STEP 1: FORWARD RUSH ---
+            PlayAnimation(AnimRun);
             // // TODO: Trigger Forward Rush / Sprint Animation & Trail VFX here
             float rushTimer = 0f;
             Vector2 rushDirection = playerTransform != null ? GetHorizontalDirection(playerTransform.position) : (Vector2)transform.right;
@@ -249,7 +273,7 @@ namespace HollowHost.AI
             }
 
             // --- STEP 2: SWORD STRIKE 1 ---
-            // // TODO: Trigger Sword Slash 1 Animation here
+            PlayAnimation(AnimNormalAttack);
             // // TODO: Play Sword Swing SFX
             yield return new WaitForSeconds(slash1Windup);
 
@@ -361,8 +385,10 @@ namespace HollowHost.AI
         #region Special Ability Logic
         /// <summary>
         /// Triggered every 3 successful sword attack cycles.
-        /// In Phase 1: High-impact AOE or ultimate strike.
-        /// In Phase 2: Unleashes the special ability, then ignites the sword into Empowered State (Skill-Drain mode) for 3 strikes.
+        /// Execution order:
+        /// 1. Play SwordRaise animation
+        /// 2. Execute special ability logic
+        /// 3. Play SwordLower animation and return to baseline state
         /// </summary>
         private IEnumerator SpecialAbilityRoutine()
         {
@@ -373,24 +399,27 @@ namespace HollowHost.AI
                 FaceTarget(playerTransform.position);
             }
 
-            // 1. Windup & Telegraph
-            // // TODO: Trigger Special Ability Charge / Telegraph Animation here
+            // 1. SwordRaise Animation
+            PlayAnimation(AnimSwordRaise);
             // // TODO: Play Special Ability Charge SFX & Warning VFX
-            yield return new WaitForSeconds(specialAbilityWindup);
+            yield return new WaitForSeconds(swordRaiseDuration);
 
-            // 2. Execution
+            // 2. Special Ability Logic Execution
             // // TODO: Implement Special Ability VFX & Hitbox
             ExecuteSpecialAbilityAttack();
 
             yield return new WaitForSeconds(specialAbilityDuration);
 
-            // 3. Phase 2 Upgrade: Empower sword after executing Special Ability
+            // Phase 2 Upgrade: Empower sword after executing Special Ability
             if (currentPhase == BossPhase.Phase2)
             {
                 ActivateEmpoweredState();
             }
 
-            // Finish and return to Chase
+            // 3. SwordLower Animation & Return to baseline state
+            PlayAnimation(AnimSwordLower);
+            yield return new WaitForSeconds(swordLowerDuration);
+
             attackCooldownTimer = attackSequenceCooldown;
             activeActionRoutine = null;
             TransitionToState(BossState.Chase);
@@ -583,8 +612,16 @@ namespace HollowHost.AI
 
                 case BossState.KnockedDown:
                     StopMovement();
-                    // // TODO: Trigger Boss Knockdown / Defeat Animation here (Available for Soul Possession)
+                    PlayAnimation(AnimNock);
                     break;
+            }
+        }
+
+        private void PlayAnimation(int animHash)
+        {
+            if (animator != null)
+            {
+                animator.Play(animHash);
             }
         }
         #endregion
