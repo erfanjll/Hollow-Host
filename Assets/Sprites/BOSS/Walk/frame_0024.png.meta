@@ -105,10 +105,10 @@ TextureImporter:
       name: frame_0024_0
       rect:
         serializedVersion: 2
-        x: 90
-        y: 190
-        width: 574
-        height: 391
+        x: 0
+        y: 0
+        width: 960
+        height: 960
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

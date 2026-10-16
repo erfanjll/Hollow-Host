@@ -108,10 +108,10 @@ TextureImporter:
       name: frame_0032_0
       rect:
         serializedVersion: 2
-        x: 18
-        y: 161
-        width: 729
-        height: 305
+        x: 0
+        y: 0
+        width: 960
+        height: 960
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,10 +130,10 @@ TextureImporter:
       name: frame_0032_1
       rect:
         serializedVersion: 2
-        x: 318
-        y: 462
-        width: 25
-        height: 13
+        x: 0
+        y: 0
+        width: 960
+        height: 960
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
