@@ -76,6 +76,13 @@ namespace HollowHost.Host
             {
                 giantAI = GetComponent<GiantAI>();
             }
+            if (giantAI != null)
+            {
+                meleeHitboxOffset = giantAI.MeleeHitboxOffset;
+                meleeHitboxSize = giantAI.MeleeHitboxSize;
+                allowHeavyAbility = giantAI.AllowHeavyAbility;
+                heavyAbilityCooldown = giantAI.HeavyAbilityCooldown;
+            }
 
             Collider2D col = GetComponent<Collider2D>();
             if (col != null)
@@ -84,6 +91,11 @@ namespace HollowHost.Host
             }
 
             base.Awake();
+        }
+
+        protected override void OnValidate()
+        {
+            base.OnValidate();
         }
 
         #region Player Movement & Action Guards (حرکت نرم، وزین و قفل کامل ورودی‌ها در حین اتک)
@@ -151,6 +163,11 @@ namespace HollowHost.Host
 
         protected override void StartHeavyAttack()
         {
+            if (!allowHeavyAbility)
+            {
+                // Heavy hammer slam ability is disabled by customization
+                return;
+            }
             currentActionRoutine = StartCoroutine(GiantSlamAttackRoutine());
         }
 
@@ -352,6 +369,7 @@ namespace HollowHost.Host
             if (isKnockedDown || !isPossessed) return;
 
             currentHealth = Mathf.Max(0f, currentHealth - damage);
+            SyncAIHealth();
             Debug.Log($"[{hostName}] Took {damage} damage! Remaining HP: {currentHealth}/{maxHealth}");
 
             if (UI.PlayerHUD.Instance != null)
@@ -394,13 +412,21 @@ namespace HollowHost.Host
             SetHighlight(false);
             gameObject.tag = "Player";
 
-            // HP reset to 300 upon entering a new host and update HUD
-            maxHealth = 300f;
-            currentHealth = 300f;
+            // Check if this host is possessed for the first time or re-entering with saved health
+            bool isFirstPossession = !hasEverBeenPossessed;
+            if (isFirstPossession || currentHealth <= 0f)
+            {
+                if (maxHealth <= 0f) maxHealth = 300f;
+                currentHealth = maxHealth;
+                hasEverBeenPossessed = true;
+                isFirstPossession = true;
+            }
+
+            SyncAIHealth();
+
             if (UI.PlayerHUD.Instance != null)
             {
-                UI.PlayerHUD.Instance.SetHost(hostName);
-                UI.PlayerHUD.Instance.UpdateHealth(300f, 300f);
+                UI.PlayerHUD.Instance.SetHost(hostName, currentHealth, maxHealth, isFirstPossession);
             }
 
             if (giantAI != null)
@@ -430,6 +456,22 @@ namespace HollowHost.Host
 
             StartCoroutine(GiantStandUpRoutine());
             Debug.Log($"[GiantHostController] Player possessed Giant! Playing reverse knockdown StandUp.");
+        }
+
+        public override void InitializePossessedInstant(float savedHp = -1f, float savedMaxHp = -1f)
+        {
+            base.InitializePossessedInstant(savedHp, savedMaxHp);
+            allowJump = false;
+            if (giantAI != null) giantAI.enabled = false;
+            if (animator != null)
+            {
+                animator.ResetTrigger(AnimGiantMelee);
+                animator.ResetTrigger(AnimGiantSlam);
+                animator.ResetTrigger(AnimGiantKnockedDown);
+                animator.SetInteger(ParamState, 0);
+                animator.SetBool(ParamIsWalking, false);
+                animator.Play(AnimGiantIdle, 0, 0f);
+            }
         }
 
         private IEnumerator GiantStandUpRoutine()
@@ -537,6 +579,46 @@ namespace HollowHost.Host
                 rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
                 CharacterCollisionManager.RefreshIgnoreFor(gameObject);
             }
+        }
+
+        public override void SyncAIHealth()
+        {
+            if (giantAI != null)
+            {
+                giantAI.RestoreHealth(currentHealth, maxHealth);
+            }
+        }
+
+        public override void ForceKnockDownInstant()
+        {
+            StopAllCoroutines();
+            isPossessed = false;
+            isJumping = false;
+            isDashing = false;
+            isAttacking = false;
+            isStandingUp = false;
+            isKnockedDown = true;
+            gameObject.tag = "Untagged";
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = playerGravityScale;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+            }
+            currentKnockdownOrder = GetNextKnockedDownSortingOrder();
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
+            CharacterCollisionManager.RefreshIgnoreFor(gameObject);
+
+            if (giantAI != null)
+            {
+                giantAI.KnockDown();
+            }
+            SetKnockedDownRestVisual();
+        }
+
+        public override void ForceKnockDownState()
+        {
+            ForceKnockDownInstant();
         }
 
         protected override void SetKnockedDownRestVisual()

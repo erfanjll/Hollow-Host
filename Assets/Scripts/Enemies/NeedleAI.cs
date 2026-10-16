@@ -57,30 +57,62 @@ namespace HollowHost.AI
         [SerializeField] private float heavyLungeDistance = 1.0f;
         [SerializeField] private float heavyLungeDuration = 0.25f;
 
-        [Header("Attack Hitbox Settings (همگام با هاست‌کنترلر ران)")]
-        [Tooltip("فاصله مرکز کولایدر ضربه سبک از کاراکتر - فیروزه‌ای در Scene")]
+        [Header("کاستومایز شخصی (Personal Customization)")]
+        [Tooltip("فاصله مرکز کولایدر ضربه سبک از کاراکتر (X, Y) - فیروزه‌ای در Scene")]
         [SerializeField] private Vector2 lightHitboxOffset = new Vector2(0.95f, 0.95f);
-        [Tooltip("ابعاد کولایدر ضربه سبک")]
+        [Tooltip("ابعاد کولایدر ضربه سبک (عرض و ارتفاع)")]
         [SerializeField] private Vector2 lightHitboxSize = new Vector2(1.65f, 1.55f);
 
-        [Tooltip("فاصله مرکز کولایدر ضربه سنگین از کاراکتر - بنفش/سرخابی در Scene")]
+        [Tooltip("فاصله مرکز کولایدر ضربه سنگین از کاراکتر (X, Y) - بنفش/سرخابی در Scene")]
         [SerializeField] private Vector2 hitboxOffset = new Vector2(1.15f, 0.90f);
-        [Tooltip("ابعاد کولایدر ضربه سنگین")]
+        [Tooltip("ابعاد کولایدر ضربه سنگین (عرض و ارتفاع)")]
         [SerializeField] private Vector2 hitboxSize = new Vector2(1.95f, 1.65f);
+
+        [Tooltip("سرعت دش نینجا")]
+        [SerializeField] private float dashSpeed = 14.0f;
+        [Tooltip("مدت زمان دش")]
+        [SerializeField] private float dashDuration = 0.96f;
+
+        [Tooltip("تعداد ضربه مجاز کمبو (۱: فقط تک‌ضربه اول، ۲: دو ضربه پشت‌سرهم، ۳: کمبوی کامل ۳ ضربه)")]
+        [Range(1, 3)]
+        [SerializeField] private int maxComboStrikes = 3;
+
+        [Tooltip("مجوز استفاده از ابیلیتی سنگین کاتانا (اگر غیرفعال باشد اتک سنگین زده نمی‌شود)")]
+        [SerializeField] private bool allowHeavyAbility = true;
+
+        [Tooltip("کول‌داون ضربه سنگین کاتانا به ثانیه")]
+        [SerializeField] private float heavyAbilityCooldown = 4.5f;
+
+        [Tooltip("قدرت پرش رو به بالا (ارتفاع جامپ بر حسب سرعت عمودی)")]
+        [SerializeField] private float jumpForce = 11.0f;
+
+        [Tooltip("سرعت پرش رو به جلو (خیزش افقی در حین پرش)")]
+        [SerializeField] private float jumpForwardSpeed = 4.8f;
+
         [SerializeField] private Collider2D heavyAttackHitbox;
         [SerializeField] private LayerMask targetLayers;
 
         [Header("Dash Attack Settings (دش سرعتی دقیق به نزدیکی پلیر و اجرای حمله سنگین)")]
         [SerializeField] private float dashMinRange = 3.5f;
         [SerializeField] private float dashMaxRange = 7.0f;
-        [SerializeField] private float dashSpeed = 14.0f;
-        [SerializeField] private float dashDuration = 0.96f;
         [SerializeField] private float dashCooldown = 4.5f;
 
         [Header("Tactical Spacing & Evasion Dash (دش فرار ۳ فاز فانتوم با سایه‌های شبح)")]
         [SerializeField] private float evasionDashSpeed = 14.0f;
         [SerializeField] private float evasionDashDuration = 0.96f;
         [SerializeField] private float evasionDashCooldown = 2.5f;
+
+        public Vector2 LightHitboxOffset { get => lightHitboxOffset; set => lightHitboxOffset = value; }
+        public Vector2 LightHitboxSize { get => lightHitboxSize; set => lightHitboxSize = value; }
+        public Vector2 HeavyHitboxOffset { get => hitboxOffset; set => hitboxOffset = value; }
+        public Vector2 HeavyHitboxSize { get => hitboxSize; set => hitboxSize = value; }
+        public float DashSpeed { get => dashSpeed; set => dashSpeed = value; }
+        public float DashDuration { get => dashDuration; set => dashDuration = value; }
+        public int MaxComboStrikes { get => maxComboStrikes; set => maxComboStrikes = Mathf.Clamp(value, 1, 3); }
+        public bool AllowHeavyAbility { get => allowHeavyAbility; set => allowHeavyAbility = value; }
+        public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
+        public float JumpForce { get => jumpForce; set => jumpForce = value; }
+        public float JumpForwardSpeed { get => jumpForwardSpeed; set => jumpForwardSpeed = value; }
 
         [Header("Movement Options")]
         [Tooltip("در حالت پلتفرمر دو‌بعدی، کاراکتر فقط در افق حرکت کرده و فیزیک عمودی/گرانش حفظ می‌شود.")]
@@ -98,6 +130,7 @@ namespace HollowHost.AI
         public static readonly int AnimJump = Animator.StringToHash("Ran_Jump");
         public static readonly int AnimKnockedDown = Animator.StringToHash("Ran_KnockedDown");
         public static readonly int AnimKnockedDownRest = Animator.StringToHash("Ran_KnockedDown_Rest");
+        public static readonly int AnimAttackLight1Return = Animator.StringToHash("Ran_Attack_Light_1_Return");
 
         // References & Internal State
         private Rigidbody2D rb;
@@ -140,6 +173,12 @@ namespace HollowHost.AI
                 targetLayers = ~0; // Include ALL layers so OverlapBox always finds targets; filtering is done by component check
             }
 
+            var colAdapter = GetComponent<Combat.CharacterColliderAdapter>();
+            if (colAdapter == null)
+            {
+                colAdapter = gameObject.AddComponent<Combat.CharacterColliderAdapter>();
+            }
+
             // Ensure attack hitbox starts disabled
             if (heavyAttackHitbox != null)
             {
@@ -150,6 +189,13 @@ namespace HollowHost.AI
             if (host != null)
             {
                 if (host.StartKnockedDown) startKnockedDown = true;
+                maxComboStrikes = host.MaxComboStrikes;
+                jumpForce = host.JumpForce;
+                jumpForwardSpeed = host.JumpForwardSpeed;
+                dashSpeed = host.DashSpeed;
+                dashDuration = host.DashDuration;
+                allowHeavyAbility = host.AllowHeavyAbility;
+                heavyAbilityCooldown = host.HeavyAbilityCooldown;
                 lightHitboxOffset = host.LightHitboxOffset;
                 lightHitboxSize = host.LightHitboxSize;
                 hitboxOffset = host.HeavyHitboxOffset;
@@ -169,10 +215,17 @@ namespace HollowHost.AI
             var host = GetComponent<HollowHost.Host.HostController>();
             if (host != null)
             {
-                lightHitboxOffset = host.LightHitboxOffset;
-                lightHitboxSize = host.LightHitboxSize;
-                hitboxOffset = host.HeavyHitboxOffset;
-                hitboxSize = host.HeavyHitboxSize;
+                if (host.LightHitboxOffset != lightHitboxOffset) host.LightHitboxOffset = lightHitboxOffset;
+                if (host.LightHitboxSize != lightHitboxSize) host.LightHitboxSize = lightHitboxSize;
+                if (host.HeavyHitboxOffset != hitboxOffset) host.HeavyHitboxOffset = hitboxOffset;
+                if (host.HeavyHitboxSize != hitboxSize) host.HeavyHitboxSize = hitboxSize;
+                if (host.DashSpeed != dashSpeed) host.DashSpeed = dashSpeed;
+                if (host.DashDuration != dashDuration) host.DashDuration = dashDuration;
+                if (host.MaxComboStrikes != maxComboStrikes) host.MaxComboStrikes = maxComboStrikes;
+                if (host.AllowHeavyAbility != allowHeavyAbility) host.AllowHeavyAbility = allowHeavyAbility;
+                if (host.HeavyAbilityCooldown != heavyAbilityCooldown) host.HeavyAbilityCooldown = heavyAbilityCooldown;
+                if (host.JumpForce != jumpForce) host.JumpForce = jumpForce;
+                if (host.JumpForwardSpeed != jumpForwardSpeed) host.JumpForwardSpeed = jumpForwardSpeed;
             }
         }
 
@@ -416,13 +469,13 @@ namespace HollowHost.AI
                 StopMovement();
                 FaceTarget(playerTransform.position);
 
-                // چرخه تاکتیکی: کمبوی ۳ ضربه‌ای شمشیر در اولویت اول، و حمله سنگین به عنوان غافلگیری
+                // چرخه تاکتیکی: کمبوی شمشیر در اولویت اول، و حمله سنگین به عنوان غافلگیری (در صورت مجاز بودن)
                 if (lightCooldownTimer <= 0f)
                 {
                     TransitionToState(NeedleState.LightAttack);
                     return;
                 }
-                else if (heavyCooldownTimer <= 0f && Random.value < 0.40f)
+                else if (allowHeavyAbility && heavyCooldownTimer <= 0f && Random.value < 0.40f)
                 {
                     TransitionToState(NeedleState.HeavyAttack);
                     return;
@@ -480,7 +533,7 @@ namespace HollowHost.AI
             yield return new WaitForSeconds(0.50f);
 
             // Set cooldowns and return to chase
-            heavyCooldownTimer = heavyCooldown;
+            heavyCooldownTimer = heavyAbilityCooldown > 0f ? heavyAbilityCooldown : heavyCooldown;
             activeAttackCoroutine = null;
             TransitionToState(NeedleState.Chase);
         }
@@ -545,41 +598,81 @@ namespace HollowHost.AI
             }
 
             float targetExtra = GetTargetExtraRadius();
+            float prevAnimSpeed = animator != null ? animator.speed : 1f;
 
-            // --- HIT 1 ---
+            // --- HIT 1 (برش اول شمشیر - سرعت ۱.۶ و اصابت دقیق در فریم ۱۱ انیمیشن) ---
+            if (animator != null) animator.speed = 1.6f;
             PlayAnimation(AnimLight, true);
 
-            // فاز شارژ ضربه اول (۰.۲۲ ثانیه سریع و تیز)
-            yield return new WaitForSeconds(0.22f);
+            yield return new WaitForSeconds(0.285f);
+            StopMovement();
 
             SwordSlashVFX.Spawn(SwordSlashType.Light1, transform.position + new Vector3(facingDirection * (1.0f + targetExtra * 0.4f), 0.95f, 0f), facingDirection, 1.0f);
             CheckAndApplyMeleeDamage(lightDamage, new Vector2(lightHitboxOffset.x + targetExtra * 0.4f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x + targetExtra, lightHitboxSize.y));
-            yield return new WaitForSeconds(0.14f);
+            yield return new WaitForSeconds(0.08f);
 
-            // --- HIT 2 (چرخش ۳۶۰ درجه و ضربه دوم کمبو) ---
-            if (playerTransform != null)
+            // آیا کمبو به ضربه ۲ ادامه دارد؟
+            if (maxComboStrikes >= 2)
             {
-                FaceTarget(playerTransform.position);
+                if (playerTransform != null)
+                {
+                    FaceTarget(playerTransform.position);
+                }
+
+                // --- HIT 2 (چرخش ۳۶۰ درجه و برش معکوس - اصابت در فریم ۲۴) ---
+                yield return new WaitForSeconds(0.26f);
+                StopMovement();
+
+                SwordSlashVFX.Spawn(SwordSlashType.Light2, transform.position + new Vector3(facingDirection * (1.05f + targetExtra * 0.4f), 0.95f, 0f), facingDirection, 1.1f);
+                CheckAndApplyMeleeDamage(lightDamage * 1.15f, new Vector2(lightHitboxOffset.x + targetExtra * 0.4f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x + targetExtra, lightHitboxSize.y));
+                yield return new WaitForSeconds(0.08f);
+
+                // آیا کمبو به ضربه ۳ ادامه دارد؟
+                if (maxComboStrikes >= 3)
+                {
+                    if (playerTransform != null)
+                    {
+                        FaceTarget(playerTransform.position);
+                    }
+
+                    // --- HIT 3 (فینیشر سوم شمشیر - لحظه فرود تیغه در فریم ۳۳) ---
+                    yield return new WaitForSeconds(0.155f);
+                    StopMovement();
+
+                    SwordSlashVFX.Spawn(SwordSlashType.Light3, transform.position + new Vector3(facingDirection * (1.25f + targetExtra * 0.5f), 0.95f, 0f), facingDirection, 1.25f);
+                    CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 0.8f, 0f, 0f), 1.2f);
+                    CheckAndApplyMeleeDamage(lightDamage * 1.45f, new Vector2(lightHitboxOffset.x * 1.2f + targetExtra * 0.5f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x * 1.2f + targetExtra, lightHitboxSize.y * 1.1f));
+                    yield return new WaitForSeconds(0.25f);
+                }
+                else
+                {
+                    yield return new WaitForSeconds(0.15f);
+                }
             }
-            yield return new WaitForSeconds(0.22f);
-
-            SwordSlashVFX.Spawn(SwordSlashType.Light2, transform.position + new Vector3(facingDirection * (1.05f + targetExtra * 0.4f), 0.95f, 0f), facingDirection, 1.1f);
-            CheckAndApplyMeleeDamage(lightDamage * 1.15f, new Vector2(lightHitboxOffset.x + targetExtra * 0.4f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x + targetExtra, lightHitboxSize.y));
-            yield return new WaitForSeconds(0.14f);
-
-            // --- HIT 3 (فینیشر سوم شمشیر) ---
-            if (playerTransform != null)
+            else
             {
-                FaceTarget(playerTransform.position);
+                // فقط ۱ ضربه مجاز است: بلافاصله رفتن به انیمیشن غلاف/ریورس شمشیر با سرعت طبیعی (دقیقاً مثل حالت هاست)
+                if (animator != null)
+                {
+                    animator.speed = 1.0f;
+                    PlayAnimation(AnimAttackLight1Return, true);
+                }
+
+                float returnElapsed = 0f;
+                float returnDuration = 0.50f;
+                while (returnElapsed < returnDuration)
+                {
+                    returnElapsed += Time.deltaTime;
+                    StopMovement();
+                    yield return null;
+                }
             }
-            yield return new WaitForSeconds(0.14f);
 
-            SwordSlashVFX.Spawn(SwordSlashType.Light3, transform.position + new Vector3(facingDirection * (1.25f + targetExtra * 0.5f), 0.95f, 0f), facingDirection, 1.25f);
-            CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 0.8f, 0f, 0f), 1.2f);
-            CheckAndApplyMeleeDamage(lightDamage * 1.45f, new Vector2(lightHitboxOffset.x * 1.2f + targetExtra * 0.5f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x * 1.2f + targetExtra, lightHitboxSize.y * 1.1f));
-            yield return new WaitForSeconds(0.35f);
-
-            PlayAnimation(AnimIdle);
+            if (animator != null)
+            {
+                animator.speed = prevAnimSpeed;
+                PlayAnimation(AnimIdle, true);
+            }
             lightCooldownTimer = lightCooldown;
             activeAttackCoroutine = null;
             TransitionToState(NeedleState.Chase);
@@ -883,6 +976,12 @@ namespace HollowHost.AI
                 activeAttackCoroutine = null;
             }
 
+            // Restore normal color if exiting dash or attack abruptly
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = Color.white;
+            }
+
             // Disable attack hitbox on exit
             if (heavyAttackHitbox != null)
             {
@@ -940,6 +1039,11 @@ namespace HollowHost.AI
             if (spriteRenderer != null)
             {
                 spriteRenderer.sortingOrder = HollowHost.Host.HostController.GetNextKnockedDownSortingOrder();
+                spriteRenderer.color = Color.white;
+                if (Combat.CombatEffects.Instance != null)
+                {
+                    Combat.CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
             }
 
             // Hide health bar
@@ -989,7 +1093,7 @@ namespace HollowHost.AI
             if (animator == null) return;
             if (!force && currentAnimHash == animHash) return;
             currentAnimHash = animHash;
-            animator.Play(animHash);
+            animator.Play(animHash, 0, 0f);
         }
 
         private void MoveTowardsTarget(Vector2 targetPos, float speed)
@@ -1108,6 +1212,16 @@ namespace HollowHost.AI
         public float MaxHealth => maxHealth;
         public float CurrentHealth => currentHealth;
 
+        public void RestoreHealth(float hp, float maxHp = -1f)
+        {
+            if (maxHp > 0f) maxHealth = maxHp;
+            currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+            }
+        }
+
         public void TakeDamage(float damage)
         {
             if (currentState == NeedleState.KnockedDown) return;
@@ -1153,9 +1267,6 @@ namespace HollowHost.AI
         #region Editor Visualization (Gizmos)
         private void OnDrawGizmosSelected()
         {
-            // If HostController is attached, HostController draws the unified hitboxes and hurtbox
-            if (GetComponent<HollowHost.Host.HostController>() != null) return;
-
             // 1. Hurtbox (محدوده دریافت ضربه دشمن نیدل)
             Collider2D bodyCol = GetComponent<Collider2D>();
             if (bodyCol != null)

@@ -33,7 +33,6 @@ namespace HollowHost.Host
 
         [SerializeField] private float throwDamage = 42f;
         [SerializeField] private float throwSpearSpeed = 12f;
-        private int spearThrowCycle = 0;
 
         public Vector3 SpearSpawnOffset { get => spearSpawnOffset; set => spearSpawnOffset = value; }
         public Vector2 ThrustHitboxOffset { get => thrustHitboxOffset; set => thrustHitboxOffset = value; }
@@ -61,14 +60,15 @@ namespace HollowHost.Host
         {
             // Configure Javelin Host Identity & Agile Stats (Normalized to Ran size)
             hostName = "Javelin (The Pierce)";
-            allowJump = false;
+            allowJump = true;
             allowDash = true;
             moveSpeed = 3.2f;
             groundAcceleration = 20f;
             groundDeceleration = 24f;
             airMoveSpeed = 3.1f;
             airAcceleration = 18f;
-            jumpForce = 12.0f;
+            if (jumpForce <= 0f) jumpForce = 11.5f;
+            if (jumpForwardSpeed <= 0f) jumpForwardSpeed = 4.6f;
             playerGravityScale = 2.0f;
             dashSpeed = 14.0f;
             dashDuration = 0.96f;
@@ -77,11 +77,19 @@ namespace HollowHost.Host
             spearSpawnOffset = new Vector3(0.85f, 1.25f, 0f);
             thrustHitboxOffset = new Vector2(1.15f, 1.20f);
             thrustHitboxSize = new Vector2(1.80f, 1.00f);
-            throwSpearSpeed = 28.0f;
-
             if (chimeAI == null)
             {
                 chimeAI = GetComponent<ChimeAI>();
+            }
+            if (chimeAI != null)
+            {
+                spearSpawnOffset = chimeAI.SpearSpawnOffset;
+                dashSpeed = chimeAI.PanicDashSpeed;
+                dashDuration = chimeAI.PanicDashDuration;
+                allowHeavyAbility = chimeAI.AllowHeavyAbility;
+                heavyAbilityCooldown = chimeAI.HeavyAbilityCooldown;
+                if (chimeAI.JumpForce > 0f) jumpForce = chimeAI.JumpForce;
+                if (chimeAI.JumpForwardSpeed > 0f) jumpForwardSpeed = chimeAI.JumpForwardSpeed;
             }
 
             Collider2D col = GetComponent<Collider2D>();
@@ -104,6 +112,22 @@ namespace HollowHost.Host
             }
 
             base.Awake();
+        }
+
+        protected override void OnValidate()
+        {
+            base.OnValidate();
+            if (chimeAI == null) chimeAI = GetComponent<ChimeAI>();
+            if (chimeAI != null)
+            {
+                if (chimeAI.SpearSpawnOffset != spearSpawnOffset) chimeAI.SpearSpawnOffset = spearSpawnOffset;
+                if (chimeAI.PanicDashSpeed != dashSpeed) chimeAI.PanicDashSpeed = dashSpeed;
+                if (chimeAI.PanicDashDuration != dashDuration) chimeAI.PanicDashDuration = dashDuration;
+                if (chimeAI.AllowHeavyAbility != allowHeavyAbility) chimeAI.AllowHeavyAbility = allowHeavyAbility;
+                if (chimeAI.HeavyAbilityCooldown != heavyAbilityCooldown) chimeAI.HeavyAbilityCooldown = heavyAbilityCooldown;
+                if (chimeAI.JumpForce != jumpForce) chimeAI.JumpForce = jumpForce;
+                if (chimeAI.JumpForwardSpeed != jumpForwardSpeed) chimeAI.JumpForwardSpeed = jumpForwardSpeed;
+            }
         }
 
         #region Ground Detection & Jump Routine
@@ -136,15 +160,71 @@ namespace HollowHost.Host
         }
 
         /// <summary>
-        /// کاراکتر ژاولین فاقد قابلیت پرش است.
+        /// پرش چابک و سرعتی ژاولین همراه با پرواز هوایی و سینک دقیق با انیمیشن و فیزیک
         /// </summary>
         protected override IEnumerator PlayerJumpRoutine()
         {
-            isJumping = false;
+            isJumping = true;
             jumpBufferCounter = 0f;
             coyoteTimeCounter = 0f;
-            yield break;
+
+            if (currentActionRoutine != null && currentActionRoutine != CoroutineRunning)
+            {
+                isAttacking = false;
+            }
+
+            float prevAnimSpeed = animator != null ? animator.speed : 1f;
+
+            // محاسبه زمان فیزیکی حضور در هوا (T_air = 2 * jumpForce / g)
+            float effectiveGrav = Mathf.Abs(Physics2D.gravity.y) * rb.gravityScale;
+            if (effectiveGrav < 0.01f) effectiveGrav = 19.62f;
+            float expectedAirTime = (2f * jumpForce) / effectiveGrav;
+
+            // انیمیشن خیزش هوایی ژاولین (کلیپ ۰.۹۶ ثانیه‌ای Dash)
+            float airAnimSpeed = 0.96f / Mathf.Max(0.25f, expectedAirTime);
+            if (animator != null)
+            {
+                animator.speed = airAnimSpeed;
+                animator.Play(DashAnimHash, 0, 0f);
+            }
+
+            // فاز ۱: پرتاب فیزیکی رو به بالا و حرکت رو به جلو
+            float inputX = GetHorizontalInput();
+            float initialVx = Mathf.Abs(inputX) > 0.05f ? Mathf.Sign(inputX) * jumpForwardSpeed : rb.linearVelocity.x;
+            rb.linearVelocity = new Vector2(initialVx, jumpForce);
+
+            if (CombatEffects.Instance != null)
+            {
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.2f);
+            }
+
+            // صبر کوتاه برای عبور از سنسور تماس با زمین
+            yield return new WaitForSeconds(0.08f);
+
+            // فاز ۲: پرواز در هوا تا فرود روی زمین
+            while (!isGrounded || rb.linearVelocity.y > 0.05f)
+            {
+                yield return null;
+            }
+
+            // فاز ۳: فرود روی زمین و بازگشت به حالت آیدل
+            if (animator != null)
+            {
+                animator.speed = 1.0f;
+                animator.Play(AnimJavelinIdle, 0, 0f);
+            }
+            if (CombatEffects.Instance != null)
+            {
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.1f);
+            }
+
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            yield return new WaitForSeconds(0.12f);
+
+            if (animator != null) animator.speed = prevAnimSpeed;
+            isJumping = false;
         }
+        private static readonly Coroutine CoroutineRunning = null;
         #endregion
 
         #region Player Movement & Action Guards
@@ -167,7 +247,7 @@ namespace HollowHost.Host
 
             if (isJumping)
             {
-                float targetAirSpeed = inputX * airMoveSpeed;
+                float targetAirSpeed = inputX * jumpForwardSpeed;
                 float newSpeedX = Mathf.MoveTowards(rb.linearVelocity.x, targetAirSpeed, airAcceleration * Time.deltaTime);
                 rb.linearVelocity = new Vector2(newSpeedX, rb.linearVelocity.y);
 
@@ -240,6 +320,11 @@ namespace HollowHost.Host
 
         protected override void StartHeavyAttack()
         {
+            if (!allowHeavyAbility)
+            {
+                // Heavy bomb blade throw is disabled by customization
+                return;
+            }
             currentActionRoutine = StartCoroutine(JavelinSpearThrowRoutine());
         }
 
@@ -436,6 +521,7 @@ namespace HollowHost.Host
             if (isKnockedDown || !isPossessed) return;
 
             currentHealth = Mathf.Max(0f, currentHealth - damage);
+            SyncAIHealth();
             Debug.Log($"[{hostName}] Took {damage} damage! Remaining HP: {currentHealth}/{maxHealth}");
 
             if (UI.PlayerHUD.Instance != null)
@@ -471,20 +557,28 @@ namespace HollowHost.Host
         {
             isPossessed = true;
             isKnockedDown = false;
-            allowJump = false;
+            allowJump = true;
             isJumping = false;
             isDashing = false;
             isAttacking = false;
             SetHighlight(false);
             gameObject.tag = "Player";
 
-            // HP reset to 300 upon entering a new host and update HUD
-            maxHealth = 300f;
-            currentHealth = 300f;
+            // Check if this host is possessed for the first time or re-entering with saved health
+            bool isFirstPossession = !hasEverBeenPossessed;
+            if (isFirstPossession || currentHealth <= 0f)
+            {
+                if (maxHealth <= 0f) maxHealth = 300f;
+                currentHealth = maxHealth;
+                hasEverBeenPossessed = true;
+                isFirstPossession = true;
+            }
+
+            SyncAIHealth();
+
             if (UI.PlayerHUD.Instance != null)
             {
-                UI.PlayerHUD.Instance.SetHost(hostName);
-                UI.PlayerHUD.Instance.UpdateHealth(300f, 300f);
+                UI.PlayerHUD.Instance.SetHost(hostName, currentHealth, maxHealth, isFirstPossession);
             }
 
             if (chimeAI != null)
@@ -507,6 +601,19 @@ namespace HollowHost.Host
 
             StartCoroutine(JavelinStandUpRoutine());
             Debug.Log($"[JavelinHostController] Player possessed Javelin! Playing reverse knockdown StandUp.");
+        }
+
+        public override void InitializePossessedInstant(float savedHp = -1f, float savedMaxHp = -1f)
+        {
+            base.InitializePossessedInstant(savedHp, savedMaxHp);
+            allowJump = true;
+            if (chimeAI != null) chimeAI.enabled = false;
+            if (animator != null)
+            {
+                animator.SetInteger(ParamState, 0);
+                animator.SetBool(ParamIsWalking, false);
+                animator.Play(AnimJavelinIdle, 0, 0f);
+            }
         }
 
         private IEnumerator JavelinStandUpRoutine()
@@ -613,6 +720,46 @@ namespace HollowHost.Host
                 rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
                 CharacterCollisionManager.RefreshIgnoreFor(gameObject);
             }
+        }
+
+        public override void SyncAIHealth()
+        {
+            if (chimeAI != null)
+            {
+                chimeAI.RestoreHealth(currentHealth, maxHealth);
+            }
+        }
+
+        public override void ForceKnockDownInstant()
+        {
+            StopAllCoroutines();
+            isPossessed = false;
+            isJumping = false;
+            isDashing = false;
+            isAttacking = false;
+            isStandingUp = false;
+            isKnockedDown = true;
+            gameObject.tag = "Untagged";
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = playerGravityScale;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+            }
+            currentKnockdownOrder = GetNextKnockedDownSortingOrder();
+            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
+            CharacterCollisionManager.RefreshIgnoreFor(gameObject);
+
+            if (chimeAI != null)
+            {
+                chimeAI.KnockDown();
+            }
+            SetKnockedDownRestVisual();
+        }
+
+        public override void ForceKnockDownState()
+        {
+            ForceKnockDownInstant();
         }
 
         protected override void SetKnockedDownRestVisual()

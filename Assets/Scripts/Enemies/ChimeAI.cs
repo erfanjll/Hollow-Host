@@ -39,6 +39,7 @@ namespace HollowHost.AI
         [SerializeField] private float currentHealth = 110f;
         public float MaxHealth => maxHealth;
         public float CurrentHealth => currentHealth;
+        public bool IsKnockedDown => currentState == ChimeState.KnockedDown;
 
         [Header("Target & Detection Settings")]
         [SerializeField] private Transform playerTransform;
@@ -59,19 +60,52 @@ namespace HollowHost.AI
         [SerializeField] private float attackWindupDuration = 0.45f;
         [SerializeField] private float attackRecoveryDuration = 0.35f;
         [SerializeField] private Transform spearSpawnPoint;
-        [SerializeField] private Vector3 spearSpawnOffset = new Vector3(0.95f, 0.98f, 0f);
         [SerializeField] private GameObject spearPrefabTypeA;
         [SerializeField] private GameObject spearPrefabTypeB;
         [SerializeField] private float spearSpeed = 28f;
+
+        [Header("کاستومایز شخصی (Personal Customization)")]
+        [Tooltip("فاصله نقطه اسپان پرتابه تیغه/نیزه از ژاولین (X, Y)")]
+        [SerializeField] private Vector3 spearSpawnOffset = new Vector3(0.95f, 0.98f, 0f);
+        [Tooltip("دمیج تیغه سبک/عادی")]
         [SerializeField] private float spearDamage = 20f;
+        [Tooltip("دمیج تیغه بمبی سنگین")]
         [SerializeField] private float bombSpearDamage = 40f;
+        [Tooltip("شعاع انفجار تیغه بمبی")]
         [SerializeField] private float bombRadius = 3.2f;
+
+        [Tooltip("سرعت دش عقب‌نشینی ژاولین")]
+        [SerializeField] private float panicDashSpeed = 14.0f;
+        [Tooltip("مدت زمان دش ژاولین")]
+        [SerializeField] private float panicDashDuration = 0.96f;
+
+        [Tooltip("مجوز استفاده از ابیلیتی سنگین تیغه انفجاری بمبی")]
+        [SerializeField] private bool allowHeavyAbility = true;
+
+        [Tooltip("کول‌داون پرتاب تیغه به ثانیه")]
+        [SerializeField] private float heavyAbilityCooldown = 2.2f;
+
+        [Tooltip("تنظیم تناوب اتک سنگین: تعداد پرتاب‌های سبک/عادی قبل از شلیک یک تیغه بمبی سنگین (مثلاً ۳ یعنی ۳ تیغه عادی سپس ۱ تیغه بمبی)")]
+        [SerializeField] private int lightAttacksBeforeHeavy = 3;
+
+        [Tooltip("قدرت پرش رو به بالا ژاولین (ارتفاع جامپ بر حسب سرعت عمودی)")]
+        [SerializeField] private float jumpForce = 11.5f;
+
+        [Tooltip("سرعت پرش رو به جلو ژاولین (خیزش افقی در حین پرش)")]
+        [SerializeField] private float jumpForwardSpeed = 4.6f;
+
+        public Vector3 SpearSpawnOffset { get => spearSpawnOffset; set => spearSpawnOffset = value; }
+        public float PanicDashSpeed { get => panicDashSpeed; set => panicDashSpeed = value; }
+        public float PanicDashDuration { get => panicDashDuration; set => panicDashDuration = value; }
+        public bool AllowHeavyAbility { get => allowHeavyAbility; set => allowHeavyAbility = value; }
+        public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
+        public int LightAttacksBeforeHeavy { get => lightAttacksBeforeHeavy; set => lightAttacksBeforeHeavy = Mathf.Max(0, value); }
+        public float JumpForce { get => jumpForce; set => jumpForce = value; }
+        public float JumpForwardSpeed { get => jumpForwardSpeed; set => jumpForwardSpeed = value; }
 
         [Header("Critical Distance & Panic Dash (دش ۳ فاز فانتوم مشابه هاست)")]
         [Tooltip("Threshold where player gets dangerously close. Triggers backward dash.")]
         [SerializeField] private float criticalDistance = 2.2f;
-        [SerializeField] private float panicDashSpeed = 14.0f;
-        [SerializeField] private float panicDashDuration = 0.96f;
         [SerializeField] private float postDashRecoveryDuration = 0.2f;
 
         [Header("Movement & Physics Options")]
@@ -111,6 +145,10 @@ namespace HollowHost.AI
             if (javelinHost != null)
             {
                 spearSpawnOffset = javelinHost.SpearSpawnOffset;
+                panicDashSpeed = javelinHost.DashSpeed;
+                panicDashDuration = javelinHost.DashDuration;
+                allowHeavyAbility = javelinHost.AllowHeavyAbility;
+                heavyAbilityCooldown = javelinHost.HeavyAbilityCooldown;
             }
 
             rb = GetComponent<Rigidbody2D>();
@@ -137,6 +175,12 @@ namespace HollowHost.AI
                 Combat.CharacterCollisionManager.RegisterCharacter(gameObject);
             }
 
+            var colAdapter = GetComponent<Combat.CharacterColliderAdapter>();
+            if (colAdapter == null)
+            {
+                colAdapter = gameObject.AddComponent<Combat.CharacterColliderAdapter>();
+            }
+
 
             if (spearPrefabTypeA == null)
             {
@@ -152,9 +196,26 @@ namespace HollowHost.AI
             }
 
             var host = GetComponent<HollowHost.Host.HostController>();
-            if (host != null && host.StartKnockedDown)
+            if (host != null)
             {
-                startKnockedDown = true;
+                if (host.StartKnockedDown) startKnockedDown = true;
+                jumpForce = host.JumpForce;
+                jumpForwardSpeed = host.JumpForwardSpeed;
+            }
+        }
+
+        private void OnValidate()
+        {
+            var host = GetComponent<HollowHost.Host.JavelinHostController>();
+            if (host != null)
+            {
+                if (host.SpearSpawnOffset != spearSpawnOffset) host.SpearSpawnOffset = spearSpawnOffset;
+                if (host.DashSpeed != panicDashSpeed) host.DashSpeed = panicDashSpeed;
+                if (host.DashDuration != panicDashDuration) host.DashDuration = panicDashDuration;
+                if (host.AllowHeavyAbility != allowHeavyAbility) host.AllowHeavyAbility = allowHeavyAbility;
+                if (host.HeavyAbilityCooldown != heavyAbilityCooldown) host.HeavyAbilityCooldown = heavyAbilityCooldown;
+                if (host.JumpForce != jumpForce) host.JumpForce = jumpForce;
+                if (host.JumpForwardSpeed != jumpForwardSpeed) host.JumpForwardSpeed = jumpForwardSpeed;
             }
         }
 
@@ -425,8 +486,21 @@ namespace HollowHost.AI
             // فاز ۳: دقیقاً در فریم ۱۳ (ثانیه ۰.۵۰) - پرتاب برق‌آسا و متناوب چاقو/تیغه از آستین
             EnsureSpearPrefabs();
             spearThrowCycle++;
-            // تناوب پرتاب: پرتاب‌های زوج تیغه انفجاری بمبی هستند دقیقا همانند حالت هاست
-            bool isBombSpear = (spearThrowCycle % 2 == 0);
+            // تناوب پرتاب: بررسی اتک سنگین طبق تناوب تنظیم شده در کاستومایز شخصی
+            bool isBombSpear = false;
+            if (allowHeavyAbility)
+            {
+                if (lightAttacksBeforeHeavy <= 0)
+                {
+                    isBombSpear = true; // تمام پرتاب‌ها سنگین هستند
+                }
+                else
+                {
+                    // اگر مثلاً روی ۳ باشد: پرتاب‌های ۱ و ۲ و ۳ عادی هستند و پرتاب ۴ بمبی سنگین است
+                    isBombSpear = (spearThrowCycle % (lightAttacksBeforeHeavy + 1) == 0);
+                }
+            }
+
             GameObject chosenSpearPrefab = isBombSpear ? (spearPrefabTypeB != null ? spearPrefabTypeB : spearPrefabTypeA) : (spearPrefabTypeA != null ? spearPrefabTypeA : spearPrefabTypeB);
 
             // تعیین موقعیت دقیق پرتاب در ارتفاع دست (همگام با هاست)
@@ -480,7 +554,7 @@ namespace HollowHost.AI
             }
             else
             {
-                attackCooldownTimer = attackCooldown;
+                attackCooldownTimer = heavyAbilityCooldown > 0f ? heavyAbilityCooldown : attackCooldown;
             }
 
             activeActionCoroutine = null;
@@ -641,6 +715,11 @@ namespace HollowHost.AI
             if (spriteRenderer != null)
             {
                 spriteRenderer.sortingOrder = HollowHost.Host.HostController.GetNextKnockedDownSortingOrder();
+                spriteRenderer.color = Color.white;
+                if (Combat.CombatEffects.Instance != null)
+                {
+                    Combat.CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
             }
 
             if (healthBar != null)
@@ -737,6 +816,19 @@ namespace HollowHost.AI
         }
 
         /// <summary>
+        /// Restores health and updates UI health bar, used by checkpoint loading.
+        /// </summary>
+        public void RestoreHealth(float hp, float maxHp = -1f)
+        {
+            if (maxHp > 0f) maxHealth = maxHp;
+            currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+            }
+        }
+
+        /// <summary>
         /// Graceful knockdown: briefly show Idle animation before collapsing into KnockedDown.
         /// </summary>
         private IEnumerator IdleToKnockDownRoutine()
@@ -768,6 +860,11 @@ namespace HollowHost.AI
             {
                 StopCoroutine(activeActionCoroutine);
                 activeActionCoroutine = null;
+            }
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = Color.white;
             }
 
             currentState = newState;
@@ -888,20 +985,8 @@ namespace HollowHost.AI
         #endregion
 
         #region Editor Visualization (Gizmos)
-        private void OnValidate()
-        {
-            var javelinHost = GetComponent<HollowHost.Host.JavelinHostController>();
-            if (javelinHost != null)
-            {
-                spearSpawnOffset = javelinHost.SpearSpawnOffset;
-            }
-        }
-
         private void OnDrawGizmosSelected()
         {
-            // If JavelinHostController is attached, it renders the unified hurtbox, thrust hitbox, and white spear trajectory
-            if (GetComponent<HollowHost.Host.JavelinHostController>() != null) return;
-
             // 1. Hurtbox (محدوده دریافت ضربه ژاولین/چایم)
             Collider2D bodyCol = GetComponent<Collider2D>();
             if (bodyCol != null)

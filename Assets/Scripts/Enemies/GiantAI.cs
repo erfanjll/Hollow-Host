@@ -47,11 +47,22 @@ namespace HollowHost.AI
         [Header("Shockwave Projectile (موج انرژی دوربرد پتک)")]
         [SerializeField] private GameObject shockwavePrefab;
 
-        [Header("Attack Hitbox Settings (همگام با هاست‌کنترلر جاینت)")]
-        [Tooltip("فاصله مرکز کولایدر ضربه مشت/اسمش افقی - زرد در Scene")]
+        [Header("کاستومایز شخصی (Personal Customization)")]
+        [Tooltip("فاصله مرکز کولایدر ضربه مشت/اسمش افقی از جاینت (X, Y) - زرد در Scene")]
         [SerializeField] private Vector2 meleeHitboxOffset = new Vector2(1.70f, 1.45f);
-        [Tooltip("ابعاد کولایدر ضربه مشت/اسمش افقی")]
+        [Tooltip("ابعاد کولایدر ضربه مشت/اسمش افقی (عرض و ارتفاع)")]
         [SerializeField] private Vector2 meleeHitboxSize = new Vector2(2.60f, 2.10f);
+
+        [Tooltip("مجوز استفاده از ابیلیتی سنگین کوبش پتک به زمین (اگر غیرفعال باشد پتک را به زمین نمی‌کوبد)")]
+        [SerializeField] private bool allowHeavyAbility = true;
+
+        [Tooltip("کول‌داون ضربه سنگین کوبش پتک به زمین به ثانیه")]
+        [SerializeField] private float heavyAbilityCooldown = 7.0f;
+
+        public Vector2 MeleeHitboxOffset { get => meleeHitboxOffset; set => meleeHitboxOffset = value; }
+        public Vector2 MeleeHitboxSize { get => meleeHitboxSize; set => meleeHitboxSize = value; }
+        public bool AllowHeavyAbility { get => allowHeavyAbility; set => allowHeavyAbility = value; }
+        public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
 
         [Header("Melee Smash Settings (Close-Range < 6 Units)")]
         [SerializeField] private float meleeSmashRange = 2.8f;
@@ -151,6 +162,8 @@ namespace HollowHost.AI
             {
                 meleeHitboxOffset = giantHost.MeleeHitboxOffset;
                 meleeHitboxSize = giantHost.MeleeHitboxSize;
+                allowHeavyAbility = giantHost.AllowHeavyAbility;
+                heavyAbilityCooldown = giantHost.HeavyAbilityCooldown;
             }
 
             rb = GetComponent<Rigidbody2D>();
@@ -185,15 +198,23 @@ namespace HollowHost.AI
             {
                 targetLayer = ~0; // Include ALL layers so OverlapBox always finds targets; filtering is done by component check
             }
+
+            var colAdapter = GetComponent<Combat.CharacterColliderAdapter>();
+            if (colAdapter == null)
+            {
+                colAdapter = gameObject.AddComponent<Combat.CharacterColliderAdapter>();
+            }
         }
 
         private void OnValidate()
         {
-            var giantHost = GetComponent<HollowHost.Host.GiantHostController>();
-            if (giantHost != null)
+            var host = GetComponent<HollowHost.Host.GiantHostController>();
+            if (host != null)
             {
-                meleeHitboxOffset = giantHost.MeleeHitboxOffset;
-                meleeHitboxSize = giantHost.MeleeHitboxSize;
+                host.MeleeHitboxOffset = meleeHitboxOffset;
+                host.MeleeHitboxSize = meleeHitboxSize;
+                host.AllowHeavyAbility = allowHeavyAbility;
+                host.HeavyAbilityCooldown = heavyAbilityCooldown;
             }
         }
 
@@ -366,7 +387,7 @@ namespace HollowHost.AI
             }
 
             // 2. Mid-Range Slam / AOE Shockwave Attack (5 - 8 units)
-            if (distToPlayer >= slamMinRange && distToPlayer <= slamMaxRange && slamCooldownTimer <= 0f)
+            if (allowHeavyAbility && distToPlayer >= slamMinRange && distToPlayer <= slamMaxRange && slamCooldownTimer <= 0f)
             {
                 StopMovement();
                 FaceTarget(playerTransform.position);
@@ -400,8 +421,8 @@ namespace HollowHost.AI
                 return;
             }
 
-            // 2. اگر در فاصله ضربه کوبش پتک است و کول‌داون آماده است
-            if (distToPlayer >= slamMinRange && distToPlayer <= slamMaxRange)
+            // 2. اگر در فاصله ضربه کوبش پتک است و حمله سنگین مجاز بوده و کول‌داون آماده است
+            if (allowHeavyAbility && distToPlayer >= slamMinRange && distToPlayer <= slamMaxRange)
             {
                 if (slamCooldownTimer <= 0f)
                 {
@@ -488,7 +509,7 @@ namespace HollowHost.AI
             }
 
             isAttacking = false;
-            slamCooldownTimer = slamCooldown;
+            slamCooldownTimer = heavyAbilityCooldown > 0f ? heavyAbilityCooldown : slamCooldown;
             activeAttackCoroutine = null;
 
             DecideNextStateAfterAttack();
@@ -812,6 +833,11 @@ namespace HollowHost.AI
             if (spriteRenderer != null)
             {
                 spriteRenderer.sortingOrder = HollowHost.Host.HostController.GetNextKnockedDownSortingOrder();
+                spriteRenderer.color = Color.white;
+                if (Combat.CombatEffects.Instance != null)
+                {
+                    Combat.CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
             }
 
             if (healthBar != null)
@@ -875,6 +901,17 @@ namespace HollowHost.AI
         [SerializeField] private float currentHealth = 250f;
         public float MaxHealth => maxHealth;
         public float CurrentHealth => currentHealth;
+        public bool IsKnockedDown => currentState == GiantState.KnockedDown;
+
+        public void RestoreHealth(float hp, float maxHp = -1f)
+        {
+            if (maxHp > 0f) maxHealth = maxHp;
+            currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+            }
+        }
 
         public void TakeDamage(float damage)
         {
@@ -1028,17 +1065,6 @@ namespace HollowHost.AI
         #region Editor Visualization (Gizmos)
         private void OnDrawGizmosSelected()
         {
-            // If GiantHostController is attached, GiantHostController draws the unified hurtbox and melee/slam hitboxes
-            if (GetComponent<HollowHost.Host.GiantHostController>() != null)
-            {
-                // AOE Shockwave Radius & Impact (Red / Orange) - شعاع ضربه و انفجار شوک‌ویو غول
-                Gizmos.color = new Color(1f, 0.35f, 0.1f, 0.9f);
-                Vector2 shockCenter = GetSlamImpactPosition();
-                Gizmos.DrawWireSphere(shockCenter, shockwaveRadius);
-                Gizmos.DrawSphere(shockCenter, 0.25f);
-                return;
-            }
-
             // 1. Hurtbox (محدوده دریافت ضربه دشمن غول)
             Collider2D bodyCol = GetComponent<Collider2D>();
             if (bodyCol != null)

@@ -9,13 +9,13 @@ using HollowHost.Host;
 namespace HollowHost.Environment
 {
     /// <summary>
-    /// کنترلر دروازه جادویی چک‌پوینت (Checkpoint Portal):
-    /// - انیمیشن وضعیت خاموش (Off - ۲۵ فریم)
-    /// - انیمیشن وضعیت روشن/فعال (On - ۲۵ فریم)
-    /// - فقط و فقط با ورود هاست‌های تحت کنترل پلیر فعال و سیو می‌شود
-    /// - در حالت روح تحت هیچ شرایطی ذخیره‌سازی انجام نمی‌گیرد
-    /// - ذخیره دائمی حالت فعال در فایل ذخیره (پس از ورود مجدد به بازی فعال باقی می‌ماند)
-    /// - پر شدن کامل هلث هاست و پلیر و شارژ کامل ابیلیتی‌ها
+    /// کنترلر سنگ جادویی چک‌پوینت (Checkpoint Stone):
+    /// - استون شیت دارای ۴۹ فریم است (از فریم ۰ تا ۴۸)
+    /// - حالت غیرفعال: فریم ۰ ثابت قرمز (بدون انیمیشن تکرارشونده)
+    /// - با ورود هاست پلیر: انیمیشن فعال‌سازی از فریم ۰ تا ۴۸ یک‌بار پخش می‌شود
+    /// - پایان انیمیشن: به صورت دائمی روی فریم ۴۸ (آبی) می‌ماند
+    /// - ذخیره دائمی: در صورت لود مجدد بازی، روی فریم ۴۸ (آبی) باقی می‌ماند
+    /// - عدم ذخیره مجدد: هر چک‌پوینت فعال شده دیگر تکرار سیو ندارد
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class Checkpoint : MonoBehaviour
@@ -25,18 +25,16 @@ namespace HollowHost.Environment
         [SerializeField] private bool isActivated = false;
 
         [Header("Animation Settings")]
-        [SerializeField] private float animationFps = 18f;
+        [SerializeField] private float animationFps = 24f;
         [SerializeField] private SpriteRenderer spriteRenderer;
 
-        [Header("Animation Frames")]
-        [SerializeField] private Sprite[] offFrames;
-        [SerializeField] private Sprite[] onFrames;
+        [Header("Stone Sheet Frames (49 Frames: 0=Red, 48=Blue)")]
+        [SerializeField] private Sprite[] stoneFrames;
 
         [Header("Feedback")]
         [SerializeField] private float healAmount = 300f;
 
-        private float timer;
-        private int currentFrameIndex;
+        private bool isTransitioning = false;
 
         public string CheckpointId => checkpointId;
         public bool IsActivated => isActivated;
@@ -57,121 +55,137 @@ namespace HollowHost.Environment
 
         private void Start()
         {
-            // اگر قبلاً در این چک‌پوینت بازی ذخیره شده بود، از ابتدا به صورت فعال و روشن نمایش داده شود
+            // اگر قبلاً در این چک‌پوینت بازی ذخیره شده بود، از ابتدا به صورت فعال و روشن (فریم ۴۸ آبی) نمایش داده شود
             if (SaveManager.Instance != null && SaveManager.Instance.IsCheckpointSavedAsActive(checkpointId))
             {
                 isActivated = true;
             }
 
-            UpdateVisual();
-        }
-
-        private void Update()
-        {
-            Sprite[] currentAnimation = isActivated ? onFrames : offFrames;
-            if (currentAnimation == null || currentAnimation.Length == 0 || spriteRenderer == null) return;
-
-            timer += Time.deltaTime;
-            float frameInterval = 1f / Mathf.Max(1f, animationFps);
-            if (timer >= frameInterval)
+            if (isActivated)
             {
-                timer -= frameInterval;
-                currentFrameIndex = (currentFrameIndex + 1) % currentAnimation.Length;
-                spriteRenderer.sprite = currentAnimation[currentFrameIndex];
+                SetFrame(GetLastFrameIndex());
+            }
+            else
+            {
+                SetFrame(0);
             }
         }
 
         private void OnTriggerEnter2D(Collider2D collision)
         {
-            // ۱. قانون اساسی: در حالت روح، هیچ‌وقت سیو یا فعال نشود
+            // ۱. اگر قبلاً فعال شده یا در حال ترنزیشن است، هیچ عملیات و سیو مجددی انجام نشود
+            if (isActivated || isTransitioning)
+            {
+                return;
+            }
+
+            // ۲. در حالت روح، هیچ‌وقت سیو یا فعال نشود
             if (PossessionManager.Instance != null && PossessionManager.Instance.IsSoulForm)
             {
                 return;
             }
 
-            // ۲. بررسی نفوذ کلایدر روح
+            // ۳. بررسی نفوذ کلایدر روح
             if (collision.GetComponentInParent<SoulController>() != null ||
                 collision.GetComponent<SoulController>() != null)
             {
                 return;
             }
 
-            // ۳. فقط در صورتی که کاراکتر (هاست) تسخیر شده توسط پلیر وارد شود، سیو شود
+            // ۴. فقط در صورتی که کاراکتر (هاست) تسخیر شده توسط پلیر وارد شود، سیو و فعال شود
             HostController host = collision.GetComponentInParent<HostController>();
             if (host != null && host.IsPossessed && !host.IsKnockedDown)
             {
-                ActivateCheckpoint();
+                StartCoroutine(ActivationSequenceRoutine(host));
             }
         }
 
-        public void ActivateCheckpoint(bool silent = false)
+        private IEnumerator ActivationSequenceRoutine(HostController host)
         {
-            bool wasAlreadyActive = isActivated;
+            isTransitioning = true;
             isActivated = true;
 
-            if (!wasAlreadyActive && !silent)
+            // پر شدن کامل هلث هاست و آپدیت HUD
+            if (host != null)
             {
-                currentFrameIndex = 0;
-                UpdateVisual();
-
-                // افکت‌های فعال‌سازی پرتال (جرقه‌های آسمانی، دود و شیک ملایم)
-                if (CombatEffects.Instance != null)
+                host.RestoreHealth(healAmount);
+                if (UI.PlayerHUD.Instance != null)
                 {
-                    CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.8f, 15);
-                    CombatEffects.Instance.SpawnDustPuff(transform.position, 2.0f);
+                    UI.PlayerHUD.Instance.UpdateHealth(host.CurrentHealth, host.MaxHealth);
                 }
-                Debug.Log($"<color=cyan>[Checkpoint] Checkpoint '{checkpointId}' activated with celestial energy!</color>");
             }
 
-            // ذخیره وضعیت در فایل JSON
+            // افکت‌های فعال‌سازی (جرقه‌های آسمانی، دود و شیک ملایم)
+            if (CombatEffects.Instance != null)
+            {
+                CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.5f, 16);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.8f);
+            }
+            Debug.Log($"<color=cyan>[Checkpoint] Checkpoint '{checkpointId}' activating transition to blue...</color>");
+
+            // ذخیره وضعیت در فایل JSON (یک‌بار برای همیشه)
             if (SaveManager.Instance != null)
             {
                 SaveManager.Instance.Save(checkpointId, transform.position);
             }
+
+            // پخش انیمیشن ترنزیشن از فریم ۰ تا فریم ۴۸
+            int lastIndex = GetLastFrameIndex();
+            float frameInterval = 1f / Mathf.Max(1f, animationFps);
+            for (int i = 0; i <= lastIndex; i++)
+            {
+                SetFrame(i);
+                yield return new WaitForSeconds(frameInterval);
+            }
+
+            // پس از پایان انیمیشن، به صورت ثابت روی فریم ۴۸ (آبی) می‌ماند
+            SetFrame(lastIndex);
+            isTransitioning = false;
         }
 
         public void SetState(bool active)
         {
             isActivated = active;
-            currentFrameIndex = 0;
-            UpdateVisual();
+            if (isActivated)
+            {
+                SetFrame(GetLastFrameIndex());
+            }
+            else
+            {
+                SetFrame(0);
+            }
         }
 
-        private void UpdateVisual()
+        private void SetFrame(int index)
         {
-            Sprite[] currentAnimation = isActivated ? onFrames : offFrames;
-            if (currentAnimation != null && currentAnimation.Length > 0 && spriteRenderer != null)
+            if (stoneFrames != null && stoneFrames.Length > 0 && spriteRenderer != null)
             {
-                if (currentFrameIndex >= currentAnimation.Length) currentFrameIndex = 0;
-                spriteRenderer.sprite = currentAnimation[currentFrameIndex];
+                int clamped = Mathf.Clamp(index, 0, stoneFrames.Length - 1);
+                spriteRenderer.sprite = stoneFrames[clamped];
             }
+        }
+
+        private int GetLastFrameIndex()
+        {
+            return stoneFrames != null && stoneFrames.Length > 0 ? stoneFrames.Length - 1 : 48;
         }
 
         private void ResolveSprites()
         {
 #if UNITY_EDITOR
-            if (offFrames == null || offFrames.Length == 0)
+            if (stoneFrames == null || stoneFrames.Length < 49)
             {
-                var objs = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/CheckPoint/Off-CheckPoint.png");
+                var objs = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/CheckPoint/checkpoint_stone_transparent.png");
                 var list = new List<Sprite>();
                 foreach (var obj in objs)
                 {
                     if (obj is Sprite s) list.Add(s);
                 }
                 list.Sort((a, b) => ExtractFrameIndex(a.name).CompareTo(ExtractFrameIndex(b.name)));
-                if (list.Count > 0) offFrames = list.ToArray();
-            }
-
-            if (onFrames == null || onFrames.Length == 0)
-            {
-                var objs = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/CheckPoint/On-CheckPoint.png");
-                var list = new List<Sprite>();
-                foreach (var obj in objs)
+                if (list.Count > 0)
                 {
-                    if (obj is Sprite s) list.Add(s);
+                    stoneFrames = list.ToArray();
                 }
-                list.Sort((a, b) => ExtractFrameIndex(a.name).CompareTo(ExtractFrameIndex(b.name)));
-                if (list.Count > 0) onFrames = list.ToArray();
             }
 #endif
         }

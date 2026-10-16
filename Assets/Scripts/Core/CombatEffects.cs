@@ -80,10 +80,32 @@ namespace HollowHost.Combat
             }
             else
             {
-                baseColors[sr] = sr.color;
+                Color currentCol = sr.color;
+                // If character was dark/shadowed (e.g. during dash), do not record dark shadow as the base color
+                if (currentCol.r < 0.35f && currentCol.g < 0.35f && currentCol.b < 0.45f)
+                {
+                    currentCol = Color.white;
+                }
+                baseColors[sr] = currentCol;
             }
 
             activeFlashes[sr] = StartCoroutine(DamageFlashRoutine(sr, flashColor, duration));
+        }
+
+        /// <summary>
+        /// Immediately terminates any active damage flash on the SpriteRenderer and restores its normal color.
+        /// Call this on knockdown, possession, or dash-cancel to prevent characters getting stuck red or black.
+        /// </summary>
+        public void ResetFlash(SpriteRenderer sr, Color? resetColor = null)
+        {
+            if (sr == null) return;
+            if (activeFlashes.TryGetValue(sr, out Coroutine routine) && routine != null)
+            {
+                StopCoroutine(routine);
+            }
+            activeFlashes.Remove(sr);
+            baseColors.Remove(sr);
+            sr.color = resetColor ?? Color.white;
         }
 
         private IEnumerator DamageFlashRoutine(SpriteRenderer sr, Color flashColor, float duration)

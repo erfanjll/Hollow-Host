@@ -47,9 +47,6 @@ namespace HollowHost.AI
 
         [Header("Movement Settings")]
         [SerializeField] private float chaseSpeed = 3.5f;
-        [Tooltip("Speed when dashing/rushing forward into melee range.")]
-        [SerializeField] private float rushSpeed = 7.5f;
-        [SerializeField] private float rushDuration = 0.25f;
         [Tooltip("Speed when backstepping away from player after the combo.")]
         [SerializeField] private float backstepSpeed = 6.5f;
         [SerializeField] private float backstepDuration = 0.35f;
@@ -60,6 +57,34 @@ namespace HollowHost.AI
         [Tooltip("شتاب ترمز و نرمی توقف باس")]
         [SerializeField] private float groundDeceleration = 24f;
 
+        [Header("کاستومایز شخصی (Personal Customization)")]
+        [Tooltip("فاصله مرکز کولایدر ضربه شمشیر از باس (X, Y)")]
+        [SerializeField] private Vector2 swordHitboxOffset = new Vector2(1.2f, 1.2f);
+        [Tooltip("ابعاد کولایدر ضربه شمشیر باس (عرض و ارتفاع)")]
+        [SerializeField] private Vector2 swordHitboxSize = new Vector2(2.4f, 1.8f);
+
+        [Tooltip("سرعت راش / دش سریع رو به جلوی باس")]
+        [SerializeField] private float rushSpeed = 7.5f;
+        [Tooltip("مدت زمان راش / دش رو به جلو")]
+        [SerializeField] private float rushDuration = 0.25f;
+
+        [Tooltip("مجوز استفاده از ابیلیتی سنگین / ویژه باس (Special Ability)")]
+        [SerializeField] private bool allowHeavyAbility = true;
+
+        [Tooltip("تعداد توالی‌های اتک شمشیر قبل از اجرای ابیلیتی سنگین ویژه")]
+        [SerializeField] private int swordAttacksToTriggerSpecial = 3;
+
+        [Tooltip("کول‌داون بین زنجیره‌های اتک شمشیر به ثانیه")]
+        [SerializeField] private float heavyAbilityCooldown = 1.5f;
+
+        public Vector2 SwordHitboxOffset { get => swordHitboxOffset; set => swordHitboxOffset = value; }
+        public Vector2 SwordHitboxSize { get => swordHitboxSize; set => swordHitboxSize = value; }
+        public float RushSpeed { get => rushSpeed; set => rushSpeed = value; }
+        public float RushDuration { get => rushDuration; set => rushDuration = value; }
+        public bool AllowHeavyAbility { get => allowHeavyAbility; set => allowHeavyAbility = value; }
+        public int SwordAttacksToTriggerSpecial { get => swordAttacksToTriggerSpecial; set => swordAttacksToTriggerSpecial = Mathf.Max(1, value); }
+        public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
+
         [Header("Sword Combo Settings (2 Consecutive Strikes)")]
         [SerializeField] private float slash1Damage = 25f;
         [SerializeField] private float slash2Damage = 35f;
@@ -67,12 +92,8 @@ namespace HollowHost.AI
         [SerializeField] private float comboInterval = 0.38f;
         [SerializeField] private float slash2Windup = 0.10f;
         [SerializeField] private float comboRecoveryTime = 0.55f;
-        [SerializeField] private Vector2 swordHitboxSize = new Vector2(2.4f, 1.8f);
-        [SerializeField] private Vector2 swordHitboxOffset = new Vector2(1.2f, 1.2f);
 
         [Header("Special Ability Settings")]
-        [Tooltip("Number of successful sword combo sequences required to trigger the Special Ability (default 3).")]
-        [SerializeField] private int swordAttacksToTriggerSpecial = 3;
         [Tooltip("Current counter tracking completed sword attacks.")]
         [SerializeField] private int currentSwordAttackCount = 0;
         [SerializeField] private float specialAbilityWindup = 0.85f;
@@ -130,6 +151,7 @@ namespace HollowHost.AI
         public BossState CurrentState => currentState;
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
+        public bool IsKnockedDown => currentState == BossState.KnockedDown;
         public bool IsSwordEmpowered => isSwordEmpowered;
         public int CurrentSwordAttackCount => currentSwordAttackCount;
         public int EmpoweredStrikesRemaining => empoweredStrikesRemaining;
@@ -154,13 +176,12 @@ namespace HollowHost.AI
                 }
             }
 
-            if (targetLayers == 0)
+            targetLayers = ~0;
+
+            var colAdapter = GetComponent<Combat.CharacterColliderAdapter>();
+            if (colAdapter == null)
             {
-                targetLayers = LayerMask.GetMask("Default", "Player");
-                if (targetLayers == 0)
-                {
-                    targetLayers = ~0;
-                }
+                colAdapter = gameObject.AddComponent<Combat.CharacterColliderAdapter>();
             }
         }
 
@@ -370,8 +391,8 @@ namespace HollowHost.AI
             // --- STEP 5: COUNTER CHECK & SPECIAL ABILITY TRIGGER ---
             currentSwordAttackCount++;
 
-            // If 3 sword attack sequences completed -> Trigger Special Ability
-            if (currentSwordAttackCount >= swordAttacksToTriggerSpecial)
+            // If sword attack sequences completed and allowHeavyAbility -> Trigger Special Ability
+            if (allowHeavyAbility && currentSwordAttackCount >= swordAttacksToTriggerSpecial)
             {
                 currentSwordAttackCount = 0;
                 activeActionRoutine = null;
@@ -380,7 +401,7 @@ namespace HollowHost.AI
             }
 
             // Cooldown before next sequence
-            attackCooldownTimer = attackSequenceCooldown;
+            attackCooldownTimer = heavyAbilityCooldown > 0f ? heavyAbilityCooldown : attackSequenceCooldown;
             activeActionRoutine = null;
             TransitionToState(BossState.Chase);
         }
@@ -575,7 +596,7 @@ namespace HollowHost.AI
             // Damage flash and sparks
             if (spriteRenderer != null && CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, Color.white, 0.08f);
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.12f, 0.12f, 1f), 0.20f);
             }
             if (CombatEffects.Instance != null)
             {
@@ -594,6 +615,19 @@ namespace HollowHost.AI
             if (currentHealth <= 0f)
             {
                 KnockDown();
+            }
+        }
+
+        /// <summary>
+        /// Restores health and updates UI health bar, used by checkpoint loading.
+        /// </summary>
+        public void RestoreHealth(float hp, float maxHp = -1f)
+        {
+            if (maxHp > 0f) maxHealth = maxHp;
+            currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
             }
         }
 
@@ -629,6 +663,14 @@ namespace HollowHost.AI
         /// </summary>
         public void KnockDown()
         {
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = Color.white;
+                if (CombatEffects.Instance != null)
+                {
+                    CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
             TransitionToState(BossState.KnockedDown);
         }
         #endregion
@@ -680,6 +722,14 @@ namespace HollowHost.AI
 
                 case BossState.KnockedDown:
                     StopMovement();
+                    if (spriteRenderer != null)
+                    {
+                        spriteRenderer.color = Color.white;
+                        if (CombatEffects.Instance != null)
+                        {
+                            CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                        }
+                    }
                     PlayAnimation(AnimNock, true);
                     break;
             }

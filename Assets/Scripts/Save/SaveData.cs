@@ -7,7 +7,7 @@ namespace HollowHost.Save
     [Serializable]
     public class SaveData
     {
-        public string saveVersion = "1.0";
+        public string saveVersion = "2.0";
         public string timestamp;
         public string activeCheckpointId;
         public List<string> activatedCheckpointIds = new List<string>();
@@ -26,6 +26,9 @@ namespace HollowHost.Save
 
         // All Hosts in scene (previous hosts, health, position, knockdown)
         public List<HostSaveRecord> hosts = new List<HostSaveRecord>();
+
+        // All Enemies in scene (enemies under Enemy folder or standalone in scene)
+        public List<EnemySaveRecord> enemies = new List<EnemySaveRecord>();
     }
 
     [Serializable]
@@ -39,5 +42,21 @@ namespace HollowHost.Save
         public bool isKnockedDown;
         public bool isPossessed;
         public int sortingOrder;
+        public bool hasEverBeenPossessed;
+    }
+
+    [Serializable]
+    public class EnemySaveRecord
+    {
+        public string enemyGameObjectName;
+        public string characterType;
+        public Vector3 position;
+        public float currentHealth;
+        public float maxHealth;
+        public bool isKnockedDown;
+        public bool isAIActive;
+        public bool isPossessed;
+        public string tag;
+        public bool hasEverBeenPossessed;
     }
 }

@@ -35,7 +35,10 @@ namespace HollowHost.UI
         [Header("Health Settings")]
         [SerializeField] private float maxHealth = 300f;
         [SerializeField] private float currentHealth = 300f;
-        [SerializeField] private float smoothDrainSpeed = 8f;
+        [Tooltip("مدت زمان انیمیشن کاهش نرم خط خون هنگام دمیج خوردن به ثانیه")]
+        [SerializeField] private float damageDrainDuration = 0.42f;
+        [Tooltip("مدت زمان انیمیشن پر شدن خط خون در شروع تسخیر هاست جدید به ثانیه")]
+        [SerializeField] private float hostFillUpDuration = 0.55f;
 
         [Header("Ability UI Elements (اسلات‌های ابیلیتی جایگزین استامینا)")]
         [Tooltip("تصویر پس‌زمینه/تاریک اسلات چپ (سلاح)")]
@@ -63,8 +66,11 @@ namespace HollowHost.UI
         private float currentWeaponCharge;
         private float currentDashCharge;
         private float targetFillAmount = 1f;
+        private Coroutine healthDrainRoutine;
+        private Coroutine damageFlashRoutine;
         private Coroutine pulseRoutine;
         private Vector3 originalFrameScale = Vector3.one;
+        private Color normalBloodColor = Color.white;
 
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
@@ -83,6 +89,11 @@ namespace HollowHost.UI
             ResolveMissingReferences();
             ConfigureHealthFillImage();
             ConfigureAbilityFillImages();
+
+            if (fillImage != null)
+            {
+                normalBloodColor = fillImage.color;
+            }
 
             if (frameImage != null)
             {
@@ -103,7 +114,7 @@ namespace HollowHost.UI
             {
                 fillImage.fillAmount = 1f;
             }
-            UpdateHealth(currentHealth, maxHealth);
+            UpdateHealth(currentHealth, maxHealth, false);
             UpdateAbilityVisuals();
         }
 
@@ -121,12 +132,19 @@ namespace HollowHost.UI
 
         private void Update()
         {
-            // ۱. کاهش نرم نوار خون
+            // ۱. نظارت بر انیمیشن خون و ضربان هشدار خون کم
             if (fillImage != null)
             {
-                if (Mathf.Abs(fillImage.fillAmount - targetFillAmount) > 0.001f)
+                // هشدار ضربان نبض خون هنگامی که اچ پی زیر ۲۵٪ است (زیر ۷۵ از ۳۰۰)
+                float healthRatio = maxHealth > 0f ? (currentHealth / maxHealth) : 1f;
+                if (healthRatio > 0f && healthRatio <= 0.25f && damageFlashRoutine == null)
                 {
-                    fillImage.fillAmount = Mathf.MoveTowards(fillImage.fillAmount, targetFillAmount, Time.unscaledDeltaTime * smoothDrainSpeed);
+                    float pulse = 0.70f + 0.30f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7.0f));
+                    fillImage.color = new Color(normalBloodColor.r, normalBloodColor.g * pulse, normalBloodColor.b * pulse, normalBloodColor.a);
+                }
+                else if (damageFlashRoutine == null)
+                {
+                    fillImage.color = normalBloodColor;
                 }
             }
 
@@ -242,7 +260,7 @@ namespace HollowHost.UI
         /// <summary>
         /// تنظیم نوع پرتره، فریم و آیکون‌های ابیلیتی بر اساس هاست تسخیر شده، همراه با پر شدن خون به ۳۰۰ و شارژ کامل ابیلیتی‌ها.
         /// </summary>
-        public void SetHost(string hostName)
+        public void SetHost(string hostName, float hp = -1f, float maxHp = -1f, bool isFirstPossession = true)
         {
             ResolveMissingReferences();
 
@@ -275,16 +293,31 @@ namespace HollowHost.UI
                 frameImage.sprite = targetSprite;
             }
 
-            // ورود به هر هاست جدید: خون پر می‌شود (۳۰۰) و ابیلیتی‌ها شارژ کامل
-            currentHealth = maxHealth;
-            targetFillAmount = 1f;
+            if (maxHp > 0f) maxHealth = maxHp;
+            else if (maxHealth <= 0f) maxHealth = 300f;
+
+            if (hp >= 0f) currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
+            else currentHealth = maxHealth;
+
+            targetFillAmount = Mathf.Clamp01(currentHealth / maxHealth);
+
             if (fillImage != null)
             {
-                fillImage.fillAmount = 1f;
+                ConfigureHealthFillImage();
+                if (healthDrainRoutine != null) StopCoroutine(healthDrainRoutine);
+
+                if (isFirstPossession && gameObject.activeInHierarchy)
+                {
+                    healthDrainRoutine = StartCoroutine(AnimateHealthFillRoutine(targetFillAmount, hostFillUpDuration));
+                }
+                else
+                {
+                    fillImage.fillAmount = targetFillAmount;
+                }
             }
 
             ResetAbilitiesToFull();
-            Debug.Log($"[PlayerHUD] SetHost to '{hostName}' -> Frame and Abilities updated, HP filled to {maxHealth}.");
+            Debug.Log($"[PlayerHUD] SetHost to '{hostName}' (FirstPossession: {isFirstPossession}) -> Frame updated, HP set to {currentHealth}/{maxHealth} (fill: {targetFillAmount}).");
         }
 
         private void ApplyAbilitySprites(Sprite weaponSprite, Sprite dashSprite, bool hasDash)
@@ -329,7 +362,7 @@ namespace HollowHost.UI
         #endregion
 
         #region Health Management
-        public void UpdateHealth(float current, float max)
+        public void UpdateHealth(float current, float max, bool animate = false)
         {
             maxHealth = Mathf.Max(1f, max);
             currentHealth = Mathf.Clamp(current, 0f, maxHealth);
@@ -341,38 +374,120 @@ namespace HollowHost.UI
                 {
                     ConfigureHealthFillImage();
                 }
-                if (currentHealth >= maxHealth - 0.01f)
+
+                if (!animate)
                 {
-                    fillImage.fillAmount = 1f;
+                    if (healthDrainRoutine != null) StopCoroutine(healthDrainRoutine);
+                    fillImage.fillAmount = targetFillAmount;
+                }
+                else
+                {
+                    // اگر در حال اجرای انیمیشن پر شدن اولیه در شروع هاست هستیم، آن را قطع نکن
+                    if (current >= max - 0.01f && healthDrainRoutine != null)
+                    {
+                        return;
+                    }
+
+                    if (healthDrainRoutine != null) StopCoroutine(healthDrainRoutine);
+                    healthDrainRoutine = StartCoroutine(AnimateHealthDrainRoutine(targetFillAmount, damageDrainDuration));
                 }
             }
         }
 
         public void OnHostDamaged(float current, float max)
         {
-            UpdateHealth(current, max);
+            UpdateHealth(current, max, true);
 
             if (gameObject.activeInHierarchy)
             {
+                if (damageFlashRoutine != null) StopCoroutine(damageFlashRoutine);
+                damageFlashRoutine = StartCoroutine(DamageFlashRoutine());
+
                 if (pulseRoutine != null) StopCoroutine(pulseRoutine);
                 pulseRoutine = StartCoroutine(DamagePulseRoutine());
             }
+        }
+
+        private IEnumerator AnimateHealthDrainRoutine(float targetFill, float duration)
+        {
+            if (fillImage == null) yield break;
+
+            float startFill = fillImage.fillAmount;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                // منحنی سه‌بعدی نرم (Cubic Ease-Out): شروع فوری واکنش به دمیج و توقف ملایم و دقیق روی خط خون
+                float ease = 1f - Mathf.Pow(1f - t, 3f);
+                fillImage.fillAmount = Mathf.Lerp(startFill, targetFill, ease);
+                yield return null;
+            }
+
+            fillImage.fillAmount = targetFill;
+            healthDrainRoutine = null;
+        }
+
+        private IEnumerator AnimateHealthFillRoutine(float targetFill, float duration)
+        {
+            if (fillImage == null) yield break;
+
+            float startFill = 0f; // پر شدن جذاب از ابتدا تا ۱۰۰٪
+            fillImage.fillAmount = startFill;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                // منحنی نرم پر شدن (Quad Ease-Out)
+                float ease = 1f - Mathf.Pow(1f - t, 2.5f);
+                fillImage.fillAmount = Mathf.Lerp(startFill, targetFill, ease);
+                yield return null;
+            }
+
+            fillImage.fillAmount = targetFill;
+            healthDrainRoutine = null;
+        }
+
+        private IEnumerator DamageFlashRoutine()
+        {
+            if (fillImage == null) yield break;
+
+            // درخشش روشن روی خط خون در لحظه اصابت ضربه
+            fillImage.color = new Color(1f, 0.65f, 0.65f, 1f);
+            yield return new WaitForSecondsRealtime(0.07f);
+
+            float elapsed = 0f;
+            float duration = 0.16f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                fillImage.color = Color.Lerp(new Color(1f, 0.65f, 0.65f, 1f), normalBloodColor, elapsed / duration);
+                yield return null;
+            }
+            fillImage.color = normalBloodColor;
+            damageFlashRoutine = null;
         }
 
         private IEnumerator DamagePulseRoutine()
         {
             if (frameImage == null) yield break;
 
-            frameImage.rectTransform.localScale = originalFrameScale * 1.04f;
-            yield return new WaitForSecondsRealtime(0.06f);
+            Vector3 baseScale = originalFrameScale != Vector3.zero ? originalFrameScale : Vector3.one;
+            frameImage.rectTransform.localScale = baseScale * 1.045f;
+            yield return new WaitForSecondsRealtime(0.05f);
+
             float elapsed = 0f;
-            while (elapsed < 0.15f)
+            float duration = 0.16f;
+            while (elapsed < duration)
             {
                 elapsed += Time.unscaledDeltaTime;
-                frameImage.rectTransform.localScale = Vector3.Lerp(originalFrameScale * 1.04f, originalFrameScale, elapsed / 0.15f);
+                frameImage.rectTransform.localScale = Vector3.Lerp(baseScale * 1.045f, baseScale, elapsed / duration);
                 yield return null;
             }
-            frameImage.rectTransform.localScale = originalFrameScale;
+            frameImage.rectTransform.localScale = baseScale;
             pulseRoutine = null;
         }
         #endregion
@@ -471,16 +586,16 @@ namespace HollowHost.UI
             if (bossFrame == null)
                 bossFrame = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Health-Boss.png");
 
-            if (ranWeaponSprite == null)
-                ranWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Low Katana.png");
-            if (ranDashSprite == null)
-                ranDashSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Ran-Dash.png");
-            if (giantWeaponSprite == null)
-                giantWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/High Hammer.png");
-            if (javelinWeaponSprite == null)
-                javelinWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/High-Spear.png");
-            if (javelinDashSprite == null)
-                javelinDashSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Javelin-Dash.png");
+            ranWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Katana.png") ??
+                              UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Low Katana.png");
+            ranDashSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Dash-Ran.png") ??
+                            UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Ran-Dash.png");
+            giantWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/High Hammer.png") ??
+                                UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/High Hammer.png");
+            javelinWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Spear.png") ??
+                                  UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/High-Spear.png");
+            javelinDashSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Dash-Javelin.png") ??
+                                UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Javelin-Dash.png");
 #endif
         }
         #endregion

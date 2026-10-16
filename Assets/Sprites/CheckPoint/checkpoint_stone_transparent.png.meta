@@ -1,0 +1,1393 @@
+fileFormatVersion: 2
+guid: ef5e865abdda25d428a9216d54b416d7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 9050545245487069308
+    second: checkpoint_stone_transparent_0
+  - first:
+      213: 8048379001431862791
+    second: checkpoint_stone_transparent_1
+  - first:
+      213: -6655795811366031022
+    second: checkpoint_stone_transparent_2
+  - first:
+      213: -4823503613256001791
+    second: checkpoint_stone_transparent_3
+  - first:
+      213: 6090706693740409333
+    second: checkpoint_stone_transparent_4
+  - first:
+      213: 8261417849646790331
+    second: checkpoint_stone_transparent_5
+  - first:
+      213: 7422462951041623204
+    second: checkpoint_stone_transparent_6
+  - first:
+      213: 285513882417439282
+    second: checkpoint_stone_transparent_7
+  - first:
+      213: 3726844365649906405
+    second: checkpoint_stone_transparent_8
+  - first:
+      213: 1435308178268024438
+    second: checkpoint_stone_transparent_9
+  - first:
+      213: -6955417223308848088
+    second: checkpoint_stone_transparent_10
+  - first:
+      213: -6764880397935441073
+    second: checkpoint_stone_transparent_11
+  - first:
+      213: 746076631558332910
+    second: checkpoint_stone_transparent_12
+  - first:
+      213: 5859797217866534506
+    second: checkpoint_stone_transparent_13
+  - first:
+      213: -2323625538362982798
+    second: checkpoint_stone_transparent_14
+  - first:
+      213: -1405726081584075862
+    second: checkpoint_stone_transparent_15
+  - first:
+      213: -567226158173409387
+    second: checkpoint_stone_transparent_16
+  - first:
+      213: -638052012395597480
+    second: checkpoint_stone_transparent_17
+  - first:
+      213: 3017365091774325121
+    second: checkpoint_stone_transparent_18
+  - first:
+      213: 762339738783552849
+    second: checkpoint_stone_transparent_19
+  - first:
+      213: 5434328647621017175
+    second: checkpoint_stone_transparent_20
+  - first:
+      213: -6811633063312856984
+    second: checkpoint_stone_transparent_21
+  - first:
+      213: 96284305208027614
+    second: checkpoint_stone_transparent_22
+  - first:
+      213: 7097172972170976981
+    second: checkpoint_stone_transparent_23
+  - first:
+      213: -4849713485076768224
+    second: checkpoint_stone_transparent_24
+  - first:
+      213: 3334554020032158571
+    second: checkpoint_stone_transparent_25
+  - first:
+      213: -7030490772056279780
+    second: checkpoint_stone_transparent_26
+  - first:
+      213: -7571839629724788261
+    second: checkpoint_stone_transparent_27
+  - first:
+      213: 6830620044547956092
+    second: checkpoint_stone_transparent_28
+  - first:
+      213: -58082131408843312
+    second: checkpoint_stone_transparent_29
+  - first:
+      213: -4489305476953379257
+    second: checkpoint_stone_transparent_30
+  - first:
+      213: 6666777821701416515
+    second: checkpoint_stone_transparent_31
+  - first:
+      213: 4155947562915756471
+    second: checkpoint_stone_transparent_32
+  - first:
+      213: 5538736393592672198
+    second: checkpoint_stone_transparent_33
+  - first:
+      213: -4582300086618645399
+    second: checkpoint_stone_transparent_34
+  - first:
+      213: -5696410425898336112
+    second: checkpoint_stone_transparent_35
+  - first:
+      213: -566449792900839439
+    second: checkpoint_stone_transparent_36
+  - first:
+      213: 3975058350751953102
+    second: checkpoint_stone_transparent_37
+  - first:
+      213: 3650696698596477677
+    second: checkpoint_stone_transparent_38
+  - first:
+      213: 1742237031066482982
+    second: checkpoint_stone_transparent_39
+  - first:
+      213: -5786628728523464278
+    second: checkpoint_stone_transparent_40
+  - first:
+      213: -9202712542223952661
+    second: checkpoint_stone_transparent_41
+  - first:
+      213: 4089324039193709469
+    second: checkpoint_stone_transparent_42
+  - first:
+      213: 430673443544624724
+    second: checkpoint_stone_transparent_43
+  - first:
+      213: -7197950011552614898
+    second: checkpoint_stone_transparent_44
+  - first:
+      213: 1641942384285868528
+    second: checkpoint_stone_transparent_45
+  - first:
+      213: -9172193136017695504
+    second: checkpoint_stone_transparent_46
+  - first:
+      213: -5000374454706923320
+    second: checkpoint_stone_transparent_47
+  - first:
+      213: 8583167408159740192
+    second: checkpoint_stone_transparent_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 8192
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_0
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 4785
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c787bdce2fef99d70800000000000000
+      internalID: 9050545245487069308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_1
+      rect:
+        serializedVersion: 2
+        x: 1036
+        y: 4786
+        width: 237
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70e2f064f0691bf60800000000000000
+      internalID: 8048379001431862791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_2
+      rect:
+        serializedVersion: 2
+        x: 1804
+        y: 4786
+        width: 237
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 251bef539fcd1a3a0800000000000000
+      internalID: -6655795811366031022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_3
+      rect:
+        serializedVersion: 2
+        x: 2572
+        y: 4786
+        width: 237
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 107101f05097f0db0800000000000000
+      internalID: -4823503613256001791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_4
+      rect:
+        serializedVersion: 2
+        x: 3340
+        y: 4786
+        width: 238
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f1bd7fc779868450800000000000000
+      internalID: 6090706693740409333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_5
+      rect:
+        serializedVersion: 2
+        x: 4108
+        y: 4786
+        width: 238
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb6b44d63c376a270800000000000000
+      internalID: 8261417849646790331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_6
+      rect:
+        serializedVersion: 2
+        x: 4876
+        y: 4786
+        width: 238
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a465536ab2e10760800000000000000
+      internalID: 7422462951041623204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_7
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 4018
+        width: 238
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2322fe30d5956f300800000000000000
+      internalID: 285513882417439282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_8
+      rect:
+        serializedVersion: 2
+        x: 1036
+        y: 4017
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ea8ab3743968b330800000000000000
+      internalID: 3726844365649906405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_9
+      rect:
+        serializedVersion: 2
+        x: 1804
+        y: 4017
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67ee0ecfe2d3be310800000000000000
+      internalID: 1435308178268024438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_10
+      rect:
+        serializedVersion: 2
+        x: 2572
+        y: 4017
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 824da0403e4697f90800000000000000
+      internalID: -6955417223308848088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_11
+      rect:
+        serializedVersion: 2
+        x: 3340
+        y: 4017
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4b0e05be115e12a0800000000000000
+      internalID: -6764880397935441073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_12
+      rect:
+        serializedVersion: 2
+        x: 4108
+        y: 4017
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee121475eb89a5a00800000000000000
+      internalID: 746076631558332910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_13
+      rect:
+        serializedVersion: 2
+        x: 4876
+        y: 4017
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6ec1cae58e225150800000000000000
+      internalID: 5859797217866534506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_14
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 3249
+        width: 238
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27e39da42e2d0cfd0800000000000000
+      internalID: -2323625538362982798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_15
+      rect:
+        serializedVersion: 2
+        x: 1036
+        y: 3249
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aabedaf939bdd7ce0800000000000000
+      internalID: -1405726081584075862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_16
+      rect:
+        serializedVersion: 2
+        x: 1804
+        y: 3250
+        width: 237
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59fa3ce70dec028f0800000000000000
+      internalID: -567226158173409387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_17
+      rect:
+        serializedVersion: 2
+        x: 2572
+        y: 3250
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 851ffe4431f2527f0800000000000000
+      internalID: -638052012395597480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_18
+      rect:
+        serializedVersion: 2
+        x: 3340
+        y: 3250
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1816fd47095dfd920800000000000000
+      internalID: 3017365091774325121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_19
+      rect:
+        serializedVersion: 2
+        x: 4108
+        y: 3250
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1559b5014ff549a00800000000000000
+      internalID: 762339738783552849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_20
+      rect:
+        serializedVersion: 2
+        x: 4876
+        y: 3250
+        width: 238
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75efd2adc1d9a6b40800000000000000
+      internalID: 5434328647621017175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_21
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 2482
+        width: 238
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8686ee881d73871a0800000000000000
+      internalID: -6811633063312856984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_22
+      rect:
+        serializedVersion: 2
+        x: 1036
+        y: 2482
+        width: 238
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed9ae51c012165100800000000000000
+      internalID: 96284305208027614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_23
+      rect:
+        serializedVersion: 2
+        x: 1804
+        y: 2482
+        width: 238
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5de11cb37393e7260800000000000000
+      internalID: 7097172972170976981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_24
+      rect:
+        serializedVersion: 2
+        x: 2572
+        y: 2482
+        width: 238
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02ad39bb74b52bcb0800000000000000
+      internalID: -4849713485076768224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_25
+      rect:
+        serializedVersion: 2
+        x: 3340
+        y: 2482
+        width: 238
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6b1e58c637b64e20800000000000000
+      internalID: 3334554020032158571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_26
+      rect:
+        serializedVersion: 2
+        x: 4108
+        y: 2482
+        width: 238
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c157ce654edae6e90800000000000000
+      internalID: -7030490772056279780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_27
+      rect:
+        serializedVersion: 2
+        x: 4877
+        y: 2481
+        width: 237
+        height: 417
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd9570e59fb6be690800000000000000
+      internalID: -7571839629724788261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_28
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 1713
+        width: 238
+        height: 417
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7d91f68dbc3bce50800000000000000
+      internalID: 6830620044547956092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_29
+      rect:
+        serializedVersion: 2
+        x: 1036
+        y: 1714
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dd0495fb96a13ff0800000000000000
+      internalID: -58082131408843312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_30
+      rect:
+        serializedVersion: 2
+        x: 1805
+        y: 1714
+        width: 236
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74e6afd3478c2b1c0800000000000000
+      internalID: -4489305476953379257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_31
+      rect:
+        serializedVersion: 2
+        x: 2573
+        y: 1714
+        width: 236
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34627f25b17258c50800000000000000
+      internalID: 6666777821701416515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_32
+      rect:
+        serializedVersion: 2
+        x: 3341
+        y: 1714
+        width: 236
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b97eb01a44eca930800000000000000
+      internalID: 4155947562915756471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_33
+      rect:
+        serializedVersion: 2
+        x: 4109
+        y: 1714
+        width: 236
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cf8e9c876b8ddc40800000000000000
+      internalID: 5538736393592672198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_34
+      rect:
+        serializedVersion: 2
+        x: 4877
+        y: 1714
+        width: 236
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96c9ada69566860c0800000000000000
+      internalID: -4582300086618645399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_35
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 946
+        width: 237
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0908f7506e842f0b0800000000000000
+      internalID: -5696410425898336112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_36
+      rect:
+        serializedVersion: 2
+        x: 1037
+        y: 945
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f74d0f1ae09328f0800000000000000
+      internalID: -566449792900839439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_37
+      rect:
+        serializedVersion: 2
+        x: 1805
+        y: 945
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec0350e528e3a2730800000000000000
+      internalID: 3975058350751953102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_38
+      rect:
+        serializedVersion: 2
+        x: 2573
+        y: 946
+        width: 237
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: deac88e1e41e9a230800000000000000
+      internalID: 3650696698596477677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_39
+      rect:
+        serializedVersion: 2
+        x: 3341
+        y: 946
+        width: 237
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 629bf37595bad2810800000000000000
+      internalID: 1742237031066482982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_40
+      rect:
+        serializedVersion: 2
+        x: 4109
+        y: 946
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa1e94d84d3c1bfa0800000000000000
+      internalID: -5786628728523464278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_41
+      rect:
+        serializedVersion: 2
+        x: 4877
+        y: 946
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be495be63b5694080800000000000000
+      internalID: -9202712542223952661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_42
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 177
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9b4b972c8230c830800000000000000
+      internalID: 4089324039193709469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_43
+      rect:
+        serializedVersion: 2
+        x: 1037
+        y: 177
+        width: 239
+        height: 417
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45eeba0173f0af500800000000000000
+      internalID: 430673443544624724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_44
+      rect:
+        serializedVersion: 2
+        x: 1805
+        y: 178
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e063362d99ebb1c90800000000000000
+      internalID: -7197950011552614898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_45
+      rect:
+        serializedVersion: 2
+        x: 2573
+        y: 178
+        width: 241
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f1640d26e959c610800000000000000
+      internalID: 1641942384285868528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_46
+      rect:
+        serializedVersion: 2
+        x: 3341
+        y: 178
+        width: 237
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fc936c60f2d5b080800000000000000
+      internalID: -9172193136017695504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_47
+      rect:
+        serializedVersion: 2
+        x: 4109
+        y: 178
+        width: 237
+        height: 415
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c891433de91b9ab0800000000000000
+      internalID: -5000374454706923320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: checkpoint_stone_transparent_48
+      rect:
+        serializedVersion: 2
+        x: 4877
+        y: 178
+        width: 237
+        height: 416
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 021521b38498d1770800000000000000
+      internalID: 8583167408159740192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      checkpoint_stone_transparent_0: 9050545245487069308
+      checkpoint_stone_transparent_1: 8048379001431862791
+      checkpoint_stone_transparent_10: -6955417223308848088
+      checkpoint_stone_transparent_11: -6764880397935441073
+      checkpoint_stone_transparent_12: 746076631558332910
+      checkpoint_stone_transparent_13: 5859797217866534506
+      checkpoint_stone_transparent_14: -2323625538362982798
+      checkpoint_stone_transparent_15: -1405726081584075862
+      checkpoint_stone_transparent_16: -567226158173409387
+      checkpoint_stone_transparent_17: -638052012395597480
+      checkpoint_stone_transparent_18: 3017365091774325121
+      checkpoint_stone_transparent_19: 762339738783552849
+      checkpoint_stone_transparent_2: -6655795811366031022
+      checkpoint_stone_transparent_20: 5434328647621017175
+      checkpoint_stone_transparent_21: -6811633063312856984
+      checkpoint_stone_transparent_22: 96284305208027614
+      checkpoint_stone_transparent_23: 7097172972170976981
+      checkpoint_stone_transparent_24: -4849713485076768224
+      checkpoint_stone_transparent_25: 3334554020032158571
+      checkpoint_stone_transparent_26: -7030490772056279780
+      checkpoint_stone_transparent_27: -7571839629724788261
+      checkpoint_stone_transparent_28: 6830620044547956092
+      checkpoint_stone_transparent_29: -58082131408843312
+      checkpoint_stone_transparent_3: -4823503613256001791
+      checkpoint_stone_transparent_30: -4489305476953379257
+      checkpoint_stone_transparent_31: 6666777821701416515
+      checkpoint_stone_transparent_32: 4155947562915756471
+      checkpoint_stone_transparent_33: 5538736393592672198
+      checkpoint_stone_transparent_34: -4582300086618645399
+      checkpoint_stone_transparent_35: -5696410425898336112
+      checkpoint_stone_transparent_36: -566449792900839439
+      checkpoint_stone_transparent_37: 3975058350751953102
+      checkpoint_stone_transparent_38: 3650696698596477677
+      checkpoint_stone_transparent_39: 1742237031066482982
+      checkpoint_stone_transparent_4: 6090706693740409333
+      checkpoint_stone_transparent_40: -5786628728523464278
+      checkpoint_stone_transparent_41: -9202712542223952661
+      checkpoint_stone_transparent_42: 4089324039193709469
+      checkpoint_stone_transparent_43: 430673443544624724
+      checkpoint_stone_transparent_44: -7197950011552614898
+      checkpoint_stone_transparent_45: 1641942384285868528
+      checkpoint_stone_transparent_46: -9172193136017695504
+      checkpoint_stone_transparent_47: -5000374454706923320
+      checkpoint_stone_transparent_48: 8583167408159740192
+      checkpoint_stone_transparent_5: 8261417849646790331
+      checkpoint_stone_transparent_6: 7422462951041623204
+      checkpoint_stone_transparent_7: 285513882417439282
+      checkpoint_stone_transparent_8: 3726844365649906405
+      checkpoint_stone_transparent_9: 1435308178268024438
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

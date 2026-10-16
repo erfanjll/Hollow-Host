@@ -280,11 +280,40 @@ namespace HollowHost.Soul
         /// <summary>
         /// ورود و تسخیر مستقیم هاست بدون فاز ترنزیشن پرواز روح (برای لود بازی از چک‌پوینت)
         /// </summary>
-        public void PossessHostInstant(HostController host)
+        public void PossessHostInstant(HostController host, float savedHp = -1f, float savedMaxHp = -1f)
         {
             if (host == null) return;
-            candidateHost = host;
-            OnEnterHostAnimationFinished();
+            candidateHost = null;
+            isSoulForm = false;
+            currentHost = host;
+
+            // 1. Hide Soul
+            if (soulController != null)
+            {
+                soulController.SetVisible(false);
+                soulController.SetInputEnabled(false);
+            }
+
+            // 2. Unfreeze World Time back to Normal
+            Time.timeScale = normalTimeScale;
+
+            // 3. Track Host cleanly
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.SetTarget(host.transform);
+                CameraFollow.Instance.SetZoom(hostNormalZoom, 0f);
+            }
+
+            // 4. Fade out subtle anxiety atmosphere
+            if (CameraSystem.AstralAtmosphere.Instance != null)
+            {
+                CameraSystem.AstralAtmosphere.Instance.SetAstralActive(false);
+            }
+
+            // 5. Initialize Host Instant (no stand-up lock, free movement)
+            host.InitializePossessedInstant(savedHp, savedMaxHp);
+
+            Debug.Log($"[PossessionManager] Instant possession into {host.HostName} completed successfully.");
         }
 
         /// <summary>

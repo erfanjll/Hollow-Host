@@ -127,6 +127,9 @@ namespace HollowHost.Combat
             var chime = obj.GetComponentInParent<AI.ChimeAI>();
             if (chime != null && chime.enabled && (chime.CurrentState == AI.ChimeState.KnockedDown || chime.IsSurrendered)) return true;
 
+            var boss = obj.GetComponentInParent<AI.BossAI>();
+            if (boss != null && boss.enabled && boss.CurrentState == AI.BossState.KnockedDown) return true;
+
             return false;
         }
     }
