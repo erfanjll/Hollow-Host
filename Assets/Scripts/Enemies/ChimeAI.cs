@@ -59,6 +59,7 @@ namespace HollowHost.AI
         [SerializeField] private float attackWindupDuration = 0.45f;
         [SerializeField] private float attackRecoveryDuration = 0.35f;
         [SerializeField] private Transform spearSpawnPoint;
+        [SerializeField] private Vector3 spearSpawnOffset = new Vector3(0.95f, 0.98f, 0f);
         [SerializeField] private GameObject spearPrefabTypeA;
         [SerializeField] private GameObject spearPrefabTypeB;
         [SerializeField] private float spearSpeed = 28f;
@@ -106,6 +107,12 @@ namespace HollowHost.AI
 
         private void Awake()
         {
+            var javelinHost = GetComponent<HollowHost.Host.JavelinHostController>();
+            if (javelinHost != null)
+            {
+                spearSpawnOffset = javelinHost.SpearSpawnOffset;
+            }
+
             rb = GetComponent<Rigidbody2D>();
             if (spriteRenderer == null)
             {
@@ -422,8 +429,8 @@ namespace HollowHost.AI
             bool isBombSpear = (spearThrowCycle % 2 == 0);
             GameObject chosenSpearPrefab = isBombSpear ? (spearPrefabTypeB != null ? spearPrefabTypeB : spearPrefabTypeA) : (spearPrefabTypeA != null ? spearPrefabTypeA : spearPrefabTypeB);
 
-            // تعیین موقعیت دقیق پرتاب در ارتفاع دست
-            Vector3 spawnPos = spearSpawnPoint != null ? spearSpawnPoint.position : transform.position + new Vector3(facingDirection * 0.85f, 1.25f, 0f);
+            // تعیین موقعیت دقیق پرتاب در ارتفاع دست (همگام با هاست)
+            Vector3 spawnPos = spearSpawnPoint != null ? spearSpawnPoint.position : transform.position + new Vector3(facingDirection * spearSpawnOffset.x, spearSpawnOffset.y, 0f);
             if (chosenSpearPrefab != null)
             {
                 GameObject spearInstance = Instantiate(chosenSpearPrefab, spawnPos, Quaternion.identity);
@@ -881,50 +888,35 @@ namespace HollowHost.AI
         #endregion
 
         #region Editor Visualization (Gizmos)
+        private void OnValidate()
+        {
+            var javelinHost = GetComponent<HollowHost.Host.JavelinHostController>();
+            if (javelinHost != null)
+            {
+                spearSpawnOffset = javelinHost.SpearSpawnOffset;
+            }
+        }
+
         private void OnDrawGizmosSelected()
         {
-            Vector3 center = transform.position;
+            // If JavelinHostController is attached, it renders the unified hurtbox, thrust hitbox, and white spear trajectory
+            if (GetComponent<HollowHost.Host.JavelinHostController>() != null) return;
 
-            // 1. Detection Range (Yellow) - 10 Units
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(center, detectionRange);
+            // 1. Hurtbox (محدوده دریافت ضربه ژاولین/چایم)
+            Collider2D bodyCol = GetComponent<Collider2D>();
+            if (bodyCol != null)
+            {
+                Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.85f); // سبز فسفری
+                Gizmos.DrawWireCube(bodyCol.bounds.center, bodyCol.bounds.size);
+            }
 
-            // 2. Spear Attack Range (Cyan) - Between 2 and 8 Units
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(center, minAttackRange);
-            Gizmos.DrawWireSphere(center, maxAttackRange);
-
-            // 3. Critical Distance (Red) - Less than 2 Units
-            Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(center, criticalDistance);
-
-            // 4. Spear Spawn Point & Straight Trajectory Preview (Blue)
+            // 2. Spear Spawn Point & Straight Trajectory Preview (Bright White - سفید درخشان)
             float gizmoDirX = (spriteRenderer != null && spriteRenderer.flipX) ? -1f : (transform.localScale.x > 0 ? 1f : -1f);
-            Vector3 spawnPos = spearSpawnPoint != null ? spearSpawnPoint.position : transform.position + new Vector3(gizmoDirX * 0.7f, 1.15f, 0f);
-            Gizmos.color = Color.blue;
+            Vector3 spawnPos = spearSpawnPoint != null ? spearSpawnPoint.position : transform.position + new Vector3(gizmoDirX * spearSpawnOffset.x, spearSpawnOffset.y, 0f);
+            Gizmos.color = Color.white; // سفید درخشان
             Gizmos.DrawWireSphere(spawnPos, 0.15f);
             float dirX = transform.localScale.x > 0 ? 1f : -1f;
             Gizmos.DrawRay(spawnPos, new Vector3(dirX * maxAttackRange, 0f, 0f));
-
-            // 5. Patrol Waypoints & Paths (Green)
-            if (patrolWaypoints != null && patrolWaypoints.Length > 0)
-            {
-                Gizmos.color = Color.green;
-                for (int i = 0; i < patrolWaypoints.Length; i++)
-                {
-                    if (patrolWaypoints[i] != null)
-                    {
-                        Gizmos.DrawWireSphere(patrolWaypoints[i].position, 0.25f);
-
-                        // Draw path line to next waypoint
-                        int nextIdx = (i + 1) % patrolWaypoints.Length;
-                        if (patrolWaypoints[nextIdx] != null)
-                        {
-                            Gizmos.DrawLine(patrolWaypoints[i].position, patrolWaypoints[nextIdx].position);
-                        }
-                    }
-                }
-            }
         }
         #endregion
     }

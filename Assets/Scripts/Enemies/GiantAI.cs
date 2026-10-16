@@ -47,11 +47,11 @@ namespace HollowHost.AI
         [Header("Shockwave Projectile (موج انرژی دوربرد پتک)")]
         [SerializeField] private GameObject shockwavePrefab;
 
-        [Header("Attack Hitbox Settings (تنظیم ابعاد و موقعیت کولایدر ضربات جاینت انمی در اینسپکتور)")]
+        [Header("Attack Hitbox Settings (همگام با هاست‌کنترلر جاینت)")]
         [Tooltip("فاصله مرکز کولایدر ضربه مشت/اسمش افقی - زرد در Scene")]
         [SerializeField] private Vector2 meleeHitboxOffset = new Vector2(1.70f, 1.45f);
         [Tooltip("ابعاد کولایدر ضربه مشت/اسمش افقی")]
-        [SerializeField] private Vector2 meleeHitboxSize = new Vector2(2.60f, 2.20f);
+        [SerializeField] private Vector2 meleeHitboxSize = new Vector2(2.60f, 2.10f);
 
         [Header("Melee Smash Settings (Close-Range < 6 Units)")]
         [SerializeField] private float meleeSmashRange = 2.8f;
@@ -146,6 +146,13 @@ namespace HollowHost.AI
                 startKnockedDown = true;
             }
 
+            var giantHost = GetComponent<HollowHost.Host.GiantHostController>();
+            if (giantHost != null)
+            {
+                meleeHitboxOffset = giantHost.MeleeHitboxOffset;
+                meleeHitboxSize = giantHost.MeleeHitboxSize;
+            }
+
             rb = GetComponent<Rigidbody2D>();
             if (animator == null)
             {
@@ -177,6 +184,16 @@ namespace HollowHost.AI
             if (targetLayer == 0)
             {
                 targetLayer = ~0; // Include ALL layers so OverlapBox always finds targets; filtering is done by component check
+            }
+        }
+
+        private void OnValidate()
+        {
+            var giantHost = GetComponent<HollowHost.Host.GiantHostController>();
+            if (giantHost != null)
+            {
+                meleeHitboxOffset = giantHost.MeleeHitboxOffset;
+                meleeHitboxSize = giantHost.MeleeHitboxSize;
             }
         }
 
@@ -1011,29 +1028,35 @@ namespace HollowHost.AI
         #region Editor Visualization (Gizmos)
         private void OnDrawGizmosSelected()
         {
-            // 1. Detection Range (Yellow)
+            // If GiantHostController is attached, GiantHostController draws the unified hurtbox and melee/slam hitboxes
+            if (GetComponent<HollowHost.Host.GiantHostController>() != null)
+            {
+                // AOE Shockwave Radius & Impact (Red / Orange) - شعاع ضربه و انفجار شوک‌ویو غول
+                Gizmos.color = new Color(1f, 0.35f, 0.1f, 0.9f);
+                Vector2 shockCenter = GetSlamImpactPosition();
+                Gizmos.DrawWireSphere(shockCenter, shockwaveRadius);
+                Gizmos.DrawSphere(shockCenter, 0.25f);
+                return;
+            }
+
+            // 1. Hurtbox (محدوده دریافت ضربه دشمن غول)
+            Collider2D bodyCol = GetComponent<Collider2D>();
+            if (bodyCol != null)
+            {
+                Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.85f); // سبز فسفری
+                Gizmos.DrawWireCube(bodyCol.bounds.center, bodyCol.bounds.size);
+            }
+
+            // 2. Horizontal Melee Hitbox (Yellow) - ضربه مشت غول
             Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(transform.position, detectionRange);
+            Vector2 meleeBox = GetMeleeHitboxCenter();
+            Gizmos.DrawWireCube(meleeBox, meleeHitboxSize);
 
-            // 2. Slam Attack Min/Max Range (Cyan)
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(transform.position, slamMinRange);
-            Gizmos.DrawWireSphere(transform.position, slamMaxRange);
-
-            // 3. AOE Shockwave Radius & Impact (Red / Orange)
+            // 3. AOE Shockwave Radius & Impact (Red / Orange) - شعاع ضربه و انفجار شوک‌ویو غول
             Gizmos.color = new Color(1f, 0.35f, 0.1f, 0.9f);
             Vector2 slamCenter = GetSlamImpactPosition();
             Gizmos.DrawWireSphere(slamCenter, shockwaveRadius);
             Gizmos.DrawSphere(slamCenter, 0.25f);
-
-            // 4. Melee Attack Range
-            Gizmos.color = new Color(1f, 0.8f, 0.2f, 0.4f);
-            Gizmos.DrawWireSphere(transform.position, meleeSmashRange);
-
-            // 5. Horizontal Melee Hitbox (Yellow)
-            Gizmos.color = Color.yellow;
-            Vector2 meleeBox = GetMeleeHitboxCenter();
-            Gizmos.DrawWireCube(meleeBox, meleeHitboxSize);
         }
         #endregion
     }

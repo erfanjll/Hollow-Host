@@ -821,25 +821,18 @@ namespace HollowHost.AI
         #region Editor Visualization (Gizmos)
         private void OnDrawGizmosSelected()
         {
-            // 1. Detection Range (Yellow)
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(transform.position, detectionRange);
+            // 1. Hurtbox (محدوده دریافت ضربه باس)
+            Collider2D bodyCol = GetComponent<Collider2D>();
+            if (bodyCol != null)
+            {
+                Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.85f); // سبز فسفری
+                Gizmos.DrawWireCube(bodyCol.bounds.center, bodyCol.bounds.size);
+            }
 
-            // 2. Engage Distance Threshold (< 4 units) (Cyan)
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(transform.position, engageDistanceThreshold);
-
-            // 3. Sword Hitbox (Red / Magenta if Empowered)
+            // 2. Sword Hitbox (Red / Magenta if Empowered) - ضربه شمشیر باس
             Gizmos.color = isSwordEmpowered ? new Color(0.8f, 0.2f, 1f, 0.6f) : new Color(1f, 0f, 0f, 0.5f);
             Vector2 hitboxCenter = GetSwordHitboxCenter();
             Gizmos.DrawWireCube(hitboxCenter, swordHitboxSize);
-
-            // 4. Backstep Direction Visualizer (Magenta Line)
-            float facingDirection = Mathf.Sign(transform.localScale.x);
-            Vector3 backstepTarget = transform.position - new Vector3(facingDirection * (backstepSpeed * backstepDuration), 0f, 0f);
-            Gizmos.color = Color.magenta;
-            Gizmos.DrawLine(transform.position, backstepTarget);
-            Gizmos.DrawWireSphere(backstepTarget, 0.2f);
         }
         #endregion
     }

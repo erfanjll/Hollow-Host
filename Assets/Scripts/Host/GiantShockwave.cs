@@ -319,5 +319,15 @@ namespace HollowHost.Host
                 CombatEffects.Instance.TriggerHitStop(0.045f);
             }
         }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (boxCollider == null) boxCollider = GetComponent<BoxCollider2D>();
+            if (boxCollider != null)
+            {
+                Gizmos.color = new Color(1f, 0.45f, 0f, 0.85f); // نارنجی - باکس آسیب شوک‌ویو
+                Gizmos.DrawWireCube(boxCollider.bounds.center, boxCollider.bounds.size);
+            }
+        }
     }
 }

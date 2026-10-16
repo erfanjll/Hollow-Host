@@ -485,5 +485,21 @@ namespace HollowHost.AI
                 CameraSystem.CameraFollow.Instance.DoShake(0.18f, 0.12f);
             }
         }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (col == null) col = GetComponent<Collider2D>();
+            if (col != null)
+            {
+                Gizmos.color = isExplosive ? new Color(1f, 0.35f, 0.1f, 0.9f) : Color.yellow;
+                Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
+            }
+
+            if (isExplosive)
+            {
+                Gizmos.color = Color.red; // شعاع انفجار بمبی
+                Gizmos.DrawWireSphere(transform.position, explosionRadius);
+            }
+        }
     }
 }

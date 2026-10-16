@@ -35,6 +35,10 @@ namespace HollowHost.Host
         [SerializeField] private float throwSpearSpeed = 12f;
         private int spearThrowCycle = 0;
 
+        public Vector3 SpearSpawnOffset { get => spearSpawnOffset; set => spearSpawnOffset = value; }
+        public Vector2 ThrustHitboxOffset { get => thrustHitboxOffset; set => thrustHitboxOffset = value; }
+        public Vector2 ThrustHitboxSize { get => thrustHitboxSize; set => thrustHitboxSize = value; }
+
         // Javelin Animation State Hashes
         private static readonly int AnimJavelinIdle = Animator.StringToHash("Idle");
         private static readonly int AnimJavelinWalk = Animator.StringToHash("Walk");
@@ -644,18 +648,21 @@ namespace HollowHost.Host
         #region Gizmos & Debug Visualizers
         protected override void OnDrawGizmosSelected()
         {
-            // Ground Check Wire Sphere
-            Gizmos.color = Color.green;
-            Vector2 checkPos = groundCheckPoint != null ? (Vector2)groundCheckPoint.position : (Vector2)transform.position + Vector2.up * 0.15f;
-            Gizmos.DrawWireSphere(checkPos, groundCheckRadius);
+            // 1. Hurtbox (محدوده دریافت ضربه / کالبد فیزیکی ژاولین)
+            Collider2D bodyCol = GetComponent<Collider2D>();
+            if (bodyCol != null)
+            {
+                Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.85f); // سبز فسفری
+                Gizmos.DrawWireCube(bodyCol.bounds.center, bodyCol.bounds.size);
+            }
 
-            // Melee Thrust Hitbox (Cyan)
+            // 2. Melee Thrust Hitbox (Cyan) - ضربه نزدیک خنجر ژاولین
             Gizmos.color = new Color(0.1f, 0.9f, 1f, 0.8f);
             Vector2 thrustCenter = (Vector2)transform.position + new Vector2(thrustHitboxOffset.x * facingDirection, thrustHitboxOffset.y);
             Gizmos.DrawWireCube(thrustCenter, thrustHitboxSize);
 
-            // Spear Throw Spawn & Line (Yellow)
-            Gizmos.color = Color.yellow;
+            // 3. Spear Throw Spawn & Line (Bright White) - مبدا و راستای شلیک تیغه
+            Gizmos.color = Color.white;
             Vector3 spOrigin = transform.position + new Vector3(facingDirection * spearSpawnOffset.x, spearSpawnOffset.y, 0f);
             Gizmos.DrawWireSphere(spOrigin, 0.15f);
             Gizmos.DrawLine(spOrigin, spOrigin + new Vector3(facingDirection * 8f, 0f, 0f));

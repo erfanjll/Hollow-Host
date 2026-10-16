@@ -55,6 +55,11 @@ namespace HollowHost.Host
         [SerializeField] protected Vector2 heavyHitboxSize = new Vector2(1.95f, 1.65f);
         [SerializeField] protected LayerMask attackTargetLayers;
 
+        public Vector2 LightHitboxOffset { get => lightHitboxOffset; set => lightHitboxOffset = value; }
+        public Vector2 LightHitboxSize { get => lightHitboxSize; set => lightHitboxSize = value; }
+        public Vector2 HeavyHitboxOffset { get => heavyHitboxOffset; set => heavyHitboxOffset = value; }
+        public Vector2 HeavyHitboxSize { get => heavyHitboxSize; set => heavyHitboxSize = value; }
+
         [Header("Light Attack Damage (دمیج کمبوی سبک)")]
         [SerializeField] protected float lightDamage1 = 25f;
         [SerializeField] protected float lightDamage2 = 30f;
@@ -1265,17 +1270,20 @@ namespace HollowHost.Host
 
         protected virtual void OnDrawGizmosSelected()
         {
-            // Ground Check Wire Sphere
-            Gizmos.color = Color.green;
-            Vector2 checkPos = groundCheckPoint != null ? (Vector2)groundCheckPoint.position : (Vector2)transform.position + Vector2.up * 0.15f;
-            Gizmos.DrawWireSphere(checkPos, groundCheckRadius);
+            // 1. Hurtbox (محدوده دریافت ضربه / کالبد فیزیکی کاراکتر)
+            Collider2D bodyCol = GetComponent<Collider2D>();
+            if (bodyCol != null)
+            {
+                Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.85f); // سبز فسفری
+                Gizmos.DrawWireCube(bodyCol.bounds.center, bodyCol.bounds.size);
+            }
 
-            // Light Attack Hitbox (Cyan)
+            // 2. Light Attack Hitbox (Cyan) - ضربه سبک شمشیر
             Gizmos.color = Color.cyan;
             Vector2 lightCenter = (Vector2)transform.position + new Vector2(lightHitboxOffset.x * facingDirection, lightHitboxOffset.y);
             Gizmos.DrawWireCube(lightCenter, lightHitboxSize);
 
-            // Heavy Katana Hitbox (Magenta / Violet)
+            // 3. Heavy Katana Hitbox (Magenta / Violet) - ضربه خیزش سنگین
             Gizmos.color = new Color(1f, 0.15f, 0.85f, 0.9f);
             Vector2 heavyCenter = (Vector2)transform.position + new Vector2(heavyHitboxOffset.x * facingDirection, heavyHitboxOffset.y);
             Gizmos.DrawWireCube(heavyCenter, heavyHitboxSize);

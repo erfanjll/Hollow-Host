@@ -40,6 +40,11 @@ namespace HollowHost.Host
         [SerializeField] private float shockwaveDamage = 35f;
         [SerializeField] private float groundSlamYOffset = 0.0f;
 
+        public Vector2 MeleeHitboxOffset { get => meleeHitboxOffset; set => meleeHitboxOffset = value; }
+        public Vector2 MeleeHitboxSize { get => meleeHitboxSize; set => meleeHitboxSize = value; }
+        public Vector2 SlamDirectHitOffset { get => slamDirectHitOffset; set => slamDirectHitOffset = value; }
+        public Vector2 SlamDirectHitSize { get => slamDirectHitSize; set => slamDirectHitSize = value; }
+
         // Giant Animation State Hashes
         private static readonly int AnimGiantIdle = Animator.StringToHash("Idle");
         private static readonly int AnimGiantWalk = Animator.StringToHash("Walk");
@@ -563,22 +568,25 @@ namespace HollowHost.Host
         #region Gizmos & Debug Visualizers
         protected override void OnDrawGizmosSelected()
         {
-            // Ground Check Wire Sphere
-            Gizmos.color = Color.green;
-            Vector2 checkPos = groundCheckPoint != null ? (Vector2)groundCheckPoint.position : (Vector2)transform.position + Vector2.up * 0.15f;
-            Gizmos.DrawWireSphere(checkPos, groundCheckRadius);
+            // 1. Hurtbox (محدوده دریافت ضربه / کالبد فیزیکی غول)
+            Collider2D bodyCol = GetComponent<Collider2D>();
+            if (bodyCol != null)
+            {
+                Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.85f); // سبز فسفری
+                Gizmos.DrawWireCube(bodyCol.bounds.center, bodyCol.bounds.size);
+            }
 
-            // 1. Horizontal Melee Smash Hitbox (Yellow)
+            // 2. Horizontal Melee Smash Hitbox (Yellow) - ضربه مشت سبک غول
             Gizmos.color = Color.yellow;
             Vector2 meleeCenter = (Vector2)transform.position + new Vector2(meleeHitboxOffset.x * facingDirection, meleeHitboxOffset.y);
             Gizmos.DrawWireCube(meleeCenter, meleeHitboxSize);
 
-            // 2. Direct Hammer Slam Hitbox (Red / Orange)
+            // 3. Direct Hammer Slam Hitbox (Red / Orange) - کوبش مستقیم پتک غول
             Gizmos.color = new Color(1f, 0.35f, 0.1f, 0.9f);
             Vector2 slamCenter = (Vector2)transform.position + new Vector2(slamDirectHitOffset.x * facingDirection, slamDirectHitOffset.y);
             Gizmos.DrawWireCube(slamCenter, slamDirectHitSize);
 
-            // 3. Shockwave Spawn & Ground Reach (Orange Line from hammer out to 3.45m)
+            // 4. Shockwave Spawn & Ground Reach (Orange Line from hammer out to 3.45m) - مسیر و برد شوک‌ویو
             Gizmos.color = new Color(1f, 0.5f, 0f, 0.8f);
             Vector3 swOrigin = transform.position + new Vector3(facingDirection * 1.8f, groundSlamYOffset, 0f);
             Vector3 swEnd = swOrigin + new Vector3(facingDirection * 3.45f, 0f, 0f);

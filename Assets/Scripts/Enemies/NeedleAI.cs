@@ -57,16 +57,16 @@ namespace HollowHost.AI
         [SerializeField] private float heavyLungeDistance = 1.0f;
         [SerializeField] private float heavyLungeDuration = 0.25f;
 
-        [Header("Attack Hitbox Settings (تنظیم ابعاد و موقعیت کولایدر ضربه ران در اینسپکتور)")]
+        [Header("Attack Hitbox Settings (همگام با هاست‌کنترلر ران)")]
         [Tooltip("فاصله مرکز کولایدر ضربه سبک از کاراکتر - فیروزه‌ای در Scene")]
-        [SerializeField] private Vector2 lightHitboxOffset = new Vector2(1.35f, 0.95f);
+        [SerializeField] private Vector2 lightHitboxOffset = new Vector2(0.95f, 0.95f);
         [Tooltip("ابعاد کولایدر ضربه سبک")]
-        [SerializeField] private Vector2 lightHitboxSize = new Vector2(2.50f, 1.60f);
+        [SerializeField] private Vector2 lightHitboxSize = new Vector2(1.65f, 1.55f);
 
         [Tooltip("فاصله مرکز کولایدر ضربه سنگین از کاراکتر - بنفش/سرخابی در Scene")]
-        [SerializeField] private Vector2 hitboxOffset = new Vector2(1.65f, 0.90f);
+        [SerializeField] private Vector2 hitboxOffset = new Vector2(1.15f, 0.90f);
         [Tooltip("ابعاد کولایدر ضربه سنگین")]
-        [SerializeField] private Vector2 hitboxSize = new Vector2(3.10f, 1.65f);
+        [SerializeField] private Vector2 hitboxSize = new Vector2(1.95f, 1.65f);
         [SerializeField] private Collider2D heavyAttackHitbox;
         [SerializeField] private LayerMask targetLayers;
 
@@ -147,9 +147,13 @@ namespace HollowHost.AI
             }
 
             var host = GetComponent<HollowHost.Host.HostController>();
-            if (host != null && host.StartKnockedDown)
+            if (host != null)
             {
-                startKnockedDown = true;
+                if (host.StartKnockedDown) startKnockedDown = true;
+                lightHitboxOffset = host.LightHitboxOffset;
+                lightHitboxSize = host.LightHitboxSize;
+                hitboxOffset = host.HeavyHitboxOffset;
+                hitboxSize = host.HeavyHitboxSize;
             }
 
             if (startKnockedDown && animator != null)
@@ -157,6 +161,18 @@ namespace HollowHost.AI
                 animator.ResetTrigger("KnockDown");
                 PlayAnimation(AnimKnockedDownRest, true);
                 animator.Update(0f);
+            }
+        }
+
+        private void OnValidate()
+        {
+            var host = GetComponent<HollowHost.Host.HostController>();
+            if (host != null)
+            {
+                lightHitboxOffset = host.LightHitboxOffset;
+                lightHitboxSize = host.LightHitboxSize;
+                hitboxOffset = host.HeavyHitboxOffset;
+                hitboxSize = host.HeavyHitboxSize;
             }
         }
 
@@ -1137,46 +1153,27 @@ namespace HollowHost.AI
         #region Editor Visualization (Gizmos)
         private void OnDrawGizmosSelected()
         {
-            // 1. Detection Range (Yellow)
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(transform.position, detectionRange);
+            // If HostController is attached, HostController draws the unified hitboxes and hurtbox
+            if (GetComponent<HollowHost.Host.HostController>() != null) return;
 
-            // 2. Dash Attack Min/Max Range (Cyan)
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(transform.position, dashMinRange);
-            Gizmos.DrawWireSphere(transform.position, dashMaxRange);
+            // 1. Hurtbox (محدوده دریافت ضربه دشمن نیدل)
+            Collider2D bodyCol = GetComponent<Collider2D>();
+            if (bodyCol != null)
+            {
+                Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.85f); // سبز فسفری
+                Gizmos.DrawWireCube(bodyCol.bounds.center, bodyCol.bounds.size);
+            }
 
-            // 3. Heavy Attack Range (Red Wire Sphere)
-            Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(transform.position, heavyAttackRange);
-
-            // 4. Light Attack Hitbox (Cyan)
+            // 2. Light Attack Hitbox (Cyan) - ضربه سبک شمشیرزن نیدل
             Gizmos.color = Color.cyan;
             int dir = spriteRenderer != null && spriteRenderer.flipX ? -1 : 1;
             Vector2 lightCenter = (Vector2)transform.position + new Vector2(lightHitboxOffset.x * dir, lightHitboxOffset.y);
             Gizmos.DrawWireCube(lightCenter, lightHitboxSize);
 
-            // 5. Heavy Katana Thrust Hitbox (Magenta / Violet)
+            // 3. Heavy Katana Thrust Hitbox (Magenta / Violet) - ضربه خیزش سنگین نیدل
             Gizmos.color = new Color(1f, 0.15f, 0.85f, 0.9f);
             Vector2 boxCenter = (Vector2)transform.position + new Vector2(hitboxOffset.x * dir, hitboxOffset.y);
             Gizmos.DrawWireCube(boxCenter, hitboxSize);
-
-            // 5. Patrol Waypoints (Green)
-            Gizmos.color = Color.green;
-            if (patrolPointA != null && patrolPointB != null)
-            {
-                Gizmos.DrawLine(patrolPointA.position, patrolPointB.position);
-                Gizmos.DrawWireSphere(patrolPointA.position, 0.3f);
-                Gizmos.DrawWireSphere(patrolPointB.position, 0.3f);
-            }
-            else
-            {
-                Vector3 pA = Application.isPlaying && isUsingAutoPoints ? (Vector3)autoPointA : transform.position + Vector3.left * autoPatrolDistance;
-                Vector3 pB = Application.isPlaying && isUsingAutoPoints ? (Vector3)autoPointB : transform.position + Vector3.right * autoPatrolDistance;
-                Gizmos.DrawLine(pA, pB);
-                Gizmos.DrawWireSphere(pA, 0.3f);
-                Gizmos.DrawWireSphere(pB, 0.3f);
-            }
         }
         #endregion
     }
