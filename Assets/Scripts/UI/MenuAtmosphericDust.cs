@@ -60,6 +60,22 @@ namespace HollowHost.UI
 
         private void Awake()
         {
+            // جلوگیری از نمایش مربع سفید روی خود آبجکت سرگروه اگر کاربر به اشتباه کامپوننت Image روی آن گذاشته باشد
+            Image rootImage = GetComponent<Image>();
+            if (rootImage != null)
+            {
+                rootImage.enabled = false;
+            }
+
+            // اطمینان از قرارگیری در مرکز Canvas
+            RectTransform myRt = GetComponent<RectTransform>();
+            if (myRt != null)
+            {
+                myRt.anchorMin = new Vector2(0.5f, 0.5f);
+                myRt.anchorMax = new Vector2(0.5f, 0.5f);
+                myRt.anchoredPosition = Vector2.zero;
+            }
+
             Canvas canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
@@ -76,30 +92,75 @@ namespace HollowHost.UI
             AutoLoadSpritesIfEmpty();
         }
 
+        private static Sprite cachedFallbackRed;
+        private static Sprite cachedFallbackBlue;
+
         private void AutoLoadSpritesIfEmpty()
         {
-            // بارگذاری خودکار اسپرایت‌ها اگر در اینسپکتور خالی باشند
+            // بارگذاری خودکار اسپرایت‌ها از مسیر معتبر پروژه در صورتی که در اینسپکتور خالی باشند
             #if UNITY_EDITOR
             if (redSprites == null || redSprites.Length == 0)
             {
-                var r1 = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Elements/Ember_Red.png");
-                var r2 = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Elements/Cinder_Red.png");
+                var r1 = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Menu/Elements/Ember_Red.png");
+                var r2 = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Menu/Elements/Cinder_Red.png");
                 var list = new List<Sprite>();
                 if (r1 != null) list.Add(r1);
                 if (r2 != null) list.Add(r2);
-                redSprites = list.ToArray();
+                if (list.Count > 0) redSprites = list.ToArray();
             }
 
             if (blueSprites == null || blueSprites.Length == 0)
             {
-                var b1 = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Elements/Ember_Blue.png");
-                var b2 = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Elements/Cinder_Blue.png");
+                var b1 = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Menu/Elements/Ember_Blue.png");
+                var b2 = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Menu/Elements/Cinder_Blue.png");
                 var list = new List<Sprite>();
                 if (b1 != null) list.Add(b1);
                 if (b2 != null) list.Add(b2);
-                blueSprites = list.ToArray();
+                if (list.Count > 0) blueSprites = list.ToArray();
             }
             #endif
+
+            // تضمین قطعی: اگر حتی در بیلد یا عدم اساین اسپرایت، اسپرایت خالی بود، اسپرایت ذرات نوری گرد و نرم در حافظه ساخته شود
+            if (redSprites == null || redSprites.Length == 0)
+            {
+                if (cachedFallbackRed == null) cachedFallbackRed = GenerateGlowParticleSprite(false);
+                redSprites = new Sprite[] { cachedFallbackRed };
+            }
+
+            if (blueSprites == null || blueSprites.Length == 0)
+            {
+                if (cachedFallbackBlue == null) cachedFallbackBlue = GenerateGlowParticleSprite(true);
+                blueSprites = new Sprite[] { cachedFallbackBlue };
+            }
+        }
+
+        /// <summary>
+        /// ساخت اسپرایت نرم و گرد نورانی در حافظه به عنوان فال‌بک تضمینی برای جلوگیری از هرگونه مربع سفید
+        /// </summary>
+        private Sprite GenerateGlowParticleSprite(bool isBlue)
+        {
+            int size = 64;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            Vector2 center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
+            float maxR = size * 0.48f;
+
+            Color[] colors = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dist = Vector2.Distance(new Vector2(x, y), center);
+                    float norm = Mathf.Clamp01(dist / maxR);
+                    float alpha = Mathf.Pow(Mathf.Clamp01(1f - norm), 2.2f);
+                    Color c = isBlue ? new Color(0.7f, 0.9f, 1f, alpha) : new Color(1f, 0.7f, 0.5f, alpha);
+                    colors[y * size + x] = c;
+                }
+            }
+            tex.SetPixels(colors);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
 
         private void Start()
@@ -138,17 +199,18 @@ namespace HollowHost.UI
                 spriteToUse = redSprites[Random.Range(0, redSprites.Length)];
             }
 
+            if (spriteToUse == null)
+            {
+                spriteToUse = isBlue ? cachedFallbackBlue : cachedFallbackRed;
+            }
+
             GameObject obj = new GameObject($"Particle_{(isBlue ? "Blue" : "Red")}_{index}", typeof(RectTransform), typeof(Image));
             obj.transform.SetParent(transform, false);
 
             RectTransform rt = obj.GetComponent<RectTransform>();
             Image img = obj.GetComponent<Image>();
             img.raycastTarget = false;
-
-            if (spriteToUse != null)
-            {
-                img.sprite = spriteToUse;
-            }
+            img.sprite = spriteToUse;
 
             float size = Random.Range(minSize, maxSize);
             rt.sizeDelta = new Vector2(size, size);

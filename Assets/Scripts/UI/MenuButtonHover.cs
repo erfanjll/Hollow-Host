@@ -99,9 +99,38 @@ namespace HollowHost.UI
             }
         }
 
+        /// <summary>
+        /// بازگرداندن کامل اندازه و اسپرایت دکمه به حالت عادی اولیه
+        /// </summary>
+        public void ResetToNormalState()
+        {
+            if (scaleCoroutine != null)
+            {
+                StopCoroutine(scaleCoroutine);
+                scaleCoroutine = null;
+            }
+            transform.localScale = originalScale;
+            SetSprite(offSprite);
+        }
+
+        private bool IsInteractionBlocked()
+        {
+            // اگر پنجره ستینگ باز باشد و این دکمه متعلق به درون پنجره ستینگ نباشد، مسدود است
+            if (SettingsMenuManager.IsPopupOpen)
+            {
+                if (SettingsMenuManager.ActiveInstance != null && !transform.IsChildOf(SettingsMenuManager.ActiveInstance.transform))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         // وقتی نشانه موس وارد محدوده دکمه می‌شود
         public void OnPointerEnter(PointerEventData eventData)
         {
+            if (IsInteractionBlocked()) return;
+
             SetSprite(onSprite);
 
             if (enableScaleEffect)
@@ -123,6 +152,12 @@ namespace HollowHost.UI
         // وقتی نشانه موس از محدوده دکمه خارج می‌شود
         public void OnPointerExit(PointerEventData eventData)
         {
+            if (IsInteractionBlocked())
+            {
+                ResetToNormalState();
+                return;
+            }
+
             SetSprite(offSprite);
 
             if (enableScaleEffect)
@@ -134,6 +169,8 @@ namespace HollowHost.UI
         // وقتی کاربر روی دکمه کلیک می‌کند (فشار می‌دهد)
         public void OnPointerDown(PointerEventData eventData)
         {
+            if (IsInteractionBlocked()) return;
+
             if (enableScaleEffect)
             {
                 // هنگام فشردن کمی کوچکتر می‌شود برای حس فیزیکی دکمه
@@ -144,6 +181,8 @@ namespace HollowHost.UI
         // وقتی دست از کلیک برمی‌دارد
         public void OnPointerUp(PointerEventData eventData)
         {
+            if (IsInteractionBlocked()) return;
+
             if (enableScaleEffect)
             {
                 StartScaleAnimation(originalScale * hoverScale);
