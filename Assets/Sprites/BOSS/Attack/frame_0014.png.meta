@@ -111,10 +111,10 @@ TextureImporter:
       name: frame_0014_0
       rect:
         serializedVersion: 2
-        x: 444
-        y: 651
-        width: 153
-        height: 111
+        x: 0
+        y: 0
+        width: 960
+        height: 960
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -133,10 +133,10 @@ TextureImporter:
       name: frame_0014_1
       rect:
         serializedVersion: 2
-        x: 614
-        y: 579
-        width: 39
-        height: 62
+        x: 0
+        y: 0
+        width: 960
+        height: 960
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -155,10 +155,10 @@ TextureImporter:
       name: frame_0014_2
       rect:
         serializedVersion: 2
-        x: 116
-        y: 194
-        width: 644
-        height: 345
+        x: 0
+        y: 0
+        width: 960
+        height: 960
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

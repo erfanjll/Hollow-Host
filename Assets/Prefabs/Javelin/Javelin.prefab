@@ -199,6 +199,8 @@ MonoBehaviour:
   startKnockedDown: 1
   hasPerformedPanicDash: 0
   isSurrendered: 1
+  maxHealth: 110
+  currentHealth: 110
   playerTransform: {fileID: 0}
   playerTag: Player
   detectionRange: 10
@@ -214,15 +216,17 @@ MonoBehaviour:
   spearSpawnPoint: {fileID: 0}
   spearPrefabTypeA: {fileID: 6113653986797745874, guid: 45ee4d77bde0c2647a785ccbfb01fa67, type: 3}
   spearPrefabTypeB: {fileID: 7224572229648557126, guid: b5c4f25c04949424b887a52596d26822, type: 3}
-  nextIsTypeA: 1
   spearSpeed: 14
   spearDamage: 20
+  bombSpearDamage: 40
+  bombRadius: 3.2
   criticalDistance: 2
   panicDashSpeed: 12
   panicDashDuration: 0.3
   postDashRecoveryDuration: 0.2
   isPlatformer2D: 1
   animator: {fileID: 3101921634831384118}
+  spriteRenderer: {fileID: 0}
 --- !u!114 &5000000000000000004
 MonoBehaviour:
   m_ObjectHideFlags: 0

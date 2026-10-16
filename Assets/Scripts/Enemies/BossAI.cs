@@ -70,12 +70,8 @@ namespace HollowHost.AI
         [SerializeField] private int swordAttacksToTriggerSpecial = 3;
         [Tooltip("Current counter tracking completed sword attacks.")]
         [SerializeField] private int currentSwordAttackCount = 0;
-        [Tooltip("Duration to play the SwordRaise animation before executing the special ability.")]
-        [SerializeField] private float swordRaiseDuration = 1.2f;
-        [Tooltip("Duration of the special ability execution / impact hold.")]
-        [SerializeField] private float specialAbilityDuration = 1.0f;
-        [Tooltip("Duration to play the SwordLower animation before returning to combat stance.")]
-        [SerializeField] private float swordLowerDuration = 1.2f;
+        [SerializeField] private float specialAbilityWindup = 0.8f;
+        [SerializeField] private float specialAbilityDuration = 1.2f;
         [SerializeField] private float specialAbilityDamage = 60f;
 
         [Header("Phase 2: Empowered Sword & Skill-Drain Settings")]
@@ -101,7 +97,14 @@ namespace HollowHost.AI
         [Header("Animation Settings")]
         [SerializeField] private Animator animator;
 
-        // Animation Hashes
+        // References & Internal State
+        private Rigidbody2D rb;
+        private SpriteRenderer spriteRenderer;
+        private Coroutine activeActionRoutine = null;
+        private float attackCooldownTimer = 0f;
+        private bool hasEnteredPhase2 = false;
+
+        // Animation Hashes & Parameters
         private static readonly int AnimIdle = Animator.StringToHash("Idle");
         private static readonly int AnimWalk = Animator.StringToHash("Walk");
         private static readonly int AnimRun = Animator.StringToHash("Run");
@@ -110,12 +113,10 @@ namespace HollowHost.AI
         private static readonly int AnimSwordLower = Animator.StringToHash("SwordLower");
         private static readonly int AnimNock = Animator.StringToHash("Nock");
 
-        // References & Internal State
-        private Rigidbody2D rb;
-        private SpriteRenderer spriteRenderer;
-        private Coroutine activeActionRoutine = null;
-        private float attackCooldownTimer = 0f;
-        private bool hasEnteredPhase2 = false;
+        private static readonly int ParamIsWalking = Animator.StringToHash("IsWalking");
+        private static readonly int ParamIsRunning = Animator.StringToHash("IsRunning");
+
+        private int currentAnimHash = 0;
 
         // Public Properties
         public BossPhase CurrentPhase => currentPhase;
@@ -143,6 +144,10 @@ namespace HollowHost.AI
             if (targetLayers == 0)
             {
                 targetLayers = LayerMask.GetMask("Default", "Player");
+                if (targetLayers == 0)
+                {
+                    targetLayers = ~0;
+                }
             }
         }
 
@@ -153,11 +158,7 @@ namespace HollowHost.AI
             // Auto-locate player if not assigned in Inspector
             if (playerTransform == null)
             {
-                GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
-                if (playerObj != null)
-                {
-                    playerTransform = playerObj.transform;
-                }
+                playerTransform = GetPlayerTarget();
             }
         }
 
@@ -168,7 +169,7 @@ namespace HollowHost.AI
 
             // Update Cooldown Timer
             if (attackCooldownTimer > 0f)
-                attackCooldownTimer -= Time.deltaTime;
+                attackCooldownTimer -= Time.deltaTime;  
 
             // State Machine Tick
             switch (currentState)
@@ -188,16 +189,43 @@ namespace HollowHost.AI
             }
         }
 
+        #region Player Target Helper
+        private Transform GetPlayerTarget()
+        {
+            if (playerTransform != null && playerTransform.gameObject.activeInHierarchy)
+            {
+                return playerTransform;
+            }
+
+            Transform dynamicTarget = HollowHost.Host.HostController.GetCurrentPlayerTarget();
+            if (dynamicTarget != null)
+            {
+                playerTransform = dynamicTarget;
+                return playerTransform;
+            }
+
+            GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
+            if (playerObj != null)
+            {
+                playerTransform = playerObj.transform;
+                return playerTransform;
+            }
+
+            return null;
+        }
+        #endregion
+
         #region Idle Logic
         private void HandleIdle()
         {
             StopMovement();
             PlayAnimation(AnimIdle);
 
-            if (playerTransform == null)
+            Transform target = GetPlayerTarget();
+            if (target == null)
                 return;
 
-            float distToPlayer = GetDistance(transform.position, playerTransform.position);
+            float distToPlayer = GetDistance(transform.position, target.position);
             if (distToPlayer <= detectionRange)
             {
                 TransitionToState(BossState.Chase);
@@ -208,13 +236,14 @@ namespace HollowHost.AI
         #region Chase Logic
         private void HandleChase()
         {
-            if (playerTransform == null)
+            Transform target = GetPlayerTarget();
+            if (target == null)
             {
                 TransitionToState(BossState.Idle);
                 return;
             }
 
-            float distToPlayer = GetDistance(transform.position, playerTransform.position);
+            float distToPlayer = GetDistance(transform.position, target.position);
 
             // Lost player / outside arena bounds -> Return to Idle
             if (distToPlayer > detectionRange)
@@ -231,7 +260,7 @@ namespace HollowHost.AI
             }
 
             // Continue chasing player
-            MoveTowardsTarget(playerTransform.position, chaseSpeed);
+            MoveTowardsTarget(target.position, chaseSpeed);
             PlayAnimation(AnimRun);
         }
         #endregion
@@ -253,7 +282,6 @@ namespace HollowHost.AI
             }
 
             // --- STEP 1: FORWARD RUSH ---
-            PlayAnimation(AnimRun);
             // // TODO: Trigger Forward Rush / Sprint Animation & Trail VFX here
             float rushTimer = 0f;
             Vector2 rushDirection = playerTransform != null ? GetHorizontalDirection(playerTransform.position) : (Vector2)transform.right;
@@ -273,7 +301,7 @@ namespace HollowHost.AI
             }
 
             // --- STEP 2: SWORD STRIKE 1 ---
-            PlayAnimation(AnimNormalAttack);
+            PlayAnimation(AnimNormalAttack, true);
             // // TODO: Play Sword Swing SFX
             yield return new WaitForSeconds(slash1Windup);
 
@@ -343,12 +371,13 @@ namespace HollowHost.AI
 
             foreach (Collider2D hit in hits)
             {
-                if (hit.CompareTag(playerTag))
+                bool isPlayer = hit.CompareTag(playerTag) || (hit.transform.root != null && hit.transform.root.CompareTag(playerTag));
+                if (isPlayer)
                 {
                     hitPlayer = true;
 
-                    // Apply Damage
-                    hit.SendMessage("TakeDamage", totalDamage, SendMessageOptions.DontRequireReceiver);
+                    // Apply Damage (via SendMessageUpwards to reach root / host component)
+                    hit.SendMessageUpwards("TakeDamage", totalDamage, SendMessageOptions.DontRequireReceiver);
 
                     // If sword is empowered in Phase 2, drain/steal player skill
                     if (isSwordEmpowered)
@@ -385,10 +414,8 @@ namespace HollowHost.AI
         #region Special Ability Logic
         /// <summary>
         /// Triggered every 3 successful sword attack cycles.
-        /// Execution order:
-        /// 1. Play SwordRaise animation
-        /// 2. Execute special ability logic
-        /// 3. Play SwordLower animation and return to baseline state
+        /// In Phase 1: High-impact AOE or ultimate strike.
+        /// In Phase 2: Unleashes the special ability, then ignites the sword into Empowered State (Skill-Drain mode) for 3 strikes.
         /// </summary>
         private IEnumerator SpecialAbilityRoutine()
         {
@@ -399,27 +426,25 @@ namespace HollowHost.AI
                 FaceTarget(playerTransform.position);
             }
 
-            // 1. SwordRaise Animation
-            PlayAnimation(AnimSwordRaise);
+            // 1. Windup & Telegraph: SwordRaise Animation
+            PlayAnimation(AnimSwordRaise, true);
             // // TODO: Play Special Ability Charge SFX & Warning VFX
-            yield return new WaitForSeconds(swordRaiseDuration);
+            yield return new WaitForSeconds(specialAbilityWindup);
 
-            // 2. Special Ability Logic Execution
+            // 2. Execution of Special Ability
             // // TODO: Implement Special Ability VFX & Hitbox
             ExecuteSpecialAbilityAttack();
 
-            yield return new WaitForSeconds(specialAbilityDuration);
-
-            // Phase 2 Upgrade: Empower sword after executing Special Ability
             if (currentPhase == BossPhase.Phase2)
             {
                 ActivateEmpoweredState();
             }
 
             // 3. SwordLower Animation & Return to baseline state
-            PlayAnimation(AnimSwordLower);
-            yield return new WaitForSeconds(swordLowerDuration);
+            PlayAnimation(AnimSwordLower, true);
+            yield return new WaitForSeconds(specialAbilityDuration);
 
+            // Finish and return to Chase
             attackCooldownTimer = attackSequenceCooldown;
             activeActionRoutine = null;
             TransitionToState(BossState.Chase);
@@ -479,8 +504,8 @@ namespace HollowHost.AI
         /// </summary>
         private void DrainPlayerSkill(Transform target)
         {
-            // 1. Check for ISkillDrainable interface
-            ISkillDrainable drainable = target.GetComponent<ISkillDrainable>();
+            // 1. Check for ISkillDrainable interface on target or parent
+            ISkillDrainable drainable = target.GetComponent<ISkillDrainable>() ?? target.GetComponentInParent<ISkillDrainable>();
             if (drainable != null)
             {
                 drainable.DrainSkill(skillDrainDuration);
@@ -488,7 +513,7 @@ namespace HollowHost.AI
             else
             {
                 // Fallback message for loose coupling with player components
-                target.SendMessage("DrainSkill", skillDrainDuration, SendMessageOptions.DontRequireReceiver);
+                target.SendMessageUpwards("DrainSkill", skillDrainDuration, SendMessageOptions.DontRequireReceiver);
             }
 
             // // TODO: Trigger Skill Drain Visual Effect (soul particles streaming from player to boss)
@@ -526,6 +551,7 @@ namespace HollowHost.AI
             // Phase 2 Transition Check (Health <= 50%)
             if (!hasEnteredPhase2 && (currentHealth / maxHealth) <= phase2HealthThreshold)
             {
+                if (currentHealth < 1f) currentHealth = 1f;
                 TriggerPhase2Transition();
                 return;
             }
@@ -586,6 +612,12 @@ namespace HollowHost.AI
                 activeActionRoutine = null;
             }
 
+            // Ensure invulnerability is cleared if exiting Phase Transition
+            if (currentState == BossState.PhaseTransition)
+            {
+                isInvulnerable = false;
+            }
+
             currentState = newState;
 
             // Enter new state
@@ -593,9 +625,11 @@ namespace HollowHost.AI
             {
                 case BossState.Idle:
                     StopMovement();
+                    PlayAnimation(AnimIdle);
                     break;
 
                 case BossState.Chase:
+                    PlayAnimation(AnimRun);
                     break;
 
                 case BossState.EngageSequence:
@@ -612,17 +646,36 @@ namespace HollowHost.AI
 
                 case BossState.KnockedDown:
                     StopMovement();
-                    PlayAnimation(AnimNock);
+                    PlayAnimation(AnimNock, true);
                     break;
             }
         }
+        #endregion
 
-        private void PlayAnimation(int animHash)
+        #region Animation Control
+        public void PlayAnimation(int animHash, bool force = false)
         {
-            if (animator != null)
+            if (animator == null) return;
+            if (!force && currentAnimHash == animHash) return;
+            currentAnimHash = animHash;
+
+            if (animHash == AnimRun)
             {
-                animator.Play(animHash);
+                animator.SetBool(ParamIsRunning, true);
+                animator.SetBool(ParamIsWalking, false);
             }
+            else if (animHash == AnimWalk)
+            {
+                animator.SetBool(ParamIsWalking, true);
+                animator.SetBool(ParamIsRunning, false);
+            }
+            else
+            {
+                animator.SetBool(ParamIsRunning, false);
+                animator.SetBool(ParamIsWalking, false);
+            }
+
+            animator.Play(animHash, 0, 0f);
         }
         #endregion
 
