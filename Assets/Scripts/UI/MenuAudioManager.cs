@@ -3,7 +3,7 @@ using UnityEngine;
 namespace HollowHost.UI
 {
     /// <summary>
-    /// مدیریت مرکزی صداهای رابط کاربری منو (هاور، کلیک و شروع بازی)
+    /// مدیریت مرکزی صداهای رابط کاربری منو و تفکیک حرفه‌ای افکت‌های صوتی (SFX) و موزیک (Music)
     /// </summary>
     public class MenuAudioManager : MonoBehaviour
     {
@@ -19,11 +19,49 @@ namespace HollowHost.UI
         [Tooltip("صدای ورود به بازی با فشردن Play (Enter-Play.wav)")]
         [SerializeField] private AudioClip enterPlaySound;
 
-        [Header("تنظیمات ولوم")]
+        [Header("تنظیمات ولوم افکت‌های صوتی (SFX Volume)")]
         [Range(0f, 1f)]
         [SerializeField] private float sfxVolume = 1f;
 
-        private AudioSource audioSource;
+        [Header("تنظیمات ولوم موزیک متن (Music Volume)")]
+        [Range(0f, 1f)]
+        [SerializeField] private float musicVolume = 0.8f;
+
+        [Header("پخش موزیک پس‌زمینه (اختیاری)")]
+        [SerializeField] private AudioSource musicSource;
+        [SerializeField] private AudioClip backgroundMusic;
+
+        private AudioSource sfxAudioSource;
+
+        /// <summary>
+        /// پراپرتی تغییر ولوم افکت‌های صوتی (SFX) به صورت زنده و ذخیره در تنظیمات
+        /// </summary>
+        public float SFXVolume
+        {
+            get => sfxVolume;
+            set
+            {
+                sfxVolume = Mathf.Clamp01(value);
+                PlayerPrefs.SetFloat("HH_SFXVol", sfxVolume);
+            }
+        }
+
+        /// <summary>
+        /// پراپرتی تغییر ولوم موزیک متن (Music) به صورت زنده و ذخیره در تنظیمات
+        /// </summary>
+        public float MusicVolume
+        {
+            get => musicVolume;
+            set
+            {
+                musicVolume = Mathf.Clamp01(value);
+                if (musicSource != null)
+                {
+                    musicSource.volume = musicVolume;
+                }
+                PlayerPrefs.SetFloat("HH_MusicVol", musicVolume);
+            }
+        }
 
         private void Awake()
         {
@@ -38,17 +76,44 @@ namespace HollowHost.UI
                 return;
             }
 
-            // ساخت یا دریافت AudioSource دوبعدی برای تضمین کیفیت صدا بدون تداخل موقعیت مکانی
-            audioSource = GetComponent<AudioSource>();
-            if (audioSource == null)
+            // لود مقادیر ذخیره شده ولوم از قبل
+            sfxVolume = PlayerPrefs.GetFloat("HH_SFXVol", 1f);
+            musicVolume = PlayerPrefs.GetFloat("HH_MusicVol", 0.8f);
+
+            // ساخت یا دریافت AudioSource افکت‌های صوتی (SFX)
+            sfxAudioSource = GetComponent<AudioSource>();
+            if (sfxAudioSource == null)
             {
-                audioSource = gameObject.AddComponent<AudioSource>();
+                sfxAudioSource = gameObject.AddComponent<AudioSource>();
             }
 
-            audioSource.playOnAwake = false;
-            audioSource.spatialBlend = 0f; // صدای کاملاً دوبعدی (2D UI)
+            sfxAudioSource.playOnAwake = false;
+            sfxAudioSource.spatialBlend = 0f; // صدای کاملاً دوبعدی (2D UI)
+
+            // راه‌اندازی سورس موزیک در صورت وجود
+            SetupMusicSource();
 
             AutoLoadAudioClipsIfEmpty();
+        }
+
+        private void SetupMusicSource()
+        {
+            if (musicSource == null)
+            {
+                // ساخت یک AudioSource مجزا مخصوص موزیک تا با افکت‌های صوتی تداخل نکند
+                GameObject musicObj = new GameObject("MusicSource");
+                musicObj.transform.SetParent(transform);
+                musicSource = musicObj.AddComponent<AudioSource>();
+                musicSource.loop = true;
+                musicSource.spatialBlend = 0f;
+                musicSource.volume = musicVolume;
+            }
+
+            if (backgroundMusic != null && !musicSource.isPlaying)
+            {
+                musicSource.clip = backgroundMusic;
+                musicSource.Play();
+            }
         }
 
         private void AutoLoadAudioClipsIfEmpty()
@@ -69,19 +134,26 @@ namespace HollowHost.UI
             #endif
         }
 
+        private float lastClickTime = -1f;
+        private float lastHoverTime = -1f;
+
         /// <summary>
-        /// پخش صدای هاور دکمه‌ها
+        /// پخش صدای هاور دکمه‌ها با احتساب ولوم SFX و جلوگیری از پخش چندباره
         /// </summary>
         public void PlayHover()
         {
+            if (Time.unscaledTime - lastHoverTime < 0.04f) return;
+            lastHoverTime = Time.unscaledTime;
             PlayClip(hoverSound);
         }
 
         /// <summary>
-        /// پخش صدای کلیک دکمه‌های ۳ گانه (Setting, Credits, Exit)
+        /// پخش صدای کلیک دکمه‌ها با دیبانسر ضد تکرار (جلوگیری قطعی از پخش ۲ بار صدای کلیک)
         /// </summary>
         public void PlayClick()
         {
+            if (Time.unscaledTime - lastClickTime < 0.08f) return;
+            lastClickTime = Time.unscaledTime;
             PlayClip(clickSound);
         }
 
@@ -103,9 +175,9 @@ namespace HollowHost.UI
 
         private void PlayClip(AudioClip clip)
         {
-            if (clip != null && audioSource != null)
+            if (clip != null && sfxAudioSource != null)
             {
-                audioSource.PlayOneShot(clip, sfxVolume);
+                sfxAudioSource.PlayOneShot(clip, sfxVolume);
             }
         }
     }

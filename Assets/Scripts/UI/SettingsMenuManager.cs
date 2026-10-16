@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 namespace HollowHost.UI
 {
@@ -88,9 +89,35 @@ namespace HollowHost.UI
             StyleAllDropdowns();
             StyleAllSliders();
 
-            // با باز شدن منو، تب گرافیک انتخاب شود (گرافیک قرمز، صدا سفید)
-            SelectGraphicsTab();
+            if (displayModeDropdown != null) displayModeDropdown.RefreshShownValue();
+            if (resolutionDropdown != null) resolutionDropdown.RefreshShownValue();
+            if (qualityDropdown != null) qualityDropdown.RefreshShownValue();
+
+            // با باز شدن منو، تب گرافیک انتخاب شود بدون پخش مجدد صدای کلیک
+            SelectGraphicsTab(false);
             LoadSavedSettings();
+        }
+
+        private void Update()
+        {
+            if (IsEscapePressed())
+            {
+                CloseSettings();
+            }
+        }
+
+        private bool IsEscapePressed()
+        {
+            try
+            {
+                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                {
+                    return true;
+                }
+            }
+            catch { }
+
+            return false;
         }
 
         private void OnDisable()
@@ -150,20 +177,20 @@ namespace HollowHost.UI
             if (graphicsTabButton != null)
             {
                 graphicsTabButton.onClick.RemoveAllListeners();
-                graphicsTabButton.onClick.AddListener(SelectGraphicsTab);
+                graphicsTabButton.onClick.AddListener(() => SelectGraphicsTab(true));
             }
 
             if (audioTabButton != null)
             {
                 audioTabButton.onClick.RemoveAllListeners();
-                audioTabButton.onClick.AddListener(SelectAudioTab);
+                audioTabButton.onClick.AddListener(() => SelectAudioTab(true));
             }
         }
 
         /// <summary>
         /// انتخاب تب گرافیک (گرافیک قرمز / فعال - صدا سفید / غیرفعال)
         /// </summary>
-        public void SelectGraphicsTab()
+        public void SelectGraphicsTab(bool playSound = true)
         {
             if (graphicsPanel != null) graphicsPanel.SetActive(true);
             if (audioPanel != null) audioPanel.SetActive(false);
@@ -178,13 +205,13 @@ namespace HollowHost.UI
                 audioTabImage.sprite = audioWhiteSprite;
             }
 
-            PlayClickSound();
+            if (playSound) PlayClickSound();
         }
 
         /// <summary>
         /// انتخاب تب صدا (صدا قرمز / فعال - گرافیک سفید / غیرفعال)
         /// </summary>
-        public void SelectAudioTab()
+        public void SelectAudioTab(bool playSound = true)
         {
             if (graphicsPanel != null) graphicsPanel.SetActive(false);
             if (audioPanel != null) audioPanel.SetActive(true);
@@ -199,7 +226,7 @@ namespace HollowHost.UI
                 audioTabImage.sprite = audioRedSprite;
             }
 
-            PlayClickSound();
+            if (playSound) PlayClickSound();
         }
 
         #endregion
@@ -264,6 +291,22 @@ namespace HollowHost.UI
                 }
             }
 
+            if (options.Count == 0)
+            {
+                Resolution[] fallbackRes = new Resolution[]
+                {
+                    new Resolution { width = 1920, height = 1080 },
+                    new Resolution { width = 1600, height = 900 },
+                    new Resolution { width = 1366, height = 768 },
+                    new Resolution { width = 1280, height = 720 }
+                };
+                for (int k = 0; k < fallbackRes.Length; k++)
+                {
+                    filteredResolutions.Add(fallbackRes[k]);
+                    options.Add($"{fallbackRes[k].width} x {fallbackRes[k].height}");
+                }
+            }
+
             resolutionDropdown.AddOptions(options);
 
             int savedIndex = PlayerPrefs.GetInt(PREF_RES_INDEX, currentResIndex);
@@ -285,6 +328,10 @@ namespace HollowHost.UI
             qualityDropdown.ClearOptions();
             string[] names = QualitySettings.names;
             List<string> options = new List<string>(names);
+            if (options.Count == 0)
+            {
+                options = new List<string> { "Low", "Medium", "High", "Ultra" };
+            }
             qualityDropdown.AddOptions(options);
 
             int currentQuality = QualitySettings.GetQualityLevel();
@@ -307,20 +354,46 @@ namespace HollowHost.UI
             float savedMusic = PlayerPrefs.GetFloat(PREF_VOL_MUSIC, 0.8f);
             float savedSfx = PlayerPrefs.GetFloat(PREF_VOL_SFX, 1f);
 
+            // ۱. اسلایدر Master Volume (ولوم کل بازی)
             if (masterVolumeSlider != null)
             {
                 masterVolumeSlider.value = savedMaster;
-                masterVolumeSlider.onValueChanged.AddListener(val => AudioListener.volume = val);
+                AudioListener.volume = savedMaster;
+                masterVolumeSlider.onValueChanged.RemoveAllListeners();
+                masterVolumeSlider.onValueChanged.AddListener(val =>
+                {
+                    AudioListener.volume = val;
+                });
             }
 
+            // ۲. اسلایدر Music Volume (ولوم موزیک متن)
             if (musicVolumeSlider != null)
             {
                 musicVolumeSlider.value = savedMusic;
+                if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.MusicVolume = savedMusic;
+                musicVolumeSlider.onValueChanged.RemoveAllListeners();
+                musicVolumeSlider.onValueChanged.AddListener(val =>
+                {
+                    if (MenuAudioManager.Instance != null)
+                    {
+                        MenuAudioManager.Instance.MusicVolume = val;
+                    }
+                });
             }
 
+            // ۳. اسلایدر Sound Effects (SFX - ولوم افکت‌های صوتی مثل کلیک و هاور)
             if (sfxVolumeSlider != null)
             {
                 sfxVolumeSlider.value = savedSfx;
+                if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.SFXVolume = savedSfx;
+                sfxVolumeSlider.onValueChanged.RemoveAllListeners();
+                sfxVolumeSlider.onValueChanged.AddListener(val =>
+                {
+                    if (MenuAudioManager.Instance != null)
+                    {
+                        MenuAudioManager.Instance.SFXVolume = val;
+                    }
+                });
             }
         }
 
@@ -362,6 +435,7 @@ namespace HollowHost.UI
                 Screen.SetResolution(targetRes.width, targetRes.height, mode);
                 PlayerPrefs.SetInt(PREF_RES_INDEX, selectedResolutionIndex);
                 PlayerPrefs.SetInt(PREF_DISPLAY_MODE, selectedDisplayModeIndex);
+                Debug.Log($"<color=green>[Settings]</color> رزولوشن به {targetRes.width}x{targetRes.height} و حالت به {mode} تنظیم شد. (توجه: تغییر ابعاد کامل مانیتور و فول‌اسکرین در خروجی Standalone Build .exe مشاهده می‌شود).");
             }
 
             // ۲. اعمال کیفیت گرافیک
@@ -377,10 +451,12 @@ namespace HollowHost.UI
             if (musicVolumeSlider != null)
             {
                 PlayerPrefs.SetFloat(PREF_VOL_MUSIC, musicVolumeSlider.value);
+                if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.MusicVolume = musicVolumeSlider.value;
             }
             if (sfxVolumeSlider != null)
             {
                 PlayerPrefs.SetFloat(PREF_VOL_SFX, sfxVolumeSlider.value);
+                if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.SFXVolume = sfxVolumeSlider.value;
             }
 
             PlayerPrefs.Save();
@@ -390,6 +466,10 @@ namespace HollowHost.UI
         public void CloseSettings()
         {
             PlayClickSound();
+            if (modalBlocker != null)
+            {
+                modalBlocker.SetActive(false);
+            }
             gameObject.SetActive(false);
         }
 
@@ -397,6 +477,15 @@ namespace HollowHost.UI
         {
             float savedMaster = PlayerPrefs.GetFloat(PREF_VOL_MASTER, 1f);
             AudioListener.volume = savedMaster;
+            if (masterVolumeSlider != null) masterVolumeSlider.value = savedMaster;
+
+            float savedMusic = PlayerPrefs.GetFloat(PREF_VOL_MUSIC, 0.8f);
+            if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.MusicVolume = savedMusic;
+            if (musicVolumeSlider != null) musicVolumeSlider.value = savedMusic;
+
+            float savedSfx = PlayerPrefs.GetFloat(PREF_VOL_SFX, 1f);
+            if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.SFXVolume = savedSfx;
+            if (sfxVolumeSlider != null) sfxVolumeSlider.value = savedSfx;
         }
 
         private void PlayClickSound()
@@ -412,7 +501,7 @@ namespace HollowHost.UI
         #region مسدودکننده پاپ‌آپ (Modal Blocker) و ریست دکمه‌های پس‌زمینه
 
         /// <summary>
-        /// ساخت یا فعال‌سازی لایه مسدودکننده تمام صفحه پشت پاپ‌آپ تا هیچ کلیک یا هاوری به دکمه‌های منوی اصلی نرسد
+        /// ساخت یا فعال‌سازی لایه مسدودکننده تمام صفحه پشت پاپ‌آپ همراه با قابلیت خروج با کلیک روی فضای بیرونی
         /// </summary>
         private void EnsureModalBlockerExists()
         {
@@ -428,7 +517,7 @@ namespace HollowHost.UI
                     }
                     else
                     {
-                        modalBlocker = new GameObject("SettingsModalBlocker", typeof(RectTransform), typeof(Image));
+                        modalBlocker = new GameObject("SettingsModalBlocker", typeof(RectTransform), typeof(Image), typeof(Button));
                         modalBlocker.transform.SetParent(parentCanvas, false);
 
                         Image blockerImg = modalBlocker.GetComponent<Image>();
@@ -446,6 +535,13 @@ namespace HollowHost.UI
 
             if (modalBlocker != null)
             {
+                // پشتیبانی از بستن پاپ‌آپ ستینگ هنگام کلیک روی پس‌زمینه تیره بیرونی
+                Button blockerBtn = modalBlocker.GetComponent<Button>();
+                if (blockerBtn == null) blockerBtn = modalBlocker.AddComponent<Button>();
+                blockerBtn.transition = Selectable.Transition.None;
+                blockerBtn.onClick.RemoveAllListeners();
+                blockerBtn.onClick.AddListener(CloseSettings);
+
                 modalBlocker.SetActive(true);
                 // قرارگیری مسدودکننده دقیقاً یک لایه پشت سر پاپ‌آپ ستینگ
                 modalBlocker.transform.SetSiblingIndex(Mathf.Max(0, transform.GetSiblingIndex()));
@@ -491,9 +587,41 @@ namespace HollowHost.UI
             }
         }
 
+        private static TMP_FontAsset cachedDefaultFont;
+
+        private TMP_FontAsset GetDefaultFont()
+        {
+            if (cachedDefaultFont != null) return cachedDefaultFont;
+
+            cachedDefaultFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+
+            if (cachedDefaultFont == null)
+            {
+                try
+                {
+                    if (TMP_Settings.defaultFontAsset != null)
+                    {
+                        cachedDefaultFont = TMP_Settings.defaultFontAsset;
+                    }
+                }
+                catch { }
+            }
+
+            #if UNITY_EDITOR
+            if (cachedDefaultFont == null)
+            {
+                cachedDefaultFont = UnityEditor.AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            }
+            #endif
+
+            return cachedDefaultFont;
+        }
+
         private void StyleDropdown(TMP_Dropdown dd)
         {
             if (dd == null) return;
+
+            TMP_FontAsset font = GetDefaultFont();
 
             // ۱. رنگ پس‌زمینه خود کادر دراپ‌داون (مشکی متالیک تیره)
             Image bgImage = dd.GetComponent<Image>();
@@ -511,9 +639,13 @@ namespace HollowHost.UI
             cb.colorMultiplier = 1f;
             dd.colors = cb;
 
-            // ۳. رنگ متن انتخاب شده (کنتراست فوق‌العاده بالا، فونت ضخیم طلایی/سفید)
+            // ۳. رنگ متن انتخاب شده و انتساب قطعی فونت (حل باگ عدم نمایش اعداد و متن)
             if (dd.captionText != null)
             {
+                if (dd.captionText.font == null && font != null)
+                {
+                    dd.captionText.font = font;
+                }
                 dd.captionText.color = new Color(0.97f, 0.95f, 0.91f, 1f);
                 dd.captionText.fontStyle = FontStyles.Bold;
                 if (dd.captionText.fontSize < 18f) dd.captionText.fontSize = 20f;
@@ -533,6 +665,15 @@ namespace HollowHost.UI
             // ۵. شخصی‌سازی لیست کشویی (Template)
             if (dd.template != null)
             {
+                if (font != null)
+                {
+                    TMP_Text[] allTemplateTexts = dd.template.GetComponentsInChildren<TMP_Text>(true);
+                    for (int i = 0; i < allTemplateTexts.Length; i++)
+                    {
+                        if (allTemplateTexts[i].font == null) allTemplateTexts[i].font = font;
+                    }
+                }
+
                 // پس‌زمینه لیست کشویی کاملاً تیره
                 Image templateBg = dd.template.GetComponent<Image>();
                 if (templateBg != null)
@@ -550,6 +691,10 @@ namespace HollowHost.UI
                 // رنگ متن گزینه‌ها در لیست باز شده
                 if (dd.itemText != null)
                 {
+                    if (dd.itemText.font == null && font != null)
+                    {
+                        dd.itemText.font = font;
+                    }
                     dd.itemText.color = new Color(0.93f, 0.93f, 0.96f, 1f);
                 }
 
