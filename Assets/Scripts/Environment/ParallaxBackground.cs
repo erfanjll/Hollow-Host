@@ -35,7 +35,7 @@ namespace HollowHost.Environment
         [SerializeField] private float verticalDriftSpeed = 0.0f;
 
         [Tooltip("ضریب کلی سرعت برای تست سریع و آسان در ادیتور (۱ = عادی، ۰.۵ = نصف سرعت، ۲ = دو برابر سرعت، ۰ = فریز کامل)")]
-        [Range(0f, 5f)]
+        [Range(0f, 15f)]
         [SerializeField] private float speedMultiplier = 1.0f;
 
         [Header("تنظیمات ابعاد، عمق و لایه‌بندی")]
