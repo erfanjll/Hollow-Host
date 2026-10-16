@@ -159,6 +159,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   groundOffsetAdjustment: 0
+  enableJumpVerticalThreshold: 1
+  jumpCameraThresholdY: 2
   maxGroundCheckDistance: 25
   defaultFeetOffset: 1.2
   useBounds: 0

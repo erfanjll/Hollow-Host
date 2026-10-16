@@ -36,7 +36,19 @@ namespace HollowHost.Environment
 
         private bool isTransitioning = false;
 
-        public string CheckpointId => checkpointId;
+        public string CheckpointId
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(checkpointId) &&
+                    checkpointId != "Checkpoint_Main" &&
+                    checkpointId != "Checkpoint_Ground_1")
+                {
+                    return checkpointId;
+                }
+                return $"{gameObject.name}_{Mathf.RoundToInt(transform.position.x)}";
+            }
+        }
         public bool IsActivated => isActivated;
 
         private void Awake()
@@ -80,7 +92,7 @@ namespace HollowHost.Environment
         private void Start()
         {
             // اگر قبلاً در این چک‌پوینت بازی ذخیره شده بود، از ابتدا به صورت فعال و روشن (فریم ۴۸ آبی) نمایش داده شود
-            if (SaveManager.Instance != null && SaveManager.Instance.IsCheckpointSavedAsActive(checkpointId))
+            if (SaveManager.Instance != null && SaveManager.Instance.IsCheckpointSavedAsActive(CheckpointId))
             {
                 isActivated = true;
             }
@@ -97,30 +109,44 @@ namespace HollowHost.Environment
 
         private void OnTriggerEnter2D(Collider2D collision)
         {
-            // ۱. اگر قبلاً فعال شده یا در حال ترنزیشن است، هیچ عملیات و سیو مجددی انجام نشود
+            TryActivateCheckpoint(collision);
+        }
+
+        private void OnTriggerStay2D(Collider2D collision)
+        {
+            TryActivateCheckpoint(collision);
+        }
+
+        private void TryActivateCheckpoint(Collider2D collision)
+        {
+            // ۱. اگر قبلاً فعال شده یا در حال ترنزیشن است، کاری انجام نشود
             if (isActivated || isTransitioning)
             {
                 return;
             }
 
-            // ۲. در حالت روح، هیچ‌وقت سیو یا فعال نشود
-            if (PossessionManager.Instance != null && PossessionManager.Instance.IsSoulForm)
-            {
-                return;
-            }
-
-            // ۳. بررسی نفوذ کلایدر روح
-            if (collision.GetComponentInParent<SoulController>() != null ||
-                collision.GetComponent<SoulController>() != null)
-            {
-                return;
-            }
-
-            // ۴. فقط در صورتی که کاراکتر (هاست) تسخیر شده توسط پلیر وارد شود، سیو و فعال شود
+            // ۲. بررسی نفوذ هاست تسخیر شده توسط پلیر
             HostController host = collision.GetComponentInParent<HostController>();
             if (host != null && host.IsPossessed && !host.IsKnockedDown)
             {
                 StartCoroutine(ActivationSequenceRoutine(host));
+                return;
+            }
+
+            // ۳. بررسی نفوذ پلیر در فرم روح (Soul)
+            SoulController soul = collision.GetComponentInParent<SoulController>() ?? collision.GetComponent<SoulController>();
+            if (soul != null)
+            {
+                StartCoroutine(ActivationSequenceRoutine(null));
+                return;
+            }
+
+            // ۴. بررسی تگ Player
+            if (collision.CompareTag("Player") || (collision.attachedRigidbody != null && collision.attachedRigidbody.CompareTag("Player")))
+            {
+                var curHost = PossessionManager.Instance != null ? PossessionManager.Instance.CurrentHost : null;
+                StartCoroutine(ActivationSequenceRoutine(curHost));
+                return;
             }
         }
 
@@ -129,7 +155,7 @@ namespace HollowHost.Environment
             isTransitioning = true;
             isActivated = true;
 
-            // پر شدن کامل هلث هاست و آپدیت HUD
+            // پر شدن کامل هلث هاست یا روح و آپدیت HUD
             if (host != null)
             {
                 host.RestoreHealth(healAmount);
@@ -138,6 +164,10 @@ namespace HollowHost.Environment
                     UI.PlayerHUD.Instance.UpdateHealth(host.CurrentHealth, host.MaxHealth);
                 }
             }
+            else if (UI.PlayerHUD.Instance != null)
+            {
+                UI.PlayerHUD.Instance.UpdateHealth(300f, 300f);
+            }
 
             // افکت‌های فعال‌سازی (جرقه‌های آسمانی، دود و شیک ملایم)
             if (CombatEffects.Instance != null)
@@ -145,12 +175,12 @@ namespace HollowHost.Environment
                 CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.5f, 16);
                 CombatEffects.Instance.SpawnDustPuff(transform.position, 1.8f);
             }
-            Debug.Log($"<color=cyan>[Checkpoint] Checkpoint '{checkpointId}' activating transition to blue...</color>");
+            Debug.Log($"<color=cyan>[Checkpoint] Checkpoint '{CheckpointId}' activating transition to blue...</color>");
 
             // ذخیره وضعیت در فایل JSON (یک‌بار برای همیشه)
             if (SaveManager.Instance != null)
             {
-                SaveManager.Instance.Save(checkpointId, transform.position);
+                SaveManager.Instance.Save(CheckpointId, transform.position);
             }
 
             // پخش انیمیشن ترنزیشن از فریم ۰ تا فریم ۴۸

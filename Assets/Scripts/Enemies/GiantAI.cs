@@ -51,7 +51,7 @@ namespace HollowHost.AI
         [Tooltip("فاصله مرکز کولایدر ضربه مشت/اسمش افقی از جاینت (X, Y) - زرد در Scene")]
         [SerializeField] private Vector2 meleeHitboxOffset = new Vector2(1.70f, 1.45f);
         [Tooltip("ابعاد کولایدر ضربه مشت/اسمش افقی (عرض و ارتفاع)")]
-        [SerializeField] private Vector2 meleeHitboxSize = new Vector2(2.60f, 2.10f);
+        [SerializeField] private Vector2 meleeHitboxSize = new Vector2(3.30f, 2.40f);
 
         [Tooltip("مجوز استفاده از ابیلیتی سنگین کوبش پتک به زمین (اگر غیرفعال باشد پتک را به زمین نمی‌کوبد)")]
         [SerializeField] private bool allowHeavyAbility = true;

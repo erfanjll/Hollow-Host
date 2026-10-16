@@ -29,6 +29,10 @@ namespace HollowHost.Save
 
         // All Enemies in scene (enemies under Enemy folder or standalone in scene)
         public List<EnemySaveRecord> enemies = new List<EnemySaveRecord>();
+
+        // Pillars & Gate Progressions
+        public List<string> passedPillarIds = new List<string>();
+        public List<string> destroyedEntityNames = new List<string>();
     }
 
     [Serializable]

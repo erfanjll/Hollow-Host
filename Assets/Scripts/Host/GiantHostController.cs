@@ -23,27 +23,48 @@ namespace HollowHost.Host
         [SerializeField] private GiantAI giantAI;
         [SerializeField] private GameObject shockwavePrefab;
 
-        [Header("Attack Hitbox Settings (تنظیم ابعاد و موقعیت کولایدر ضربات جاینت در اینسپکتور)")]
-        [Tooltip("فاصله کولایدر ضربه مشت/اسمش افقی از جاینت - زرد در Scene")]
-        [SerializeField] private Vector2 meleeHitboxOffset = new Vector2(1.70f, 1.45f);
-        [Tooltip("ابعاد کولایدر ضربه مشت/اسمش افقی")]
-        [SerializeField] private Vector2 meleeHitboxSize = new Vector2(2.60f, 2.10f);
-        [SerializeField] private float meleeSmashDamage = 45f;
+        [Header("کاستومایز شخصی هاست (Host Customization)")]
+        [Tooltip("میزان دمیج ضربه مشت و چرخش افقی پتک با کلیک چپ")]
+        [SerializeField] private float meleeSmashDamage = 52f;
 
-        [Tooltip("فاصله مرکز کولایدر کوبش مستقیم پتک به زمین - قرمز/نارنجی در Scene")]
-        [SerializeField] private Vector2 slamDirectHitOffset = new Vector2(2.35f, 1.70f);
-        [Tooltip("ابعاد کولایدر کوبش مستقیم پتک به زمین")]
-        [SerializeField] private Vector2 slamDirectHitSize = new Vector2(1.80f, 3.20f);
-        [SerializeField] private float slamDirectDamage = 85f;
+        [Tooltip("میزان دمیج برخورد مستقیم و سنگین پتک به هدف در کوبش")]
+        [SerializeField] private float slamDirectDamage = 95f;
+
+        [Tooltip("میزان دمیج موج شوک زمینی حاصل از کوبیدن پتک به زمین")]
+        [SerializeField] private float shockwaveDamage = 50f;
+
+        [Tooltip("سرعت حرکت زمینی جاینت")]
+        [SerializeField] private float giantMoveSpeed = 2.45f;
+
+        [Tooltip("ضریب سرعت انیمیشن‌ها و اجرای ضربات پتک جاینت (1.2 یعنی حدود ۲۰٪ سریع‌تر و روان‌تر)")]
+        [SerializeField] private float giantAttackSpeed = 1.22f;
+
+        [Tooltip("درصد مقاومت غیرفعال جاینت در برابر دمیج دریافتی به عنوان تانک (۰.۲۰ یعنی ۲۰٪ دمیج کمتر)")]
+        [Range(0f, 0.5f)]
+        [SerializeField] private float damageResistancePercent = 0.20f;
+
+        [Tooltip("مجوز اجرای ابیلیتی سنگین کوبش پتک به زمین با کلیک راست")]
+        [SerializeField] private bool giantAllowHeavyAbility = true;
+
+        [Tooltip("زمان خنک‌شدن و شارژ مجدد ابیلیتی کوبش پتک به زمین به ثانیه")]
+        [SerializeField] private float giantHeavyAbilityCooldown = 4.8f;
 
         [Header("Ground Shockwave Settings (موج انرژی ساطع شونده)")]
-        [SerializeField] private float shockwaveDamage = 35f;
         [SerializeField] private float groundSlamYOffset = 0.0f;
+
+        // کولایدرها و هیت‌باکس‌ها مستقیماً از تنظیمات انمی (GiantAI) همگام‌سازی می‌شوند و در اینسپکتور هاست مخفی هستند
+        [HideInInspector] [SerializeField] private Vector2 meleeHitboxOffset = new Vector2(1.70f, 1.45f);
+        [HideInInspector] [SerializeField] private Vector2 meleeHitboxSize = new Vector2(3.30f, 2.40f);
+        [HideInInspector] [SerializeField] private Vector2 slamDirectHitOffset = new Vector2(2.35f, 1.70f);
+        [HideInInspector] [SerializeField] private Vector2 slamDirectHitSize = new Vector2(2.40f, 3.60f);
 
         public Vector2 MeleeHitboxOffset { get => meleeHitboxOffset; set => meleeHitboxOffset = value; }
         public Vector2 MeleeHitboxSize { get => meleeHitboxSize; set => meleeHitboxSize = value; }
         public Vector2 SlamDirectHitOffset { get => slamDirectHitOffset; set => slamDirectHitOffset = value; }
         public Vector2 SlamDirectHitSize { get => slamDirectHitSize; set => slamDirectHitSize = value; }
+        public float MeleeSmashDamage { get => meleeSmashDamage; set => meleeSmashDamage = value; }
+        public float SlamDirectDamage { get => slamDirectDamage; set => slamDirectDamage = value; }
+        public float ShockwaveDamage { get => shockwaveDamage; set => shockwaveDamage = value; }
 
         // Giant Animation State Hashes
         private static readonly int AnimGiantIdle = Animator.StringToHash("Idle");
@@ -59,30 +80,37 @@ namespace HollowHost.Host
         private static readonly int ParamIsWalking = Animator.StringToHash("IsWalking");
         private static readonly int ParamState = Animator.StringToHash("State");
 
+        protected override void SyncHitboxesFromEnemy()
+        {
+            if (giantAI == null) giantAI = GetComponent<GiantAI>();
+            if (giantAI != null)
+            {
+                meleeHitboxOffset = giantAI.MeleeHitboxOffset;
+                meleeHitboxSize = giantAI.MeleeHitboxSize;
+            }
+        }
+
         protected override void Awake()
         {
             // Configure Giant Host Identity & Stats
             hostName = "Giant (The Colossus)";
             allowJump = false;
             allowDash = false;
-            moveSpeed = 1.9f;
+            moveSpeed = giantMoveSpeed;
             groundAcceleration = 13f;
             groundDeceleration = 17f;
             playerGravityScale = 2.4f;
             promptYOffset = 3.6f;
             runeScale = new Vector3(2.1f, 0.65f, 1f);
 
+            allowHeavyAbility = giantAllowHeavyAbility;
+            heavyAbilityCooldown = giantHeavyAbilityCooldown;
+
             if (giantAI == null)
             {
                 giantAI = GetComponent<GiantAI>();
             }
-            if (giantAI != null)
-            {
-                meleeHitboxOffset = giantAI.MeleeHitboxOffset;
-                meleeHitboxSize = giantAI.MeleeHitboxSize;
-                allowHeavyAbility = giantAI.AllowHeavyAbility;
-                heavyAbilityCooldown = giantAI.HeavyAbilityCooldown;
-            }
+            SyncHitboxesFromEnemy();
 
             Collider2D col = GetComponent<Collider2D>();
             if (col != null)
@@ -96,6 +124,9 @@ namespace HollowHost.Host
         protected override void OnValidate()
         {
             base.OnValidate();
+            allowHeavyAbility = giantAllowHeavyAbility;
+            heavyAbilityCooldown = giantHeavyAbilityCooldown;
+            SyncHitboxesFromEnemy();
         }
 
         #region Player Movement & Action Guards (حرکت نرم، وزین و قفل کامل ورودی‌ها در حین اتک)
@@ -131,6 +162,7 @@ namespace HollowHost.Host
 
                 if (animator != null)
                 {
+                    animator.speed = 1.25f;
                     animator.SetBool(ParamIsWalking, true);
                     animator.SetInteger(ParamState, 1);
                     PlayAnimationIfNotPlaying(AnimGiantWalk);
@@ -140,6 +172,7 @@ namespace HollowHost.Host
             {
                 if (animator != null)
                 {
+                    animator.speed = 1.0f;
                     animator.SetBool(ParamIsWalking, false);
                     animator.SetInteger(ParamState, 0);
                     PlayAnimationIfNotPlaying(AnimGiantIdle);
@@ -183,14 +216,30 @@ namespace HollowHost.Host
             // شروع انیمیشن چرخش افقی پتک
             if (animator != null)
             {
+                animator.speed = giantAttackSpeed;
                 animator.SetBool(ParamIsWalking, false);
                 animator.SetInteger(ParamState, 3);
                 animator.ResetTrigger(AnimGiantMelee);
                 animator.Play(AnimGiantMelee, 0, 0f);
             }
 
-            // فاز ۱: آماده‌سازی و تاب دادن پتک به عقب تا لحظه برخورد (۰.۶۰ ثانیه)
-            yield return new WaitForSeconds(0.60f);
+            // فاز ۱: گام رو به جلو و آماده‌سازی تاب دادن پتک
+            float effectiveWindup = 0.60f / giantAttackSpeed;
+            float stepElapsed = 0f;
+            while (stepElapsed < effectiveWindup)
+            {
+                stepElapsed += Time.deltaTime;
+                if (stepElapsed < 0.22f)
+                {
+                    rb.linearVelocity = new Vector2(facingDirection * 1.5f, rb.linearVelocity.y);
+                }
+                else
+                {
+                    rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                }
+                yield return null;
+            }
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
             // فاز ۲: لحظه اصابت ضربه افقی همراه با گرد و خاک ضربه و افکت هلالی عظیم چرخش پتک
             float scaleMul = Mathf.Abs(transform.localScale.x);
@@ -199,15 +248,17 @@ namespace HollowHost.Host
             DealAttackDamage(meleeSmashDamage, meleeHitboxOffset * scaleMul, meleeHitboxSize * scaleMul, "GIANT MELEE SMASH");
             if (CameraFollow.Instance != null)
             {
-                CameraFollow.Instance.DoShake(0.08f, 0.05f);
+                CameraFollow.Instance.DoShake(0.10f, 0.07f);
             }
 
-            // فاز ۳: دنبال کردن ضربه و پایان کامل ۴۹ فریم انیمیشن (۱.۰۳۳ ثانیه باقیمانده)
-            yield return new WaitForSeconds(1.033f);
+            // فاز ۳: دنبال کردن ضربه و پایان انیمیشن
+            float effectiveRecovery = 1.033f / giantAttackSpeed;
+            yield return new WaitForSeconds(effectiveRecovery);
 
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             if (animator != null)
             {
+                animator.speed = 1.0f;
                 animator.ResetTrigger(AnimGiantMelee);
                 animator.SetInteger(ParamState, 0);
                 animator.Play(AnimGiantIdle, 0, 0f);
@@ -229,14 +280,15 @@ namespace HollowHost.Host
             // شروع انیمیشن فرود پتک
             if (animator != null)
             {
+                animator.speed = giantAttackSpeed;
                 animator.SetBool(ParamIsWalking, false);
                 animator.SetInteger(ParamState, 2);
                 animator.ResetTrigger(AnimGiantSlam);
                 animator.Play(AnimGiantSlam, 0, 0f);
             }
 
-            // فاز ۱: بالا بردن پتک عظیم بالای سر تا لحظه فرود (۰.۷۰ ثانیه در ۲۵ فریم)
-            yield return new WaitForSeconds(0.70f);
+            // فاز ۱: بالا بردن پتک عظیم بالای سر تا لحظه فرود
+            yield return new WaitForSeconds(0.70f / giantAttackSpeed);
 
             float scaleMul = Mathf.Abs(transform.localScale.x);
             // فرود پتک: غبار و خاک کوبش عظیم پتک بر زمین
@@ -298,12 +350,13 @@ namespace HollowHost.Host
                     CameraFollow.Instance.DoShake(0.22f, 0.16f);
                 }
 
-                // ریورس کردن انیمیشن برای بازگشت سریع پتک به حالت آماده‌باش و آیدل (۱۸ فریم در ۳۶ فریم بر ثانیه = ۰.۵۰ ثانیه)
+                // ریورس کردن انیمیشن برای بازگشت سریع پتک به حالت آماده‌باش و آیدل
                 animator.Play(AnimGiantSlamReturn, 0, 0f);
-                yield return new WaitForSeconds(0.50f);
+                yield return new WaitForSeconds(0.50f / giantAttackSpeed);
 
                 if (animator != null)
                 {
+                    animator.speed = 1.0f;
                     animator.ResetTrigger(AnimGiantSlam);
                     animator.SetInteger(ParamState, 0);
                     animator.Play(AnimGiantIdle, 0, 0f);
@@ -315,17 +368,18 @@ namespace HollowHost.Host
                 // حالت دوم: کوبیده شدن پتک به زمین (بدون اصابت مستقیم به انمی)
                 if (CameraFollow.Instance != null)
                 {
-                    CameraFollow.Instance.DoShake(0.14f, 0.10f);
+                    CameraFollow.Instance.DoShake(0.16f, 0.12f);
                 }
 
                 // تولید و ساطع شدن موج انرژی سرخ رو به جلو روی زمین
                 SpawnShockwave();
 
-                // غول ضربه زمین را تا انتهای ۴۹ فریم دنبال کرده و پتک را به آرامی از زمین برمی‌دارد (۱.۲۶ ثانیه باقیمانده)
-                yield return new WaitForSeconds(1.26f);
+                // غول ضربه زمین را تا انتهای ۴۹ فریم دنبال کرده و پتک را به آرامی از زمین برمی‌دارد
+                yield return new WaitForSeconds(1.26f / giantAttackSpeed);
 
                 if (animator != null)
                 {
+                    animator.speed = 1.0f;
                     animator.ResetTrigger(AnimGiantSlam);
                     animator.SetInteger(ParamState, 0);
                     animator.Play(AnimGiantIdle, 0, 0f);
@@ -368,9 +422,12 @@ namespace HollowHost.Host
             // Also only handle damage here when currently possessed by player (GiantAI handles enemy damage).
             if (isKnockedDown || !isPossessed) return;
 
-            currentHealth = Mathf.Max(0f, currentHealth - damage);
+            // کاهش ۲۰ درصدی دمیج دریافتی غیرفعال به عنوان تانک
+            float reducedDamage = damage * (1f - damageResistancePercent);
+
+            currentHealth = Mathf.Max(0f, currentHealth - reducedDamage);
             SyncAIHealth();
-            Debug.Log($"[{hostName}] Took {damage} damage! Remaining HP: {currentHealth}/{maxHealth}");
+            Debug.Log($"[{hostName}] Took {reducedDamage:F1} damage (Resisted {(damage - reducedDamage):F1})! Remaining HP: {currentHealth}/{maxHealth}");
 
             if (UI.PlayerHUD.Instance != null)
             {
@@ -391,10 +448,7 @@ namespace HollowHost.Host
 
             if (currentHealth <= 0f)
             {
-                if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost == this)
-                {
-                    Soul.PossessionManager.Instance.EjectSoulFromHost();
-                }
+                HandlePlayerHostDefeated();
             }
         }
 

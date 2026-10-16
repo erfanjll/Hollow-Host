@@ -24,15 +24,38 @@ namespace HollowHost.Host
         [SerializeField] private ChimeAI chimeAI;
         [SerializeField] private GameObject spearPrefabTypeA;
         [SerializeField] private GameObject spearPrefabTypeB;
-        [SerializeField] private Vector3 spearSpawnOffset = new Vector3(0.95f, 0.95f, 0f);
 
-        [Header("Spear Attack Settings")]
-        [SerializeField] private float thrustDamage = 38f;
-        [SerializeField] private Vector2 thrustHitboxOffset = new Vector2(1.35f, 1.15f);
-        [SerializeField] private Vector2 thrustHitboxSize = new Vector2(1.90f, 1.10f);
+        [Header("کاستومایز شخصی هاست (Host Customization)")]
 
-        [SerializeField] private float throwDamage = 42f;
-        [SerializeField] private float throwSpearSpeed = 12f;
+        [Tooltip("میزان دمیج پرتاب تیغه سبک / معمولی ژاولین با کلیک چپ")]
+        [SerializeField] private float throwDamage = 26f;
+
+        [Tooltip("سرعت پرواز و شلیک پرتابه تیغه در هوا")]
+        [SerializeField] private float throwSpearSpeed = 16f;
+
+        [Tooltip("میزان دمیج انفجار مهیب تیغه بمبی سنگین با کلیک راست")]
+        [SerializeField] private float bombSpearDamage = 36f;
+
+        [Tooltip("شعاع انفجار محیطی و تخریب تیغه بمبی سنگین")]
+        [SerializeField] private float bombRadius = 2.6f;
+
+        [Tooltip("سرعت حرکت و مانور فرار در جهش سریع ژاولین")]
+        [SerializeField] private float javelinDashSpeed = 14.0f;
+
+        [Tooltip("مدت زمان مانور جهش و فرار ژاولین بر حسب ثانیه")]
+        [SerializeField] private float javelinDashDuration = 0.96f;
+
+        [Tooltip("مجوز استفاده از ابیلیتی سنگین پرتاب تیغه بمبی با کلیک راست")]
+        [SerializeField] private bool javelinAllowHeavyAbility = true;
+
+        [Tooltip("زمان خنک‌شدن و شارژ مجدد ابیلیتی سنگین تیغه بمبی به ثانیه")]
+        [SerializeField] private float javelinHeavyAbilityCooldown = 4.0f;
+
+        [Tooltip("قدرت پرش عمودی ژاولین به سمت بالا با کلید اسپیس")]
+        [SerializeField] private float javelinJumpForce = 11.5f;
+
+        [Tooltip("سرعت خیزش و پرواز افقی ژاولین رو به جلو در حین پرش در هوا")]
+        [SerializeField] private float javelinJumpForwardSpeed = 4.6f;
 
         [Header("Attack Animation Timing & Customization")]
         [Tooltip("Time in seconds from the start of the attack animation when Javelin's hand opens and the blade is thrown. (Frame 11-12 at 26 fps = 0.42s)")]
@@ -47,6 +70,11 @@ namespace HollowHost.Host
         [Tooltip("Playback speed multiplier for the attack animation. (1.0 = original 26 fps speed)")]
         [SerializeField] private float attackAnimSpeed = 1.0f;
 
+        // کولایدرها و نقاط اسپان از تنظیمات انمی (ChimeAI) همگام‌سازی می‌شوند و در اینسپکتور هاست مخفی هستند
+        [HideInInspector] [SerializeField] private Vector3 spearSpawnOffset = new Vector3(0.95f, 0.95f, 0f);
+        [HideInInspector] [SerializeField] private Vector2 thrustHitboxOffset = new Vector2(1.35f, 1.15f);
+        [HideInInspector] [SerializeField] private Vector2 thrustHitboxSize = new Vector2(1.90f, 1.10f);
+
         public Vector3 SpearSpawnOffset { get => spearSpawnOffset; set => spearSpawnOffset = value; }
         public Vector2 ThrustHitboxOffset { get => thrustHitboxOffset; set => thrustHitboxOffset = value; }
         public Vector2 ThrustHitboxSize { get => thrustHitboxSize; set => thrustHitboxSize = value; }
@@ -60,6 +88,7 @@ namespace HollowHost.Host
         private static readonly int AnimJavelinWalk = Animator.StringToHash("Walk");
         private static readonly int AnimJavelinAttack = Animator.StringToHash("Attack");
         private static readonly int AnimJavelinDash = Animator.StringToHash("Dash");
+        private static readonly int AnimJavelinJump = Animator.StringToHash("Jump");
         private static readonly int AnimJavelinKnockedDown = Animator.StringToHash("KnockedDown");
         private static readonly int AnimJavelinKnockedDownRest = Animator.StringToHash("KnockedDown_Rest");
         private static readonly int AnimJavelinStandUp = Animator.StringToHash("StandUp");
@@ -73,6 +102,15 @@ namespace HollowHost.Host
         protected override Color DashGhostColor => new Color(0.10f, 0.14f, 0.25f, 0.65f);
         protected override float DashDirectionMultiplier => -1f;
 
+        protected override void SyncHitboxesFromEnemy()
+        {
+            if (chimeAI == null) chimeAI = GetComponent<ChimeAI>();
+            if (chimeAI != null)
+            {
+                spearSpawnOffset = chimeAI.SpearSpawnOffset;
+            }
+        }
+
         protected override void Awake()
         {
             // Configure Javelin Host Identity & Agile Stats (Normalized to Ran size)
@@ -84,30 +122,22 @@ namespace HollowHost.Host
             groundDeceleration = 24f;
             airMoveSpeed = 3.1f;
             airAcceleration = 18f;
-            if (jumpForce <= 0f) jumpForce = 11.5f;
-            if (jumpForwardSpeed <= 0f) jumpForwardSpeed = 4.6f;
             playerGravityScale = 2.0f;
-            dashSpeed = 14.0f;
-            dashDuration = 0.96f;
             promptYOffset = 2.15f;
             runeScale = new Vector3(1.5f, 0.5f, 1f);
-            spearSpawnOffset = new Vector3(0.85f, 1.25f, 0f);
-            thrustHitboxOffset = new Vector2(1.15f, 1.20f);
-            thrustHitboxSize = new Vector2(1.80f, 1.00f);
+
+            dashSpeed = javelinDashSpeed;
+            dashDuration = javelinDashDuration;
+            allowHeavyAbility = javelinAllowHeavyAbility;
+            heavyAbilityCooldown = javelinHeavyAbilityCooldown;
+            jumpForce = javelinJumpForce;
+            jumpForwardSpeed = javelinJumpForwardSpeed;
+
             if (chimeAI == null)
             {
                 chimeAI = GetComponent<ChimeAI>();
             }
-            if (chimeAI != null)
-            {
-                spearSpawnOffset = chimeAI.SpearSpawnOffset;
-                dashSpeed = chimeAI.PanicDashSpeed;
-                dashDuration = chimeAI.PanicDashDuration;
-                allowHeavyAbility = chimeAI.AllowHeavyAbility;
-                heavyAbilityCooldown = chimeAI.HeavyAbilityCooldown;
-                if (chimeAI.JumpForce > 0f) jumpForce = chimeAI.JumpForce;
-                if (chimeAI.JumpForwardSpeed > 0f) jumpForwardSpeed = chimeAI.JumpForwardSpeed;
-            }
+            SyncHitboxesFromEnemy();
 
             Collider2D col = GetComponent<Collider2D>();
             if (col != null)
@@ -134,17 +164,13 @@ namespace HollowHost.Host
         protected override void OnValidate()
         {
             base.OnValidate();
-            if (chimeAI == null) chimeAI = GetComponent<ChimeAI>();
-            if (chimeAI != null)
-            {
-                if (chimeAI.SpearSpawnOffset != spearSpawnOffset) chimeAI.SpearSpawnOffset = spearSpawnOffset;
-                if (chimeAI.PanicDashSpeed != dashSpeed) chimeAI.PanicDashSpeed = dashSpeed;
-                if (chimeAI.PanicDashDuration != dashDuration) chimeAI.PanicDashDuration = dashDuration;
-                if (chimeAI.AllowHeavyAbility != allowHeavyAbility) chimeAI.AllowHeavyAbility = allowHeavyAbility;
-                if (chimeAI.HeavyAbilityCooldown != heavyAbilityCooldown) chimeAI.HeavyAbilityCooldown = heavyAbilityCooldown;
-                if (chimeAI.JumpForce != jumpForce) chimeAI.JumpForce = jumpForce;
-                if (chimeAI.JumpForwardSpeed != jumpForwardSpeed) chimeAI.JumpForwardSpeed = jumpForwardSpeed;
-            }
+            dashSpeed = javelinDashSpeed;
+            dashDuration = javelinDashDuration;
+            allowHeavyAbility = javelinAllowHeavyAbility;
+            heavyAbilityCooldown = javelinHeavyAbilityCooldown;
+            jumpForce = javelinJumpForce;
+            jumpForwardSpeed = javelinJumpForwardSpeed;
+            SyncHitboxesFromEnemy();
         }
 
         #region Ground Detection & Jump Routine
@@ -177,7 +203,7 @@ namespace HollowHost.Host
         }
 
         /// <summary>
-        /// پرش چابک و سرعتی ژاولین همراه با پرواز هوایی و سینک دقیق با انیمیشن و فیزیک
+        /// پرش چابک و سرعتی ژاولین همراه با پرواز هوایی و سینک دقیق با انیمیشن ۴۹ فریمی
         /// </summary>
         protected override IEnumerator PlayerJumpRoutine()
         {
@@ -197,18 +223,26 @@ namespace HollowHost.Host
             if (effectiveGrav < 0.01f) effectiveGrav = 19.62f;
             float expectedAirTime = (2f * jumpForce) / effectiveGrav;
 
-            // انیمیشن خیزش هوایی ژاولین (کلیپ ۰.۹۶ ثانیه‌ای Dash)
-            float airAnimSpeed = 0.96f / Mathf.Max(0.25f, expectedAirTime);
+            // فاز ۱: شروع انیمیشن جامپ و خیزش فنری آنی روی زمین (۰.۰۶ ثانیه)
             if (animator != null)
             {
-                animator.speed = airAnimSpeed;
-                animator.Play(DashAnimHash, 0, 0f);
+                animator.speed = 1.0f;
+                animator.Play(AnimJavelinJump, 0, 0f);
             }
+            yield return new WaitForSeconds(0.06f);
 
-            // فاز ۱: پرتاب فیزیکی رو به بالا و حرکت رو به جلو
+            // فاز ۲: پرتاب فیزیکی رو به بالا و حرکت رو به جلو با هماهنگی دقیق انیمیشن پرواز
             float inputX = GetHorizontalInput();
             float initialVx = Mathf.Abs(inputX) > 0.05f ? Mathf.Sign(inputX) * jumpForwardSpeed : rb.linearVelocity.x;
             rb.linearVelocity = new Vector2(initialVx, jumpForce);
+
+            // در کلیپ ۴۹ فریمی جامپ ژاولین، فریم‌های پرواز ۱.۰۹ ثانیه طول دارند (از ۰.۰۶ تا ۱.۱۵)
+            // سینک دقیق سرعت پخش فریم‌های پرواز در آسمان با مدت زمان حضور در هوا
+            float airAnimSpeed = 1.09f / Mathf.Max(0.2f, expectedAirTime);
+            if (animator != null)
+            {
+                animator.speed = airAnimSpeed;
+            }
 
             if (CombatEffects.Instance != null)
             {
@@ -218,28 +252,51 @@ namespace HollowHost.Host
             // صبر کوتاه برای عبور از سنسور تماس با زمین
             yield return new WaitForSeconds(0.08f);
 
-            // فاز ۲: پرواز در هوا تا فرود روی زمین
+            // پرواز در هوا تا فرود روی زمین (هم‌زمان با رسیدن به اوج و پایین آمدن کاراکتر)
             while (!isGrounded || rb.linearVelocity.y > 0.05f)
             {
                 yield return null;
             }
 
-            // فاز ۳: فرود روی زمین و بازگشت به حالت آیدل
-            if (animator != null)
-            {
-                animator.speed = 1.0f;
-                animator.Play(AnimJavelinIdle, 0, 0f);
-            }
+            // فاز ۳: فرود فوق‌العاده نرم، پیوسته و واکنش‌گرا روی زمین (بدون توقف خشک و مکث قفل‌کننده ۳۰۰ میلی‌ثانیه‌ای)
+            if (animator != null) animator.speed = 1.0f;
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.1f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.0f);
             }
 
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-            yield return new WaitForSeconds(0.12f);
+            float landingInputX = GetHorizontalInput();
+            if (Mathf.Abs(landingInputX) > 0.05f)
+            {
+                // ۱. فرود در حال دویدن: حفظ ممنتوم رو به جلو و انتقال آنی به انیمیشن راه رفتن ژاولین
+                isJumping = false;
+                if (animator != null) animator.speed = prevAnimSpeed;
+                PlayAnimationIfNotPlaying(AnimJavelinWalk);
+            }
+            else
+            {
+                // ۲. فرود درجا: جذب نرم ضربه فرود روی زانو (حدود ۰.۰۸ ثانیه) با کاهش نرم سرعت، قابل لغو آنی با هر ورودی
+                float cushionTimer = 0.09f;
+                while (cushionTimer > 0f)
+                {
+                    cushionTimer -= Time.deltaTime;
+                    float smoothVx = Mathf.MoveTowards(rb.linearVelocity.x, 0f, groundDeceleration * 2.5f * Time.deltaTime);
+                    rb.linearVelocity = new Vector2(smoothVx, rb.linearVelocity.y);
 
-            if (animator != null) animator.speed = prevAnimSpeed;
-            isJumping = false;
+                    if (Mathf.Abs(GetHorizontalInput()) > 0.05f || WasJumpPressed() || WasLightAttackPressed() || WasHeavyAttackPressed())
+                    {
+                        break;
+                    }
+                    yield return null;
+                }
+
+                isJumping = false;
+                if (animator != null) animator.speed = prevAnimSpeed;
+                if (isGrounded && Mathf.Abs(GetHorizontalInput()) <= 0.05f)
+                {
+                    PlayAnimationIfNotPlaying(AnimJavelinIdle);
+                }
+            }
         }
         private static readonly Coroutine CoroutineRunning = null;
         #endregion
@@ -574,11 +631,11 @@ namespace HollowHost.Host
 
             if (proj != null)
             {
-                float currentDmg = isBombSpear ? throwDamage : thrustDamage;
+                float currentDmg = isBombSpear ? bombSpearDamage : throwDamage;
                 proj.Initialize(new Vector2(facingDirection, 0f), throwSpearSpeed, currentDmg, "Enemy", myCol, attackTargetLayers);
                 if (isBombSpear)
                 {
-                    proj.SetExplosive(true, currentDmg * 1.5f, 2.8f);
+                    proj.SetExplosive(true, bombSpearDamage, bombRadius);
                     Debug.Log("[JavelinHostController] Player threw EXPLOSIVE BOMB BLADE with fiery trail!");
                 }
             }
@@ -620,10 +677,7 @@ namespace HollowHost.Host
 
             if (currentHealth <= 0f)
             {
-                if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost == this)
-                {
-                    Soul.PossessionManager.Instance.EjectSoulFromHost();
-                }
+                HandlePlayerHostDefeated();
             }
         }
 

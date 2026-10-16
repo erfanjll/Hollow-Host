@@ -4,6 +4,7 @@ using HollowHost.Host;
 using HollowHost.Soul;
 using HollowHost.CameraSystem;
 using HollowHost.AI;
+using HollowHost.Save;
 
 namespace HollowHost.Environment
 {
@@ -63,7 +64,10 @@ namespace HollowHost.Environment
         [SerializeField] private bool randomizeStartFrame = false;
 
         [Header("Combat & Damage")]
-        [Tooltip("Damage dealt to characters entering the blade collider.")]
+        [Tooltip("If true, the axe instantly kills the player and any non-knocked-down enemy entering the blade.")]
+        [SerializeField] private bool instantKill = true;
+
+        [Tooltip("Damage dealt to characters entering the blade collider if instantKill is false.")]
         [SerializeField] private float damage = 40f;
 
         [Tooltip("Knockback impulse force applied to victims.")]
@@ -305,6 +309,12 @@ namespace HollowHost.Environment
             // Check layer mask
             if (((1 << collision.gameObject.layer) & targetLayers) == 0) return;
 
+            // ۱. اگر کاراکتر قبلاً ناک‌داون شده، تبر به هیچ وجه به آن ضربه نزند
+            if (IsTargetKnockedDown(collision))
+            {
+                return;
+            }
+
             // Identify root target to prevent multi-collider hit spamming
             GameObject rootObj = collision.transform.root.gameObject;
 
@@ -314,72 +324,138 @@ namespace HollowHost.Environment
                 if (Time.time - lastHitTime < hitCooldown) return;
             }
 
-            bool dealtDamage = false;
+            // ۲. بررسی برخورد با پلیر (هاست تحت تسخیر یا روح) -> مرگ قطعی و لود آخرین چک‌پوینت
+            bool isPlayer = false;
+            if (collision.CompareTag("Player") || collision.transform.root.CompareTag("Player"))
+            {
+                isPlayer = true;
+            }
 
-            // 1. Possessed Player Host or unpossessed host
             HostController host = collision.GetComponentInParent<HostController>();
-            if (host != null)
+            if (host != null && host.IsPossessed)
             {
-                host.TakeDamage(damage);
-                dealtDamage = true;
+                isPlayer = true;
             }
 
-            // 2. Soul
-            if (!dealtDamage)
+            SoulController soul = collision.GetComponentInParent<SoulController>();
+            if (soul != null)
             {
-                SoulController soul = collision.GetComponentInParent<SoulController>();
-                if (soul != null)
+                isPlayer = true;
+            }
+
+            if (isPlayer)
+            {
+                recentHits[rootObj] = Time.time;
+                PlayHitEffects(collision);
+
+                if (host != null && host.IsPossessed)
                 {
-                    soul.TakeDamage(damage);
-                    dealtDamage = true;
+                    host.KillInstant();
                 }
+                else if (soul != null)
+                {
+                    soul.TakeDamage(99999f);
+                    if (SaveManager.Instance != null)
+                    {
+                        SaveManager.Instance.TriggerPlayerDeathAndRespawn();
+                    }
+                }
+                else if (SaveManager.Instance != null)
+                {
+                    SaveManager.Instance.TriggerPlayerDeathAndRespawn();
+                }
+                return;
             }
 
-            // 3. Enemy AIs
-            if (!dealtDamage)
+            // ۳. برخورد با انمی‌ها -> مرگ / ناک‌داون فوری (حالت پذیرای هاست و بدون ضربه مجدد)
+            recentHits[rootObj] = Time.time;
+            PlayHitEffects(collision);
+
+            float damageToDeal = instantKill ? 99999f : damage;
+
+            NeedleAI needle = collision.GetComponentInParent<NeedleAI>();
+            if (needle != null)
             {
-                NeedleAI needle = collision.GetComponentInParent<NeedleAI>();
-                if (needle != null)
+                needle.TakeDamage(damageToDeal);
+            }
+            else
+            {
+                GiantAI giant = collision.GetComponentInParent<GiantAI>();
+                if (giant != null)
                 {
-                    needle.TakeDamage(damage);
-                    dealtDamage = true;
+                    giant.TakeDamage(damageToDeal);
                 }
                 else
                 {
-                    GiantAI giant = collision.GetComponentInParent<GiantAI>();
-                    if (giant != null)
+                    ChimeAI chime = collision.GetComponentInParent<ChimeAI>();
+                    if (chime != null)
                     {
-                        giant.TakeDamage(damage);
-                        dealtDamage = true;
+                        chime.TakeDamage(damageToDeal);
                     }
                     else
                     {
-                        ChimeAI chime = collision.GetComponentInParent<ChimeAI>();
-                        if (chime != null)
+                        BossAI boss = collision.GetComponentInParent<BossAI>();
+                        if (boss != null)
                         {
-                            chime.TakeDamage(damage);
-                            dealtDamage = true;
+                            boss.TakeDamage(damageToDeal);
                         }
                         else
                         {
-                            BossAI boss = collision.GetComponentInParent<BossAI>();
-                            if (boss != null)
+                            HostController unpossessedHost = collision.GetComponentInParent<HostController>();
+                            if (unpossessedHost != null && !unpossessedHost.IsPossessed)
                             {
-                                boss.TakeDamage(damage);
-                                dealtDamage = true;
+                                if (instantKill)
+                                {
+                                    unpossessedHost.ForceKnockDownInstant();
+                                }
+                                else
+                                {
+                                    unpossessedHost.TakeDamage(damageToDeal);
+                                }
                             }
                             else
                             {
-                                collision.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
-                                dealtDamage = true;
+                                collision.SendMessageUpwards("TakeDamage", damageToDeal, SendMessageOptions.DontRequireReceiver);
                             }
                         }
                     }
                 }
             }
+        }
 
-            recentHits[rootObj] = Time.time;
+        private bool IsTargetKnockedDown(Collider2D collision)
+        {
+            if (collision == null) return false;
+            GameObject go = collision.gameObject;
 
+            // ۱. بررسی سراسری برخورد کاراکترها
+            if (Combat.CharacterCollisionManager.IsKnockedDown(go)) return true;
+
+            // ۲. بررسی HostController
+            var host = collision.GetComponentInParent<HostController>();
+            if (host != null && host.IsKnockedDown && !host.IsPossessed) return true;
+
+            // ۳. بررسی ChimeAI
+            var chime = collision.GetComponentInParent<ChimeAI>();
+            if (chime != null && (chime.IsKnockedDown || chime.IsSurrendered)) return true;
+
+            // ۴. بررسی GiantAI
+            var giant = collision.GetComponentInParent<GiantAI>();
+            if (giant != null && giant.IsKnockedDown) return true;
+
+            // ۵. بررسی NeedleAI
+            var needle = collision.GetComponentInParent<NeedleAI>();
+            if (needle != null && needle.IsKnockedDown) return true;
+
+            // ۶. بررسی BossAI
+            var boss = collision.GetComponentInParent<BossAI>();
+            if (boss != null && boss.IsKnockedDown) return true;
+
+            return false;
+        }
+
+        private void PlayHitEffects(Collider2D collision)
+        {
             // Apply directional knockback based on swing trajectory
             ApplyKnockback(collision);
 
