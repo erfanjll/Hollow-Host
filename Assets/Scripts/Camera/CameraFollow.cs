@@ -9,11 +9,31 @@ namespace HollowHost.CameraSystem
 
         [Header("Target Tracking")]
         [SerializeField] private Transform target;
-        [Tooltip("آفست عمودی دوربین نسبت به پلیر - در اینسپکتور قابل تغییر است")]
+        [Tooltip("آفست دستی عمودی نسبت به پلیر (فقط در صورت غیرفعال بودن AnchorGroundToBottom استفاده می‌شود)")]
         [SerializeField] private float yOffset = 1.2f;
         [Tooltip("آفست سه‌بعدی دوربین نسبت به هدف")]
         [SerializeField] private Vector3 offset = new Vector3(0f, 1.2f, -10f);
         [SerializeField] private float smoothTime = 0.2f;
+
+        [Header("Ground / Platform Anchoring (تثبیت پلتفرم در پایین دوربین)")]
+        [Tooltip("آیا پلتفرم/زمین همیشه در بخش پایینی کادر دوربین قفل بماند؟")]
+        [SerializeField] private bool anchorGroundToBottom = true;
+
+        [Tooltip("درصد ارتفاع کادر دوربین که پلتفرم در آن قرار می‌گیرد (0.16 یعنی پلتفرم همیشه در 16 درصدی پایین صفحه است)")]
+        [Range(0.05f, 0.40f)]
+        [SerializeField] private float groundScreenY = 0.16f;
+
+        [Tooltip("لایه‌هایی که به عنوان زمین/پلتفرم شناسایی می‌شوند")]
+        [SerializeField] private LayerMask groundLayers;
+
+        [Tooltip("تنظیم دستی ارتفاع پلتفرم در صورت نیاز به جابجایی جزئی")]
+        [SerializeField] private float groundOffsetAdjustment = 0f;
+
+        [Tooltip("حداکثر فاصله برای جستجوی زمین با ری‌کست به سمت پایین")]
+        [SerializeField] private float maxGroundCheckDistance = 25f;
+
+        [Tooltip("فاصله پیش‌فرض پای روح تا زمین در صورت عدم وجود کلایدر")]
+        [SerializeField] private float defaultFeetOffset = 1.2f;
 
         public float YOffset
         {
@@ -23,6 +43,24 @@ namespace HollowHost.CameraSystem
                 yOffset = value;
                 offset.y = value;
             }
+        }
+
+        public bool AnchorGroundToBottom
+        {
+            get => anchorGroundToBottom;
+            set => anchorGroundToBottom = value;
+        }
+
+        public float GroundScreenY
+        {
+            get => groundScreenY;
+            set => groundScreenY = Mathf.Clamp(value, 0.05f, 0.45f);
+        }
+
+        public float GroundOffsetAdjustment
+        {
+            get => groundOffsetAdjustment;
+            set => groundOffsetAdjustment = value;
         }
 
         [Header("Boundaries & Deadzone")]
@@ -37,6 +75,7 @@ namespace HollowHost.CameraSystem
         private Camera cam;
         private Vector3 currentVelocity = Vector3.zero;
         private float targetOrthoSize;
+        private float lastDetectedGroundY = float.MinValue;
 
         // Screen Shake variables
         private float shakeDuration = 0f;
@@ -44,6 +83,8 @@ namespace HollowHost.CameraSystem
         private Vector3 shakeOffset = Vector3.zero;
 
         public Transform CurrentTarget => target;
+        public Camera MainCam => cam;
+        public float TargetOrthoSize => targetOrthoSize;
 
         private void Awake()
         {
@@ -59,6 +100,11 @@ namespace HollowHost.CameraSystem
             {
                 defaultOrthoSize = cam.orthographicSize;
                 targetOrthoSize = defaultOrthoSize;
+            }
+
+            if (groundLayers == 0)
+            {
+                groundLayers = LayerMask.GetMask("Default", "Ground");
             }
 
             // Ensure ParallaxBackground is attached to Scene-1_0
@@ -82,6 +128,11 @@ namespace HollowHost.CameraSystem
                 // Auto-detect player or soul if available
                 FindDefaultTarget();
             }
+
+            if (target != null)
+            {
+                lastDetectedGroundY = GetPlatformY();
+            }
         }
 
         private void OnValidate()
@@ -100,18 +151,21 @@ namespace HollowHost.CameraSystem
             // Sync inspector yOffset
             offset.y = yOffset;
 
-            // Smooth position follow
-            Vector3 desiredPosition = target.position + offset;
-
-            if (useBounds)
+            // 1. Clean, rock-solid orthographic zoom handling
+            if (cam != null && cam.orthographic)
             {
-                desiredPosition.x = Mathf.Clamp(desiredPosition.x, minBounds.x, maxBounds.x);
-                desiredPosition.y = Mathf.Clamp(desiredPosition.y, minBounds.y, maxBounds.y);
+                if (Mathf.Abs(cam.orthographicSize - targetOrthoSize) > 0.005f)
+                {
+                    cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, targetOrthoSize, Time.unscaledDeltaTime * zoomSpeed);
+                }
             }
+
+            // 2. Compute target position with ground anchoring
+            Vector3 desiredPosition = CalculateDesiredPosition();
 
             Vector3 smoothedPosition = Vector3.SmoothDamp(transform.position, desiredPosition, ref currentVelocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
 
-            // Screen shake computation
+            // 3. Screen shake computation
             if (shakeDuration > 0f)
             {
                 shakeOffset = Random.insideUnitCircle * shakeMagnitude;
@@ -126,29 +180,154 @@ namespace HollowHost.CameraSystem
             smoothedPosition.y += shakeOffset.y;
             transform.position = smoothedPosition;
 
-            // Direct zero-latency parallax background update
+            // 4. Direct zero-latency parallax background update
             if (HollowHost.Environment.ParallaxBackground.Instance != null)
             {
                 HollowHost.Environment.ParallaxBackground.Instance.UpdatePositionFromCamera(smoothedPosition);
             }
+        }
 
-            // Clean, rock-solid orthographic zoom handling
-            if (cam != null && cam.orthographic)
+        /// <summary>
+        /// موقعیت هدف دوربین با در نظر گرفتن لنگر شدن پلتفرم به پایین صفحه و زوم لحظه‌ای
+        /// </summary>
+        public Vector3 CalculateDesiredPosition()
+        {
+            if (target == null) return transform.position;
+
+            float currentOrtho = cam != null && cam.orthographic ? cam.orthographicSize : defaultOrthoSize;
+            float targetY;
+
+            if (anchorGroundToBottom)
             {
-                if (Mathf.Abs(cam.orthographicSize - targetOrthoSize) > 0.005f)
+                float platformY = GetPlatformY();
+
+                // فرمول ریاضی لنگر شدن پلتفرم:
+                // Viewport Bottom = camY - currentOrtho
+                // Platform Screen Ratio = (platformY - Viewport Bottom) / (2 * currentOrtho)
+                // بنابراین برای اینکه پلتفرم دقیقاً در نسبت groundScreenY از پایین کادر قرار گیرد:
+                // camY = platformY + currentOrtho * (1 - 2 * groundScreenY)
+                targetY = platformY + currentOrtho * (1f - 2f * groundScreenY) + groundOffsetAdjustment;
+
+                // محدوده ایمن ارتفاعی: در صورت پرش‌های خیلی بلند، دوربین پلیر را داخل کادر نگه می‌دارد
+                float camBottom = targetY - currentOrtho;
+                float topSafeLimit = camBottom + (2f * currentOrtho) * 0.72f;
+                if (target.position.y > topSafeLimit)
                 {
-                    cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, targetOrthoSize, Time.unscaledDeltaTime * zoomSpeed);
+                    targetY += (target.position.y - topSafeLimit);
+                }
+
+                float bottomSafeLimit = camBottom + (2f * currentOrtho) * 0.06f;
+                if (target.position.y < bottomSafeLimit)
+                {
+                    targetY -= (bottomSafeLimit - target.position.y);
                 }
             }
+            else
+            {
+                targetY = target.position.y + offset.y;
+            }
+
+            Vector3 desired = new Vector3(target.position.x + offset.x, targetY, offset.z);
+
+            if (useBounds)
+            {
+                desired.x = Mathf.Clamp(desired.x, minBounds.x, maxBounds.x);
+                desired.y = Mathf.Clamp(desired.y, minBounds.y, maxBounds.y);
+            }
+
+            return desired;
+        }
+
+        /// <summary>
+        /// تشخیص دقیق ارتفاع پلتفرم یا زمین زیر پای تارگت
+        /// </summary>
+        public float GetPlatformY()
+        {
+            if (target == null) return transform.position.y;
+
+            Vector2 rayOrigin = target.position;
+            Collider2D targetCol = target.GetComponent<Collider2D>();
+            if (targetCol != null)
+            {
+                rayOrigin = new Vector2(targetCol.bounds.center.x, targetCol.bounds.min.y + 0.35f);
+            }
+
+            RaycastHit2D[] hits = Physics2D.RaycastAll(rayOrigin, Vector2.down, maxGroundCheckDistance, groundLayers);
+            float highestGroundY = float.MinValue;
+            bool foundGround = false;
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                RaycastHit2D hit = hits[i];
+                if (hit.collider == null || hit.collider.isTrigger) continue;
+
+                // نادیده گرفتن کلایدرهای خود تارگت
+                if (hit.collider.gameObject == target.gameObject || hit.collider.transform.root == target.root)
+                    continue;
+
+                // نادیده گرفتن دشمنان و پلیرها (فقط زمین و سطوح محیطی مد نظر است)
+                if (hit.collider.CompareTag("Enemy") || hit.collider.CompareTag("Player"))
+                    continue;
+
+                // نادیده گرفتن هاست‌ها و کاراکترها (تا هنگام عبور روح از روی کاراکترها، بدن آن‌ها به عنوان زمین شناخته نشود)
+                if (hit.collider.GetComponentInParent<HollowHost.Host.HostController>() != null ||
+                    hit.collider.GetComponentInParent<HollowHost.Soul.SoulController>() != null ||
+                    hit.collider.GetComponentInParent<HollowHost.AI.NeedleAI>() != null ||
+                    hit.collider.GetComponentInParent<HollowHost.AI.ChimeAI>() != null ||
+                    hit.collider.GetComponentInParent<HollowHost.AI.GiantAI>() != null ||
+                    hit.collider.GetComponentInParent<HollowHost.AI.BossAI>() != null)
+                {
+                    continue;
+                }
+
+                // نادیده گرفتن هر انتیتی دارای ریجیدبادی غیر استاتیک (شامل تمام کاراکترها، انیمال‌ها و پرتابه‌ها)
+                if (hit.collider.attachedRigidbody != null && hit.collider.attachedRigidbody.bodyType != RigidbodyType2D.Static)
+                {
+                    continue;
+                }
+
+                // بررسی اینکه سطح برخورد در زیر مبدا ری‌کست باشد
+                if (hit.point.y <= rayOrigin.y + 0.1f)
+                {
+                    if (hit.point.y > highestGroundY)
+                    {
+                        highestGroundY = hit.point.y;
+                        foundGround = true;
+                    }
+                }
+            }
+
+            if (foundGround)
+            {
+                lastDetectedGroundY = highestGroundY;
+                return highestGroundY;
+            }
+
+            // در صورتی که موقتاً در حال پرش بر روی گودال هستیم از آخرین ارتفاع معتبر استفاده شود
+            if (lastDetectedGroundY > float.MinValue + 100f && Mathf.Abs(target.position.y - lastDetectedGroundY) < maxGroundCheckDistance)
+            {
+                return lastDetectedGroundY;
+            }
+
+            if (targetCol != null)
+            {
+                return targetCol.bounds.min.y;
+            }
+
+            return target.position.y - defaultFeetOffset;
         }
 
         public void SetTarget(Transform newTarget, bool snapImmediately = false)
         {
             target = newTarget;
+            if (target != null)
+            {
+                lastDetectedGroundY = GetPlatformY();
+            }
+
             if (snapImmediately && target != null)
             {
-                Vector3 snapPos = target.position + offset;
-                snapPos.z = offset.z;
+                Vector3 snapPos = CalculateDesiredPosition();
                 transform.position = snapPos;
                 currentVelocity = Vector3.zero;
             }
@@ -195,6 +374,16 @@ namespace HollowHost.CameraSystem
                 Vector3 center = new Vector3((minBounds.x + maxBounds.x) * 0.5f, (minBounds.y + maxBounds.y) * 0.5f, 0f);
                 Vector3 size = new Vector3(maxBounds.x - minBounds.x, maxBounds.y - minBounds.y, 0.1f);
                 Gizmos.DrawWireCube(center, size);
+            }
+
+            if (anchorGroundToBottom && target != null)
+            {
+                float platformY = Application.isPlaying ? lastDetectedGroundY : GetPlatformY();
+                if (platformY > float.MinValue + 100f)
+                {
+                    Gizmos.color = Color.green;
+                    Gizmos.DrawLine(new Vector3(target.position.x - 5f, platformY, 0f), new Vector3(target.position.x + 5f, platformY, 0f));
+                }
             }
         }
     }
