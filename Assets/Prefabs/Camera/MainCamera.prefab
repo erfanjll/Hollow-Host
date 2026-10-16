@@ -153,6 +153,14 @@ MonoBehaviour:
   target: {fileID: 0}
   offset: {x: 0, y: 0.8, z: -10}
   smoothTime: 0.2
+  anchorGroundToBottom: 1
+  groundScreenY: 0.16
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundOffsetAdjustment: 0
+  maxGroundCheckDistance: 25
+  defaultFeetOffset: 1.2
   useBounds: 0
   minBounds: {x: -100, y: -100}
   maxBounds: {x: 100, y: 100}
