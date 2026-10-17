@@ -1346,6 +1346,7 @@ namespace HollowHost.Host
                 needleAI.KnockDown();
             }
             SetKnockedDownRestVisual();
+            SetHighlight(false);
             Combat.CharacterCollisionManager.RefreshIgnoreFor(gameObject);
         }
 
@@ -1518,6 +1519,13 @@ namespace HollowHost.Host
             {
                 if (active)
                 {
+                    // الزام قطعی: فقط زمانی که بازیکن در فرم روح باشد نشان تسخیر [E] بالای سر ناک‌شده‌ها ظاهر می‌شود!
+                    if (Soul.PossessionManager.Instance != null && !Soul.PossessionManager.Instance.IsSoulForm)
+                    {
+                        highlightVisual.SetActive(false);
+                        return;
+                    }
+
                     int bodyOrder = spriteRenderer != null ? spriteRenderer.sortingOrder : 5;
                     if (runeSpriteRenderer != null)
                     {
@@ -1536,6 +1544,13 @@ namespace HollowHost.Host
         {
             if (highlightVisual != null && highlightVisual.activeSelf)
             {
+                // خاموش‌سازی فوری نشان در صورتی که پلیر درون هاست باشد و در فرم روح نباشد
+                if (Soul.PossessionManager.Instance != null && !Soul.PossessionManager.Instance.IsSoulForm)
+                {
+                    highlightVisual.SetActive(false);
+                    return;
+                }
+
                 int bodyOrder = spriteRenderer != null ? spriteRenderer.sortingOrder : 5;
 
                 // Stationary ground rune: ALWAYS below character body (bodyOrder - 2) and above floor (min 1)

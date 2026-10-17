@@ -74,6 +74,11 @@ namespace HollowHost.Soul
                 UpdateCandidateHostDetection();
                 HandleSoulPossessionInput();
             }
+            else if (candidateHost != null)
+            {
+                candidateHost.SetHighlight(false);
+                candidateHost = null;
+            }
         }
 
         #region Astral Soul Mode (دکتر استرنج: زمان دنیا صفر، زوم دوربین روی روح و افکت اضطراب)
@@ -104,6 +109,12 @@ namespace HollowHost.Soul
             if (CameraSystem.AstralAtmosphere.Instance != null)
             {
                 CameraSystem.AstralAtmosphere.Instance.SetAstralActive(true);
+            }
+
+            // 5. Update HUD visibility for Soul Mode
+            if (UI.PlayerHUD.Instance != null && (UI.PlayerHUD.Instance.HideInSoulModeAlways || !UI.PlayerHUD.Instance.HasFirstHostBeenPossessed))
+            {
+                UI.PlayerHUD.Instance.SetHUDVisible(false);
             }
 
             Debug.Log("[PossessionManager] Soul Mode Activated: Closer Camera Zoom and Ethereal Atmosphere active.");
@@ -247,6 +258,7 @@ namespace HollowHost.Soul
 
             isSoulForm = false;
             currentHost = hostToPossess;
+            ClearAllHostHighlights();
 
             // 1. Hide Soul
             if (soulController != null)
@@ -286,6 +298,7 @@ namespace HollowHost.Soul
             candidateHost = null;
             isSoulForm = false;
             currentHost = host;
+            ClearAllHostHighlights();
 
             // 1. Hide Soul
             if (soulController != null)
@@ -314,6 +327,22 @@ namespace HollowHost.Soul
             host.InitializePossessedInstant(savedHp, savedMaxHp);
 
             Debug.Log($"[PossessionManager] Instant possession into {host.HostName} completed successfully.");
+        }
+
+        public void ClearAllHostHighlights()
+        {
+            if (candidateHost != null)
+            {
+                candidateHost.SetHighlight(false);
+                candidateHost = null;
+            }
+            for (int i = 0; i < registeredHosts.Count; i++)
+            {
+                if (registeredHosts[i] != null)
+                {
+                    registeredHosts[i].SetHighlight(false);
+                }
+            }
         }
 
         /// <summary>

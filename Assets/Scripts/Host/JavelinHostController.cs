@@ -34,9 +34,26 @@ namespace HollowHost.Host
         [SerializeField] private float throwDamage = 42f;
         [SerializeField] private float throwSpearSpeed = 12f;
 
+        [Header("Attack Animation Timing & Customization")]
+        [Tooltip("Time in seconds from the start of the attack animation when Javelin's hand opens and the blade is thrown. (Frame 11-12 at 26 fps = 0.42s)")]
+        [SerializeField] private float attackReleaseTime = 0.42f;
+
+        [Tooltip("Total duration of the attack animation before naturally returning to idle. Full clip is 1.846s.")]
+        [SerializeField] private float attackTotalDuration = 1.84f;
+
+        [Tooltip("Minimum time after releasing the blade before the player can cancel recovery with Dash or Movement.")]
+        [SerializeField] private float attackRecoveryCancelDelay = 0.30f;
+
+        [Tooltip("Playback speed multiplier for the attack animation. (1.0 = original 26 fps speed)")]
+        [SerializeField] private float attackAnimSpeed = 1.0f;
+
         public Vector3 SpearSpawnOffset { get => spearSpawnOffset; set => spearSpawnOffset = value; }
         public Vector2 ThrustHitboxOffset { get => thrustHitboxOffset; set => thrustHitboxOffset = value; }
         public Vector2 ThrustHitboxSize { get => thrustHitboxSize; set => thrustHitboxSize = value; }
+        public float AttackReleaseTime { get => attackReleaseTime; set => attackReleaseTime = Mathf.Max(0.05f, value); }
+        public float AttackTotalDuration { get => attackTotalDuration; set => attackTotalDuration = Mathf.Max(attackReleaseTime, value); }
+        public float AttackRecoveryCancelDelay { get => attackRecoveryCancelDelay; set => attackRecoveryCancelDelay = Mathf.Max(0f, value); }
+        public float AttackAnimSpeed { get => attackAnimSpeed; set => attackAnimSpeed = Mathf.Max(0.1f, value); }
 
         // Javelin Animation State Hashes
         private static readonly int AnimJavelinIdle = Animator.StringToHash("Idle");
@@ -339,23 +356,34 @@ namespace HollowHost.Host
             isAttacking = true;
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
+            float originalAnimSpeed = animator != null ? animator.speed : 1f;
+            float currentAnimSpeed = attackAnimSpeed > 0.05f ? attackAnimSpeed : 1.0f;
+
             if (animator != null)
             {
+                animator.speed = currentAnimSpeed;
                 animator.SetBool(ParamIsWalking, false);
                 animator.SetInteger(ParamState, 2);
                 animator.Play(AnimJavelinAttack, 0, 0f);
             }
 
-            // فاز ۱: آماده‌سازی سریع و کشیدن دست (۰.۱۸ ثانیه کاملاً ثابت در محل)
-            yield return new WaitForSeconds(0.18f);
+            // فاز ۱: اجرای آماده‌سازی تا لحظه دقیق باز شدن دست (فریم ۱۱ در ثانیه ۰.۴۲)
+            float effectiveReleaseTime = attackReleaseTime / currentAnimSpeed;
+            float elapsedWindup = 0f;
+            while (elapsedWindup < effectiveReleaseTime)
+            {
+                elapsedWindup += Time.deltaTime;
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                yield return null;
+            }
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۲: پرتاب تیغه عادی (Normal Blade - کلیک چپ)
+            // فاز ۲: پرتاب تیغه عادی دقیقاً در لحظه باز شدن دست (Normal Blade - کلیک چپ)
             EnsureSpearPrefabs();
             GameObject thrustSpear = spearPrefabTypeA != null ? spearPrefabTypeA : spearPrefabTypeB;
             if (thrustSpear != null)
             {
-                SpawnSingleSpear(thrustSpear, 0f, false); // Normal blade on Left-Click!
+                SpawnSingleSpear(thrustSpear, 0f, false);
             }
 
             if (CombatEffects.Instance != null)
@@ -370,16 +398,31 @@ namespace HollowHost.Host
 
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۳: ریکاوری چابک با امکان Dash-Cancel
-            float recoveryElapsed = 0f;
-            float recoveryDuration = 0.22f;
-            while (recoveryElapsed < recoveryDuration)
+            // فاز ۳: پخش روان و کامل انیمیشن ریکاوری (بدون پرش ناگهانی به آیدل)
+            float effectiveTotalDuration = attackTotalDuration / currentAnimSpeed;
+            float effectiveCancelDelay = attackRecoveryCancelDelay / currentAnimSpeed;
+            float remainingRecovery = Mathf.Max(0f, effectiveTotalDuration - effectiveReleaseTime);
+            float elapsedPostRelease = 0f;
+            bool wasCanceledEarly = false;
+
+            while (elapsedPostRelease < remainingRecovery)
             {
-                recoveryElapsed += Time.deltaTime;
+                elapsedPostRelease += Time.deltaTime;
                 rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-                if (allowDash && WasDashPressed())
+
+                // امکان کنسل بعد از تثبیت پرتاب (Dash-Cancel یا حرکت اختیاری)
+                if (elapsedPostRelease >= effectiveCancelDelay)
                 {
-                    break;
+                    if (allowDash && WasDashPressed())
+                    {
+                        wasCanceledEarly = true;
+                        break;
+                    }
+                    if (Mathf.Abs(GetHorizontalInput()) > 0.20f)
+                    {
+                        wasCanceledEarly = true;
+                        break;
+                    }
                 }
                 yield return null;
             }
@@ -387,40 +430,55 @@ namespace HollowHost.Host
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             if (animator != null)
             {
+                animator.speed = originalAnimSpeed;
                 animator.SetInteger(ParamState, 0);
-                animator.Play(AnimJavelinIdle, 0, 0f);
+                // اگر توسط بازیکن کنسل شده باشد کراس‌فید می‌شود، در غیر این صورت به دلیل HasExitTime در انیماتور خودش روان تمام می‌شود
+                if (wasCanceledEarly)
+                {
+                    animator.CrossFade(AnimJavelinIdle, 0.08f);
+                }
             }
             isAttacking = false;
         }
 
         /// <summary>
         /// پرتاب تیغه بمبی سنگین (Bomb Blade Throw - کلیک راست):
-        /// - پرتاب تیغه بمبی انفجاری (تیغه بمبی طبق درخواست)
-        /// - کاراکتر کاملاً در جای خود ثابت می‌ماند (بدون حرکت رو به جلو)
-        /// - لرزش دوربین، افکت گرد و خاک و ریکاوری چابک با امکان دش کنسل
+        /// - پرتاب تیغه بمبی انفجاری دقیقاً در لحظه باز شدن دست (فریم ۱۱/۱۲ در ثانیه ۰.۴۲)
+        /// - پخش کامل و طبیعی انیمیشن تا پایان بدون پرش به آیدل
         /// </summary>
         private IEnumerator JavelinSpearThrowRoutine()
         {
             isAttacking = true;
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
+            float originalAnimSpeed = animator != null ? animator.speed : 1f;
+            float currentAnimSpeed = attackAnimSpeed > 0.05f ? attackAnimSpeed : 1.0f;
+
             if (animator != null)
             {
+                animator.speed = currentAnimSpeed;
                 animator.SetBool(ParamIsWalking, false);
                 animator.SetInteger(ParamState, 2);
                 animator.Play(AnimJavelinAttack, 0, 0f);
             }
 
-            // فاز ۱: آماده‌سازی قدرتمند دست (۰.۲۰ ثانیه کاملاً ثابت در محل)
-            yield return new WaitForSeconds(0.20f);
+            // فاز ۱: آماده‌سازی قدرتمند دست تا لحظه دقیق باز شدن دست (فریم ۱۱/۱۲ در ثانیه ۰.۴۲)
+            float effectiveReleaseTime = attackReleaseTime / currentAnimSpeed;
+            float elapsedWindup = 0f;
+            while (elapsedWindup < effectiveReleaseTime)
+            {
+                elapsedWindup += Time.deltaTime;
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                yield return null;
+            }
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۲: پرتاب تیغه بمبی (Bomb Blade - کلیک راست)
+            // فاز ۲: پرتاب تیغه بمبی دقیقاً در لحظه باز شدن دست (Bomb Blade - کلیک راست)
             EnsureSpearPrefabs();
             GameObject spearToThrow = spearPrefabTypeB != null ? spearPrefabTypeB : spearPrefabTypeA;
             if (spearToThrow != null)
             {
-                SpawnSingleSpear(spearToThrow, 0f, true); // Bomb blade on Right-Click!
+                SpawnSingleSpear(spearToThrow, 0f, true);
             }
 
             if (CombatEffects.Instance != null)
@@ -435,24 +493,43 @@ namespace HollowHost.Host
 
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۳: ریکاوری چابک با امکان دش کنسل
-            float recoveryElapsed = 0f;
-            float recoveryDuration = 0.24f;
-            while (recoveryElapsed < recoveryDuration)
+            // فاز ۳: پخش روان و کامل انیمیشن ریکاوری (بدون پرش ناگهانی به آیدل)
+            float effectiveTotalDuration = attackTotalDuration / currentAnimSpeed;
+            float effectiveCancelDelay = attackRecoveryCancelDelay / currentAnimSpeed;
+            float remainingRecovery = Mathf.Max(0f, effectiveTotalDuration - effectiveReleaseTime);
+            float elapsedPostRelease = 0f;
+            bool wasCanceledEarly = false;
+
+            while (elapsedPostRelease < remainingRecovery)
             {
-                recoveryElapsed += Time.deltaTime;
+                elapsedPostRelease += Time.deltaTime;
                 rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-                if (allowDash && WasDashPressed())
+
+                if (elapsedPostRelease >= effectiveCancelDelay)
                 {
-                    break;
+                    if (allowDash && WasDashPressed())
+                    {
+                        wasCanceledEarly = true;
+                        break;
+                    }
+                    if (Mathf.Abs(GetHorizontalInput()) > 0.20f)
+                    {
+                        wasCanceledEarly = true;
+                        break;
+                    }
                 }
                 yield return null;
             }
 
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             if (animator != null)
             {
+                animator.speed = originalAnimSpeed;
                 animator.SetInteger(ParamState, 0);
-                animator.Play(AnimJavelinIdle, 0, 0f);
+                if (wasCanceledEarly)
+                {
+                    animator.CrossFade(AnimJavelinIdle, 0.08f);
+                }
             }
             isAttacking = false;
         }

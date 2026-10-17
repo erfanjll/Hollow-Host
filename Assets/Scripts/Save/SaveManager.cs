@@ -387,6 +387,10 @@ namespace HollowHost.Save
                             {
                                 host.ForceKnockDownInstant();
                             }
+                            if (record.isPossessed || enemyObj.name == data.currentPossessedHostName)
+                            {
+                                targetPossessedHost = host;
+                            }
                             if (needle != null) needle.enabled = record.isAIActive && !record.isPossessed && !record.isKnockedDown;
                             if (giant != null) giant.enabled = record.isAIActive && !record.isPossessed && !record.isKnockedDown;
                             if (chime != null) chime.enabled = record.isAIActive && !record.isPossessed && !record.isKnockedDown;
@@ -436,6 +440,7 @@ namespace HollowHost.Save
                         targetPossessedHost.HasEverBeenPossessed = true;
                         targetPossessedHost.SetHealthDirect(hpToRestore, maxHpToRestore);
                         PossessionManager.Instance.PossessHostInstant(targetPossessedHost, hpToRestore, maxHpToRestore);
+                        PossessionManager.Instance.ClearAllHostHighlights();
                     }
                 }
 

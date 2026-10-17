@@ -34,7 +34,7 @@ TextureImporter:
   maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -71,6 +71,19 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 100
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
     maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
@@ -363,6 +376,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      RanSlash_Heavy_0: 2000009000
+      RanSlash_Heavy_1: 2000010000
+      RanSlash_Heavy_2: 2000011000
       RanSlash_Light1_0: 2000000000
       RanSlash_Light1_1: 2000001000
       RanSlash_Light1_2: 2000002000
@@ -372,9 +388,6 @@ TextureImporter:
       RanSlash_Light3_0: 2000006000
       RanSlash_Light3_1: 2000007000
       RanSlash_Light3_2: 2000008000
-      RanSlash_Heavy_0: 2000009000
-      RanSlash_Heavy_1: 2000010000
-      RanSlash_Heavy_2: 2000011000
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

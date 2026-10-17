@@ -29,6 +29,28 @@ namespace HollowHost.CameraSystem
         [Tooltip("تنظیم دستی ارتفاع پلتفرم در صورت نیاز به جابجایی جزئی")]
         [SerializeField] private float groundOffsetAdjustment = 0f;
 
+        [Header("Soul & Host Camera Y Settings (تنظیم اختصاصی ارتفاع دوربین در حالت روح و هاست)")]
+        [Tooltip("آیا در حالت روح، ارتفاع Y دوربین قفل و کاملاً ثابت باشد تا با عبور از روی موانع و پلتفرم‌ها هرگز تکان نخورد؟")]
+        [SerializeField] private bool lockSoulCameraY = true;
+
+        [Tooltip("ارتفاع عمودی ثابت دوربین در حالت روح (تغییر این عدد در اینسپکتور ارتفاع دوربین روح را در صحنه تنظیم می‌کند)")]
+        [SerializeField] private float soulCameraFixedY = -0.5f;
+
+        [Tooltip("آفست دستی عمودی دوربین در حالت روح (در صورت غیرفعال بودن LockSoulCameraY)")]
+        [SerializeField] private float soulYOffset = 0.5f;
+
+        [Tooltip("آفست اولیه عمودی دوربین در حالت هاست (تنظیم ارتفاع پایه دوربین هاست)")]
+        [SerializeField] private float hostInitialYOffset = 0.0f;
+
+        [Tooltip("تنظیم میزان جابجایی عمودی پلتفرم در حالت هاست")]
+        [SerializeField] private float hostGroundAdjustment = 0f;
+
+        public bool LockSoulCameraY { get => lockSoulCameraY; set => lockSoulCameraY = value; }
+        public float SoulCameraFixedY { get => soulCameraFixedY; set => soulCameraFixedY = value; }
+        public float SoulYOffset { get => soulYOffset; set => soulYOffset = value; }
+        public float HostInitialYOffset { get => hostInitialYOffset; set => hostInitialYOffset = value; }
+        public float HostGroundAdjustment { get => hostGroundAdjustment; set => hostGroundAdjustment = value; }
+
         [Tooltip("حداکثر فاصله برای جستجوی زمین با ری‌کست به سمت پایین")]
         [SerializeField] private float maxGroundCheckDistance = 25f;
 
@@ -197,34 +219,49 @@ namespace HollowHost.CameraSystem
             float currentOrtho = cam != null && cam.orthographic ? cam.orthographicSize : defaultOrthoSize;
             float targetY;
 
-            if (anchorGroundToBottom)
+            bool isSoul = IsSoulTarget();
+
+            if (isSoul)
             {
-                float platformY = GetPlatformY();
-
-                // فرمول ریاضی لنگر شدن پلتفرم:
-                // Viewport Bottom = camY - currentOrtho
-                // Platform Screen Ratio = (platformY - Viewport Bottom) / (2 * currentOrtho)
-                // بنابراین برای اینکه پلتفرم دقیقاً در نسبت groundScreenY از پایین کادر قرار گیرد:
-                // camY = platformY + currentOrtho * (1 - 2 * groundScreenY)
-                targetY = platformY + currentOrtho * (1f - 2f * groundScreenY) + groundOffsetAdjustment;
-
-                // محدوده ایمن ارتفاعی: در صورت پرش‌های خیلی بلند، دوربین پلیر را داخل کادر نگه می‌دارد
-                float camBottom = targetY - currentOrtho;
-                float topSafeLimit = camBottom + (2f * currentOrtho) * 0.72f;
-                if (target.position.y > topSafeLimit)
+                // در حالت روح، حرکت تنها در راستای چپ و راست است.
+                // قفل بودن Y باعث می‌شود با عبور از روی پلتفرم‌ها یا انمی‌ها، دوربین هرگز به بالا و پایین تکان نخورد.
+                if (lockSoulCameraY)
                 {
-                    targetY += (target.position.y - topSafeLimit);
+                    targetY = soulCameraFixedY;
                 }
-
-                float bottomSafeLimit = camBottom + (2f * currentOrtho) * 0.06f;
-                if (target.position.y < bottomSafeLimit)
+                else
                 {
-                    targetY -= (bottomSafeLimit - target.position.y);
+                    targetY = target.position.y + soulYOffset;
                 }
             }
             else
             {
-                targetY = target.position.y + offset.y;
+                // در حالت هاست:
+                if (anchorGroundToBottom)
+                {
+                    float platformY = GetPlatformY();
+
+                    // فرمول لنگر شدن پلتفرم به همراه آفست اولیه هاست
+                    targetY = platformY + currentOrtho * (1f - 2f * groundScreenY) + groundOffsetAdjustment + hostGroundAdjustment + hostInitialYOffset;
+
+                    // محدوده ایمن ارتفاعی: در صورت پرش‌های خیلی بلند، دوربین پلیر را داخل کادر نگه می‌دارد
+                    float camBottom = targetY - currentOrtho;
+                    float topSafeLimit = camBottom + (2f * currentOrtho) * 0.72f;
+                    if (target.position.y > topSafeLimit)
+                    {
+                        targetY += (target.position.y - topSafeLimit);
+                    }
+
+                    float bottomSafeLimit = camBottom + (2f * currentOrtho) * 0.06f;
+                    if (target.position.y < bottomSafeLimit)
+                    {
+                        targetY -= (bottomSafeLimit - target.position.y);
+                    }
+                }
+                else
+                {
+                    targetY = target.position.y + offset.y + hostInitialYOffset;
+                }
             }
 
             Vector3 desired = new Vector3(target.position.x + offset.x, targetY, offset.z);
@@ -236,6 +273,14 @@ namespace HollowHost.CameraSystem
             }
 
             return desired;
+        }
+
+        public bool IsSoulTarget()
+        {
+            if (target == null) return false;
+            if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.IsSoulForm) return true;
+            if (target.GetComponent<Soul.SoulController>() != null || target.GetComponentInParent<Soul.SoulController>() != null) return true;
+            return false;
         }
 
         /// <summary>

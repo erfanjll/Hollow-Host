@@ -57,7 +57,7 @@ namespace HollowHost.AI
         [SerializeField] private float minAttackRange = 2f;
         [SerializeField] private float maxAttackRange = 8f;
         [SerializeField] private float attackCooldown = 2.2f;
-        [SerializeField] private float attackWindupDuration = 0.45f;
+        [SerializeField] private float attackWindupDuration = 0.42f;
         [SerializeField] private float attackRecoveryDuration = 0.35f;
         [SerializeField] private Transform spearSpawnPoint;
         [SerializeField] private GameObject spearPrefabTypeA;
@@ -469,21 +469,11 @@ namespace HollowHost.AI
                 animator.Play("Attack", 0, 0f);
             }
 
-            // فاز ۱: آماده‌سازی و چرخش دست به پشت شانه (۰.۳۰ ثانیه)
-            yield return new WaitForSeconds(0.30f);
-
-            // فاز ۲: گام کوتاه رو به جلو همگام با انیمیشن پا تا فریم ۱۳ (۰.۲۰ ثانیه)
-            float stepElapsed = 0f;
-            float stepDuration = 0.20f;
-            while (stepElapsed < stepDuration)
-            {
-                stepElapsed += Time.deltaTime;
-                rb.linearVelocity = new Vector2(facingDirection * 1.8f, rb.linearVelocity.y);
-                yield return null;
-            }
+            // فاز ۱: آماده‌سازی و کشش دست تا لحظه دقیق باز شدن دست (فریم ۱۱ در ثانیه ۰.۴۲)
+            yield return new WaitForSeconds(0.42f);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۳: دقیقاً در فریم ۱۳ (ثانیه ۰.۵۰) - پرتاب برق‌آسا و متناوب چاقو/تیغه از آستین
+            // فاز ۲: دقیقاً در لحظه باز شدن دست (ثانیه ۰.۴۲) - پرتاب برق‌آسا و متناوب چاقو/تیغه از آستین
             EnsureSpearPrefabs();
             spearThrowCycle++;
             // تناوب پرتاب: بررسی اتک سنگین طبق تناوب تنظیم شده در کاستومایز شخصی
@@ -521,7 +511,6 @@ namespace HollowHost.AI
             }
 
             // افکت گرد و خاک در لحظه پرتاب تیغه از آستین دست
-
             if (Combat.CombatEffects.Instance != null)
             {
                 Combat.CombatEffects.Instance.SpawnDustPuff(transform.position, isBombSpear ? 1.4f : 1.0f);
@@ -537,13 +526,12 @@ namespace HollowHost.AI
             yield return new WaitForSeconds(0.10f);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۴: تکمیل کشش دست و ریکاوری به آیدل (۰.۴۵ ثانیه)
-            yield return new WaitForSeconds(0.45f);
+            // فاز ۳: تکمیل کشش دست و پخش کامل انیمیشن ریکاوری بدون پرش به آیدل (۱.۳۲ ثانیه)
+            yield return new WaitForSeconds(1.32f);
 
             if (animator != null)
             {
                 animator.SetInteger(StateHash, 0);
-                animator.Play("Idle", 0, 0f);
             }
 
             // تنظیم کول‌داون حمله

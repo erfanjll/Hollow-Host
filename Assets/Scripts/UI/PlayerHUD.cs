@@ -63,6 +63,19 @@ namespace HollowHost.UI
         [SerializeField] private Sprite javelinWeaponSprite; // High-Spear.png
         [SerializeField] private Sprite javelinDashSprite;   // Javelin-Dash.png
 
+        [Header("Initial Visibility (مخفی بودن UI در شروع بازی تا زمان تسخیر اولین هاست)")]
+        [Tooltip("آیا در ابتدای بازی (حالت روح قبل از تسخیر اولین هاست) کل رابط کاربری سلامت و ابیلیتی مخفی باشد؟")]
+        [SerializeField] private bool hideBeforeFirstPossession = true;
+        [Tooltip("آیا هنگام خروج به حالت روح همواره HUD مخفی شود؟ (پیش‌فرض خیر: UI آخرین هاست حفظ می‌شود)")]
+        [SerializeField] private bool hideInSoulModeAlways = false;
+
+        private bool hasFirstHostBeenPossessed = false;
+        private CanvasGroup canvasGroup;
+        private Coroutine hudFadeRoutine;
+
+        public bool HideInSoulModeAlways => hideInSoulModeAlways;
+        public bool HasFirstHostBeenPossessed { get => hasFirstHostBeenPossessed; set => hasFirstHostBeenPossessed = value; }
+
         private float currentWeaponCharge;
         private float currentDashCharge;
         private float targetFillAmount = 1f;
@@ -103,6 +116,12 @@ namespace HollowHost.UI
             // Start fully charged
             currentWeaponCharge = weaponAbilityCooldown;
             currentDashCharge = dashAbilityCooldown;
+
+            canvasGroup = GetComponent<CanvasGroup>();
+            if (canvasGroup == null)
+            {
+                canvasGroup = gameObject.AddComponent<CanvasGroup>();
+            }
         }
 
         private void Start()
@@ -116,6 +135,20 @@ namespace HollowHost.UI
             }
             UpdateHealth(currentHealth, maxHealth, false);
             UpdateAbilityVisuals();
+
+            // مخفی‌سازی کامل نوار سلامت و ابیلیتی‌ها در شروع بازی پیش از ورود به اولین هاست
+            if (hideBeforeFirstPossession && !hasFirstHostBeenPossessed)
+            {
+                if (Soul.PossessionManager.Instance != null && !Soul.PossessionManager.Instance.IsSoulForm && Soul.PossessionManager.Instance.CurrentHost != null)
+                {
+                    hasFirstHostBeenPossessed = true;
+                    SetHUDVisible(true, immediate: true);
+                }
+                else
+                {
+                    SetHUDVisible(false, immediate: true);
+                }
+            }
         }
 
         private float skillDrainTimer = 0f;
@@ -317,7 +350,58 @@ namespace HollowHost.UI
             }
 
             ResetAbilitiesToFull();
+
+            // با ورود به هاست، اگر UI مخفی بوده فوراً با افکت نمایان می‌شود
+            hasFirstHostBeenPossessed = true;
+            SetHUDVisible(true, immediate: false);
+
             Debug.Log($"[PlayerHUD] SetHost to '{hostName}' (FirstPossession: {isFirstPossession}) -> Frame updated, HP set to {currentHealth}/{maxHealth} (fill: {targetFillAmount}).");
+        }
+
+        public void SetHUDVisible(bool visible, bool immediate = false)
+        {
+            if (canvasGroup == null)
+            {
+                canvasGroup = GetComponent<CanvasGroup>();
+                if (canvasGroup == null) canvasGroup = gameObject.AddComponent<CanvasGroup>();
+            }
+
+            if (immediate)
+            {
+                if (hudFadeRoutine != null) StopCoroutine(hudFadeRoutine);
+                canvasGroup.alpha = visible ? 1f : 0f;
+                canvasGroup.interactable = visible;
+                canvasGroup.blocksRaycasts = visible;
+            }
+            else
+            {
+                if (hudFadeRoutine != null) StopCoroutine(hudFadeRoutine);
+                if (gameObject.activeInHierarchy)
+                {
+                    hudFadeRoutine = StartCoroutine(FadeHUDGroupRoutine(visible ? 1f : 0f, 0.45f));
+                }
+                else
+                {
+                    canvasGroup.alpha = visible ? 1f : 0f;
+                }
+                canvasGroup.interactable = visible;
+                canvasGroup.blocksRaycasts = visible;
+            }
+        }
+
+        private IEnumerator FadeHUDGroupRoutine(float targetAlpha, float duration)
+        {
+            if (canvasGroup == null) yield break;
+            float startAlpha = canvasGroup.alpha;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                canvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, elapsed / duration);
+                yield return null;
+            }
+            canvasGroup.alpha = targetAlpha;
+            hudFadeRoutine = null;
         }
 
         private void ApplyAbilitySprites(Sprite weaponSprite, Sprite dashSprite, bool hasDash)
