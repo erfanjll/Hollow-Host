@@ -60,6 +60,42 @@ namespace HollowHost.Environment
         public float VerticalDriftSpeed { get => verticalDriftSpeed; set => verticalDriftSpeed = value; }
         public float SpeedMultiplier { get => speedMultiplier; set => speedMultiplier = value; }
 
+        /// <summary>
+        /// تعویض اسپریت پس‌زمینه (مثلاً هنگام ترنزیشن به لول جدید)
+        /// </summary>
+        public void SetBackgroundSprite(Sprite newSprite)
+        {
+            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer != null && newSprite != null)
+            {
+                spriteRenderer.sprite = newSprite;
+                CalculateCenterOffset();
+            }
+        }
+
+        /// <summary>
+        /// بازنشانی مبدا پارالاکس به موقعیت جدید دوربین بدون پرش تصویر در تلپورت
+        /// </summary>
+        public void ResetParallaxOrigin(Vector3 currentCamPos)
+        {
+            startCameraPos = currentCamPos;
+            isInitialized = true;
+            UpdatePosition(currentCamPos);
+        }
+
+        /// <summary>
+        /// تنظیم آفست‌های کادربندی برای بک‌گراند جدید
+        /// </summary>
+        public void SetOffsets(float hOffset, float vOffset)
+        {
+            horizontalOffset = hOffset;
+            verticalOffset = vOffset;
+            if (targetCamera != null)
+            {
+                UpdatePosition(targetCamera.position);
+            }
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

@@ -119,6 +119,25 @@ namespace HollowHost.CameraSystem
         public Transform CurrentTarget => target;
         public Camera MainCam => cam;
         public float TargetOrthoSize => targetOrthoSize;
+        public bool UseBounds { get => useBounds; set => useBounds = value; }
+        public Vector2 MinBounds { get => minBounds; set => minBounds = value; }
+        public Vector2 MaxBounds { get => maxBounds; set => maxBounds = value; }
+
+        public void SetBounds(Vector2 min, Vector2 max, bool enableBounds = true)
+        {
+            minBounds = min;
+            maxBounds = max;
+            useBounds = enableBounds;
+        }
+
+        public void SnapToTarget()
+        {
+            if (target != null)
+            {
+                transform.position = CalculateDesiredPosition();
+                currentVelocity = Vector3.zero;
+            }
+        }
 
         private void Awake()
         {

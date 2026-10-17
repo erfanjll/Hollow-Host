@@ -65,7 +65,8 @@ namespace HollowHost.AI
         public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
 
         [Header("Melee Smash Settings (Close-Range < 6 Units)")]
-        [SerializeField] private float meleeSmashRange = 2.8f;
+        [Tooltip("فاصله پیش‌فرض حمله نزدیک غول. این فاصله به طور پویا با CanMeleeHitPlayer چک می‌شود تا ضربه حتما به هیت‌باکس پلیر بخورد.")]
+        [SerializeField] private float meleeSmashRange = 1.95f;
         [SerializeField] private float meleeDamage = 35f;
         [SerializeField] private float meleeCooldown = 3.5f;
         [Tooltip("مدت زمان آماده‌سازی چرخش پتک به بغل (۰.۶۰ ثانیه)")]
@@ -367,9 +368,9 @@ namespace HollowHost.AI
             float xDist = Mathf.Abs(transform.position.x - playerTransform.position.x);
 
             // Check Combat Triggers:
-            // 1. Close-Range Horizontal Melee Smash (<= 2.8 units)
-            // وقتی پلیر خیلی نزدیک شد، غول جلوتر نمی‌آید تا داخل بدن پلیر نرود
-            if (xDist <= meleeSmashRange)
+            // 1. Close-Range Horizontal Melee Smash
+            // تا زمانی که مطمئن نشده ضربه پتک به هیت‌باکس پلیر می‌خورد، متوقف نمی‌شود و به سمت پلیر جلو می‌رود
+            if (CanMeleeHitPlayer())
             {
                 StopMovement();
                 FaceTarget(playerTransform.position);
@@ -380,7 +381,7 @@ namespace HollowHost.AI
                 }
                 else
                 {
-                    // اگر در کول‌داون ضربه است، در Idle بماند تا داخل بدن پلیر نرود
+                    // اگر در کول‌داون ضربه است، در Idle بماند
                     TransitionToState(GiantState.Idle);
                 }
                 return;
@@ -395,7 +396,7 @@ namespace HollowHost.AI
                 return;
             }
 
-            // فقط در حالت Chase و خارج از فاصله حمله نزدیک حرکت رو به جلو انجام می‌شود
+            // فقط در حالت Chase و خارج از فاصله تضمینی اصابت ضربه، حرکت رو به جلو انجام می‌شود تا به هیت‌باکس پلیر برسد
             MoveTowardsTarget(playerTransform.position, chaseSpeed);
         }
 
@@ -403,10 +404,8 @@ namespace HollowHost.AI
         {
             if (isAttacking) return;
 
-            float xDist = Mathf.Abs(transform.position.x - playerTransform.position.x);
-
-            // 1. اگر پلیر در فاصله ضربه مشت است
-            if (xDist <= meleeSmashRange)
+            // 1. اگر ضربه مشت/پتک قطعا به هیت‌باکس پلیر اصابت می‌کند
+            if (CanMeleeHitPlayer())
             {
                 if (meleeCooldownTimer <= 0f)
                 {
@@ -414,7 +413,7 @@ namespace HollowHost.AI
                 }
                 else
                 {
-                    // در فاصله نزدیک و زمان کول‌داون، ساکن در Idle بماند و رو به پلیر تنفس کند (بدون Chase!)
+                    // در فاصله نزدیک و زمان کول‌داون، ساکن در Idle بماند و رو به پلیر تنفس کند (بدون Chase)
                     StopMovement();
                     FaceTarget(playerTransform.position);
                 }
@@ -431,7 +430,7 @@ namespace HollowHost.AI
                 }
             }
 
-            // 3. در غیر این صورت برای نزدیک شدن به پلیر وارد Chase شود
+            // 3. در غیر این صورت برای نزدیک شدن و رساندن هیت‌باکس به پلیر وارد Chase شود
             TransitionToState(GiantState.Chase);
         }
         #endregion
@@ -611,11 +610,10 @@ namespace HollowHost.AI
             isAttacking = false;
 
             // Reset Melee Cooldown:
-            // اگر پلیر هنوز در فاصله ضربه نزدیک است، کول‌داون بسیار کوتاه (۰.۴۵ ثانیه) می‌شود تا ضربات را پشت سر هم و بی‌وقفه بزند
-            float currentDist = playerTransform != null ? Mathf.Abs(transform.position.x - playerTransform.position.x) : 999f;
-            if (currentDist <= meleeSmashRange + 0.6f)
+            // اگر پلیر هنوز در فاصله تضمینی ضربه است، کول‌داون ریتمیک (۰.۵۵ ثانیه) اعمال می‌شود
+            if (CanMeleeHitPlayer())
             {
-                meleeCooldownTimer = 0.45f;
+                meleeCooldownTimer = 0.55f;
             }
             else
             {
@@ -642,10 +640,8 @@ namespace HollowHost.AI
                 return;
             }
 
-            float xDist = Mathf.Abs(transform.position.x - playerTransform.position.x);
-
-            // اگر پلیر هنوز روبروی غول و در فاصله ضربه است، در Idle می‌ماند تا سر نخورد
-            if (xDist <= meleeSmashRange)
+            // اگر پلیر هنوز داخل محدوده تضمینی هیت‌باکس ضربه است در Idle بماند؛ در غیر این صورت فورا چیس کند تا فاصله را ببندد
+            if (CanMeleeHitPlayer())
             {
                 TransitionToState(GiantState.Idle);
             }
@@ -1059,6 +1055,48 @@ namespace HollowHost.AI
         {
             float scaleMul = Mathf.Abs(transform.localScale.x);
             return (Vector2)transform.position + new Vector2(meleeHitboxOffset.x * facingDirection * scaleMul, meleeHitboxOffset.y * scaleMul);
+        }
+        private Collider2D cachedPlayerCollider;
+
+        private Collider2D GetPlayerCollider()
+        {
+            if (playerTransform == null) return null;
+            if (cachedPlayerCollider == null || cachedPlayerCollider.transform.root != playerTransform.root)
+            {
+                cachedPlayerCollider = playerTransform.GetComponentInChildren<Collider2D>();
+            }
+            return cachedPlayerCollider;
+        }
+
+        /// <summary>
+        /// بررسی دقیق و تضمینی اینکه آیا ضربه مشت/پتک غول قطعا به کالایدر و هیت‌باکس پلیر اصابت می‌کند یا خیر.
+        /// تا زمانی که ضربه به کالایدر پلیر نرسد، غول متوقف نمی‌شود و به سمت پلیر پیشروی می‌کند.
+        /// </summary>
+        public bool CanMeleeHitPlayer()
+        {
+            if (playerTransform == null) return false;
+
+            // بررسی تفاوت ارتفاع (اگر پلیر خیلی در آسمان است ضربه نزند)
+            float yDist = Mathf.Abs(transform.position.y - playerTransform.position.y);
+            if (yDist > 2.2f) return false;
+
+            Vector2 boxCenter = GetMeleeHitboxCenter();
+            float scaleMul = Mathf.Abs(transform.localScale.x);
+            Vector2 boxSize = meleeHitboxSize * scaleMul;
+
+            // محدوده هیت‌باکس پتک با یک بافر امنیتی (0.25 متر) برای تضمین نفوذ به داخل هیت‌باکس پلیر
+            Bounds meleeBounds = new Bounds(boxCenter, new Vector3(Mathf.Max(0.5f, boxSize.x - 0.25f), boxSize.y, 1f));
+
+            Collider2D pCol = GetPlayerCollider();
+            if (pCol != null && pCol.enabled)
+            {
+                return pCol.bounds.Intersects(meleeBounds);
+            }
+
+            // فالبک در صورت عدم دسترسی به کالایدر: محاسبه دقیق بر اساس فاصله افقی و دامنه هیت‌باکس
+            float xDist = Mathf.Abs(transform.position.x - playerTransform.position.x);
+            float maxEffectiveReach = Mathf.Min(meleeSmashRange, (meleeHitboxOffset.x + meleeHitboxSize.x * 0.5f) * scaleMul - 0.35f);
+            return xDist <= maxEffectiveReach;
         }
         #endregion
 

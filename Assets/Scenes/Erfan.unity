@@ -1209,6 +1209,8 @@ MonoBehaviour:
   dashAbilityFill: {fileID: 686783282}
   weaponAbilityCooldown: 3
   dashAbilityCooldown: 2
+  abilityIconScale: 1.3
+  abilitySlotDimensions: {x: 48, y: 48}
   ranWeaponSprite: {fileID: 4089796923838250065, guid: 357829cb411c2f04dbe859214bd69ce7, type: 3}
   ranDashSprite: {fileID: 4589917650813404680, guid: 345f2bc6f2c30ff428be807adaebf960, type: 3}
   giantWeaponSprite: {fileID: 6807923771582066970, guid: 96f9882a3aef00a4891a2490f9675276, type: 3}
@@ -1727,6 +1729,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HollowHost.Save::SaveManager
   autoLoadOnStart: 1
+  blackScreenHoldDuration: 1
+  fadeToBlackDuration: 0.25
+  fadeFromBlackDuration: 0.35
 --- !u!1001 &559406106
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2083,8 +2088,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -250.3, y: 135}
-  m_SizeDelta: {x: 36.78, y: 36.78}
+  m_AnchoredPosition: {x: -234.1, y: 127.7}
+  m_SizeDelta: {x: 48, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &686783272
 MonoBehaviour:
@@ -2158,8 +2163,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -250.3, y: 135}
-  m_SizeDelta: {x: 36.78, y: 36.78}
+  m_AnchoredPosition: {x: -234.1, y: 127.7}
+  m_SizeDelta: {x: 48, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &686783282
 MonoBehaviour:
@@ -4003,8 +4008,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -298.1, y: 135}
-  m_SizeDelta: {x: 36.78, y: 36.78}
+  m_AnchoredPosition: {x: -302, y: 127.7}
+  m_SizeDelta: {x: 48, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1469952004
 MonoBehaviour:
@@ -4078,8 +4083,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -298.1, y: 135}
-  m_SizeDelta: {x: 36.78, y: 36.78}
+  m_AnchoredPosition: {x: -302, y: 127.7}
+  m_SizeDelta: {x: 48, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1469952012
 MonoBehaviour:

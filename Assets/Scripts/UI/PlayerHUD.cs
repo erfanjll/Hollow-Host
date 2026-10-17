@@ -56,6 +56,12 @@ namespace HollowHost.UI
         [Tooltip("زمان شارژ ابیلیتی دش (پیش‌فرض ۲ ثانیه)")]
         [SerializeField] private float dashAbilityCooldown = 2.0f;
 
+        [Header("Ability UI Dimensions & Scale (تنظیم ابعاد و مقیاس آیکون‌های زیر هلث‌بار)")]
+        [Tooltip("مقیاس اندازه کلی آیکون‌های ابیلیتی شارژ شونده")]
+        [SerializeField] private float abilityIconScale = 1.30f;
+        [Tooltip("ابعاد پایه اسلات‌های ابیلیتی (عرض و ارتفاع بر حسب پیکسل)")]
+        [SerializeField] private Vector2 abilitySlotDimensions = new Vector2(48f, 48f);
+
         [Header("Ability Sprites (آیکون‌های مربعی هر کاراکتر)")]
         [SerializeField] private Sprite ranWeaponSprite;     // Low Katana.png
         [SerializeField] private Sprite ranDashSprite;       // Ran-Dash.png
@@ -615,6 +621,33 @@ namespace HollowHost.UI
             if (dashAbilityBackground != null)
             {
                 dashAbilityBackground.color = new Color(0.22f, 0.22f, 0.22f, 0.75f);
+            }
+
+            ApplyAbilityIconScaling();
+        }
+
+        public void ApplyAbilityIconScaling()
+        {
+            Vector2 targetSize = abilitySlotDimensions * abilityIconScale;
+            if (weaponAbilityBackground != null)
+            {
+                var rt = weaponAbilityBackground.rectTransform;
+                if (rt != null) rt.sizeDelta = targetSize;
+            }
+            if (weaponAbilityFill != null)
+            {
+                var rt = weaponAbilityFill.rectTransform;
+                if (rt != null) rt.sizeDelta = targetSize;
+            }
+            if (dashAbilityBackground != null)
+            {
+                var rt = dashAbilityBackground.rectTransform;
+                if (rt != null) rt.sizeDelta = targetSize;
+            }
+            if (dashAbilityFill != null)
+            {
+                var rt = dashAbilityFill.rectTransform;
+                if (rt != null) rt.sizeDelta = targetSize;
             }
         }
 

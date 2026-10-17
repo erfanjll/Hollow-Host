@@ -78,6 +78,10 @@ namespace HollowHost.AI
         [SerializeField] private float panicDashSpeed = 14.0f;
         [Tooltip("مدت زمان دش ژاولین")]
         [SerializeField] private float panicDashDuration = 0.96f;
+        [Tooltip("حداکثر تعداد دفعات مجاز دش رو به عقب هنگام نزدیک شدن پلیر (مثلاً ۱ بار، ۲ بار، یا -1 برای نامحدود)")]
+        [SerializeField] private int maxPanicDashCount = 1;
+        [Tooltip("تعداد دش‌های رو به عقب انجام‌شده توسط ژاولین انمی")]
+        [SerializeField] private int currentPanicDashCount = 0;
 
         [Tooltip("مجوز استفاده از ابیلیتی سنگین تیغه انفجاری بمبی")]
         [SerializeField] private bool allowHeavyAbility = true;
@@ -97,6 +101,8 @@ namespace HollowHost.AI
         public Vector3 SpearSpawnOffset { get => spearSpawnOffset; set => spearSpawnOffset = value; }
         public float PanicDashSpeed { get => panicDashSpeed; set => panicDashSpeed = value; }
         public float PanicDashDuration { get => panicDashDuration; set => panicDashDuration = value; }
+        public int MaxPanicDashCount { get => maxPanicDashCount; set => maxPanicDashCount = value; }
+        public int CurrentPanicDashCount { get => currentPanicDashCount; set => currentPanicDashCount = value; }
         public bool AllowHeavyAbility { get => allowHeavyAbility; set => allowHeavyAbility = value; }
         public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
         public int LightAttacksBeforeHeavy { get => lightAttacksBeforeHeavy; set => lightAttacksBeforeHeavy = Mathf.Max(0, value); }
@@ -418,7 +424,8 @@ namespace HollowHost.AI
             // 1. Critical Distance Check (< 2.2 units): Tactical backward dash to maintain distance
             if (distToPlayer < criticalDistance)
             {
-                if (dashCooldownTimer <= 0f)
+                bool canDash = (maxPanicDashCount < 0) || (currentPanicDashCount < maxPanicDashCount);
+                if (canDash && dashCooldownTimer <= 0f)
                 {
                     TransitionToState(ChimeState.PanicDash);
                     return;
@@ -553,7 +560,8 @@ namespace HollowHost.AI
         #region Panic Dash Logic (دش ۳ فاز فانتوم با سایه‌های شبح - دقیقا مشابه هاست)
         private IEnumerator PanicDashRoutine()
         {
-            hasPerformedPanicDash = true;
+            currentPanicDashCount++;
+            hasPerformedPanicDash = (maxPanicDashCount >= 0 && currentPanicDashCount >= maxPanicDashCount);
             StopMovement();
 
             if (playerTransform != null)
@@ -799,6 +807,7 @@ namespace HollowHost.AI
         public void Revive()
         {
             isSurrendered = false;
+            currentPanicDashCount = 0;
             hasPerformedPanicDash = false;
             TransitionToState(ChimeState.AlertStand);
         }

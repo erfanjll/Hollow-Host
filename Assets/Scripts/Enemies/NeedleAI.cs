@@ -101,6 +101,9 @@ namespace HollowHost.AI
         [SerializeField] private float evasionDashSpeed = 14.0f;
         [SerializeField] private float evasionDashDuration = 0.96f;
         [SerializeField] private float evasionDashCooldown = 2.5f;
+        [Tooltip("حداکثر تعداد مجاز دش فرار رو به عقب هنگام فشرده شدن بیش از حد پلیر (-1 یعنی نامحدود)")]
+        [SerializeField] private int maxEvasionDashCount = 1;
+        [SerializeField] private int currentEvasionDashCount = 0;
 
         public Vector2 LightHitboxOffset { get => lightHitboxOffset; set => lightHitboxOffset = value; }
         public Vector2 LightHitboxSize { get => lightHitboxSize; set => lightHitboxSize = value; }
@@ -431,22 +434,22 @@ namespace HollowHost.AI
             FaceTarget(playerTransform.position);
 
             float targetExtra = GetTargetExtraRadius();
-            float effectiveCloseRange = closeAttackRange + targetExtra;
-            float dangerCrowdedDist = 1.70f + targetExtra;
+            float dangerCrowdedDist = 0.55f;
             float xDist = Mathf.Abs(transform.position.x - playerTransform.position.x);
 
             // TACTICAL EVASION DASH:
-            // اگر پلیر بیش از حد به ران نزدیک شده یا به داخل او فشرده شده، ران فوراً یک دش رو به عقب می‌زند تا فاصله بگیرد
+            // فقط در صورتی که پلیر واقعا به درون کاراکتر فشرده شده باشد (< 0.55m)، فاصله تنفس ایجاد می‌کند
             if (xDist < dangerCrowdedDist)
             {
-                if (evasionDashCooldownTimer <= 0f)
+                bool canEvasionDash = (maxEvasionDashCount < 0 || currentEvasionDashCount < maxEvasionDashCount);
+                if (canEvasionDash && evasionDashCooldownTimer <= 0f)
                 {
                     TransitionToState(NeedleState.EvasionDash);
                     return;
                 }
                 else
                 {
-                    // اگر دش در کول‌داون است، با گام‌های محکم رو به عقب فاصله ایمن ایجاد می‌کند
+                    // اگر دش در دسترس نیست، با گام‌های حساب‌شده رو به عقب فاصله ایمن ایجاد می‌کند
                     float backDir = Mathf.Sign(transform.position.x - playerTransform.position.x);
                     if (backDir == 0f) backDir = -facingDirection;
                     FaceTarget(playerTransform.position);
@@ -463,8 +466,9 @@ namespace HollowHost.AI
                 return;
             }
 
-            // Combat Trigger 2: Close-Range Combat (متناسب با نوع هاست)
-            if (xDist <= effectiveCloseRange)
+            // Combat Trigger 2: Close-Range Combat
+            // تا زمانی که ضربه شمشیر قطعا به هیت‌باکس پلیر نرسد، متوقف نمی‌شود و به سمت پلیر می‌رود
+            if (CanLightAttackHitPlayer())
             {
                 StopMovement();
                 FaceTarget(playerTransform.position);
@@ -482,14 +486,14 @@ namespace HollowHost.AI
                 }
                 else
                 {
-                    // در زمان کول‌داون، در فاصله ایمن ایستاده و گارد می‌گیرد
+                    // در زمان کول‌داون، در فاصله نزدیک ایستاده و گارد می‌گیرد
                     StopMovement();
                     PlayAnimation(AnimIdle);
                     return;
                 }
             }
 
-            // تعقیب آرام و هوشمندانه تا رسیدن به محدوده موثر اتک (بدون ورود به داخل بدن پلیر)
+            // تعقیب پیوسته تا رسیدن مطمئن به هیت‌باکس پلیر
             MoveTowardsTarget(playerTransform.position, chaseSpeed);
         }
         #endregion
@@ -824,6 +828,7 @@ namespace HollowHost.AI
         #region Tactical Evasion Dash (دش عقب‌نشینی فانتوم ۳ فاز دقیقا مشابه هاست)
         private IEnumerator EvasionDashRoutine()
         {
+            currentEvasionDashCount++;
             StopMovement();
 
             if (playerTransform != null)
@@ -1261,6 +1266,48 @@ namespace HollowHost.AI
         public void DebugTriggerKnockDown()
         {
             KnockDown();
+        }
+
+        private Collider2D cachedPlayerCollider;
+
+        private Collider2D GetPlayerCollider()
+        {
+            if (playerTransform == null) return null;
+            if (cachedPlayerCollider == null || cachedPlayerCollider.transform.root != playerTransform.root)
+            {
+                cachedPlayerCollider = playerTransform.GetComponentInChildren<Collider2D>();
+            }
+            return cachedPlayerCollider;
+        }
+
+        /// <summary>
+        /// اطمینان قطعی از اینکه ضربه شمشیر ران به هیت‌باکس/کالایدر پلیر اصابت می‌کند.
+        /// تا زمانی که ضربه به کالایدر پلیر نرسد، ران متوقف نمی‌شود و به سمت پلیر پیشروی می‌کند.
+        /// </summary>
+        public bool CanLightAttackHitPlayer()
+        {
+            if (playerTransform == null) return false;
+
+            float yDist = Mathf.Abs(transform.position.y - playerTransform.position.y);
+            if (yDist > 2.0f) return false;
+
+            int dir = spriteRenderer != null && spriteRenderer.flipX ? -1 : 1;
+            float targetExtra = GetTargetExtraRadius();
+            Vector2 boxCenter = (Vector2)transform.position + new Vector2((lightHitboxOffset.x + targetExtra * 0.4f) * dir, lightHitboxOffset.y);
+            Vector2 boxSize = new Vector2(lightHitboxSize.x + targetExtra, lightHitboxSize.y);
+
+            // بافر امنیتی (0.2 متر) برای تضمین اصابت لبه شمشیر به داخل کالایدر پلیر
+            Bounds swordBounds = new Bounds(boxCenter, new Vector3(Mathf.Max(0.4f, boxSize.x - 0.20f), boxSize.y, 1f));
+
+            Collider2D pCol = GetPlayerCollider();
+            if (pCol != null && pCol.enabled)
+            {
+                return pCol.bounds.Intersects(swordBounds);
+            }
+
+            float xDist = Mathf.Abs(transform.position.x - playerTransform.position.x);
+            float maxReach = Mathf.Min(closeAttackRange, lightHitboxOffset.x + (lightHitboxSize.x * 0.5f) - 0.25f + targetExtra * 0.5f);
+            return xDist <= maxReach;
         }
         #endregion
 
