@@ -59,18 +59,45 @@ namespace HollowHost.Environment
         [Tooltip("حداکثر باند افقی و عمودی دوربین در مرحله جدید (X = راست‌ترین، Y = بالاترین)")]
         [SerializeField] private Vector2 newMaxBounds = new Vector2(250f, 15f);
 
-        [Header("پس‌زمینه و پارالاکس مرحله جدید (New Background & Parallax)")]
-        [Tooltip("اسپریت بک‌گراند جدید برای مرحله دوم (در صورت خالی بودن، بک‌گراند قبلی حفظ می‌شود)")]
+        [Header("بک‌گراند مرحله جدید (New Level Background Prefab / GameObject)")]
+        [Tooltip("پریفب یا گیم‌آبجکت کامل بک‌گراند مرحله جدید (مشابه Scene-1_0) که خودتان چیده‌اید")]
+        [SerializeField] private GameObject newBackgroundObject;
+
+        [Tooltip("گیم‌آبجکت بک‌گراند مرحله قبلی که هنگام ترنزیشن خاموش می‌شود (اختیاری - در صورت خالی بودن، آبجکت قبلی مثل Scene-1_0 خودکار پیدا و خاموش می‌شود)")]
+        [SerializeField] private GameObject oldBackgroundToDisable;
+
+        [Tooltip("اسپریت بک‌گراند اختیاری (در صورتی که به جای پریفب، فقط یک اسپریت تکی برای تعویض داشته باشید)")]
         [SerializeField] private Sprite newBackgroundSprite;
 
-        [Tooltip("اسکریپت پارالاکس هدف (اختیاری - در صورت خالی بودن به طور خودکار در صحنه پیدا می‌شود)")]
-        [SerializeField] private ParallaxBackground targetParallaxBackground;
+        [Header("تنظیمات پارالاکس مرحله جدید (Level 2 Parallax Auto-Fitting)")]
+        [Tooltip("تنظیم خودکار پارالاکس: بک‌گراند دقیقاً از ابتدای باند دوربین (newMinBounds.x) شروع شده و در انتهای باند (newMaxBounds.x) به پایان می‌رسد")]
+        [SerializeField] private bool autoFitParallaxToBounds = true;
 
-        [Tooltip("آیا آفست‌های کادربندی چپ/راست و بالا/پایین پس‌زمینه جدید تغییر داده شوند؟")]
-        [SerializeField] private bool updateParallaxOffsets = false;
+        [Tooltip("آفست دستی افقی برای جابجایی جزئی بک‌گراند به چپ یا راست")]
+        [SerializeField] private float horizontalFineTuneOffset = 0f;
 
-        [SerializeField] private float newHorizontalOffset = 0f;
-        [SerializeField] private float newVerticalOffset = 0f;
+        [Tooltip("آفست عمودی بک‌گراند در مرحله جدید (مثبت = بالاتر، منفی = پایین‌تر)")]
+        [SerializeField] private float verticalOffset = 0f;
+
+        [Tooltip("ضریب لغزش عمودی بک‌گراند در مرحله جدید")]
+        [SerializeField] private float verticalDriftSpeed = 0.00165f;
+
+        [Tooltip("تنظیم دستی عرض بک‌گراند در صورت تمایل (در صورت 0 بودن، خودکار از ابعاد اسپریت و اسکیل پریفب خوانده می‌شود)")]
+        [SerializeField] private float customBackgroundWidth = 0f;
+
+        [Tooltip("عمق رندر بک‌گراند در محور Z")]
+        [SerializeField] private float backgroundDepthZ = 15f;
+
+        [Tooltip("ترتیب رندر اسپریت بک‌گراند (مقادیر منفی پشت همه کاراکترها و موانع رندر می‌شوند)")]
+        [SerializeField] private int backgroundSortingOrder = -50;
+
+        [Header("تنظیمات دستی پیشرفته پارالاکس (Manual Override - اختیاری)")]
+        [Tooltip("در صورت تیک زدن، محاسبه خودکار خاموش شده و مقادیر دستی زیر اعمال می‌شوند")]
+        [SerializeField] private bool manualSpeedOverride = false;
+
+        [SerializeField] private float manualHorizontalDriftSpeed = 0.0108f;
+        [SerializeField] private float manualSpeedMultiplier = 5.37f;
+        [SerializeField] private float manualHorizontalOffset = 3.72f;
 
         [Header("تنظیمات تریگر و ذخیره‌سازی (Trigger & Save Settings)")]
         [Tooltip("آیا تریگر فقط یک‌بار کار کند؟")]
@@ -89,7 +116,21 @@ namespace HollowHost.Environment
         public Vector2 NewMinBounds { get => newMinBounds; set => newMinBounds = value; }
         public Vector2 NewMaxBounds { get => newMaxBounds; set => newMaxBounds = value; }
         public Sprite TransitionImage { get => transitionImage; set => transitionImage = value; }
+        public GameObject NewBackgroundObject { get => newBackgroundObject; set => newBackgroundObject = value; }
+        public GameObject OldBackgroundToDisable { get => oldBackgroundToDisable; set => oldBackgroundToDisable = value; }
         public Sprite NewBackgroundSprite { get => newBackgroundSprite; set => newBackgroundSprite = value; }
+
+        public bool AutoFitParallaxToBounds { get => autoFitParallaxToBounds; set => autoFitParallaxToBounds = value; }
+        public float HorizontalFineTuneOffset { get => horizontalFineTuneOffset; set => horizontalFineTuneOffset = value; }
+        public float VerticalOffset { get => verticalOffset; set => verticalOffset = value; }
+        public float VerticalDriftSpeed { get => verticalDriftSpeed; set => verticalDriftSpeed = value; }
+        public float CustomBackgroundWidth { get => customBackgroundWidth; set => customBackgroundWidth = value; }
+        public float BackgroundDepthZ { get => backgroundDepthZ; set => backgroundDepthZ = value; }
+        public int BackgroundSortingOrder { get => backgroundSortingOrder; set => backgroundSortingOrder = value; }
+        public bool ManualSpeedOverride { get => manualSpeedOverride; set => manualSpeedOverride = value; }
+        public float ManualHorizontalDriftSpeed { get => manualHorizontalDriftSpeed; set => manualHorizontalDriftSpeed = value; }
+        public float ManualSpeedMultiplier { get => manualSpeedMultiplier; set => manualSpeedMultiplier = value; }
+        public float ManualHorizontalOffset { get => manualHorizontalOffset; set => manualHorizontalOffset = value; }
 
         private void Reset()
         {
@@ -264,29 +305,128 @@ namespace HollowHost.Environment
                 CameraFollow.Instance.SnapToTarget();
             }
 
-            // ۳. تعویض بک‌گراند و بازنشانی پارالاکس
-            ParallaxBackground parallax = targetParallaxBackground != null ? targetParallaxBackground : ParallaxBackground.Instance;
-            if (parallax != null)
-            {
-                if (newBackgroundSprite != null)
-                {
-                    parallax.SetBackgroundSprite(newBackgroundSprite);
-                }
-
-                if (updateParallaxOffsets)
-                {
-                    parallax.SetOffsets(newHorizontalOffset, newVerticalOffset);
-                }
-
-                Vector3 currentCamPos = CameraFollow.Instance != null ? CameraFollow.Instance.transform.position : destination;
-                parallax.ResetParallaxOrigin(currentCamPos);
-            }
+            // ۳. غیرفعال کردن بک‌گراند قبلی و فعال‌سازی/اسپاون بک‌گراند جدید پریفب شما
+            SwitchBackground(destination);
 
             // ۴. ذخیره چک‌پوینت جدید (در صورت فعال بودن)
             if (saveCheckpointAtDestination && Save.SaveManager.Instance != null)
             {
                 string checkpointId = $"BiomeTransition_{gameObject.name}_{Mathf.RoundToInt(destination.x)}";
                 Save.SaveManager.Instance.Save(checkpointId, destination);
+            }
+        }
+
+        private void SwitchBackground(Vector3 destination)
+        {
+            // ۱. غیرفعال کردن بک‌گراند مرحله قبلی
+            if (oldBackgroundToDisable != null)
+            {
+                oldBackgroundToDisable.SetActive(false);
+            }
+            else
+            {
+                GameObject defaultOld = GameObject.Find("Scene-1_0");
+                if (defaultOld != null)
+                {
+                    defaultOld.SetActive(false);
+                }
+                else if (ParallaxBackground.Instance != null && ParallaxBackground.Instance.gameObject != newBackgroundObject)
+                {
+                    ParallaxBackground.Instance.gameObject.SetActive(false);
+                }
+            }
+
+            // ۲. فعال‌سازی یا اسپاون پریفب بک‌گراند مرحله جدید
+            if (newBackgroundObject != null)
+            {
+                GameObject activeNewBg = null;
+                // بررسی اینکه آیا یک فایل پریفب از پنجره پروژه است یا یک گیم‌آبجکت از داخل صحنه
+                bool isPrefab = !newBackgroundObject.scene.IsValid() || newBackgroundObject.scene.rootCount == 0;
+                if (isPrefab)
+                {
+                    activeNewBg = Instantiate(newBackgroundObject);
+                }
+                else
+                {
+                    activeNewBg = newBackgroundObject;
+                }
+
+                if (activeNewBg != null)
+                {
+                    activeNewBg.SetActive(true);
+
+                    // همگام‌سازی و پیکربندی دقیق سیستم پارالاکس بک‌گراند جدید
+                    var pb = activeNewBg.GetComponentInChildren<ParallaxBackground>(true);
+                    if (pb == null)
+                    {
+                        pb = activeNewBg.AddComponent<ParallaxBackground>();
+                    }
+
+                    if (pb != null)
+                    {
+                        pb.enabled = true;
+
+                        if (autoFitParallaxToBounds && !manualSpeedOverride)
+                        {
+                            pb.ConfigureBoundFitting(
+                                newMinBounds.x,
+                                newMaxBounds.x,
+                                customBackgroundWidth,
+                                horizontalFineTuneOffset,
+                                verticalOffset,
+                                verticalDriftSpeed,
+                                backgroundDepthZ,
+                                backgroundSortingOrder
+                            );
+                        }
+                        else if (manualSpeedOverride)
+                        {
+                            pb.ConfigureManual(
+                                manualHorizontalOffset,
+                                verticalOffset,
+                                manualHorizontalDriftSpeed,
+                                verticalDriftSpeed,
+                                manualSpeedMultiplier,
+                                backgroundDepthZ,
+                                backgroundSortingOrder
+                            );
+                            Vector3 camPos = CameraFollow.Instance != null ? CameraFollow.Instance.transform.position : destination;
+                            pb.ResetParallaxOrigin(new Vector3(newMinBounds.x, camPos.y, camPos.z));
+                        }
+                        else
+                        {
+                            Vector3 camPos = CameraFollow.Instance != null ? CameraFollow.Instance.transform.position : destination;
+                            pb.ResetParallaxOrigin(camPos);
+                        }
+
+                        Vector3 currentCam = CameraFollow.Instance != null ? CameraFollow.Instance.transform.position : destination;
+                        pb.UpdatePositionFromCamera(currentCam);
+                    }
+                }
+            }
+            else if (newBackgroundSprite != null)
+            {
+                // فالبک در صورتی که فقط یک عکس اسپریت تکی داده شده باشد
+                ParallaxBackground parallax = ParallaxBackground.Instance;
+                if (parallax != null)
+                {
+                    parallax.SetBackgroundSprite(newBackgroundSprite);
+                    if (autoFitParallaxToBounds && !manualSpeedOverride)
+                    {
+                        parallax.ConfigureBoundFitting(
+                            newMinBounds.x,
+                            newMaxBounds.x,
+                            customBackgroundWidth,
+                            horizontalFineTuneOffset,
+                            verticalOffset,
+                            verticalDriftSpeed,
+                            backgroundDepthZ,
+                            backgroundSortingOrder
+                        );
+                    }
+                    Vector3 currentCamPos = CameraFollow.Instance != null ? CameraFollow.Instance.transform.position : destination;
+                    parallax.UpdatePositionFromCamera(currentCamPos);
+                }
             }
         }
 
@@ -353,7 +493,7 @@ namespace HollowHost.Environment
             if (globalTransitionCanvas != null) return;
 
             // جستجو در صحنه در صورتی که قبلاً ساخته شده باشد
-            var existing = FindFirstObjectByType<Canvas>();
+            var existing = FindAnyObjectByType<Canvas>();
             var foundCanvas = GameObject.Find("[LevelTransition_Canvas]");
             if (foundCanvas != null)
             {
@@ -439,8 +579,81 @@ namespace HollowHost.Environment
                 Vector3 camCenter = new Vector3((newMinBounds.x + newMaxBounds.x) * 0.5f, (newMinBounds.y + newMaxBounds.y) * 0.5f, 0f);
                 Vector3 camSize = new Vector3(newMaxBounds.x - newMinBounds.x, newMaxBounds.y - newMinBounds.y, 0.1f);
                 Gizmos.DrawWireCube(camCenter, camSize);
+
+                // ۴. رسم محدوده قرارگیری بک‌گراند در ابتدای باند (آبی آسمانی) و انتهای باند (نارنجی)
+                if (autoFitParallaxToBounds)
+                {
+                    float camHalfWidth = 3.42f * (16f / 9f);
+                    if (Camera.main != null && Camera.main.orthographic)
+                    {
+                        camHalfWidth = Camera.main.orthographicSize * Camera.main.aspect;
+                    }
+
+                    float bgWidth = customBackgroundWidth;
+                    if (bgWidth <= 0f && newBackgroundObject != null)
+                    {
+                        var sr = newBackgroundObject.GetComponentInChildren<SpriteRenderer>();
+                        if (sr != null && sr.sprite != null)
+                        {
+                            float sx = Mathf.Abs(newBackgroundObject.transform.localScale.x);
+                            if (sx < 0.001f) sx = 1f;
+                            bgWidth = (sr.sprite.rect.width / sr.sprite.pixelsPerUnit) * sx;
+                        }
+                    }
+
+                    if (bgWidth > 0f)
+                    {
+                        float slack = Mathf.Max(0f, bgWidth - (2f * camHalfWidth));
+                        float startBgCenter = newMinBounds.x + (slack * 0.5f) + horizontalFineTuneOffset;
+                        float endBgCenter = newMaxBounds.x - (slack * 0.5f) + horizontalFineTuneOffset;
+                        float centerY = (newMinBounds.y + newMaxBounds.y) * 0.5f + verticalOffset;
+                        float height = (newMaxBounds.y - newMinBounds.y);
+
+                        // کادر شروع بک‌گراند در ابتدای باند دوربین (Cyan)
+                        Gizmos.color = new Color(0f, 0.9f, 1f, 0.75f);
+                        Gizmos.DrawWireCube(new Vector3(startBgCenter, centerY, backgroundDepthZ), new Vector3(bgWidth, height, 0.1f));
+
+                        // کادر پایان بک‌گراند در انتهای باند دوربین (Orange)
+                        Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.75f);
+                        Gizmos.DrawWireCube(new Vector3(endBgCenter, centerY, backgroundDepthZ), new Vector3(bgWidth, height, 0.1f));
+                    }
+                }
             }
         }
         #endregion
+
+        /// <summary>
+        /// تست و چاپ محاسبات دقیق پارالاکس در کنسول برای بررسی سرعت و آفست
+        /// </summary>
+        [ContextMenu("محاسبه و نمایش مقادیر پارالاکس در کنسول (Test Parallax Values)")]
+        public void LogParallaxCalculation()
+        {
+            float camTravel = newMaxBounds.x - newMinBounds.x;
+            float camWidth = 2f * 3.42f * (16f / 9f);
+            if (Camera.main != null && Camera.main.orthographic)
+            {
+                camWidth = 2f * Camera.main.orthographicSize * Camera.main.aspect;
+            }
+
+            float bgWidth = customBackgroundWidth;
+            if (bgWidth <= 0f && newBackgroundObject != null)
+            {
+                var sr = newBackgroundObject.GetComponentInChildren<SpriteRenderer>();
+                if (sr != null && sr.sprite != null)
+                {
+                    float sx = Mathf.Abs(newBackgroundObject.transform.localScale.x);
+                    if (sx < 0.001f) sx = 1f;
+                    bgWidth = (sr.sprite.rect.width / sr.sprite.pixelsPerUnit) * sx;
+                }
+            }
+
+            float slack = Mathf.Max(0f, bgWidth - camWidth);
+            float hOffset = (slack * 0.5f) + horizontalFineTuneOffset;
+            float effectiveSpeed = camTravel > 0.001f ? (slack / camTravel) : 0f;
+
+            Debug.Log($"<color=#00ffff>[Parallax Fit]</color> Camera Bounds: {newMinBounds.x} to {newMaxBounds.x} (Travel Range: {camTravel})\n" +
+                      $"Background Width: {bgWidth}, Camera Viewport Width: {camWidth}, Scrollable Slack: {slack}\n" +
+                      $"Calculated Horizontal Offset: {hOffset}, Calculated Drift Speed: {effectiveSpeed:F5}");
+        }
     }
 }
