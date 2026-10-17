@@ -5,6 +5,7 @@ using HollowHost.Combat;
 using HollowHost.Save;
 using HollowHost.Soul;
 using HollowHost.Host;
+using HollowHost.AI;
 
 namespace HollowHost.Environment
 {
@@ -30,9 +31,6 @@ namespace HollowHost.Environment
 
         [Header("Stone Sheet Frames (49 Frames: 0=Red, 48=Blue)")]
         [SerializeField] private Sprite[] stoneFrames;
-
-        [Header("Feedback")]
-        [SerializeField] private float healAmount = 300f;
 
         private bool isTransitioning = false;
 
@@ -119,9 +117,16 @@ namespace HollowHost.Environment
 
         private void TryActivateCheckpoint(Collider2D collision)
         {
-            // ۱. اگر قبلاً فعال شده یا در حال ترنزیشن است، کاری انجام نشود
+            // ۱. اگر قبلاً فعال شده، در حال ترنزیشن است، یا در سیستم ذخیره ثبت شده، هرگز دوباره اجرا نشود
             if (isActivated || isTransitioning)
             {
+                return;
+            }
+
+            if (SaveManager.Instance != null && SaveManager.Instance.IsCheckpointSavedAsActive(CheckpointId))
+            {
+                isActivated = true;
+                SetFrame(GetLastFrameIndex());
                 return;
             }
 
@@ -155,20 +160,6 @@ namespace HollowHost.Environment
             isTransitioning = true;
             isActivated = true;
 
-            // پر شدن کامل هلث هاست یا روح و آپدیت HUD
-            if (host != null)
-            {
-                host.RestoreHealth(healAmount);
-                if (UI.PlayerHUD.Instance != null)
-                {
-                    UI.PlayerHUD.Instance.UpdateHealth(host.CurrentHealth, host.MaxHealth);
-                }
-            }
-            else if (UI.PlayerHUD.Instance != null)
-            {
-                UI.PlayerHUD.Instance.UpdateHealth(300f, 300f);
-            }
-
             // افکت‌های فعال‌سازی (جرقه‌های آسمانی، دود و شیک ملایم)
             if (CombatEffects.Instance != null)
             {
@@ -177,10 +168,10 @@ namespace HollowHost.Environment
             }
             Debug.Log($"<color=cyan>[Checkpoint] Checkpoint '{CheckpointId}' activating transition to blue...</color>");
 
-            // ذخیره وضعیت در فایل JSON (یک‌بار برای همیشه)
+            // ذخیره وضعیت در فایل JSON با موقعیت تراز شده روی سطح زمین
             if (SaveManager.Instance != null)
             {
-                SaveManager.Instance.Save(CheckpointId, transform.position);
+                SaveManager.Instance.Save(CheckpointId, GetGroundPosition());
             }
 
             // پخش انیمیشن ترنزیشن از فریم ۰ تا فریم ۴۸
@@ -197,17 +188,85 @@ namespace HollowHost.Environment
             isTransitioning = false;
         }
 
+        /// <summary>
+        /// محاسبه موقعیت دقیق سطح زمین زیر سنگ چک‌پوینت برای جلوگیری از اسپاون شدن در هوا
+        /// </summary>
+        public Vector3 GetGroundPosition()
+        {
+            Vector2 rayOrigin = new Vector2(transform.position.x, transform.position.y + 0.5f);
+            RaycastHit2D[] hits = Physics2D.RaycastAll(rayOrigin, Vector2.down, 20f);
+            float bestGroundY = float.MinValue;
+            bool groundFound = false;
+
+            foreach (var hit in hits)
+            {
+                if (hit.collider == null || hit.collider.isTrigger) continue;
+                if (hit.collider.gameObject == gameObject || hit.collider.transform.IsChildOf(transform)) continue;
+
+                // صرف‌نظر قطعی از پلیر، انمی‌ها و هاست‌ها
+                if (hit.collider.CompareTag("Player") || hit.collider.CompareTag("Enemy")) continue;
+                if (hit.collider.GetComponentInParent<HostController>() != null ||
+                    hit.collider.GetComponentInParent<NeedleAI>() != null ||
+                    hit.collider.GetComponentInParent<GiantAI>() != null ||
+                    hit.collider.GetComponentInParent<ChimeAI>() != null ||
+                    hit.collider.GetComponentInParent<SoulController>() != null)
+                {
+                    continue;
+                }
+
+                if (hit.point.y > transform.position.y + 0.1f) continue;
+
+                if (hit.point.y > bestGroundY)
+                {
+                    bestGroundY = hit.point.y;
+                    groundFound = true;
+                }
+            }
+
+            if (groundFound)
+            {
+                // تراز دقیق و تثبیت کامل روی زمین با نشست کامل پای هاست استاندارد (-0.065f)
+                return new Vector3(transform.position.x, bestGroundY - 0.065f, transform.position.z);
+            }
+
+            if (transform.position.x < 155f)
+            {
+                return new Vector3(transform.position.x, -3.0225f, transform.position.z);
+            }
+
+            return transform.position;
+        }
+
         public void SetState(bool active)
         {
-            isActivated = active;
-            if (isActivated)
+            if (active)
             {
+                isActivated = true;
                 SetFrame(GetLastFrameIndex());
             }
             else
             {
+                // چک‌پوینتی که یک‌بار در این نشست یا فایل ذخیره فعال شده، هرگز نباید غیرفعال یا ریست شود
+                if (isActivated || (SaveManager.Instance != null && SaveManager.Instance.IsCheckpointSavedAsActive(CheckpointId)))
+                {
+                    isActivated = true;
+                    SetFrame(GetLastFrameIndex());
+                    return;
+                }
+
+                isActivated = false;
                 SetFrame(0);
             }
+        }
+
+        /// <summary>
+        /// ریست اجباری وضعیت چک‌پوینت به حالت غیرفعال قرمز (هنگام حذف کامل سیو با کلید J)
+        /// </summary>
+        public void ForceResetState()
+        {
+            isActivated = false;
+            isTransitioning = false;
+            SetFrame(0);
         }
 
         private void SetFrame(int index)

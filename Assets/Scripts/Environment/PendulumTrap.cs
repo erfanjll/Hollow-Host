@@ -355,12 +355,9 @@ namespace HollowHost.Environment
                 else if (soul != null)
                 {
                     soul.TakeDamage(99999f);
-                    if (SaveManager.Instance != null)
-                    {
-                        SaveManager.Instance.TriggerPlayerDeathAndRespawn();
-                    }
                 }
-                else if (SaveManager.Instance != null)
+
+                if (SaveManager.Instance != null)
                 {
                     SaveManager.Instance.TriggerPlayerDeathAndRespawn();
                 }
@@ -426,30 +423,43 @@ namespace HollowHost.Environment
         private bool IsTargetKnockedDown(Collider2D collision)
         {
             if (collision == null) return false;
-            GameObject go = collision.gameObject;
 
-            // ۱. بررسی سراسری برخورد کاراکترها
-            if (Combat.CharacterCollisionManager.IsKnockedDown(go)) return true;
+            // ۱. اگر کاراکتر متعلق به پلیر است (هاست تسخیر شده یا روح)، به هیچ وجه ناک‌داون محسوب نمی‌شود و تبر باید به او آسیب بزند
+            if (collision.CompareTag("Player") || (collision.transform.root != null && collision.transform.root.CompareTag("Player")))
+            {
+                return false;
+            }
 
-            // ۲. بررسی HostController
             var host = collision.GetComponentInParent<HostController>();
+            if (host != null && host.IsPossessed)
+            {
+                return false;
+            }
+
+            var soul = collision.GetComponentInParent<SoulController>();
+            if (soul != null)
+            {
+                return false;
+            }
+
+            // ۲. بررسی سراسری ناک‌داون
+            if (Combat.CharacterCollisionManager.IsKnockedDown(collision.gameObject)) return true;
+
+            // ۳. بررسی HostController (فقط اگر تسخیر نشده باشد)
             if (host != null && host.IsKnockedDown && !host.IsPossessed) return true;
 
-            // ۳. بررسی ChimeAI
+            // ۴. بررسی اسکریپت‌های انمی (فقط زمانی که اسکریپت فعال است؛ اسکریپت غیرفعال روی هاست پلیر نباید بررسی شود)
             var chime = collision.GetComponentInParent<ChimeAI>();
-            if (chime != null && (chime.IsKnockedDown || chime.IsSurrendered)) return true;
+            if (chime != null && chime.enabled && (chime.IsKnockedDown || chime.IsSurrendered)) return true;
 
-            // ۴. بررسی GiantAI
             var giant = collision.GetComponentInParent<GiantAI>();
-            if (giant != null && giant.IsKnockedDown) return true;
+            if (giant != null && giant.enabled && giant.IsKnockedDown) return true;
 
-            // ۵. بررسی NeedleAI
             var needle = collision.GetComponentInParent<NeedleAI>();
-            if (needle != null && needle.IsKnockedDown) return true;
+            if (needle != null && needle.enabled && needle.IsKnockedDown) return true;
 
-            // ۶. بررسی BossAI
             var boss = collision.GetComponentInParent<BossAI>();
-            if (boss != null && boss.IsKnockedDown) return true;
+            if (boss != null && boss.enabled && boss.IsKnockedDown) return true;
 
             return false;
         }

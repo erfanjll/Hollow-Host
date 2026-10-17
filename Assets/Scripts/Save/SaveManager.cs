@@ -32,8 +32,66 @@ namespace HollowHost.Save
         [Header("Auto Load Settings")]
         [SerializeField] private bool autoLoadOnStart = true;
 
+        [Header("Intro & Start Fade Settings")]
+        [Tooltip("آیا در بدو ورود به بازی صفحه با تاریکی کامل شروع شده و سپس نرم روشن شود؟")]
+        [SerializeField] private bool enableStartFadeIn = true;
+        [Tooltip("مدت زمان محو شدن تدریجی صفحه سیاه در ابتدای شروع بازی (ثانیه)")]
+        [SerializeField] private float gameStartFadeInDuration = 1.2f;
+
+        public static Vector3 CurrentActiveCheckpointPosition { get; private set; }
+        private static HashSet<string> sessionActivatedCheckpoints = new HashSet<string>();
+
         private HashSet<string> sessionPassedPillars = new HashSet<string>();
         private HashSet<string> sessionDestroyedEntities = new HashSet<string>();
+        private string sessionActiveLevelTransitionId = "";
+        private HashSet<string> sessionTriggeredTransitions = new HashSet<string>();
+        private HashSet<string> sessionDisabledBackgrounds = new HashSet<string>();
+
+        public void RegisterDisabledBackground(string bgName)
+        {
+            if (!string.IsNullOrEmpty(bgName))
+            {
+                sessionDisabledBackgrounds.Add(bgName);
+            }
+        }
+
+        public void SaveWithBiome(string checkpointId, Vector3 checkpointPosition, string transitionId, Vector2 minBounds, Vector2 maxBounds)
+        {
+            if (!string.IsNullOrEmpty(transitionId))
+            {
+                sessionActiveLevelTransitionId = transitionId;
+                sessionTriggeredTransitions.Add(transitionId);
+            }
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.SetBounds(minBounds, maxBounds, true);
+            }
+            Save(checkpointId, checkpointPosition);
+        }
+
+        public bool IsTransitionSavedAsActive(string transitionId)
+        {
+            if (string.IsNullOrEmpty(transitionId)) return false;
+            if (sessionActiveLevelTransitionId == transitionId) return true;
+            if (sessionTriggeredTransitions.Contains(transitionId)) return true;
+
+            if (File.Exists(SaveFilePath))
+            {
+                try
+                {
+                    string json = File.ReadAllText(SaveFilePath);
+                    SaveData data = JsonUtility.FromJson<SaveData>(json);
+                    if (data != null)
+                    {
+                        if (data.activeLevelTransitionId == transitionId) return true;
+                        if (data.triggeredTransitionIds != null && data.triggeredTransitionIds.Contains(transitionId)) return true;
+                        if (!string.IsNullOrEmpty(data.activeCheckpointId) && data.activeCheckpointId.Contains(transitionId)) return true;
+                    }
+                }
+                catch { }
+            }
+            return false;
+        }
 
         public void RegisterPassedPillar(string pillarId)
         {
@@ -74,6 +132,61 @@ namespace HollowHost.Save
             return false;
         }
 
+        private static HashSet<string> s_SavedKnockedDownEntities = new HashSet<string>();
+        private static bool s_SaveCacheLoaded = false;
+
+        public static void InvalidateSaveCache()
+        {
+            s_SaveCacheLoaded = false;
+            s_SavedKnockedDownEntities.Clear();
+        }
+
+        public static void EnsureSaveCacheLoaded()
+        {
+            if (s_SaveCacheLoaded) return;
+            s_SavedKnockedDownEntities.Clear();
+            if (File.Exists(SaveFilePath))
+            {
+                try
+                {
+                    string json = File.ReadAllText(SaveFilePath);
+                    SaveData data = JsonUtility.FromJson<SaveData>(json);
+                    if (data != null)
+                    {
+                        if (data.hosts != null)
+                        {
+                            foreach (var h in data.hosts)
+                            {
+                                if (h != null && h.isKnockedDown && !h.isPossessed)
+                                {
+                                    s_SavedKnockedDownEntities.Add(h.hostGameObjectName);
+                                }
+                            }
+                        }
+                        if (data.enemies != null)
+                        {
+                            foreach (var e in data.enemies)
+                            {
+                                if (e != null && e.isKnockedDown && !e.isPossessed)
+                                {
+                                    s_SavedKnockedDownEntities.Add(e.enemyGameObjectName);
+                                }
+                            }
+                        }
+                    }
+                }
+                catch { }
+            }
+            s_SaveCacheLoaded = true;
+        }
+
+        public static bool IsEntitySavedAsKnockedDown(string entityName)
+        {
+            if (string.IsNullOrEmpty(entityName)) return false;
+            EnsureSaveCacheLoaded();
+            return s_SavedKnockedDownEntities.Contains(entityName);
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -83,10 +196,77 @@ namespace HollowHost.Save
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
+            EnsureSaveCacheLoaded();
+
+            if (enableStartFadeIn)
+            {
+                EnsureDeathFadeOverlayExists(startBlack: true);
+            }
+        }
+
+        private void OnEnable()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            if (isRespawning)
+            {
+                // پروسه مرگ و ریسپاون ترپ توسط کوروتین PlayerDeathAndRespawnRoutine مدیریت می‌شود
+                return;
+            }
+
+            StartCoroutine(OnManualSceneLoadedRoutine());
+        }
+
+        private IEnumerator OnManualSceneLoadedRoutine()
+        {
+            EnsureDeathFadeOverlayExists(startBlack: true);
+            CleanupDuplicateObjects();
+            InvalidateSaveCache();
+            EnsureSaveCacheLoaded();
+            EnsureEnemyFolderExists();
+            yield return null;
+            if (autoLoadOnStart && File.Exists(SaveFilePath))
+            {
+                Load();
+            }
+            CleanupDuplicateObjects();
+            if (PossessionManager.Instance != null && !PossessionManager.Instance.IsSoulForm && PossessionManager.Instance.CurrentHost != null)
+            {
+                SnapCurrentPlayerToGround();
+            }
+            yield return new WaitForSecondsRealtime(0.16f);
+            if (PossessionManager.Instance != null && !PossessionManager.Instance.IsSoulForm && PossessionManager.Instance.CurrentHost != null)
+            {
+                SnapCurrentPlayerToGround();
+            }
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.SnapToTarget();
+            }
+            Physics2D.SyncTransforms();
+            if (enableStartFadeIn)
+            {
+                yield return StartCoroutine(FadeFromBlackRoutine(gameStartFadeInDuration));
+            }
         }
 
         private IEnumerator Start()
         {
+            if (gameStartFadeInDuration < 1.4f)
+            {
+                gameStartFadeInDuration = 1.4f;
+            }
+
+            CleanupDuplicateObjects();
             EnsureEnemyFolderExists();
 
             if (autoLoadOnStart && File.Exists(SaveFilePath))
@@ -94,6 +274,31 @@ namespace HollowHost.Save
                 // یک فریم صبر می‌کنیم تا متدهای Awake و Start همه اشیاء صحنه به طور کامل اجرا شوند
                 yield return null;
                 Load();
+                CleanupDuplicateObjects();
+            }
+
+            // فیکس دقیق موقعیت پلیر روی زمین قبل از باز شدن تصویر (فقط در صورتی که هاست تسخیر شده باشد و نه در حالت روح)
+            if (PossessionManager.Instance != null && !PossessionManager.Instance.IsSoulForm && PossessionManager.Instance.CurrentHost != null)
+            {
+                SnapCurrentPlayerToGround();
+            }
+
+            // صبر کوتاه (حدود ۰.۱۶ ثانیه) برای تثبیت کامل فیزیک، دوربین و کادربندی در تاریکی مطلق
+            yield return new WaitForSecondsRealtime(0.16f);
+
+            if (PossessionManager.Instance != null && !PossessionManager.Instance.IsSoulForm && PossessionManager.Instance.CurrentHost != null)
+            {
+                SnapCurrentPlayerToGround();
+            }
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.SnapToTarget();
+            }
+            Physics2D.SyncTransforms();
+
+            if (enableStartFadeIn)
+            {
+                yield return StartCoroutine(FadeFromBlackRoutine(gameStartFadeInDuration));
             }
         }
 
@@ -154,17 +359,20 @@ namespace HollowHost.Save
             }
 
             // ۲. بررسی تمام اسکریپت‌های AI در صحنه
-            var needles = FindObjectsByType<NeedleAI>();
+            var needles = FindObjectsByType<NeedleAI>(FindObjectsInactive.Include);
             foreach (var n in needles) if (n != null) enemies.Add(n.gameObject);
 
-            var giants = FindObjectsByType<GiantAI>();
+            var giants = FindObjectsByType<GiantAI>(FindObjectsInactive.Include);
             foreach (var g in giants) if (g != null) enemies.Add(g.gameObject);
 
-            var chimes = FindObjectsByType<ChimeAI>();
+            var chimes = FindObjectsByType<ChimeAI>(FindObjectsInactive.Include);
             foreach (var c in chimes) if (c != null) enemies.Add(c.gameObject);
 
-            var bosses = FindObjectsByType<BossAI>();
+            var bosses = FindObjectsByType<BossAI>(FindObjectsInactive.Include);
             foreach (var b in bosses) if (b != null) enemies.Add(b.gameObject);
+
+            var hosts = FindObjectsByType<HostController>(FindObjectsInactive.Include);
+            foreach (var h in hosts) if (h != null) enemies.Add(h.gameObject);
 
             // ۳. بررسی اشیائی با تگ Enemy
             var tagged = GameObject.FindGameObjectsWithTag("Enemy");
@@ -180,6 +388,12 @@ namespace HollowHost.Save
         {
             try
             {
+                CurrentActiveCheckpointPosition = checkpointPosition;
+                if (!string.IsNullOrEmpty(checkpointId))
+                {
+                    sessionActivatedCheckpoints.Add(checkpointId);
+                }
+
                 SaveData data = new SaveData();
 
                 // اگر فایل سیو قبلی وجود دارد، لیست چک‌پوینت‌های قبلاً فعال‌شده را حفظ کن
@@ -194,6 +408,10 @@ namespace HollowHost.Save
                             if (oldData.activatedCheckpointIds != null)
                             {
                                 data.activatedCheckpointIds = new List<string>(oldData.activatedCheckpointIds);
+                                foreach (var aid in oldData.activatedCheckpointIds)
+                                {
+                                    if (!string.IsNullOrEmpty(aid)) sessionActivatedCheckpoints.Add(aid);
+                                }
                             }
                             if (oldData.passedPillarIds != null)
                             {
@@ -203,6 +421,18 @@ namespace HollowHost.Save
                             {
                                 foreach (var name in oldData.destroyedEntityNames) sessionDestroyedEntities.Add(name);
                             }
+                            if (oldData.triggeredTransitionIds != null)
+                            {
+                                foreach (var tid in oldData.triggeredTransitionIds) sessionTriggeredTransitions.Add(tid);
+                            }
+                            if (oldData.disabledBackgroundNames != null)
+                            {
+                                foreach (var db in oldData.disabledBackgroundNames) sessionDisabledBackgrounds.Add(db);
+                            }
+                            if (string.IsNullOrEmpty(sessionActiveLevelTransitionId) && !string.IsNullOrEmpty(oldData.activeLevelTransitionId))
+                            {
+                                sessionActiveLevelTransitionId = oldData.activeLevelTransitionId;
+                            }
                         }
                     }
                     catch { }
@@ -211,6 +441,13 @@ namespace HollowHost.Save
                 if (data.activatedCheckpointIds == null)
                 {
                     data.activatedCheckpointIds = new List<string>();
+                }
+                foreach (var id in sessionActivatedCheckpoints)
+                {
+                    if (!string.IsNullOrEmpty(id) && !data.activatedCheckpointIds.Contains(id))
+                    {
+                        data.activatedCheckpointIds.Add(id);
+                    }
                 }
                 if (!string.IsNullOrEmpty(checkpointId) && !data.activatedCheckpointIds.Contains(checkpointId))
                 {
@@ -227,10 +464,12 @@ namespace HollowHost.Save
                     data.isSoulForm = PossessionManager.Instance.IsSoulForm;
                     if (PossessionManager.Instance.CurrentHost != null)
                     {
-                        data.currentPossessedHostName = PossessionManager.Instance.CurrentHost.gameObject.name;
-                        data.playerPosition = PossessionManager.Instance.CurrentHost.transform.position;
-                        data.playerHealth = PossessionManager.Instance.CurrentHost.CurrentHealth;
-                        data.playerMaxHealth = PossessionManager.Instance.CurrentHost.MaxHealth;
+                        var curHost = PossessionManager.Instance.CurrentHost;
+                        data.currentPossessedHostName = curHost.gameObject.name;
+                        Vector3 hostGroundPos = GetGroundedPositionFor(curHost.transform.position, curHost.GetComponent<Collider2D>());
+                        data.playerPosition = hostGroundPos;
+                        data.playerHealth = curHost.CurrentHealth;
+                        data.playerMaxHealth = curHost.MaxHealth;
                     }
                     else if (PossessionManager.Instance.Soul != null)
                     {
@@ -253,11 +492,17 @@ namespace HollowHost.Save
                 {
                     if (host == null) continue;
 
+                    Vector3 hostPos = host.transform.position;
+                    if (host.IsPossessed || host.gameObject.name == data.currentPossessedHostName)
+                    {
+                        hostPos = GetGroundedPositionFor(hostPos, host.GetComponent<Collider2D>());
+                    }
+
                     HostSaveRecord record = new HostSaveRecord
                     {
                         hostGameObjectName = host.gameObject.name,
                         hostName = host.HostName,
-                        position = host.transform.position,
+                        position = hostPos,
                         currentHealth = host.CurrentHealth,
                         maxHealth = host.MaxHealth,
                         isKnockedDown = host.IsKnockedDown,
@@ -357,10 +602,41 @@ namespace HollowHost.Save
                 data.passedPillarIds = new List<string>(sessionPassedPillars);
                 data.destroyedEntityNames = new List<string>(sessionDestroyedEntities);
 
+                // ۶. وضعیت دوربین، باندها، بایوم و ترنزیشن مرحله
+                if (CameraFollow.Instance != null)
+                {
+                    data.hasCustomCameraBounds = true;
+                    data.cameraUseBounds = CameraFollow.Instance.UseBounds;
+                    data.cameraMinBounds = CameraFollow.Instance.MinBounds;
+                    data.cameraMaxBounds = CameraFollow.Instance.MaxBounds;
+                }
+
+                if (!string.IsNullOrEmpty(checkpointId) && checkpointId.StartsWith("BiomeTransition_"))
+                {
+                    string tid = checkpointId.Substring("BiomeTransition_".Length);
+                    int lastUnder = tid.LastIndexOf('_');
+                    if (lastUnder > 0) tid = tid.Substring(0, lastUnder);
+                    sessionActiveLevelTransitionId = tid;
+                    sessionTriggeredTransitions.Add(tid);
+                }
+
+                data.activeLevelTransitionId = sessionActiveLevelTransitionId;
+                data.triggeredTransitionIds = new List<string>(sessionTriggeredTransitions);
+                data.disabledBackgroundNames = new List<string>(sessionDisabledBackgrounds);
+                if (ParallaxBackground.Instance != null && ParallaxBackground.Instance.gameObject.activeInHierarchy)
+                {
+                    data.activeBackgroundName = ParallaxBackground.Instance.gameObject.name;
+                }
+
                 string json = JsonUtility.ToJson(data, true);
                 File.WriteAllText(SaveFilePath, json);
+                InvalidateSaveCache();
+                EnsureSaveCacheLoaded();
 
                 Debug.Log($"<color=green>[SaveManager] ✓ Game successfully saved to JSON at Checkpoint '{checkpointId}'!</color>\nFile: {SaveFilePath}\nSaved {data.hosts.Count} hosts and {data.enemies.Count} enemies.");
+
+                // نمایش بنر اعلان ذخیره بازی در بالای صفحه با انیمیشن فید ۱.۵ ثانیه‌ای
+                GameSavedUI.ShowSavedNotification();
             }
             catch (Exception ex)
             {
@@ -385,6 +661,19 @@ namespace HollowHost.Save
                 SaveData data = JsonUtility.FromJson<SaveData>(json);
                 if (data == null) return false;
 
+                CurrentActiveCheckpointPosition = data.checkpointPosition;
+                if (!string.IsNullOrEmpty(data.activeCheckpointId))
+                {
+                    sessionActivatedCheckpoints.Add(data.activeCheckpointId);
+                }
+                if (data.activatedCheckpointIds != null)
+                {
+                    foreach (var id in data.activatedCheckpointIds)
+                    {
+                        if (!string.IsNullOrEmpty(id)) sessionActivatedCheckpoints.Add(id);
+                    }
+                }
+
                 // ۱. بازگردانی وضعیت هاست‌ها
                 HostController[] allHosts = FindObjectsByType<HostController>();
                 Dictionary<string, HostController> hostDict = new Dictionary<string, HostController>();
@@ -402,7 +691,22 @@ namespace HollowHost.Save
                 {
                     if (hostDict.TryGetValue(record.hostGameObjectName, out HostController host))
                     {
-                        host.transform.position = record.position;
+                        Vector3 targetPos = record.position;
+                        if (record.isPossessed || host.gameObject.name == data.currentPossessedHostName)
+                        {
+                            targetPossessedHost = host;
+                            if (data.checkpointPosition != Vector3.zero)
+                            {
+                                targetPos = GetGroundedPositionFor(data.checkpointPosition, host.GetComponent<Collider2D>());
+                                targetPos.x = data.checkpointPosition.x;
+                            }
+                            else
+                            {
+                                targetPos = GetGroundedPositionFor(record.position, host.GetComponent<Collider2D>());
+                            }
+                        }
+
+                        host.transform.position = targetPos;
                         host.SetHealthDirect(record.currentHealth, record.maxHealth);
                         host.HasEverBeenPossessed = record.hasEverBeenPossessed || (record.currentHealth < record.maxHealth) || record.isPossessed;
 
@@ -414,7 +718,11 @@ namespace HollowHost.Save
 
                         if (record.isKnockedDown && !record.isPossessed)
                         {
-                            host.ForceKnockDownInstant();
+                            host.ForceKnockDownRestDirect();
+                        }
+                        else if (!record.isKnockedDown && !record.isPossessed)
+                        {
+                            host.ResetToAliveState(record.currentHealth, record.maxHealth);
                         }
 
                         if (record.isPossessed || host.gameObject.name == data.currentPossessedHostName)
@@ -452,11 +760,20 @@ namespace HollowHost.Save
                             host.HasEverBeenPossessed = record.hasEverBeenPossessed || (record.currentHealth < record.maxHealth) || record.isPossessed;
                             if (record.isKnockedDown && !record.isPossessed)
                             {
-                                host.ForceKnockDownInstant();
+                                host.ForceKnockDownRestDirect();
+                                UI.EnemyHealthBar.DestroyOrHideBarFor(enemyObj.transform);
+                            }
+                            else if (!record.isKnockedDown && !record.isPossessed)
+                            {
+                                host.ResetToAliveState(record.currentHealth, record.maxHealth);
+                                if (needle != null) needle.ResetToAliveState(record.currentHealth, record.maxHealth);
+                                if (giant != null) giant.ResetToAliveState(record.currentHealth, record.maxHealth);
+                                if (chime != null) chime.ResetToAliveState(record.currentHealth, record.maxHealth);
                             }
                             if (record.isPossessed || enemyObj.name == data.currentPossessedHostName)
                             {
                                 targetPossessedHost = host;
+                                UI.EnemyHealthBar.DestroyOrHideBarFor(enemyObj.transform);
                             }
                             if (needle != null) needle.enabled = record.isAIActive && !record.isPossessed && !record.isKnockedDown;
                             if (giant != null) giant.enabled = record.isAIActive && !record.isPossessed && !record.isKnockedDown;
@@ -464,26 +781,26 @@ namespace HollowHost.Save
                         }
                         else if (needle != null)
                         {
-                            needle.RestoreHealth(record.currentHealth, record.maxHealth);
-                            if (record.isKnockedDown) needle.KnockDown();
+                            if (record.isKnockedDown) needle.KnockDownDirectRest();
+                            else needle.ResetToAliveState(record.currentHealth, record.maxHealth);
                             needle.enabled = record.isAIActive && !record.isKnockedDown;
                         }
                         else if (giant != null)
                         {
-                            giant.RestoreHealth(record.currentHealth, record.maxHealth);
-                            if (record.isKnockedDown) giant.KnockDown();
+                            if (record.isKnockedDown) giant.KnockDownDirectRest();
+                            else giant.ResetToAliveState(record.currentHealth, record.maxHealth);
                             giant.enabled = record.isAIActive && !record.isKnockedDown;
                         }
                         else if (chime != null)
                         {
-                            chime.RestoreHealth(record.currentHealth, record.maxHealth);
-                            if (record.isKnockedDown) chime.KnockDown();
+                            if (record.isKnockedDown) chime.KnockDownDirectRest();
+                            else chime.ResetToAliveState(record.currentHealth, record.maxHealth);
                             chime.enabled = record.isAIActive && !record.isKnockedDown;
                         }
                         else if (boss != null)
                         {
-                            boss.RestoreHealth(record.currentHealth, record.maxHealth);
-                            if (record.isKnockedDown) boss.KnockDown();
+                            if (record.isKnockedDown) boss.KnockDownDirectRest();
+                            else boss.ResetToAliveState(record.currentHealth, record.maxHealth);
                             boss.enabled = record.isAIActive && !record.isKnockedDown;
                         }
                     }
@@ -497,7 +814,12 @@ namespace HollowHost.Save
                         PossessionManager.Instance.EnterSoulAstralMode();
                         if (PossessionManager.Instance.Soul != null)
                         {
-                            PossessionManager.Instance.Soul.transform.position = data.playerPosition;
+                            Vector3 soulPos = data.playerPosition;
+                            if (data.checkpointPosition != Vector3.zero)
+                            {
+                                soulPos.x = data.checkpointPosition.x;
+                            }
+                            PossessionManager.Instance.Soul.transform.position = soulPos;
                         }
                     }
                     else
@@ -512,6 +834,8 @@ namespace HollowHost.Save
                         targetPossessedHost.SetHealthDirect(hpToRestore, maxHpToRestore);
                         PossessionManager.Instance.PossessHostInstant(targetPossessedHost, hpToRestore, maxHpToRestore);
                         PossessionManager.Instance.ClearAllHostHighlights();
+                        targetPossessedHost.ForceGroundedState();
+                        UI.EnemyHealthBar.DestroyOrHideBarFor(targetPossessedHost.transform);
                     }
                 }
 
@@ -537,12 +861,17 @@ namespace HollowHost.Save
                 Checkpoint[] checkpoints = FindObjectsByType<Checkpoint>();
                 foreach (var cp in checkpoints)
                 {
-                    bool shouldBeActive = cp.CheckpointId == data.activeCheckpointId ||
+                    bool shouldBeActive = sessionActivatedCheckpoints.Contains(cp.CheckpointId) ||
+                                         cp.CheckpointId == data.activeCheckpointId ||
                                          (data.activatedCheckpointIds != null && data.activatedCheckpointIds.Contains(cp.CheckpointId));
                     if (!shouldBeActive && cp.CheckpointId.EndsWith("_1") &&
-                        (data.activeCheckpointId == "Checkpoint_Ground_1" || (data.activatedCheckpointIds != null && data.activatedCheckpointIds.Contains("Checkpoint_Ground_1"))))
+                        (data.activeCheckpointId == "Checkpoint_Ground_1" || (data.activatedCheckpointIds != null && data.activatedCheckpointIds.Contains("Checkpoint_Ground_1")) || sessionActivatedCheckpoints.Contains("Checkpoint_Ground_1")))
                     {
                         shouldBeActive = true;
+                    }
+                    if (shouldBeActive)
+                    {
+                        sessionActivatedCheckpoints.Add(cp.CheckpointId);
                     }
                     cp.SetState(shouldBeActive);
                 }
@@ -575,15 +904,80 @@ namespace HollowHost.Save
                     }
                 }
 
-                // ۸. اسنپ آنی دوربین روی پلیر لودشده بدون معلق ماندن
+                // ۸. بازیابی وضعیت بایوم، ترنزیشن لول جدید و غیرفعال‌سازی بک‌گراند قبلی
+                LevelTransitionTrigger[] transitions = FindObjectsByType<LevelTransitionTrigger>(FindObjectsInactive.Include);
+                LevelTransitionTrigger activeTriggerToApply = null;
+
+                foreach (var tr in transitions)
+                {
+                    if (tr == null) continue;
+
+                    bool isMatch = false;
+                    if (!string.IsNullOrEmpty(data.activeLevelTransitionId) && tr.TriggerId == data.activeLevelTransitionId)
+                    {
+                        isMatch = true;
+                    }
+                    else if (data.triggeredTransitionIds != null && data.triggeredTransitionIds.Contains(tr.TriggerId))
+                    {
+                        isMatch = true;
+                    }
+                    else if (!string.IsNullOrEmpty(data.activeCheckpointId) && data.activeCheckpointId.Contains(tr.gameObject.name))
+                    {
+                        isMatch = true;
+                    }
+                    else if (data.checkpointPosition.x > tr.transform.position.x || data.playerPosition.x > tr.transform.position.x)
+                    {
+                        isMatch = true;
+                    }
+
+                    if (isMatch)
+                    {
+                        tr.MarkAsTriggered();
+                        activeTriggerToApply = tr;
+                        sessionTriggeredTransitions.Add(tr.TriggerId);
+                        sessionActiveLevelTransitionId = tr.TriggerId;
+                    }
+                }
+
+                if (activeTriggerToApply != null)
+                {
+                    activeTriggerToApply.ApplyTransitionInstant();
+                }
+
+                // غیرفعال‌سازی بک‌گراندهای ثبت‌شده در سیو
+                if (data.disabledBackgroundNames != null)
+                {
+                    foreach (var dbName in data.disabledBackgroundNames)
+                    {
+                        sessionDisabledBackgrounds.Add(dbName);
+                        GameObject dbObj = GameObject.Find(dbName);
+                        if (dbObj != null) dbObj.SetActive(false);
+                    }
+                }
+
+                // اعمال دقیق باند دوربین از فایل ذخیره
+                if (data.hasCustomCameraBounds && CameraFollow.Instance != null)
+                {
+                    CameraFollow.Instance.SetBounds(data.cameraMinBounds, data.cameraMaxBounds, data.cameraUseBounds);
+                }
+
+                // ۹. اسنپ آنی دوربین روی پلیر لودشده بدون معلق ماندن
                 if (CameraFollow.Instance != null)
                 {
                     Transform camTarget = targetPossessedHost != null ? targetPossessedHost.transform : (PossessionManager.Instance != null && PossessionManager.Instance.Soul != null ? PossessionManager.Instance.Soul.transform : null);
                     if (camTarget != null)
                     {
                         CameraFollow.Instance.SetTarget(camTarget, true);
+                        CameraFollow.Instance.SnapToTarget();
                     }
                 }
+
+                SnapCurrentPlayerToGround();
+                if (CameraFollow.Instance != null)
+                {
+                    CameraFollow.Instance.SnapToTarget();
+                }
+                Physics2D.SyncTransforms();
 
                 Debug.Log($"<color=cyan>[SaveManager] ✓ Loaded game state from JSON! Active Checkpoint: '{data.activeCheckpointId}'</color>");
                 return true;
@@ -601,6 +995,10 @@ namespace HollowHost.Save
         public bool IsCheckpointSavedAsActive(string checkpointId)
         {
             if (string.IsNullOrEmpty(checkpointId)) return false;
+            if (sessionActivatedCheckpoints.Contains(checkpointId)) return true;
+            if (checkpointId.EndsWith("_1") && sessionActivatedCheckpoints.Contains("Checkpoint_Ground_1")) return true;
+            if (checkpointId == "Checkpoint_Ground_1" && sessionActivatedCheckpoints.Contains("Checkpoint_1")) return true;
+
             if (!File.Exists(SaveFilePath)) return false;
 
             try
@@ -655,22 +1053,41 @@ namespace HollowHost.Save
             if (File.Exists(SaveFilePath))
             {
                 File.Delete(SaveFilePath);
+                InvalidateSaveCache();
                 Debug.Log("<color=yellow>[SaveManager] ✓ Save data JSON deleted by pressing 'J' key!</color>");
             }
             else
             {
+                InvalidateSaveCache();
                 Debug.Log("[SaveManager] No save data found to delete.");
             }
+
+            sessionActivatedCheckpoints.Clear();
+            CurrentActiveCheckpointPosition = Vector3.zero;
 
             // ریست کردن تمام چک‌پوینت‌های صحنه به حالت خاموش
             Checkpoint[] checkpoints = FindObjectsByType<Checkpoint>();
             foreach (var cp in checkpoints)
             {
-                cp.SetState(false);
+                cp.ForceResetState();
             }
 
             sessionPassedPillars.Clear();
             sessionDestroyedEntities.Clear();
+            sessionTriggeredTransitions.Clear();
+            sessionDisabledBackgrounds.Clear();
+            sessionActiveLevelTransitionId = "";
+
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.ResetToInitialBounds();
+            }
+
+            LevelTransitionTrigger[] allTriggers = FindObjectsByType<LevelTransitionTrigger>(FindObjectsInactive.Include);
+            foreach (var tr in allTriggers)
+            {
+                if (tr != null) tr.ResetTransition();
+            }
         }
 
         #region Death & Respawn from Checkpoint (Fade To Black 1s & Respawn)
@@ -686,7 +1103,7 @@ namespace HollowHost.Save
         private bool isRespawning = false;
         public bool IsRespawning => isRespawning;
 
-        private void EnsureDeathFadeOverlayExists()
+        private void EnsureDeathFadeOverlayExists(bool startBlack = false)
         {
             if (deathFadeOverlay == null)
             {
@@ -699,23 +1116,22 @@ namespace HollowHost.Save
 
             if (deathFadeOverlay == null)
             {
-                Canvas canvas = FindAnyObjectByType<Canvas>();
-                if (canvas == null)
-                {
-                    GameObject canvasObj = new GameObject("DeathFadeCanvas", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
-                    canvas = canvasObj.GetComponent<Canvas>();
-                    canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                    canvas.sortingOrder = 9999;
-                    DontDestroyOnLoad(canvasObj);
-                }
+                GameObject canvasObj = new GameObject("DeathFadeCanvas", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
+                Canvas canvas = canvasObj.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 9999;
+                DontDestroyOnLoad(canvasObj);
+
+                UnityEngine.UI.CanvasScaler scaler = canvasObj.GetComponent<UnityEngine.UI.CanvasScaler>();
+                scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920, 1080);
 
                 GameObject fadeObj = new GameObject("DeathFadeOverlay", typeof(RectTransform), typeof(Image));
                 fadeObj.transform.SetParent(canvas.transform, false);
-                fadeObj.transform.SetAsLastSibling();
 
                 deathFadeOverlay = fadeObj.GetComponent<Image>();
-                deathFadeOverlay.color = new Color(0f, 0f, 0f, 0f);
-                deathFadeOverlay.raycastTarget = false;
+                deathFadeOverlay.color = startBlack ? Color.black : new Color(0f, 0f, 0f, 0f);
+                deathFadeOverlay.raycastTarget = startBlack;
 
                 RectTransform rt = deathFadeOverlay.rectTransform;
                 rt.anchorMin = Vector2.zero;
@@ -723,10 +1139,292 @@ namespace HollowHost.Save
                 rt.sizeDelta = Vector2.zero;
                 rt.anchoredPosition = Vector2.zero;
             }
+            else if (startBlack)
+            {
+                deathFadeOverlay.color = Color.black;
+                deathFadeOverlay.raycastTarget = true;
+            }
+        }
+
+        private IEnumerator FadeFromBlackRoutine(float duration)
+        {
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                if (deathFadeOverlay != null)
+                {
+                    deathFadeOverlay.color = new Color(0f, 0f, 0f, 1f - t);
+                }
+                yield return null;
+            }
+
+            if (deathFadeOverlay != null)
+            {
+                deathFadeOverlay.color = new Color(0f, 0f, 0f, 0f);
+                deathFadeOverlay.raycastTarget = false;
+            }
         }
 
         /// <summary>
-        /// فراخوانی مرگ بازیکن: صفحه برای ۱ ثانیه کاملاً سیاه شده و بازی از آخرین چک‌پوینت لود می‌شود
+        /// تراز کردن دقیق موقعیت با سطح زمین زیرین جهت جلوگیری از اسپاون در هوا
+        /// </summary>
+        public static Vector3 GetGroundedPositionFor(Vector3 rawPosition, Collider2D col = null)
+        {
+            float localBottom = 0f;
+            if (col is CapsuleCollider2D cap)
+            {
+                localBottom = cap.offset.y - (cap.size.y * 0.5f);
+            }
+            else if (col is BoxCollider2D box)
+            {
+                localBottom = box.offset.y - (box.size.y * 0.5f);
+            }
+            else if (col is CircleCollider2D circle)
+            {
+                localBottom = circle.offset.y - circle.radius;
+            }
+            else if (col != null)
+            {
+                localBottom = col.offset.y - col.bounds.extents.y;
+            }
+
+            Vector2 rayOrigin = new Vector2(rawPosition.x, rawPosition.y + 2.5f);
+            RaycastHit2D[] hits = Physics2D.RaycastAll(rayOrigin, Vector2.down, 30f);
+
+            Transform excludeRoot = col != null ? col.transform.root : null;
+            float bestGroundY = float.MinValue;
+            bool groundFound = false;
+
+            foreach (var hit in hits)
+            {
+                if (hit.collider == null || hit.collider.isTrigger) continue;
+                if (excludeRoot != null && hit.collider.transform.root == excludeRoot) continue;
+
+                // صرف‌نظر از تمامی کاراکترها، انمی‌ها و پلیرها
+                if (hit.collider.CompareTag("Player") || hit.collider.CompareTag("Enemy")) continue;
+                if (hit.collider.GetComponentInParent<HostController>() != null ||
+                    hit.collider.GetComponentInParent<NeedleAI>() != null ||
+                    hit.collider.GetComponentInParent<GiantAI>() != null ||
+                    hit.collider.GetComponentInParent<ChimeAI>() != null ||
+                    hit.collider.GetComponentInParent<BossAI>() != null ||
+                    hit.collider.GetComponentInParent<SoulController>() != null)
+                {
+                    continue;
+                }
+
+                // نادیده گرفتن سقف‌ها یا کولایدرهایی که در ارتفاع بالاتری از موقعیت هدف هستند
+                if (hit.point.y > rawPosition.y + 0.15f) continue;
+
+                if (hit.point.y > bestGroundY)
+                {
+                    bestGroundY = hit.point.y;
+                    groundFound = true;
+                }
+            }
+
+            if (groundFound)
+            {
+                // تراز دقیق و تثبیت کامل روی زمین با نفوذ جزئی ۰.۰۴ واحدی برای تضمین صفر شدن سقوط
+                return new Vector3(rawPosition.x, bestGroundY - localBottom - 0.04f, rawPosition.z);
+            }
+
+            // مقدار پیش‌فرض دقیق سطح بیوم ۱ در صورت عدم اصابت ری‌کست
+            if (rawPosition.x < 155f)
+            {
+                return new Vector3(rawPosition.x, -2.9575f - localBottom - 0.04f, rawPosition.z);
+            }
+
+            return rawPosition;
+        }
+
+        /// <summary>
+        /// چسباندن دقیق پای پلیر به سطح زمین در هنگام لود بازی یا اسپاون مجدد
+        /// </summary>
+        public static void SnapCurrentPlayerToGround()
+        {
+            // اکیداً هیچ تغییری در موقعیت فرم روح داده نمی‌شود
+            if (PossessionManager.Instance != null && PossessionManager.Instance.IsSoulForm) return;
+
+            Transform playerT = null;
+            Rigidbody2D rb = null;
+            Collider2D col = null;
+            HostController host = null;
+
+            if (PossessionManager.Instance != null && PossessionManager.Instance.CurrentHost != null)
+            {
+                host = PossessionManager.Instance.CurrentHost;
+                playerT = host.transform;
+                rb = host.GetComponent<Rigidbody2D>();
+                col = host.GetComponent<Collider2D>();
+            }
+            else
+            {
+                GameObject pObj = GameObject.FindGameObjectWithTag("Player");
+                if (pObj != null)
+                {
+                    // اگر آبجکت روح است به هیچ عنوان دست نزن
+                    if (pObj.GetComponent<SoulController>() != null || pObj.GetComponentInParent<SoulController>() != null)
+                    {
+                        return;
+                    }
+                    playerT = pObj.transform;
+                    rb = pObj.GetComponent<Rigidbody2D>();
+                    col = pObj.GetComponent<Collider2D>();
+                    host = pObj.GetComponent<HostController>();
+                }
+            }
+
+            // فقط برای هاست‌های معتبر اعمال می‌شود
+            if (host == null || playerT == null) return;
+
+            Vector3 spawnTarget = CurrentActiveCheckpointPosition != Vector3.zero ? CurrentActiveCheckpointPosition : playerT.position;
+            Vector3 groundedPos = GetGroundedPositionFor(spawnTarget, col);
+            groundedPos.x = spawnTarget.x;
+            playerT.position = groundedPos;
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.angularVelocity = 0f;
+            }
+
+            if (host != null)
+            {
+                host.ForceGroundedState();
+            }
+
+            Physics2D.SyncTransforms();
+        }
+
+        /// <summary>
+        /// بررسی و حذف خودکار تمام اشیاء، کنواس‌ها و نوار سلامت‌های تکراری یا یتیم (Comprehensive Duplicate Cleanup)
+        /// </summary>
+        public static void CleanupDuplicateObjects()
+        {
+            try
+            {
+                // ۱. پاک‌سازی کنواس‌های تاریکی و پرامپت تکراری
+                var canvases = GameObject.FindObjectsByType<Canvas>(FindObjectsInactive.Include);
+                int deathCanvasCount = 0;
+                int promptCanvasCount = 0;
+                foreach (var c in canvases)
+                {
+                    if (c == null) continue;
+                    if (c.gameObject.name == "DeathFadeCanvas")
+                    {
+                        deathCanvasCount++;
+                        if (deathCanvasCount > 1)
+                        {
+                            Destroy(c.gameObject);
+                        }
+                    }
+                    else if (c.gameObject.name == "ScreenPromptCanvas")
+                    {
+                        promptCanvasCount++;
+                        if (promptCanvasCount > 1)
+                        {
+                            Destroy(c.gameObject);
+                        }
+                    }
+                }
+
+                // ۲. پاک‌سازی AudioListenerهای تکراری (حفظ لیسنر روی دوربین اصلی)
+                var listeners = GameObject.FindObjectsByType<AudioListener>(FindObjectsInactive.Include);
+                if (listeners != null && listeners.Length > 1)
+                {
+                    bool keptOne = false;
+                    foreach (var l in listeners)
+                    {
+                        if (l == null) continue;
+                        if (!keptOne && l.gameObject.CompareTag("MainCamera"))
+                        {
+                            keptOne = true;
+                            l.enabled = true;
+                        }
+                        else if (!keptOne)
+                        {
+                            keptOne = true;
+                            l.enabled = true;
+                        }
+                        else
+                        {
+                            Destroy(l);
+                        }
+                    }
+                }
+
+                // ۳. پاک‌سازی نوارهای سلامت تکراری، معلق یا بدون هدف بالای سر انمی‌ها (EnemyHealthBar)
+                var healthBars = GameObject.FindObjectsByType<UI.EnemyHealthBar>(FindObjectsInactive.Include);
+                HashSet<Transform> trackedTargets = new HashSet<Transform>();
+                foreach (var bar in healthBars)
+                {
+                    if (bar == null) continue;
+                    if (bar.TargetTransform == null || trackedTargets.Contains(bar.TargetTransform))
+                    {
+                        bar.SetVisible(false);
+                        Destroy(bar.gameObject);
+                    }
+                    else
+                    {
+                        trackedTargets.Add(bar.TargetTransform);
+                    }
+                }
+
+                // ۴. پاک‌سازی اینستنس‌های تکراری GameSavedUI
+                var savedUIs = GameObject.FindObjectsByType<UI.GameSavedUI>(FindObjectsInactive.Include);
+                if (savedUIs != null && savedUIs.Length > 1)
+                {
+                    for (int i = 1; i < savedUIs.Length; i++)
+                    {
+                        if (savedUIs[i] != null) Destroy(savedUIs[i].gameObject);
+                    }
+                }
+
+                // ۵. پاک‌سازی اینستنس‌های تکراری CombatEffects
+                var combatMgrs = GameObject.FindObjectsByType<Combat.CombatEffects>(FindObjectsInactive.Include);
+                if (combatMgrs != null && combatMgrs.Length > 1)
+                {
+                    for (int i = 1; i < combatMgrs.Length; i++)
+                    {
+                        if (combatMgrs[i] != null) Destroy(combatMgrs[i].gameObject);
+                    }
+                }
+
+                // ۶. پاک‌سازی انمی‌های تکراری با نام یکسان درون پوشه Enemy
+                GameObject enemyFolder = GameObject.Find("Enemy") ?? GameObject.Find("Enemies");
+                if (enemyFolder != null)
+                {
+                    HashSet<string> seenNames = new HashSet<string>();
+                    List<GameObject> duplicatesToDestroy = new List<GameObject>();
+                    foreach (Transform child in enemyFolder.transform)
+                    {
+                        if (child == null) continue;
+                        if (seenNames.Contains(child.gameObject.name))
+                        {
+                            duplicatesToDestroy.Add(child.gameObject);
+                        }
+                        else
+                        {
+                            seenNames.Add(child.gameObject.name);
+                        }
+                    }
+                    foreach (var dup in duplicatesToDestroy)
+                    {
+                        Destroy(dup);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[SaveManager] Duplicate cleanup notice: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// فراخوانی مرگ بازیکن: صفحه کاملاً سیاه شده، صحنه از نو لود می‌شود (دقیقاً مانند خروج از بازی و ورود مجدد)،
+        /// موارد تکراری پاک‌سازی شده و بازی بدون باگ از آخرین چک‌پوینت لود می‌گردد.
         /// </summary>
         public void TriggerPlayerDeathAndRespawn()
         {
@@ -745,7 +1443,7 @@ namespace HollowHost.Save
                 deathFadeOverlay.raycastTarget = true;
             }
 
-            // فاز ۱: تیره شدن صفحه (Fade to Black)
+            // فاز ۱: تیره شدن نرم صفحه (Fade to Black)
             float elapsed = 0f;
             while (elapsed < fadeToBlackDuration)
             {
@@ -761,42 +1459,74 @@ namespace HollowHost.Save
             if (deathFadeOverlay != null)
             {
                 deathFadeOverlay.color = Color.black;
+                deathFadeOverlay.raycastTarget = true;
             }
 
-            // فاز ۲: مکث صفحه سیاه به مدت دقیق ۱ ثانیه
+            // فاز ۲: مکث صفحه سیاه
             yield return new WaitForSecondsRealtime(blackScreenHoldDuration);
 
-            // فاز ۳: بازیابی کامل آخرین چک‌پوینت
-            if (!File.Exists(SaveFilePath))
+            // فاز ۳: بارگذاری مجدد کامل صحنه (دقیقاً همان لودی که موقع خروج و ورود مجدد به بازی انجام می‌شود)
+            string currentSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            var asyncLoad = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(currentSceneName);
+            while (!asyncLoad.isDone)
             {
-                UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-            }
-            else
-            {
-                Load();
-            }
-
-            // فاز ۴: روشن شدن مجدد صفحه (Fade In)
-            elapsed = 0f;
-            while (elapsed < fadeFromBlackDuration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / fadeFromBlackDuration);
                 if (deathFadeOverlay != null)
                 {
-                    deathFadeOverlay.color = new Color(0f, 0f, 0f, 1f - t);
+                    deathFadeOverlay.color = Color.black;
+                    deathFadeOverlay.raycastTarget = true;
                 }
                 yield return null;
             }
 
+            // اطمینان از ماندن در تاریکی مطلق بعد از لود صحنه
             if (deathFadeOverlay != null)
             {
-                deathFadeOverlay.color = new Color(0f, 0f, 0f, 0f);
-                deathFadeOverlay.raycastTarget = false;
+                deathFadeOverlay.color = Color.black;
+                deathFadeOverlay.raycastTarget = true;
             }
 
+            // فاز ۴: بررسی و پاک‌سازی هرگونه اشیاء، کنواس‌ها و نوار سلامت‌های تکراری
+            CleanupDuplicateObjects();
+
+            // فاز ۵: به‌روزرسانی کش سیو و صبر یک فریم برای تکمیل اجرای Awake و Start تمام آبجکت‌های تازه صحنه
+            InvalidateSaveCache();
+            EnsureSaveCacheLoaded();
+            EnsureEnemyFolderExists();
+            yield return null;
+
+            // فاز ۶: بازگردانی جامع وضعیت آخرین چک‌پوینت (هاست، انمی‌ها، اچ‌پی، ابیلیتی‌ها، بایوم و دوربین)
+            if (File.Exists(SaveFilePath))
+            {
+                Load();
+            }
+
+            // پاک‌سازی مجدد بعد از لود برای اطمینان از عدم وجود هلث‌بار تکراری روی هاست تسخیر شده
+            CleanupDuplicateObjects();
+
+            // فاز ۷: تثبیت کامل موقعیت پلیر و دوربین روی زمین در تاریکی
+            if (PossessionManager.Instance != null && !PossessionManager.Instance.IsSoulForm && PossessionManager.Instance.CurrentHost != null)
+            {
+                SnapCurrentPlayerToGround();
+            }
+
+            yield return new WaitForSecondsRealtime(0.16f);
+
+            if (PossessionManager.Instance != null && !PossessionManager.Instance.IsSoulForm && PossessionManager.Instance.CurrentHost != null)
+            {
+                SnapCurrentPlayerToGround();
+            }
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.SnapToTarget();
+            }
+            Physics2D.SyncTransforms();
+
+            // فاز ۸: روشن شدن نرم و تدریجی صفحه (Fade In)
+            float fadeDur = Mathf.Max(1.2f, fadeFromBlackDuration);
+            yield return StartCoroutine(FadeFromBlackRoutine(fadeDur));
+
             isRespawning = false;
-            Debug.Log("<color=green>[SaveManager] ✓ Player respawned from last checkpoint successfully!</color>");
+            Debug.Log("<color=green>[SaveManager] ✓ Player respawned cleanly from last checkpoint with full fresh scene reload!</color>");
         }
         #endregion
     }

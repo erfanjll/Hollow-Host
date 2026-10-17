@@ -208,6 +208,11 @@ namespace HollowHost.AI
                 jumpForce = host.JumpForce;
                 jumpForwardSpeed = host.JumpForwardSpeed;
             }
+
+            if (HollowHost.Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
+            {
+                startKnockedDown = true;
+            }
         }
 
         private void OnValidate()
@@ -228,20 +233,24 @@ namespace HollowHost.AI
         private void Start()
         {
             var host = GetComponent<HollowHost.Host.HostController>();
-            if (host != null && host.StartKnockedDown)
+            if (host != null && (host.IsPossessed || host.gameObject.CompareTag("Player")))
+            {
+                enabled = false;
+                return;
+            }
+
+            if (HollowHost.Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
+            {
+                startKnockedDown = true;
+            }
+            else if (host != null && host.StartKnockedDown)
             {
                 startKnockedDown = true;
             }
 
             if (startKnockedDown)
             {
-                TransitionToState(ChimeState.KnockedDown);
-                if (animator != null)
-                {
-                    animator.ResetTrigger("KnockDown");
-                    animator.Play("KnockedDown_Rest", 0, 0f);
-                    animator.Update(0f);
-                }
+                KnockDownDirectRest();
                 return;
             }
 
@@ -270,6 +279,22 @@ namespace HollowHost.AI
             }
         }
 
+        private void OnDisable()
+        {
+            if (healthBar != null)
+            {
+                healthBar.SetVisible(false);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (healthBar != null && healthBar.gameObject != null)
+            {
+                Destroy(healthBar.gameObject);
+            }
+        }
+
         private void Update()
         {
             // If in Surrendered / KnockedDown state, completely halt AI logic (ready for Possession / Soul Host)
@@ -279,15 +304,22 @@ namespace HollowHost.AI
                 return;
             }
 
-            // Dynamic player target tracking (ensures AI tracks player across host changes and astral soul mode)
+            // In Astral / Soul mode or when world time is frozen, enemies must be completely frozen and never turn towards the Soul
+            if (Time.timeScale <= 0.001f || (HollowHost.Soul.PossessionManager.Instance != null && HollowHost.Soul.PossessionManager.Instance.IsSoulForm))
+            {
+                StopMovement();
+                return;
+            }
+
+            // Dynamic player target tracking (ensures AI tracks player across host changes, ignoring soul form)
             Transform currentTarget = HollowHost.Host.HostController.GetCurrentPlayerTarget();
-            if (currentTarget != null && currentTarget != transform)
+            if (currentTarget != null && currentTarget != transform && !IsTargetSoul(currentTarget))
             {
                 playerTransform = currentTarget;
             }
 
-            // Always face towards the player whenever aware / in combat
-            if (playerTransform != null)
+            // Always face towards the player whenever aware / in combat (never face the soul)
+            if (playerTransform != null && !IsTargetSoul(playerTransform))
             {
                 FaceTarget(playerTransform.position);
             }
@@ -720,8 +752,9 @@ namespace HollowHost.AI
 
             if (healthBar != null)
             {
-                healthBar.gameObject.SetActive(false);
+                healthBar.SetVisible(false);
             }
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
 
             rb.linearVelocity = Vector2.zero;
             rb.gravityScale = 2.0f;
@@ -761,10 +794,101 @@ namespace HollowHost.AI
         /// <summary>
         /// Public method to knock down Chime directly (called by HostController or game events).
         /// </summary>
-        public void KnockDown()
+        public void KnockDown(bool instantRest = false)
         {
+            if (instantRest)
+            {
+                KnockDownDirectRest();
+                return;
+            }
             TransitionToState(ChimeState.KnockedDown);
         }
+
+        public void KnockDownDirectRest()
+        {
+            StopAllCoroutines();
+            activeActionCoroutine = null;
+            StopMovement();
+            gameObject.tag = "Untagged";
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = HollowHost.Host.HostController.GetNextKnockedDownSortingOrder();
+                spriteRenderer.color = Color.white;
+                if (Combat.CombatEffects.Instance != null)
+                {
+                    Combat.CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
+
+            if (healthBar != null)
+            {
+                healthBar.SetVisible(false);
+            }
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = 2.0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+            }
+
+            currentState = ChimeState.KnockedDown;
+            var host = GetComponent<HollowHost.Host.JavelinHostController>();
+            if (host != null && !host.IsKnockedDown)
+            {
+                host.ForceKnockDownRestDirect();
+            }
+
+            if (animator != null)
+            {
+                animator.SetBool(IsPatrollingHash, false);
+                animator.SetBool(IsWalkingHash, false);
+                animator.Play("KnockedDown_Rest", 0, 1.0f);
+                animator.Update(0f);
+            }
+        }
+
+        public void ResetToAliveState(float hp, float maxHp)
+        {
+            StopAllCoroutines();
+            activeActionCoroutine = null;
+            isWaitingAtWaypoint = false;
+            startKnockedDown = false;
+            RestoreHealth(hp, maxHp);
+            gameObject.tag = "Enemy";
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = 2.0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            }
+
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+                healthBar.SetVisible(true);
+            }
+            else
+            {
+                healthBar = UI.EnemyHealthBar.Create(transform, 0.35f, "Javelin", maxHealth);
+            }
+
+            playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
+            currentState = ChimeState.Patrol;
+            if (animator != null)
+            {
+                animator.SetBool(IsPatrollingHash, false);
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetInteger(StateHash, 0);
+                animator.Play("Idle", 0, 0f);
+                animator.Update(0f);
+            }
+            enabled = true;
+        }
+
 
         /// <summary>
         /// Handles incoming damage, triggers red damage flash and updates health bar without interrupting attacks.
@@ -976,8 +1100,16 @@ namespace HollowHost.AI
 
         private bool IsPlayerDetected()
         {
-            if (playerTransform == null) return false;
+            if (playerTransform == null || IsTargetSoul(playerTransform)) return false;
             return GetDistance(transform.position, playerTransform.position) <= detectionRange;
+        }
+
+        private bool IsTargetSoul(Transform target)
+        {
+            if (target == null) return false;
+            return target.GetComponent<HollowHost.Soul.SoulController>() != null ||
+                   target.GetComponentInParent<HollowHost.Soul.SoulController>() != null ||
+                   target.name.ToLower().Contains("soul");
         }
         #endregion
 

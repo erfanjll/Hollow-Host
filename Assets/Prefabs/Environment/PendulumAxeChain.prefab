@@ -119,6 +119,7 @@ MonoBehaviour:
   animationFps: 24
   loopAnimation: 1
   randomizeStartFrame: 0
+  instantKill: 1
   damage: 40
   knockbackForce: 12
   hitCooldown: 0.8

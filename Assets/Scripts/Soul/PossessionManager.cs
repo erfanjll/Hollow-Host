@@ -36,8 +36,8 @@ namespace HollowHost.Soul
         public HostController CurrentHost => currentHost;
         public HostController CandidateHost => candidateHost;
         public SoulController Soul => soulController;
-        public float HostNormalZoom => hostNormalZoom;
-        public float SoulAstralZoom => soulAstralZoom;
+        public float HostNormalZoom => CameraFollow.Instance != null ? CameraFollow.Instance.HostCameraSize : hostNormalZoom;
+        public float SoulAstralZoom => CameraFollow.Instance != null ? CameraFollow.Instance.SoulCameraSize : soulAstralZoom;
 
         private void Awake()
         {
@@ -102,7 +102,8 @@ namespace HollowHost.Soul
             if (CameraFollow.Instance != null && soulController != null)
             {
                 CameraFollow.Instance.SetTarget(soulController.transform);
-                CameraFollow.Instance.SetZoom(soulAstralZoom, zoomSpeed);
+                float targetZoom = CameraFollow.Instance.SoulCameraSize;
+                CameraFollow.Instance.SetZoom(targetZoom, zoomSpeed);
             }
 
             // 4. Activate subtle anxiety atmosphere & peripheral vignette
@@ -274,7 +275,8 @@ namespace HollowHost.Soul
             if (CameraFollow.Instance != null)
             {
                 CameraFollow.Instance.SetTarget(hostToPossess.transform);
-                CameraFollow.Instance.SetZoom(hostNormalZoom, zoomSpeed);
+                float targetZoom = CameraFollow.Instance.HostCameraSize;
+                CameraFollow.Instance.SetZoom(targetZoom, zoomSpeed);
             }
 
             // 4. Fade out subtle anxiety atmosphere
@@ -284,6 +286,7 @@ namespace HollowHost.Soul
             }
 
             // 5. Awaken Host and trigger reverse knockdown standup routine
+            UI.EnemyHealthBar.DestroyOrHideBarFor(hostToPossess.transform);
             hostToPossess.OnPossessedByPlayer();
 
             Debug.Log($"[PossessionManager] Possession Complete! Time Scale restored. Controlling {hostToPossess.HostName}.");
@@ -314,7 +317,8 @@ namespace HollowHost.Soul
             if (CameraFollow.Instance != null)
             {
                 CameraFollow.Instance.SetTarget(host.transform);
-                CameraFollow.Instance.SetZoom(hostNormalZoom, 0f);
+                float targetZoom = CameraFollow.Instance.HostCameraSize;
+                CameraFollow.Instance.SetZoom(targetZoom, 0f);
             }
 
             // 4. Fade out subtle anxiety atmosphere
@@ -324,6 +328,7 @@ namespace HollowHost.Soul
             }
 
             // 5. Initialize Host Instant (no stand-up lock, free movement)
+            UI.EnemyHealthBar.DestroyOrHideBarFor(host.transform);
             host.InitializePossessedInstant(savedHp, savedMaxHp);
 
             Debug.Log($"[PossessionManager] Instant possession into {host.HostName} completed successfully.");

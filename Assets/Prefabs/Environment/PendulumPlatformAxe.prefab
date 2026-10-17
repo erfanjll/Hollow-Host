@@ -28,8 +28,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 2200001}
   m_Father: {fileID: 0}
@@ -109,8 +109,8 @@ MonoBehaviour:
   pivotTransform: {fileID: 2200001}
   bladeRenderer: {fileID: 2300002}
   bladeCollider: {fileID: 2300003}
-  maxSwingAngle: 80
-  swingSpeed: 2
+  maxSwingAngle: 61
+  swingSpeed: 2.05
   phaseOffsetDegrees: 0
   startFromLeft: 1
   pauseAtPeak: 0
@@ -168,6 +168,7 @@ MonoBehaviour:
   animationFps: 24
   loopAnimation: 1
   randomizeStartFrame: 0
+  instantKill: 1
   damage: 40
   knockbackForce: 12
   hitCooldown: 0.8
@@ -208,7 +209,7 @@ Transform:
   m_GameObject: {fileID: 2200000}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.3, z: 0}
+  m_LocalPosition: {x: 0.19, y: 2.17, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -243,8 +244,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2300000}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -3.18, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.030021548, y: -2.5499904, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -344,7 +345,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -2.1}
+  m_Offset: {x: 0, y: -1.8}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -354,7 +355,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.5, y: 2.2}
+  m_Size: {x: 1.6, y: 3.6}
   m_EdgeRadius: 0
 --- !u!50 &2300004
 Rigidbody2D:

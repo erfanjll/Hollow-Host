@@ -15,7 +15,7 @@ namespace HollowHost.Host
     public class GiantShockwave : MonoBehaviour
     {
         [Header("Damage & Targeting")]
-        [SerializeField] private float damage = 35f;
+        [SerializeField] private float damage = 50f;
         [SerializeField] private LayerMask targetLayers;
 
         [Header("Surge Animation & Timing")]
@@ -103,42 +103,70 @@ namespace HollowHost.Host
             // Auto-load 10 frames from GiantShockwave sprite sheet if not assigned
             if (animationFrames == null || animationFrames.Length == 0)
             {
-                var list = new List<Sprite>();
-                var allAssets = Resources.FindObjectsOfTypeAll<Sprite>();
-                for (int i = 0; i < 10; i++)
+                // ۱. بارگذاری مستقیم از فولدر Resources (پشتیبانی کامل در ادیتور و بیلد نهایی)
+                var resSprites = Resources.LoadAll<Sprite>("VFX/GiantShockwave");
+                if (resSprites != null && resSprites.Length >= 10)
                 {
-                    string targetName = "GiantShockwave_" + i;
-                    Sprite found = null;
-                    foreach (var s in allAssets)
+                    var list = new List<Sprite>();
+                    for (int i = 0; i < 10; i++)
                     {
-                        if (s != null && s.name == targetName)
+                        string targetName = "GiantShockwave_" + i;
+                        foreach (var s in resSprites)
                         {
-                            found = s;
-                            break;
-                        }
-                    }
-#if UNITY_EDITOR
-                    if (found == null)
-                    {
-                        var editorAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Giant/GiantShockwave.png");
-                        foreach (var a in editorAssets)
-                        {
-                            if (a is Sprite sp && sp.name == targetName)
+                            if (s != null && s.name == targetName)
                             {
-                                found = sp;
+                                list.Add(s);
                                 break;
                             }
                         }
                     }
-#endif
-                    if (found != null)
-                    {
-                        list.Add(found);
-                    }
+                    if (list.Count == 10) animationFrames = list.ToArray();
                 }
-                if (list.Count > 0)
+
+                // ۲. فال‌بک جستجو در حافظه و اسِت‌دیتابیس در محیط ادیتور
+                if (animationFrames == null || animationFrames.Length == 0)
                 {
-                    animationFrames = list.ToArray();
+                    var list = new List<Sprite>();
+                    var allAssets = Resources.FindObjectsOfTypeAll<Sprite>();
+                    for (int i = 0; i < 10; i++)
+                    {
+                        string targetName = "GiantShockwave_" + i;
+                        Sprite found = null;
+                        foreach (var s in allAssets)
+                        {
+                            if (s != null && s.name == targetName)
+                            {
+                                found = s;
+                                break;
+                            }
+                        }
+#if UNITY_EDITOR
+                        if (found == null)
+                        {
+                            var editorAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Resources/VFX/GiantShockwave.png") ??
+                                               UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Giant/GiantShockwave.png");
+                            if (editorAssets != null)
+                            {
+                                foreach (var a in editorAssets)
+                                {
+                                    if (a is Sprite sp && sp.name == targetName)
+                                    {
+                                        found = sp;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+#endif
+                        if (found != null)
+                        {
+                            list.Add(found);
+                        }
+                    }
+                    if (list.Count > 0)
+                    {
+                        animationFrames = list.ToArray();
+                    }
                 }
             }
 

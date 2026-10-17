@@ -95,6 +95,95 @@ namespace HollowHost.CameraSystem
         public bool EnableJumpVerticalThreshold { get => enableJumpVerticalThreshold; set => enableJumpVerticalThreshold = value; }
         public float JumpCameraThresholdY { get => jumpCameraThresholdY; set => jumpCameraThresholdY = value; }
 
+        [Header("Camera Size / Zoom (تنظیم سایز دوربین در حالت روح و هاست)")]
+        [Tooltip("سایز ارتوگرافیک دوربین در حالت روح")]
+        [SerializeField] private float soulCameraSize = 3.5f;
+
+        [Tooltip("سایز ارتوگرافیک دوربین در حالت هاست")]
+        [SerializeField] private float hostCameraSize = 3.42f;
+
+        public float SoulCameraSize
+        {
+            get => soulCameraSize;
+            set
+            {
+                soulCameraSize = value;
+                if (IsSoulTarget())
+                {
+                    targetOrthoSize = value;
+                    if (cam != null && cam.orthographic)
+                    {
+                        cam.orthographicSize = value;
+                    }
+                }
+            }
+        }
+
+        public float HostCameraSize
+        {
+            get => hostCameraSize;
+            set
+            {
+                hostCameraSize = value;
+                if (!IsSoulTarget())
+                {
+                    targetOrthoSize = value;
+                    if (cam != null && cam.orthographic)
+                    {
+                        cam.orthographicSize = value;
+                    }
+                }
+            }
+        }
+
+        [Header("Horizontal Framing & Offset (کادربندی افقی روح و هاست)")]
+        [Tooltip("میزان آفست افقی دوربین نسبت به هاست (عدد مثبت هاست را در سمت چپ کادر قرار می‌دهد تا جلوی دید به سمت راست بازتر باشد)")]
+        [SerializeField] private float hostCameraOffsetX = 2.0f;
+
+        [Tooltip("میزان آفست افقی دوربین نسبت به روح (پیش‌فرض ۰ برای قرارگیری دقیق در مرکز تصویر)")]
+        [SerializeField] private float soulCameraOffsetX = 0f;
+
+        public float HostCameraOffsetX { get => hostCameraOffsetX; set => hostCameraOffsetX = value; }
+        public float SoulCameraOffsetX { get => soulCameraOffsetX; set => soulCameraOffsetX = value; }
+
+        [Header("Camera Vertical Limits & Lower Clamp (محدودیت‌های عمودی و حداقل ارتفاع)")]
+        [Tooltip("آیا قفل حداقل ارتفاع فعال باشد تا دوربین هرگز پایین‌تر از این حد یا ارتفاع اولیه بازی نرود؟")]
+        [SerializeField] private bool clampMinCameraY = true;
+
+        [Tooltip("حداقل ارتفاع مجاز دوربین (پیش‌فرض -0.5 یا ارتفاع اولیه در شروع بازی)")]
+        [SerializeField] private float minCameraY = -0.5f;
+
+        public bool ClampMinCameraY { get => clampMinCameraY; set => clampMinCameraY = value; }
+        public float MinCameraY { get => minCameraY; set => minCameraY = value; }
+
+        [Header("UpLimit Settings (محدودیت ارتفاعی با آبجکت UpLimit)")]
+        [Tooltip("ترانسفورم آبجکت UpLimit در صحنه (اگر خالی باشد خودکار جستجو می‌شود)")]
+        [SerializeField] private Transform upLimitTarget;
+
+        [Tooltip("آستانه پیش‌فرض Y در صورتی که آبجکت UpLimit در صحنه یافت نشود")]
+        [SerializeField] private float defaultUpLimitY = 4.98f;
+
+        [Tooltip("آیا سیستم UpLimit فعال باشد؟ (تا رسیدن پلیر به این ارتفاع، دوربین به بالا حرکت نمی‌کند)")]
+        [SerializeField] private bool useUpLimitThreshold = true;
+
+        [Tooltip("ضریب دنبال‌کردن ارتفاع اضافی بعد از عبور از UpLimit")]
+        [SerializeField] private float upLimitFollowRatio = 1.0f;
+
+        public Transform UpLimitTarget { get => upLimitTarget; set => upLimitTarget = value; }
+        public float DefaultUpLimitY { get => defaultUpLimitY; set => defaultUpLimitY = value; }
+        public bool UseUpLimitThreshold { get => useUpLimitThreshold; set => useUpLimitThreshold = value; }
+        public float UpLimitFollowRatio { get => upLimitFollowRatio; set => upLimitFollowRatio = value; }
+
+        public void FindUpLimitTarget()
+        {
+            if (upLimitTarget != null) return;
+            GameObject upObj = GameObject.Find("UpLimit");
+            if (upObj != null)
+            {
+                upLimitTarget = upObj.transform;
+            }
+        }
+
         [Header("Boundaries & Deadzone")]
         [SerializeField] private bool useBounds = false;
         [SerializeField] private Vector2 minBounds = new Vector2(-100f, -100f);
@@ -123,6 +212,19 @@ namespace HollowHost.CameraSystem
         public Vector2 MinBounds { get => minBounds; set => minBounds = value; }
         public Vector2 MaxBounds { get => maxBounds; set => maxBounds = value; }
 
+        private Vector2 initialMinBounds;
+        private Vector2 initialMaxBounds;
+        private bool initialUseBounds;
+
+        public Vector2 InitialMinBounds => initialMinBounds;
+        public Vector2 InitialMaxBounds => initialMaxBounds;
+        public bool InitialUseBounds => initialUseBounds;
+
+        public void ResetToInitialBounds()
+        {
+            SetBounds(initialMinBounds, initialMaxBounds, initialUseBounds);
+        }
+
         public void SetBounds(Vector2 min, Vector2 max, bool enableBounds = true)
         {
             minBounds = min;
@@ -148,11 +250,22 @@ namespace HollowHost.CameraSystem
             }
             Instance = this;
 
+            initialMinBounds = minBounds;
+            initialMaxBounds = maxBounds;
+            initialUseBounds = useBounds;
+
             cam = GetComponent<Camera>();
             if (cam.orthographic)
             {
                 defaultOrthoSize = cam.orthographicSize;
-                targetOrthoSize = defaultOrthoSize;
+                bool isSoul = IsSoulTarget();
+                targetOrthoSize = isSoul ? soulCameraSize : hostCameraSize;
+                cam.orthographicSize = targetOrthoSize;
+            }
+
+            if (clampMinCameraY && minCameraY <= -99f)
+            {
+                minCameraY = transform.position.y;
             }
 
             if (groundLayers == 0)
@@ -172,10 +285,20 @@ namespace HollowHost.CameraSystem
             {
                 gameObject.AddComponent<AstralAtmosphere>();
             }
+
+            // Ensure BackgroundDustAtmosphere is present on Camera
+            if (GetComponentInChildren<HollowHost.Environment.BackgroundDustAtmosphere>() == null)
+            {
+                GameObject dustObj = new GameObject("BackgroundDustAtmosphere");
+                dustObj.transform.SetParent(transform, false);
+                dustObj.AddComponent<HollowHost.Environment.BackgroundDustAtmosphere>();
+            }
         }
 
         private void Start()
         {
+            FindUpLimitTarget();
+
             if (target == null)
             {
                 // Auto-detect player or soul if available
@@ -191,6 +314,14 @@ namespace HollowHost.CameraSystem
         private void OnValidate()
         {
             offset.y = yOffset;
+            if (cam == null) cam = GetComponent<Camera>();
+            if (cam != null && cam.orthographic)
+            {
+                bool isSoul = IsSoulTarget();
+                float desired = isSoul ? soulCameraSize : hostCameraSize;
+                targetOrthoSize = desired;
+                cam.orthographicSize = desired;
+            }
         }
 
         private void LateUpdate()
@@ -204,19 +335,33 @@ namespace HollowHost.CameraSystem
             // Sync inspector yOffset
             offset.y = yOffset;
 
-            // 1. Clean, rock-solid orthographic zoom handling
+            // 1. Clean, rock-solid orthographic zoom handling (تغییر نرم سایز دوربین بین روح و هاست)
+            bool isSoul = IsSoulTarget();
+            float desiredZoom = isSoul ? soulCameraSize : hostCameraSize;
+            targetOrthoSize = desiredZoom;
+
             if (cam != null && cam.orthographic)
             {
-                if (Mathf.Abs(cam.orthographicSize - targetOrthoSize) > 0.005f)
+                float effectiveSpeed = Mathf.Max(zoomSpeed, 2.5f);
+                if (Mathf.Abs(cam.orthographicSize - targetOrthoSize) > 0.002f)
                 {
-                    cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, targetOrthoSize, Time.unscaledDeltaTime * zoomSpeed);
+                    cam.orthographicSize = Mathf.Lerp(cam.orthographicSize, targetOrthoSize, Time.unscaledDeltaTime * effectiveSpeed);
+                }
+                else
+                {
+                    cam.orthographicSize = targetOrthoSize;
                 }
             }
 
-            // 2. Compute target position with ground anchoring
+            // 2. Compute target position with ground anchoring & limits
             Vector3 desiredPosition = CalculateDesiredPosition();
 
             Vector3 smoothedPosition = Vector3.SmoothDamp(transform.position, desiredPosition, ref currentVelocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+
+            if (clampMinCameraY && smoothedPosition.y < minCameraY)
+            {
+                smoothedPosition.y = minCameraY;
+            }
 
             // 3. Screen shake computation
             if (shakeDuration > 0f)
@@ -288,7 +433,24 @@ namespace HollowHost.CameraSystem
             else
             {
                 // در حالت هاست:
-                if (anchorGroundToBottom)
+                if (useUpLimitThreshold)
+                {
+                    if (upLimitTarget == null) FindUpLimitTarget();
+                    float upThresholdY = (upLimitTarget != null) ? upLimitTarget.position.y : defaultUpLimitY;
+
+                    // تا زمانی که پلیر به ارتفاع UpLimit نرسیده، دوربین به بالا نمی‌رود و روی حداقل ارتفاع تثبیت می‌ماند
+                    if (target.position.y <= upThresholdY)
+                    {
+                        targetY = minCameraY;
+                    }
+                    else
+                    {
+                        // وقتی پلیر از این ارتفاع بالاتر رفت یا از روی آن ارتفاع جامپ زد، دوربین به نسبت مازاد بالا می‌رود
+                        float excess = target.position.y - upThresholdY;
+                        targetY = minCameraY + (excess * upLimitFollowRatio);
+                    }
+                }
+                else if (anchorGroundToBottom)
                 {
                     float platformY = GetPlatformY();
 
@@ -338,13 +500,6 @@ namespace HollowHost.CameraSystem
                             targetY += (target.position.y - topSafeLimit);
                         }
                     }
-
-                    float camBottom2 = targetY - currentOrtho;
-                    float bottomSafeLimit = camBottom2 + (2f * currentOrtho) * 0.06f;
-                    if (target.position.y < bottomSafeLimit)
-                    {
-                        targetY -= (bottomSafeLimit - target.position.y);
-                    }
                 }
                 else
                 {
@@ -367,12 +522,27 @@ namespace HollowHost.CameraSystem
                 }
             }
 
-            Vector3 desired = new Vector3(target.position.x + offset.x, targetY, offset.z);
+            // قفل حداقل ارتفاع: دوربین هرگز پایین‌تر از minCameraY نخواهد رفت (به‌ویژه هنگام سقوط پلیر)
+            if (clampMinCameraY)
+            {
+                targetY = Mathf.Max(targetY, minCameraY);
+            }
+
+            // کادربندی افقی: در فرم روح دقیقاً وسط و در فرم هاست متمایل به چپ با آفست قابل تنظیم hostCameraOffsetX
+            float activeOffsetX = isSoul ? soulCameraOffsetX : hostCameraOffsetX;
+            float desiredX = target.position.x + activeOffsetX;
+
+            Vector3 desired = new Vector3(desiredX, targetY, offset.z);
 
             if (useBounds)
             {
                 desired.x = Mathf.Clamp(desired.x, minBounds.x, maxBounds.x);
                 desired.y = Mathf.Clamp(desired.y, minBounds.y, maxBounds.y);
+            }
+
+            if (clampMinCameraY)
+            {
+                desired.y = Mathf.Max(desired.y, minCameraY);
             }
 
             return desired;
@@ -381,6 +551,8 @@ namespace HollowHost.CameraSystem
         public bool IsSoulTarget()
         {
             if (target == null) return false;
+            if (target.GetComponent<HollowHost.Host.HostController>() != null || target.GetComponentInParent<HollowHost.Host.HostController>() != null)
+                return false;
             if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.IsSoulForm) return true;
             if (target.GetComponent<Soul.SoulController>() != null || target.GetComponentInParent<Soul.SoulController>() != null) return true;
             return false;
@@ -485,7 +657,16 @@ namespace HollowHost.CameraSystem
         public void SetZoom(float newOrthoSize, float speed = 3f)
         {
             targetOrthoSize = newOrthoSize;
-            zoomSpeed = speed;
+            if (speed <= 0f)
+            {
+                if (cam == null) cam = GetComponent<Camera>();
+                if (cam != null && cam.orthographic) cam.orthographicSize = newOrthoSize;
+                zoomSpeed = 3f;
+            }
+            else
+            {
+                zoomSpeed = speed;
+            }
         }
 
         public void SetBreathingSway(bool enabled, float amplitude = 0f, float frequency = 0f)

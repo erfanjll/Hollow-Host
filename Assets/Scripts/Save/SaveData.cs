@@ -33,6 +33,16 @@ namespace HollowHost.Save
         // Pillars & Gate Progressions
         public List<string> passedPillarIds = new List<string>();
         public List<string> destroyedEntityNames = new List<string>();
+
+        // Camera Bounds & Biome State
+        public bool hasCustomCameraBounds;
+        public bool cameraUseBounds = true;
+        public Vector2 cameraMinBounds = new Vector2(-100f, -100f);
+        public Vector2 cameraMaxBounds = new Vector2(100f, 100f);
+        public string activeLevelTransitionId;
+        public List<string> triggeredTransitionIds = new List<string>();
+        public string activeBackgroundName;
+        public List<string> disabledBackgroundNames = new List<string>();
     }
 
     [Serializable]

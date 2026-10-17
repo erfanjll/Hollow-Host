@@ -130,6 +130,21 @@ namespace HollowHost.Host
             return order;
         }
 
+        /// <summary>
+        /// تثبیت آنی کاراکتر روی زمین و صفر کردن شتاب سقوط در زمان لود بازی یا اسپاون
+        /// </summary>
+        public virtual void ForceGroundedState()
+        {
+            isGrounded = true;
+            isJumping = false;
+            coyoteTimeCounter = coyoteTimeDuration;
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.angularVelocity = 0f;
+            }
+        }
+
         // Components
         protected Rigidbody2D rb;
         protected Animator animator;
@@ -233,6 +248,11 @@ namespace HollowHost.Host
             }
             else
             {
+                if (Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
+                {
+                    startKnockedDown = true;
+                }
+
                 if (startKnockedDown)
                 {
                     isKnockedDown = true;
@@ -276,11 +296,15 @@ namespace HollowHost.Host
                 return;
             }
 
+            if (Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
+            {
+                startKnockedDown = true;
+            }
+
             if (startKnockedDown)
             {
-                currentKnockdownOrder = GetNextKnockedDownSortingOrder();
-                SetKnockedDown(true);
-                if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
+                ForceKnockDownRestDirect();
+                return;
             }
             else
             {
@@ -594,7 +618,7 @@ namespace HollowHost.Host
 
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.2f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.0f);
             }
 
             // صبر کوتاه برای عبور از سنسور تماس با زمین
@@ -606,11 +630,11 @@ namespace HollowHost.Host
                 yield return null;
             }
 
-            // فاز ۳: فرود فوق‌العاده نرم، پیوسته و واکنش‌گرا روی زمین (بدون مکث و کوبش خشک ۳۰۰ میلی‌ثانیه‌ای)
+            // فاز ۳: فرود آرام روی زمین
             if (animator != null) animator.speed = 1.0f;
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.0f);
+                CombatEffects.Instance.SpawnLandingDust(transform.position, 1.0f);
             }
 
             float landingInputX = GetHorizontalInput();
@@ -1213,6 +1237,9 @@ namespace HollowHost.Host
                 needleAI.enabled = false;
             }
 
+            // Immediately destroy any enemy overhead health bar for this host
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
+
             // Restore physics with gravity for 2D platformer controls
             rb.bodyType = RigidbodyType2D.Dynamic;
             rb.simulated = true;
@@ -1269,6 +1296,9 @@ namespace HollowHost.Host
             }
 
             if (needleAI != null) needleAI.enabled = false;
+
+            // Immediately destroy any enemy overhead health bar for this host
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
 
             if (rb != null)
             {
@@ -1381,6 +1411,11 @@ namespace HollowHost.Host
 
         public virtual void ForceKnockDownInstant()
         {
+            ForceKnockDownRestDirect();
+        }
+
+        public virtual void ForceKnockDownRestDirect()
+        {
             StopAllCoroutines();
             isPossessed = false;
             isJumping = false;
@@ -1406,12 +1441,55 @@ namespace HollowHost.Host
                 }
             }
 
-            if (needleAI != null)
+            if (needleAI != null && needleAI.CurrentState != NeedleState.KnockedDown)
             {
-                needleAI.KnockDown();
+                needleAI.KnockDownDirectRest();
             }
             SetKnockedDownRestVisual();
             SetHighlight(false);
+            Combat.CharacterCollisionManager.RefreshIgnoreFor(gameObject);
+        }
+
+        public virtual void ResetToAliveState(float hp, float maxHp)
+        {
+            StopAllCoroutines();
+            isPossessed = false;
+            isJumping = false;
+            isDashing = false;
+            isAttacking = false;
+            isStandingUp = false;
+            isKnockedDown = false;
+            gameObject.tag = "Enemy";
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = playerGravityScale;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            }
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 20;
+                spriteRenderer.color = Color.white;
+                if (Combat.CombatEffects.Instance != null)
+                {
+                    Combat.CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
+
+            SetHealthDirect(hp, maxHp);
+            SetHighlight(false);
+
+            if (needleAI != null)
+            {
+                needleAI.ResetToAliveState(hp, maxHp);
+            }
+            else
+            {
+                PlayAnimationIfNotPlaying(AnimIdle);
+            }
+
             Combat.CharacterCollisionManager.RefreshIgnoreFor(gameObject);
         }
 
@@ -1482,14 +1560,9 @@ namespace HollowHost.Host
             if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             if (animator != null)
             {
-                animator.Play(AnimKnockedDownRest, 0, 0f);
+                animator.ResetTrigger("KnockDown");
+                animator.Play(AnimKnockedDownRest, 0, 1.0f);
                 animator.Update(0f);
-            }
-
-            Sprite restingSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Ran/RanKnockedDown.png");
-            if (restingSprite != null && spriteRenderer != null)
-            {
-                spriteRenderer.sprite = restingSprite;
             }
         }
         #endregion
@@ -1523,11 +1596,15 @@ namespace HollowHost.Host
                     rSr.sortingOrder = Mathf.Max(1, bodyOrder - 2);
                     rSr.color = new Color(0.45f, 0.88f, 1.0f, 0.75f);
 
-                    Sprite runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png");
+                    Sprite runeSprite = Resources.Load<Sprite>("Sprites/HostSelectRune") ??
+                                        Resources.Load<Sprite>("Sprites/SoulPossessRune");
+#if UNITY_EDITOR
                     if (runeSprite == null)
                     {
-                        runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/SoulPossessRune.png");
+                        runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png") ??
+                                     UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/SoulPossessRune.png");
                     }
+#endif
                     if (runeSprite != null) rSr.sprite = runeSprite;
 
                     // 2. Floating Mystic [E] Key Prompt (نشان اثیری تسخیر بالای سر)
@@ -1540,7 +1617,13 @@ namespace HollowHost.Host
                     pSr.sortingOrder = (spriteRenderer != null ? spriteRenderer.sortingOrder : 5) + 10;
                     pSr.color = Color.white;
 
-                    Sprite promptSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/KeyPromptE.png");
+                    Sprite promptSprite = Resources.Load<Sprite>("Sprites/KeyPromptE");
+#if UNITY_EDITOR
+                    if (promptSprite == null)
+                    {
+                        promptSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/KeyPromptE.png");
+                    }
+#endif
                     if (promptSprite != null) pSr.sprite = promptSprite;
 
                     highlightVisual = container;
@@ -1555,7 +1638,13 @@ namespace HollowHost.Host
                 promptSpriteRenderer.sortingOrder = bodyOrder + 10;
                 promptSpriteRenderer.transform.localScale = new Vector3(0.32f, 0.32f, 1f);
                 promptSpriteRenderer.transform.localPosition = new Vector3(0f, promptYOffset, 0f);
-                Sprite promptSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/KeyPromptE.png");
+                Sprite promptSprite = Resources.Load<Sprite>("Sprites/KeyPromptE");
+#if UNITY_EDITOR
+                if (promptSprite == null)
+                {
+                    promptSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/KeyPromptE.png");
+                }
+#endif
                 if (promptSprite != null) promptSpriteRenderer.sprite = promptSprite;
             }
 
@@ -1564,11 +1653,15 @@ namespace HollowHost.Host
                 int bodyOrder = spriteRenderer != null ? spriteRenderer.sortingOrder : 5;
                 runeSpriteRenderer.sortingOrder = Mathf.Max(1, bodyOrder - 2);
                 runeSpriteRenderer.transform.localScale = runeScale;
-                Sprite runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png");
+                Sprite runeSprite = Resources.Load<Sprite>("Sprites/HostSelectRune") ??
+                                    Resources.Load<Sprite>("Sprites/SoulPossessRune");
+#if UNITY_EDITOR
                 if (runeSprite == null)
                 {
-                    runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/SoulPossessRune.png");
+                    runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png") ??
+                                 UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/SoulPossessRune.png");
                 }
+#endif
                 if (runeSprite != null) runeSpriteRenderer.sprite = runeSprite;
             }
 

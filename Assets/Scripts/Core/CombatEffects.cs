@@ -204,31 +204,59 @@ namespace HollowHost.Combat
         }
 
         /// <summary>
-        /// Spawns a fast dust puff at ground level (for dash, heavy step, or hammer slam).
+        /// Spawns a soft, slightly larger dust puff on jump takeoff or dash.
         /// </summary>
         public void SpawnDustPuff(Vector3 position, float scale = 1.0f)
         {
-            int particles = 3;
+            int particles = 10;
             for (int i = 0; i < particles; i++)
             {
-                GameObject dust = new GameObject("GroundDust");
-                dust.transform.position = position + new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(0f, 0.15f), 0f);
+                GameObject dust = new GameObject("JumpDustPuff");
+                dust.transform.position = position + new Vector3(Random.Range(-0.35f, 0.35f), Random.Range(0f, 0.12f), 0f);
 
                 SpriteRenderer sr = dust.AddComponent<SpriteRenderer>();
                 sr.sortingOrder = 8;
-                sr.color = new Color(0.75f, 0.72f, 0.70f, 0.65f); // Soft ground dust gray
+                sr.color = new Color(0.92f, 0.82f, 0.50f, 0.65f); // Warm dusty yellow
                 sr.sprite = GetParticleSprite();
 
-                dust.transform.localScale = Vector3.one * (Random.Range(0.12f, 0.22f) * scale);
+                dust.transform.localScale = Vector3.one * (Random.Range(0.24f, 0.38f) * scale);
 
-                Vector2 vel = new Vector2(Random.Range(-1.5f, 1.5f), Random.Range(1.0f, 2.8f));
-                StartCoroutine(AnimateDust(dust, sr, vel));
+                Vector2 vel = new Vector2(Random.Range(-1.6f, 1.6f), Random.Range(0.6f, 1.8f));
+                StartCoroutine(AnimateDust(dust, sr, vel, 0.34f));
             }
         }
 
-        private IEnumerator AnimateDust(GameObject dust, SpriteRenderer sr, Vector2 velocity)
+        public void SpawnFootstepDust(Vector3 position, int facingDirection, float scale = 1.0f)
         {
-            float lifetime = 0.25f;
+            // Walking dust omitted
+        }
+
+        /// <summary>
+        /// Spawns an impactful, punchy upward-launching dust burst on landing.
+        /// </summary>
+        public void SpawnLandingDust(Vector3 position, float scale = 1.0f)
+        {
+            int particles = 12;
+            for (int i = 0; i < particles; i++)
+            {
+                GameObject dust = new GameObject("LandingDustBurst");
+                dust.transform.position = position + new Vector3(Random.Range(-0.45f, 0.45f), Random.Range(-0.05f, 0.12f), 0f);
+
+                SpriteRenderer sr = dust.AddComponent<SpriteRenderer>();
+                sr.sortingOrder = 8;
+                sr.color = new Color(0.95f, 0.85f, 0.46f, 0.88f); // Rich golden-yellow impact dust
+                sr.sprite = GetParticleSprite();
+
+                dust.transform.localScale = Vector3.one * (Random.Range(0.24f, 0.40f) * scale);
+
+                // پرتاب کوبشی و قوی ذرات به سمت بالا و دو طرف
+                Vector2 vel = new Vector2(Random.Range(-3.0f, 3.0f), Random.Range(3.8f, 7.2f));
+                StartCoroutine(AnimateDust(dust, sr, vel, 0.38f));
+            }
+        }
+
+        private IEnumerator AnimateDust(GameObject dust, SpriteRenderer sr, Vector2 velocity, float lifetime = 0.30f)
+        {
             float elapsed = 0f;
             Color startCol = sr.color;
             Vector3 startScale = dust.transform.localScale;
@@ -237,12 +265,12 @@ namespace HollowHost.Combat
             {
                 elapsed += Time.deltaTime;
                 dust.transform.position += (Vector3)velocity * Time.deltaTime;
-                velocity = Vector2.Lerp(velocity, Vector2.zero, Time.deltaTime * 6f);
+                velocity = Vector2.Lerp(velocity, Vector2.zero, Time.deltaTime * 5f);
 
                 float t = elapsed / lifetime;
                 float a = Mathf.Lerp(startCol.a, 0f, t);
                 sr.color = new Color(startCol.r, startCol.g, startCol.b, a);
-                dust.transform.localScale = Vector3.Lerp(startScale, startScale * 1.5f, t);
+                dust.transform.localScale = Vector3.Lerp(startScale, startScale * 1.4f, t);
                 yield return null;
             }
 

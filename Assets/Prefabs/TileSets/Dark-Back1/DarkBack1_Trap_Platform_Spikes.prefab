@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 100001}
   - component: {fileID: 100002}
   - component: {fileID: 2256327752295239149}
+  - component: {fileID: 100003}
   m_Layer: 0
   m_Name: DarkBack1_Trap_Platform_Spikes
   m_TagString: Untagged
@@ -28,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.6577, y: 1.6117, z: 1.6577}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -139,3 +140,21 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.57, y: 0.4504674}
   m_EdgeRadius: 0
+--- !u!114 &100003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e71d4b295f8c3a1094ba582cd6e9f1a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HollowHost.Environment::SpikeTrapPlatform
+  instantKillPlayer: 1
+  damageToEnemies: 99999
+  hitCooldown: 0.5
+  sparkCount: 12
+  hitStopDuration: 0.06
+  cameraShakeMagnitude: 0.12

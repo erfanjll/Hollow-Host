@@ -23,13 +23,28 @@ namespace HollowHost.Environment
         [Tooltip("متن اختیاری راهنما (مثلاً DASH یا پرش)")]
         [SerializeField] private string hintText = "";
 
-        [Header("Display Duration (مدت زمان نمایش - پیش‌فرض ۳ ثانیه)")]
+        [Header("Display Duration (مدت زمان نمایش و ماندگاری)")]
+        [Tooltip("آیا نشانگر تا زمانی که پلیر داخل محدوده این تریگر است روی صفحه بماند؟")]
+        [SerializeField] private bool stayWhileInsideTrigger = false;
+
+        [Tooltip("مدت زمان نمایش دکمه بر حسب ثانیه (در صورت غیرفعال بودن StayWhileInsideTrigger)")]
         [SerializeField] private float duration = 3.0f;
+
+        [Header("Prompt Size & Scale (تنظیم سایز و مقیاس آیکون راهنما)")]
+        [Tooltip("ضریب مقیاس اندازه دکمه و متن روی صفحه (مثلاً 1.0 عادی، 1.35 پیش‌فرض، 1.8 تا 2.5 برای دکمه‌های بزرگ‌تر و کاملاً واضح)")]
+        [Range(0.4f, 4.0f)]
+        [SerializeField] private float promptScale = 1.35f;
+
+        [Tooltip("آیا ابعاد پیکسلی آیکون دکمه به صورت دستی تعیین شود؟")]
+        [SerializeField] private bool overrideIconSize = false;
+
+        [Tooltip("ابعاد پیکسلی دستی برای آیکون دکمه (عرض و ارتفاع بر حسب پیکسل)")]
+        [SerializeField] private Vector2 customIconSize = new Vector2(128f, 128f);
 
         [Header("Screen Position Customization (شخصی‌سازی موقعیت روی صفحه)")]
         [Tooltip("در صورت فعال بودن، می‌توانید مکان دقیق قرارگیری این دکمه را تغییر دهید")]
         [SerializeField] private bool overrideScreenPosition = false;
-        [SerializeField] private Vector2 customScreenOffset = new Vector2(0f, -80f);
+        [SerializeField] private Vector2 customScreenOffset = new Vector2(0f, -90f);
 
         [Header("Trigger Behavior")]
         [Tooltip("آیا این تریگر فقط یک‌بار در طول بازی فعال شود؟")]
@@ -37,6 +52,13 @@ namespace HollowHost.Environment
 
         [Tooltip("آیا فقط کاراکتر تحت کنترل پلیر (هاست فعال یا روح) آن را فعال کند؟")]
         [SerializeField] private bool onlyForPlayer = true;
+
+        public KeyPromptType PromptKey { get => promptKey; set => promptKey = value; }
+        public float PromptScale { get => promptScale; set => promptScale = value; }
+        public bool OverrideIconSize { get => overrideIconSize; set => overrideIconSize = value; }
+        public Vector2 CustomIconSize { get => customIconSize; set => customIconSize = value; }
+        public bool StayWhileInsideTrigger { get => stayWhileInsideTrigger; set => stayWhileInsideTrigger = value; }
+        public float Duration { get => duration; set => duration = value; }
 
         private bool hasTriggered = false;
 
@@ -71,6 +93,17 @@ namespace HollowHost.Environment
             TriggerPrompt();
         }
 
+        private void OnTriggerExit2D(Collider2D collision)
+        {
+            if (stayWhileInsideTrigger && IsPlayer(collision))
+            {
+                if (ScreenPromptUI.Instance != null)
+                {
+                    ScreenPromptUI.Instance.FadeOutPrompt();
+                }
+            }
+        }
+
         public void TriggerPrompt()
         {
             EnsureScreenPromptUI();
@@ -78,8 +111,10 @@ namespace HollowHost.Environment
             if (ScreenPromptUI.Instance != null)
             {
                 Vector2? offset = overrideScreenPosition ? customScreenOffset : null;
-                ScreenPromptUI.Instance.ShowPrompt(promptKey, duration, hintText, offset, customSprite);
-                Debug.Log($"<color=cyan>[ScreenPromptTrigger] Activated prompt '{promptKey}' for {duration} seconds at offset {offset?.ToString() ?? "Default"}.</color>");
+                Vector2? iconDim = overrideIconSize ? customIconSize : null;
+                float finalDuration = stayWhileInsideTrigger ? 9999f : duration;
+                ScreenPromptUI.Instance.ShowPrompt(promptKey, finalDuration, hintText, offset, customSprite, promptScale, iconDim);
+                Debug.Log($"<color=cyan>[ScreenPromptTrigger] Activated prompt '{promptKey}' (Scale: {promptScale}) for {(stayWhileInsideTrigger ? "StayWhileInside" : duration + "s")} at offset {offset?.ToString() ?? "Default"}.</color>");
             }
             else
             {
@@ -91,16 +126,8 @@ namespace HollowHost.Environment
         {
             if (ScreenPromptUI.Instance == null)
             {
-                Canvas canvas = FindAnyObjectByType<Canvas>();
-                if (canvas != null)
-                {
-                    canvas.gameObject.AddComponent<ScreenPromptUI>();
-                }
-                else
-                {
-                    GameObject uiObj = new GameObject("ScreenPromptUI", typeof(ScreenPromptUI));
-                    DontDestroyOnLoad(uiObj);
-                }
+                GameObject uiObj = new GameObject("ScreenPromptUI", typeof(ScreenPromptUI));
+                DontDestroyOnLoad(uiObj);
             }
         }
 

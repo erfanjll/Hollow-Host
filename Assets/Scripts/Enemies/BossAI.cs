@@ -673,6 +673,52 @@ namespace HollowHost.AI
             }
             TransitionToState(BossState.KnockedDown);
         }
+
+        public void KnockDownDirectRest()
+        {
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = Color.white;
+                if (CombatEffects.Instance != null)
+                {
+                    CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
+            StopMovement();
+            currentState = BossState.KnockedDown;
+            if (activeActionRoutine != null)
+            {
+                StopCoroutine(activeActionRoutine);
+                activeActionRoutine = null;
+            }
+            PlayAnimation(AnimNock, true);
+        }
+
+        public void ResetToAliveState(float hp, float maxHp)
+        {
+            StopAllCoroutines();
+            RestoreHealth(hp, maxHp);
+            hasEnteredPhase2 = (currentHealth / maxHealth) <= phase2HealthThreshold;
+            currentPhase = hasEnteredPhase2 ? BossPhase.Phase2 : BossPhase.Phase1;
+            isSwordEmpowered = false;
+            empoweredStrikesRemaining = 0;
+            currentSwordAttackCount = 0;
+            attackCooldownTimer = 0f;
+            isInvulnerable = false;
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+                healthBar.SetVisible(true);
+            }
+            else
+            {
+                healthBar = UI.EnemyHealthBar.Create(transform, 0.45f, "Boss", maxHealth);
+            }
+            StopMovement();
+            TransitionToState(BossState.Idle);
+            playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
+            enabled = true;
+        }
         #endregion
 
         #region State Machine Helpers

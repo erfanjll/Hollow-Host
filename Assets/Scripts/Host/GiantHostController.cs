@@ -24,14 +24,14 @@ namespace HollowHost.Host
         [SerializeField] private GameObject shockwavePrefab;
 
         [Header("کاستومایز شخصی هاست (Host Customization)")]
-        [Tooltip("میزان دمیج ضربه مشت و چرخش افقی پتک با کلیک چپ")]
-        [SerializeField] private float meleeSmashDamage = 52f;
+        [Tooltip("میزان دمیج ضربه مشت و چرخش افقی پتک با کلیک چپ (۱۵ تا افزایش یافته)")]
+        [SerializeField] private float meleeSmashDamage = 67f;
 
-        [Tooltip("میزان دمیج برخورد مستقیم و سنگین پتک به هدف در کوبش")]
-        [SerializeField] private float slamDirectDamage = 95f;
+        [Tooltip("میزان دمیج برخورد مستقیم و سنگین پتک به هدف در کوبش (۱۵ تا افزایش یافته)")]
+        [SerializeField] private float slamDirectDamage = 110f;
 
-        [Tooltip("میزان دمیج موج شوک زمینی حاصل از کوبیدن پتک به زمین")]
-        [SerializeField] private float shockwaveDamage = 50f;
+        [Tooltip("میزان دمیج موج شوک زمینی حاصل از کوبیدن پتک به زمین (۱۵ تا افزایش یافته)")]
+        [SerializeField] private float shockwaveDamage = 65f;
 
         [Tooltip("سرعت حرکت زمینی جاینت")]
         [SerializeField] private float giantMoveSpeed = 2.45f;
@@ -488,6 +488,9 @@ namespace HollowHost.Host
                 giantAI.enabled = false;
             }
 
+            // Immediately destroy any enemy overhead health bar for Giant
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
+
             if (animator != null)
             {
                 animator.ResetTrigger(AnimGiantMelee);
@@ -517,6 +520,7 @@ namespace HollowHost.Host
             base.InitializePossessedInstant(savedHp, savedMaxHp);
             allowJump = false;
             if (giantAI != null) giantAI.enabled = false;
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
             if (animator != null)
             {
                 animator.ResetTrigger(AnimGiantMelee);
@@ -645,6 +649,11 @@ namespace HollowHost.Host
 
         public override void ForceKnockDownInstant()
         {
+            ForceKnockDownRestDirect();
+        }
+
+        public override void ForceKnockDownRestDirect()
+        {
             StopAllCoroutines();
             isPossessed = false;
             isJumping = false;
@@ -660,19 +669,71 @@ namespace HollowHost.Host
                 rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
             }
             currentKnockdownOrder = GetNextKnockedDownSortingOrder();
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = currentKnockdownOrder;
+                spriteRenderer.color = Color.white;
+                if (CombatEffects.Instance != null)
+                {
+                    CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
             CharacterCollisionManager.RefreshIgnoreFor(gameObject);
+
+            if (giantAI != null && giantAI.CurrentState != GiantState.KnockedDown)
+            {
+                giantAI.KnockDownDirectRest();
+            }
+            SetKnockedDownRestVisual();
+            SetHighlight(false);
+        }
+
+        public override void ResetToAliveState(float hp, float maxHp)
+        {
+            StopAllCoroutines();
+            isPossessed = false;
+            isJumping = false;
+            isDashing = false;
+            isAttacking = false;
+            isStandingUp = false;
+            isKnockedDown = false;
+            gameObject.tag = "Enemy";
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = playerGravityScale;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            }
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 20;
+                spriteRenderer.color = Color.white;
+                if (CombatEffects.Instance != null)
+                {
+                    CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
+
+            SetHealthDirect(hp, maxHp);
+            SetHighlight(false);
 
             if (giantAI != null)
             {
-                giantAI.KnockDown();
+                giantAI.ResetToAliveState(hp, maxHp);
             }
-            SetKnockedDownRestVisual();
+            else if (animator != null)
+            {
+                animator.Play(AnimGiantIdle, 0, 0f);
+            }
+
+            CharacterCollisionManager.RefreshIgnoreFor(gameObject);
         }
 
         public override void ForceKnockDownState()
         {
-            ForceKnockDownInstant();
+            ForceKnockDownRestDirect();
         }
 
         protected override void SetKnockedDownRestVisual()
@@ -681,23 +742,28 @@ namespace HollowHost.Host
             if (animator != null)
             {
                 animator.ResetTrigger("KnockDown");
-                animator.Play(AnimGiantKnockedDownRest, 0, 0f);
+                animator.Play(AnimGiantKnockedDownRest, 0, 1.0f);
                 animator.Update(0f);
             }
 
+#if UNITY_EDITOR
             // فریم خوابیده روی زمین: GiantDie_48
             var allSprites = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Giant/GiantNock.png");
-            foreach (var obj in allSprites)
+            if (allSprites != null)
             {
-                if (obj is Sprite s && s.name == "GiantDie_48")
+                foreach (var obj in allSprites)
                 {
-                    if (spriteRenderer != null)
+                    if (obj is Sprite s && s.name == "GiantDie_48")
                     {
-                        spriteRenderer.sprite = s;
+                        if (spriteRenderer != null)
+                        {
+                            spriteRenderer.sprite = s;
+                        }
+                        break;
                     }
-                    break;
                 }
             }
+#endif
         }
         #endregion
 

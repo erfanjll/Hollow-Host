@@ -53,6 +53,19 @@ namespace HollowHost.UI
 
         private void AutoLoadAudioClipsIfEmpty()
         {
+            if (hoverSound == null)
+            {
+                hoverSound = Resources.Load<AudioClip>("Audio/Hover");
+            }
+            if (clickSound == null)
+            {
+                clickSound = Resources.Load<AudioClip>("Audio/Click");
+            }
+            if (enterPlaySound == null)
+            {
+                enterPlaySound = Resources.Load<AudioClip>("Audio/Enter-Play");
+            }
+
             #if UNITY_EDITOR
             if (hoverSound == null)
             {

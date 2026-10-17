@@ -3,6 +3,7 @@ using UnityEngine;
 using HollowHost.Combat;
 using HollowHost.CameraSystem;
 using HollowHost.Host;
+using HollowHost.Environment;
 
 namespace HollowHost.AI
 {
@@ -205,6 +206,11 @@ namespace HollowHost.AI
                 hitboxSize = host.HeavyHitboxSize;
             }
 
+            if (HollowHost.Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
+            {
+                startKnockedDown = true;
+            }
+
             if (startKnockedDown && animator != null)
             {
                 animator.ResetTrigger("KnockDown");
@@ -235,20 +241,24 @@ namespace HollowHost.AI
         private void Start()
         {
             var host = GetComponent<HollowHost.Host.HostController>();
-            if (host != null && host.StartKnockedDown)
+            if (host != null && (host.IsPossessed || host.gameObject.CompareTag("Player")))
+            {
+                enabled = false;
+                return;
+            }
+
+            if (HollowHost.Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
+            {
+                startKnockedDown = true;
+            }
+            else if (host != null && host.StartKnockedDown)
             {
                 startKnockedDown = true;
             }
 
             if (startKnockedDown)
             {
-                KnockDown();
-                if (animator != null)
-                {
-                    animator.ResetTrigger("KnockDown");
-                    PlayAnimation(AnimKnockedDownRest, true);
-                    animator.Update(0f);
-                }
+                KnockDownDirectRest();
                 return;
             }
 
@@ -294,6 +304,22 @@ namespace HollowHost.AI
             }
         }
 
+        private void OnDisable()
+        {
+            if (healthBar != null)
+            {
+                healthBar.SetVisible(false);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (healthBar != null && healthBar.gameObject != null)
+            {
+                Destroy(healthBar.gameObject);
+            }
+        }
+
         private float GetTargetExtraRadius()
         {
             if (playerTransform == null) return 0f;
@@ -315,6 +341,13 @@ namespace HollowHost.AI
             // KnockedDown state halts all AI logic (ready for Soul Possession)
             if (currentState == NeedleState.KnockedDown)
                 return;
+
+            // In Astral / Soul mode or when world time is frozen, enemies must be completely frozen and never turn towards the Soul
+            if (Time.timeScale <= 0.001f || (HollowHost.Soul.PossessionManager.Instance != null && HollowHost.Soul.PossessionManager.Instance.IsSoulForm))
+            {
+                StopMovement();
+                return;
+            }
 
             // Update Cooldowns
             if (heavyCooldownTimer > 0f) heavyCooldownTimer -= Time.deltaTime;
@@ -380,6 +413,11 @@ namespace HollowHost.AI
 
             // Move continuously towards current patrol waypoint (either assigned Transform or auto-patrol position)
             Vector2 targetPos = isUsingAutoPoints ? currentAutoTargetPos : (Vector2)currentPatrolTarget.position;
+            if (SpikeTrapPlatform.IsTrapAhead(transform.position, targetPos, 1.15f))
+            {
+                StartCoroutine(PatrolWaitRoutine());
+                return;
+            }
             MoveTowardsTarget(targetPos, patrolSpeed);
 
             // Check if waypoint reached
@@ -462,8 +500,11 @@ namespace HollowHost.AI
             // Combat Trigger 1: Mid-Range Dash Approach (occasional gap closer)
             if (distToPlayer >= (dashMinRange + targetExtra) && distToPlayer <= (dashMaxRange + targetExtra) && dashCooldownTimer <= 0f && Random.value < 0.40f)
             {
-                TransitionToState(NeedleState.DashAttack);
-                return;
+                if (!SpikeTrapPlatform.IsTrapAhead(transform.position, playerTransform.position, 3.5f))
+                {
+                    TransitionToState(NeedleState.DashAttack);
+                    return;
+                }
             }
 
             // Combat Trigger 2: Close-Range Combat
@@ -491,6 +532,15 @@ namespace HollowHost.AI
                     PlayAnimation(AnimIdle);
                     return;
                 }
+            }
+
+            // بررسی وجود تله تیغه در مسیر تعقیب: اگر فاصله با ترپ حدود ۱ واحد بود، تعقیب متوقف شده و منتظر بازگشت پلیر می‌ماند
+            if (SpikeTrapPlatform.IsTrapAhead(transform.position, playerTransform.position, 1.15f))
+            {
+                StopMovement();
+                FaceTarget(playerTransform.position);
+                PlayAnimation(AnimIdle);
+                return;
             }
 
             // تعقیب پیوسته تا رسیدن مطمئن به هیت‌باکس پلیر
@@ -1029,9 +1079,92 @@ namespace HollowHost.AI
         /// <summary>
         /// Call this externally when Ran is defeated, stunned, or ready for possession.
         /// </summary>
-        public void KnockDown()
+        public void KnockDown(bool instantRest = false)
         {
+            if (instantRest)
+            {
+                KnockDownDirectRest();
+                return;
+            }
             TransitionToState(NeedleState.KnockedDown);
+        }
+
+        public void KnockDownDirectRest()
+        {
+            StopAllCoroutines();
+            StopMovement();
+            if (heavyAttackHitbox != null) heavyAttackHitbox.gameObject.SetActive(false);
+
+            gameObject.tag = "Untagged";
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = HollowHost.Host.HostController.GetNextKnockedDownSortingOrder();
+                spriteRenderer.color = Color.white;
+                if (Combat.CombatEffects.Instance != null)
+                {
+                    Combat.CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
+
+            if (healthBar != null)
+            {
+                healthBar.SetVisible(false);
+            }
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = 2.0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+            }
+
+            currentState = NeedleState.KnockedDown;
+            var host = GetComponent<HollowHost.Host.HostController>();
+            if (host != null && !host.IsKnockedDown)
+            {
+                host.ForceKnockDownRestDirect();
+            }
+
+            currentAnimHash = AnimKnockedDownRest;
+            if (animator != null)
+            {
+                animator.ResetTrigger("KnockDown");
+                animator.Play(AnimKnockedDownRest, 0, 1.0f);
+                animator.Update(0f);
+            }
+        }
+
+        public void ResetToAliveState(float hp, float maxHp)
+        {
+            StopAllCoroutines();
+            isWaitingAtWaypoint = false;
+            startKnockedDown = false;
+            RestoreHealth(hp, maxHp);
+            gameObject.tag = "Enemy";
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = 2.0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            }
+
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+                healthBar.SetVisible(true);
+            }
+            else
+            {
+                healthBar = UI.EnemyHealthBar.Create(transform, 0.35f, "Ran", maxHealth);
+            }
+
+            playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
+            currentState = NeedleState.Patrol;
+            PlayAnimation(AnimIdle, true);
+            enabled = true;
         }
 
         private void ExecuteKnockDown()
@@ -1054,8 +1187,9 @@ namespace HollowHost.AI
             // Hide health bar
             if (healthBar != null)
             {
-                healthBar.gameObject.SetActive(false);
+                healthBar.SetVisible(false);
             }
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
 
             // Immobilize horizontally but maintain gravity so body rests firmly on ground
             rb.linearVelocity = Vector2.zero;

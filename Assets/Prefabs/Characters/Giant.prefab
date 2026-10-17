@@ -203,22 +203,23 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   chaseSpeed: 2.2
-  slamMinRange: 6
+  slamMinRange: 5
   slamMaxRange: 8
-  shockwaveRadius: 5.5
-  slamDamage: 45
+  hammerImpactRadius: 1.35
+  slamDamage: 60
+  shockwaveDamage: 60
   slamCooldown: 7
   slamWindupTime: 0.7
   slamRecoveryTime: 1.26
   slamImpactPoint: {fileID: 0}
   slamPointOffset: {x: 2.35, y: 1.7}
-  meleeSmashRange: 2.8
-  meleeDamage: 35
+  meleeSmashRange: 1.95
+  meleeDamage: 50
   meleeCooldown: 3.5
   meleeWindupTime: 0.6
   meleeActiveTime: 0.25
   meleeRecoveryTime: 1.033
-  meleeHitboxSize: {x: 2.6, y: 2.1}
+  meleeHitboxSize: {x: 3.3, y: 2.4}
   meleeHitboxOffset: {x: 1.7, y: 1.45}
   isPlatformer2D: 1
   animator: {fileID: 4000000000000000004}
@@ -254,12 +255,12 @@ MonoBehaviour:
     m_Bits: 4294967295
   giantAI: {fileID: 4000000000000000007}
   shockwavePrefab: {fileID: 1000000000000000001, guid: d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7, type: 3}
-  slamDirectDamage: 85
+  slamDirectDamage: 110
   slamDirectHitOffset: {x: 2.35, y: 1.7}
   slamDirectHitSize: {x: 1.8, y: 3.2}
-  shockwaveDamage: 35
+  shockwaveDamage: 50
   groundSlamYOffset: 0
-  meleeSmashDamage: 45
+  meleeSmashDamage: 60
   meleeHitboxOffset: {x: 1.7, y: 1.45}
   meleeHitboxSize: {x: 2.6, y: 2.1}
   isKnockedDown: 0

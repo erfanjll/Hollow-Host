@@ -23,6 +23,7 @@ namespace HollowHost.UI
         [SerializeField] private Color trailColor = new Color(1.0f, 0.65f, 0.20f, 0.85f);
 
         private Transform targetTransform;
+        public Transform TargetTransform => targetTransform;
         private Collider2D targetCollider;
 
         private GameObject barRoot;
@@ -54,11 +55,36 @@ namespace HollowHost.UI
 
         public static EnemyHealthBar Create(Transform target, float customYOffset, string characterName, float maxHp)
         {
+            if (target == null) return null;
+            var host = target.GetComponent<HollowHost.Host.HostController>() ?? target.GetComponentInParent<HollowHost.Host.HostController>();
+            if (host != null && host.IsPossessed) return null;
+            if (target.CompareTag("Player")) return null;
+
+            // نابودسازی هرگونه نوار سلامت قبلی یا تکراری برای این هدف
+            DestroyOrHideBarFor(target);
+
             GameObject barObj = new GameObject($"HealthBar_{characterName}");
             EnemyHealthBar bar = barObj.AddComponent<EnemyHealthBar>();
             Collider2D col = target.GetComponent<Collider2D>();
             bar.Initialize(target, col, maxHp, maxHp, customYOffset);
             return bar;
+        }
+
+        /// <summary>
+        /// Permanently removes any floating enemy health bar tracking the given character (used upon possession).
+        /// </summary>
+        public static void DestroyOrHideBarFor(Transform target)
+        {
+            if (target == null) return;
+            var bars = FindObjectsByType<EnemyHealthBar>(FindObjectsInactive.Include);
+            foreach (var bar in bars)
+            {
+                if (bar != null && (bar.targetTransform == null || bar.targetTransform == target || (bar.targetTransform != null && (bar.targetTransform.root == target.root || target.root == bar.targetTransform.root))))
+                {
+                    bar.SetVisible(false);
+                    Destroy(bar.gameObject);
+                }
+            }
         }
 
         public void Initialize(Transform target, Collider2D col, float initialHealth, float maxHp, float customYOffset = 0.35f)
@@ -71,6 +97,16 @@ namespace HollowHost.UI
 
             BuildVisuals();
             UpdateBarImmediate();
+
+            if (ShouldHideHealthBar())
+            {
+                SetVisible(false);
+                var host = targetTransform != null ? (targetTransform.GetComponent<HollowHost.Host.HostController>() ?? targetTransform.GetComponentInParent<HollowHost.Host.HostController>()) : null;
+                if ((host != null && host.IsPossessed) || (targetTransform != null && targetTransform.CompareTag("Player")))
+                {
+                    Destroy(gameObject);
+                }
+            }
         }
 
         private void BuildVisuals()
@@ -130,13 +166,69 @@ namespace HollowHost.UI
             }
         }
 
+        private bool ShouldHideHealthBar()
+        {
+            if (targetTransform == null || !targetTransform.gameObject.activeInHierarchy)
+                return true;
+
+            // 1. If target is possessed by the player -> Must hide
+            var host = targetTransform.GetComponent<HollowHost.Host.HostController>() ?? targetTransform.GetComponentInParent<HollowHost.Host.HostController>();
+            if (host != null && host.IsPossessed)
+                return true;
+
+            // 2. If target is tagged Player or matches CurrentHost in PossessionManager
+            if (targetTransform.CompareTag("Player"))
+                return true;
+
+            if (HollowHost.Soul.PossessionManager.Instance != null &&
+                HollowHost.Soul.PossessionManager.Instance.CurrentHost != null &&
+                (HollowHost.Soul.PossessionManager.Instance.CurrentHost.transform == targetTransform ||
+                 HollowHost.Soul.PossessionManager.Instance.CurrentHost.gameObject == targetTransform.gameObject))
+            {
+                return true;
+            }
+
+            // 3. If target is in knocked down state or dead -> Hide
+            if (Combat.CharacterCollisionManager.IsKnockedDown(targetTransform.gameObject))
+                return true;
+
+            if (host != null && host.IsKnockedDown)
+                return true;
+
+            return false;
+        }
+
         private void LateUpdate()
         {
-            if (targetTransform == null || !targetTransform.gameObject.activeInHierarchy || Combat.CharacterCollisionManager.IsKnockedDown(targetTransform.gameObject))
+            if (ShouldHideHealthBar())
             {
                 if (barRoot != null && barRoot.activeSelf)
                 {
                     barRoot.SetActive(false);
+                }
+
+                // If target is destroyed, possessed, or player, destroy this enemy overhead bar completely
+                if (targetTransform == null)
+                {
+                    Destroy(gameObject);
+                    return;
+                }
+
+                var host = targetTransform.GetComponent<HollowHost.Host.HostController>() ?? targetTransform.GetComponentInParent<HollowHost.Host.HostController>();
+                if ((host != null && host.IsPossessed) || targetTransform.CompareTag("Player"))
+                {
+                    Destroy(gameObject);
+                    return;
+                }
+
+                if (HollowHost.Soul.PossessionManager.Instance != null &&
+                    HollowHost.Soul.PossessionManager.Instance.CurrentHost != null &&
+                    (HollowHost.Soul.PossessionManager.Instance.CurrentHost.transform == targetTransform ||
+                     HollowHost.Soul.PossessionManager.Instance.CurrentHost.gameObject == targetTransform.gameObject ||
+                     (targetTransform.root != null && HollowHost.Soul.PossessionManager.Instance.CurrentHost.transform.root == targetTransform.root)))
+                {
+                    Destroy(gameObject);
+                    return;
                 }
                 return;
             }

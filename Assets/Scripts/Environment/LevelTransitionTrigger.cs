@@ -100,6 +100,9 @@ namespace HollowHost.Environment
         [SerializeField] private float manualHorizontalOffset = 3.72f;
 
         [Header("تنظیمات تریگر و ذخیره‌سازی (Trigger & Save Settings)")]
+        [Tooltip("شناسه یکتای تریگر انتقال (در صورت خالی بودن نام گیم‌آبجکت استفاده می‌شود)")]
+        [SerializeField] private string triggerId = "";
+
         [Tooltip("آیا تریگر فقط یک‌بار کار کند؟")]
         [SerializeField] private bool triggerOnce = true;
 
@@ -107,11 +110,14 @@ namespace HollowHost.Environment
         [SerializeField] private bool saveCheckpointAtDestination = true;
 
         private bool hasTriggered = false;
+        private GameObject spawnedBackgroundInstance;
         private static Canvas globalTransitionCanvas;
         private static CanvasGroup globalCanvasGroup;
         private static Image globalBackdropImage;
         private static Image globalForegroundImage;
 
+        public string TriggerId => !string.IsNullOrEmpty(triggerId) ? triggerId : gameObject.name;
+        public bool HasTriggered => hasTriggered;
         public Vector3 TargetPosition { get => targetPosition; set => targetPosition = value; }
         public Vector2 NewMinBounds { get => newMinBounds; set => newMinBounds = value; }
         public Vector2 NewMaxBounds { get => newMaxBounds; set => newMaxBounds = value; }
@@ -147,6 +153,72 @@ namespace HollowHost.Environment
             if (col != null)
             {
                 col.isTrigger = true;
+            }
+        }
+
+        private void Start()
+        {
+            // اگر قبلاً از این تریگر رد شده‌ایم و در سیو ذخیره شده است، ترنزیشن را بدون فید سیاه فوری اعمال کن
+            if (Save.SaveManager.Instance != null && Save.SaveManager.Instance.IsTransitionSavedAsActive(TriggerId))
+            {
+                ApplyTransitionInstant();
+            }
+        }
+
+        public void MarkAsTriggered()
+        {
+            hasTriggered = true;
+        }
+
+        /// <summary>
+        /// اعمال فوری ترنزیشن (بدون انیمیشن فید سیاه) برای لودینگ از چک‌پوینت یا بازیابی وضعیت لول
+        /// </summary>
+        public void ApplyTransitionInstant()
+        {
+            hasTriggered = true;
+            Vector3 destination = targetSpawnTransform != null ? targetSpawnTransform.position : targetPosition;
+
+            // ۱. تنظیم باند دوربین
+            if (updateCameraBounds && CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.SetBounds(newMinBounds, newMaxBounds, true);
+            }
+
+            // ۲. تعویض پس‌زمینه
+            SwitchBackground(destination);
+
+            // ۳. اسنپ دوربین
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.SnapToTarget();
+            }
+
+            Debug.Log($"<color=cyan>[LevelTransitionTrigger] ✓ Applied instant biome transition '{TriggerId}'! Camera bounds: Min={newMinBounds}, Max={newMaxBounds}</color>");
+        }
+
+        /// <summary>
+        /// بازگردانی ترنزیشن به حالت اولیه در صورت ریست سیو با کلید J
+        /// </summary>
+        public void ResetTransition()
+        {
+            hasTriggered = false;
+            if (spawnedBackgroundInstance != null)
+            {
+                Destroy(spawnedBackgroundInstance);
+                spawnedBackgroundInstance = null;
+            }
+
+            if (oldBackgroundToDisable != null)
+            {
+                oldBackgroundToDisable.SetActive(true);
+            }
+            else
+            {
+                GameObject defaultOld = GameObject.Find("Scene-1_0");
+                if (defaultOld != null)
+                {
+                    defaultOld.SetActive(true);
+                }
             }
         }
 
@@ -308,11 +380,11 @@ namespace HollowHost.Environment
             // ۳. غیرفعال کردن بک‌گراند قبلی و فعال‌سازی/اسپاون بک‌گراند جدید پریفب شما
             SwitchBackground(destination);
 
-            // ۴. ذخیره چک‌پوینت جدید (در صورت فعال بودن)
+            // ۴. ذخیره چک‌پوینت جدید (در صورت فعال بودن) به همراه باند دوربین و بایوم
             if (saveCheckpointAtDestination && Save.SaveManager.Instance != null)
             {
-                string checkpointId = $"BiomeTransition_{gameObject.name}_{Mathf.RoundToInt(destination.x)}";
-                Save.SaveManager.Instance.Save(checkpointId, destination);
+                string checkpointId = $"BiomeTransition_{TriggerId}_{Mathf.RoundToInt(destination.x)}";
+                Save.SaveManager.Instance.SaveWithBiome(checkpointId, destination, TriggerId, newMinBounds, newMaxBounds);
             }
         }
 
@@ -322,6 +394,10 @@ namespace HollowHost.Environment
             if (oldBackgroundToDisable != null)
             {
                 oldBackgroundToDisable.SetActive(false);
+                if (Save.SaveManager.Instance != null)
+                {
+                    Save.SaveManager.Instance.RegisterDisabledBackground(oldBackgroundToDisable.name);
+                }
             }
             else
             {
@@ -329,10 +405,18 @@ namespace HollowHost.Environment
                 if (defaultOld != null)
                 {
                     defaultOld.SetActive(false);
+                    if (Save.SaveManager.Instance != null)
+                    {
+                        Save.SaveManager.Instance.RegisterDisabledBackground("Scene-1_0");
+                    }
                 }
                 else if (ParallaxBackground.Instance != null && ParallaxBackground.Instance.gameObject != newBackgroundObject)
                 {
                     ParallaxBackground.Instance.gameObject.SetActive(false);
+                    if (Save.SaveManager.Instance != null)
+                    {
+                        Save.SaveManager.Instance.RegisterDisabledBackground(ParallaxBackground.Instance.gameObject.name);
+                    }
                 }
             }
 
@@ -344,7 +428,26 @@ namespace HollowHost.Environment
                 bool isPrefab = !newBackgroundObject.scene.IsValid() || newBackgroundObject.scene.rootCount == 0;
                 if (isPrefab)
                 {
-                    activeNewBg = Instantiate(newBackgroundObject);
+                    if (spawnedBackgroundInstance != null)
+                    {
+                        activeNewBg = spawnedBackgroundInstance;
+                    }
+                    else
+                    {
+                        string cloneName = newBackgroundObject.name + "(Clone)";
+                        GameObject existingClone = GameObject.Find(cloneName);
+                        if (existingClone == null) existingClone = GameObject.Find(newBackgroundObject.name);
+
+                        if (existingClone != null)
+                        {
+                            activeNewBg = existingClone;
+                        }
+                        else
+                        {
+                            activeNewBg = Instantiate(newBackgroundObject);
+                        }
+                        spawnedBackgroundInstance = activeNewBg;
+                    }
                 }
                 else
                 {

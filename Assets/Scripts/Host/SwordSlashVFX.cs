@@ -52,29 +52,53 @@ namespace HollowHost.Host
             {
                 if (giantSweepSprites == null || giantSweepSprites.Length < 3)
                 {
-                    var list = new List<Sprite>();
-                    var assets = Resources.FindObjectsOfTypeAll<Sprite>();
-                    string[] names = new string[] { "GiantHammerSweep_0", "GiantHammerSweep_1", "GiantHammerSweep_2" };
-                    for (int i = 0; i < names.Length; i++)
+                    // ۱. بارگذاری مستقیم از فولدر Resources (پشتیبانی کامل در ادیتور و بیلد نهایی)
+                    var resSprites = Resources.LoadAll<Sprite>("VFX/GiantHammerSweepVFX");
+                    if (resSprites != null && resSprites.Length >= 3)
                     {
-                        Sprite found = null;
-                        foreach (var s in assets)
+                        var list = new List<Sprite>();
+                        string[] names = new string[] { "GiantHammerSweep_0", "GiantHammerSweep_1", "GiantHammerSweep_2" };
+                        for (int i = 0; i < names.Length; i++)
                         {
-                            if (s != null && s.name == names[i]) { found = s; break; }
-                        }
-#if UNITY_EDITOR
-                        if (found == null)
-                        {
-                            var editorAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Giant/GiantHammerSweepVFX.png");
-                            foreach (var a in editorAssets)
+                            foreach (var s in resSprites)
                             {
-                                if (a is Sprite sp && sp.name == names[i]) { found = sp; break; }
+                                if (s != null && s.name == names[i]) { list.Add(s); break; }
                             }
                         }
-#endif
-                        if (found != null) list.Add(found);
+                        if (list.Count == 3) giantSweepSprites = list.ToArray();
                     }
-                    if (list.Count == 3) giantSweepSprites = list.ToArray();
+
+                    // ۲. فال‌بک جستجو در حافظه و اسِت‌دیتابیس در محیط ادیتور
+                    if (giantSweepSprites == null || giantSweepSprites.Length < 3)
+                    {
+                        var list = new List<Sprite>();
+                        var assets = Resources.FindObjectsOfTypeAll<Sprite>();
+                        string[] names = new string[] { "GiantHammerSweep_0", "GiantHammerSweep_1", "GiantHammerSweep_2" };
+                        for (int i = 0; i < names.Length; i++)
+                        {
+                            Sprite found = null;
+                            foreach (var s in assets)
+                            {
+                                if (s != null && s.name == names[i]) { found = s; break; }
+                            }
+#if UNITY_EDITOR
+                            if (found == null)
+                            {
+                                var editorAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Resources/VFX/GiantHammerSweepVFX.png") ??
+                                                   UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Giant/GiantHammerSweepVFX.png");
+                                if (editorAssets != null)
+                                {
+                                    foreach (var a in editorAssets)
+                                    {
+                                        if (a is Sprite sp && sp.name == names[i]) { found = sp; break; }
+                                    }
+                                }
+                            }
+#endif
+                            if (found != null) list.Add(found);
+                        }
+                        if (list.Count == 3) giantSweepSprites = list.ToArray();
+                    }
                 }
 
                 if (giantSweepSprites != null && giantSweepSprites.Length >= 3)
@@ -87,44 +111,74 @@ namespace HollowHost.Host
 
             if (allLoadedSprites == null || allLoadedSprites.Length < 12)
             {
-                var list = new List<Sprite>();
-                var assets = Resources.FindObjectsOfTypeAll<Sprite>();
-                string[] names = new string[]
+                // ۱. بارگذاری مستقیم از فولدر Resources (پشتیبانی کامل در ادیتور و بیلد نهایی)
+                var resSprites = Resources.LoadAll<Sprite>("VFX/RanSwordSlashVFX");
+                if (resSprites != null && resSprites.Length >= 12)
                 {
-                    "RanSlash_Light1_0", "RanSlash_Light1_1", "RanSlash_Light1_2",
-                    "RanSlash_Light2_0", "RanSlash_Light2_1", "RanSlash_Light2_2",
-                    "RanSlash_Light3_0", "RanSlash_Light3_1", "RanSlash_Light3_2",
-                    "RanSlash_Heavy_0",  "RanSlash_Heavy_1",  "RanSlash_Heavy_2"
-                };
-
-                for (int i = 0; i < names.Length; i++)
-                {
-                    Sprite found = null;
-                    foreach (var s in assets)
+                    var list = new List<Sprite>();
+                    string[] names = new string[]
                     {
-                        if (s != null && s.name == names[i])
+                        "RanSlash_Light1_0", "RanSlash_Light1_1", "RanSlash_Light1_2",
+                        "RanSlash_Light2_0", "RanSlash_Light2_1", "RanSlash_Light2_2",
+                        "RanSlash_Light3_0", "RanSlash_Light3_1", "RanSlash_Light3_2",
+                        "RanSlash_Heavy_0",  "RanSlash_Heavy_1",  "RanSlash_Heavy_2"
+                    };
+                    for (int i = 0; i < names.Length; i++)
+                    {
+                        foreach (var s in resSprites)
                         {
-                            found = s;
-                            break;
+                            if (s != null && s.name == names[i]) { list.Add(s); break; }
                         }
                     }
-#if UNITY_EDITOR
-                    if (found == null)
+                    if (list.Count == 12) allLoadedSprites = list.ToArray();
+                }
+
+                // ۲. فال‌بک جستجو در حافظه و اسِت‌دیتابیس در محیط ادیتور
+                if (allLoadedSprites == null || allLoadedSprites.Length < 12)
+                {
+                    var list = new List<Sprite>();
+                    var assets = Resources.FindObjectsOfTypeAll<Sprite>();
+                    string[] names = new string[]
                     {
-                        var editorAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Ran/RanSwordSlashVFX.png");
-                        foreach (var a in editorAssets)
+                        "RanSlash_Light1_0", "RanSlash_Light1_1", "RanSlash_Light1_2",
+                        "RanSlash_Light2_0", "RanSlash_Light2_1", "RanSlash_Light2_2",
+                        "RanSlash_Light3_0", "RanSlash_Light3_1", "RanSlash_Light3_2",
+                        "RanSlash_Heavy_0",  "RanSlash_Heavy_1",  "RanSlash_Heavy_2"
+                    };
+
+                    for (int i = 0; i < names.Length; i++)
+                    {
+                        Sprite found = null;
+                        foreach (var s in assets)
                         {
-                            if (a is Sprite sp && sp.name == names[i])
+                            if (s != null && s.name == names[i])
                             {
-                                found = sp;
+                                found = s;
                                 break;
                             }
                         }
-                    }
+#if UNITY_EDITOR
+                        if (found == null)
+                        {
+                            var editorAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Resources/VFX/RanSwordSlashVFX.png") ??
+                                               UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Ran/RanSwordSlashVFX.png");
+                            if (editorAssets != null)
+                            {
+                                foreach (var a in editorAssets)
+                                {
+                                    if (a is Sprite sp && sp.name == names[i])
+                                    {
+                                        found = sp;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
 #endif
-                    if (found != null) list.Add(found);
+                        if (found != null) list.Add(found);
+                    }
+                    if (list.Count == 12) allLoadedSprites = list.ToArray();
                 }
-                if (list.Count == 12) allLoadedSprites = list.ToArray();
             }
 
             if (allLoadedSprites != null && allLoadedSprites.Length >= 12)

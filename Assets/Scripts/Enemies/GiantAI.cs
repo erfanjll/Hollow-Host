@@ -4,6 +4,7 @@ using UnityEngine;
 using HollowHost.Combat;
 using HollowHost.CameraSystem;
 using HollowHost.Host;
+using HollowHost.Environment;
 
 namespace HollowHost.AI
 {
@@ -37,8 +38,12 @@ namespace HollowHost.AI
         [Header("Slam / AOE Attack Settings (Mid-Range 6 - 8 Units)")]
         [SerializeField] private float slamMinRange = 5f;
         [SerializeField] private float slamMaxRange = 8f;
-        [SerializeField] private float shockwaveRadius = 5.5f;
-        [SerializeField] private float slamDamage = 45f;
+        [Tooltip("شعاع برخورد مستقیم و فیزیکی سر پتک به زمین (فقط اهدافی که دقیقاً زیر سر پتک قرار دارند آسیب مستقیم می‌بینند)")]
+        [SerializeField] private float hammerImpactRadius = 1.35f;
+        [Tooltip("میزان دمیج مستقیم کوبش فیزیکی پتک روی سر هدف")]
+        [SerializeField] private float slamDamage = 60f;
+        [Tooltip("میزان دمیج موج شوک زمینی و صاعقه پتک (۱۵ تا افزایش یافته)")]
+        [SerializeField] private float shockwaveDamage = 60f;
         [SerializeField] private float slamCooldown = 7f;
         [Tooltip("مدت زمان بالا بردن پتک (در انیمیشن ۴۹ فریمی ۲۵ فریم بر ثانیه = ۰.۷۰ ثانیه)")]
         [SerializeField] private float slamWindupTime = 0.70f;
@@ -63,11 +68,14 @@ namespace HollowHost.AI
         public Vector2 MeleeHitboxSize { get => meleeHitboxSize; set => meleeHitboxSize = value; }
         public bool AllowHeavyAbility { get => allowHeavyAbility; set => allowHeavyAbility = value; }
         public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
+        public float ShockwaveDamage { get => shockwaveDamage; set => shockwaveDamage = value; }
+        public float MeleeDamage { get => meleeDamage; set => meleeDamage = value; }
 
         [Header("Melee Smash Settings (Close-Range < 6 Units)")]
         [Tooltip("فاصله پیش‌فرض حمله نزدیک غول. این فاصله به طور پویا با CanMeleeHitPlayer چک می‌شود تا ضربه حتما به هیت‌باکس پلیر بخورد.")]
         [SerializeField] private float meleeSmashRange = 1.95f;
-        [SerializeField] private float meleeDamage = 35f;
+        [Tooltip("میزان دمیج ضربه نزدیک/اسمش پتک (۱۵ تا افزایش یافته)")]
+        [SerializeField] private float meleeDamage = 50f;
         [SerializeField] private float meleeCooldown = 3.5f;
         [Tooltip("مدت زمان آماده‌سازی چرخش پتک به بغل (۰.۶۰ ثانیه)")]
         [SerializeField] private float meleeWindupTime = 0.60f;
@@ -117,6 +125,10 @@ namespace HollowHost.AI
             if (rb != null)
             {
                 rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            }
+            if (healthBar != null)
+            {
+                healthBar.SetVisible(false);
             }
         }
 
@@ -205,6 +217,11 @@ namespace HollowHost.AI
             {
                 colAdapter = gameObject.AddComponent<Combat.CharacterColliderAdapter>();
             }
+
+            if (HollowHost.Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
+            {
+                startKnockedDown = true;
+            }
         }
 
         private void OnValidate()
@@ -222,25 +239,27 @@ namespace HollowHost.AI
         private void Start()
         {
             var host = GetComponent<HollowHost.Host.HostController>();
-            if (host != null && host.StartKnockedDown)
+            if (host != null && (host.IsPossessed || host.gameObject.CompareTag("Player")))
+            {
+                enabled = false;
+                return;
+            }
+
+            if (HollowHost.Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
+            {
+                startKnockedDown = true;
+            }
+            else if (host != null && host.StartKnockedDown)
             {
                 startKnockedDown = true;
             }
 
             if (startKnockedDown)
             {
-                ExecuteKnockDown();
-                if (animator != null)
-                {
-                    animator.applyRootMotion = false;
-                    animator.ResetTrigger(KnockDownHash);
-                    animator.Play("KnockedDown_Rest", 0, 0f);
-                    animator.Update(0f);
-                }
+                KnockDownDirectRest();
                 return;
             }
 
-            // Active Enemy Mode
             // Active Enemy Mode
             gameObject.tag = "Enemy";
 
@@ -272,21 +291,37 @@ namespace HollowHost.AI
             }
         }
 
+
+        private void OnDestroy()
+        {
+            if (healthBar != null && healthBar.gameObject != null)
+            {
+                Destroy(healthBar.gameObject);
+            }
+        }
+
         private void Update()
         {
             // KnockedDown state pauses AI actions (for possession)
             if (currentState == GiantState.KnockedDown)
                 return;
 
-            // Dynamic player target tracking
+            // In Astral / Soul mode or when world time is frozen, enemies must be completely frozen and never turn towards the Soul
+            if (Time.timeScale <= 0.001f || (HollowHost.Soul.PossessionManager.Instance != null && HollowHost.Soul.PossessionManager.Instance.IsSoulForm))
+            {
+                StopMovement();
+                return;
+            }
+
+            // Dynamic player target tracking (ignoring soul form)
             Transform currentTarget = HollowHost.Host.HostController.GetCurrentPlayerTarget();
-            if (currentTarget != null && currentTarget != transform)
+            if (currentTarget != null && currentTarget != transform && !IsTargetSoul(currentTarget))
             {
                 playerTransform = currentTarget;
             }
 
-            // Always face towards the player when not actively executing an attack
-            if (playerTransform != null && !isAttacking)
+            // Always face towards the player when not actively executing an attack (never face soul)
+            if (playerTransform != null && !isAttacking && !IsTargetSoul(playerTransform))
             {
                 FaceTarget(playerTransform.position);
             }
@@ -396,6 +431,20 @@ namespace HollowHost.AI
                 return;
             }
 
+            // اگر تله تیغه‌ای در مسیر تعقیب وجود دارد، حرکت متوقف شده و منتظر بازگشت پلیر می‌ماند
+            if (SpikeTrapPlatform.IsTrapAhead(transform.position, playerTransform.position, 1.4f))
+            {
+                StopMovement();
+                FaceTarget(playerTransform.position);
+                if (animator != null)
+                {
+                    animator.SetBool(IsWalkingHash, false);
+                    animator.SetInteger(StateHash, (int)GiantState.Idle);
+                    animator.Play("Idle", 0, 0f);
+                }
+                return;
+            }
+
             // فقط در حالت Chase و خارج از فاصله تضمینی اصابت ضربه، حرکت رو به جلو انجام می‌شود تا به هیت‌باکس پلیر برسد
             MoveTowardsTarget(playerTransform.position, chaseSpeed);
         }
@@ -485,7 +534,8 @@ namespace HollowHost.AI
 
             // 3. Long-Range Energy Shockwave: Red ground electricity surge traveling towards player
             SpawnShockwave();
-            ApplyAoeDamage(impactPosition, shockwaveRadius, slamDamage);
+            // ضربه فیزیکی مستقیم پتک فقط به اهدافی که مستقیماً زیر سر پتک قرار دارند آسیب می‌زند (نه کسانی که دور هستند)
+            ApplyAoeDamage(impactPosition, hammerImpactRadius, slamDamage);
 
             // 4. Recovery: Finishing the remainder of the 49-frame animation
             yield return new WaitForSeconds(slamRecoveryTime);
@@ -533,9 +583,9 @@ namespace HollowHost.AI
                 GiantShockwave swComp = sw.GetComponent<GiantShockwave>();
                 if (swComp != null)
                 {
-                    swComp.Initialize(facingDirection, slamDamage, targetLayer, transform, offset, hostileToPlayer: true);
+                    swComp.Initialize(facingDirection, shockwaveDamage, targetLayer, transform, offset, hostileToPlayer: true);
                 }
-                Debug.Log($"[GiantAI] Spawned Hostile GiantShockwave at {spawnPos} facing {facingDirection}!");
+                Debug.Log($"[GiantAI] Spawned Hostile GiantShockwave at {spawnPos} facing {facingDirection} with {shockwaveDamage} damage!");
             }
         }
         #endregion
@@ -815,9 +865,98 @@ namespace HollowHost.AI
         /// Can be called externally when Giant's health reaches zero or is stunned, 
         /// preparing it for the Soul Possession mechanic.
         /// </summary>
-        public void KnockDown()
+        public void KnockDown(bool instantRest = false)
         {
+            if (instantRest)
+            {
+                KnockDownDirectRest();
+                return;
+            }
             TransitionToState(GiantState.KnockedDown);
+        }
+
+        public void KnockDownDirectRest()
+        {
+            StopAllCoroutines();
+            isAttacking = false;
+            StopMovement();
+            gameObject.tag = "Untagged";
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = HollowHost.Host.HostController.GetNextKnockedDownSortingOrder();
+                spriteRenderer.color = Color.white;
+                if (Combat.CombatEffects.Instance != null)
+                {
+                    Combat.CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
+
+            if (healthBar != null)
+            {
+                healthBar.SetVisible(false);
+            }
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = 2.0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
+            }
+
+            currentState = GiantState.KnockedDown;
+            var host = GetComponent<HollowHost.Host.GiantHostController>();
+            if (host != null && !host.IsKnockedDown)
+            {
+                host.ForceKnockDownRestDirect();
+            }
+
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, false);
+                animator.ResetTrigger(KnockDownHash);
+                animator.SetInteger(StateHash, (int)GiantState.KnockedDown);
+                animator.Play("KnockedDown_Rest", 0, 1.0f);
+                animator.Update(0f);
+            }
+        }
+
+        public void ResetToAliveState(float hp, float maxHp)
+        {
+            StopAllCoroutines();
+            isAttacking = false;
+            startKnockedDown = false;
+            RestoreHealth(hp, maxHp);
+            gameObject.tag = "Enemy";
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = 2.0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            }
+
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+                healthBar.SetVisible(true);
+            }
+            else
+            {
+                healthBar = UI.EnemyHealthBar.Create(transform, 0.5f, "Giant", maxHealth);
+            }
+
+            playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
+            currentState = GiantState.Idle;
+            if (animator != null)
+            {
+                animator.SetBool(IsWalkingHash, false);
+                animator.SetInteger(StateHash, (int)GiantState.Idle);
+                animator.Play("Idle", 0, 0f);
+                animator.Update(0f);
+            }
+            enabled = true;
         }
 
         private void ExecuteKnockDown()
@@ -838,8 +977,9 @@ namespace HollowHost.AI
 
             if (healthBar != null)
             {
-                healthBar.gameObject.SetActive(false);
+                healthBar.SetVisible(false);
             }
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
 
             rb.linearVelocity = Vector2.zero;
             rb.gravityScale = 2.0f;
@@ -1045,6 +1185,14 @@ namespace HollowHost.AI
             return Vector2.Distance(a, b);
         }
 
+        private bool IsTargetSoul(Transform target)
+        {
+            if (target == null) return false;
+            return target.GetComponent<HollowHost.Soul.SoulController>() != null ||
+                   target.GetComponentInParent<HollowHost.Soul.SoulController>() != null ||
+                   target.name.ToLower().Contains("soul");
+        }
+
         private Vector2 GetSlamImpactPosition()
         {
             float scaleMul = Mathf.Abs(transform.localScale.x);
@@ -1116,10 +1264,10 @@ namespace HollowHost.AI
             Vector2 meleeBox = GetMeleeHitboxCenter();
             Gizmos.DrawWireCube(meleeBox, meleeHitboxSize);
 
-            // 3. AOE Shockwave Radius & Impact (Red / Orange) - شعاع ضربه و انفجار شوک‌ویو غول
+            // 3. Hammer Direct Impact Radius & Impact Point (Red / Orange)
             Gizmos.color = new Color(1f, 0.35f, 0.1f, 0.9f);
             Vector2 slamCenter = GetSlamImpactPosition();
-            Gizmos.DrawWireSphere(slamCenter, shockwaveRadius);
+            Gizmos.DrawWireSphere(slamCenter, hammerImpactRadius);
             Gizmos.DrawSphere(slamCenter, 0.25f);
         }
         #endregion

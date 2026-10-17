@@ -246,7 +246,7 @@ namespace HollowHost.Host
 
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.2f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.4f);
             }
 
             // صبر کوتاه برای عبور از سنسور تماس با زمین
@@ -262,7 +262,7 @@ namespace HollowHost.Host
             if (animator != null) animator.speed = 1.0f;
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.0f);
+                CombatEffects.Instance.SpawnLandingDust(transform.position, 1.0f);
             }
 
             float landingInputX = GetHorizontalInput();
@@ -863,6 +863,11 @@ namespace HollowHost.Host
 
         public override void ForceKnockDownInstant()
         {
+            ForceKnockDownRestDirect();
+        }
+
+        public override void ForceKnockDownRestDirect()
+        {
             StopAllCoroutines();
             isPossessed = false;
             isJumping = false;
@@ -878,19 +883,71 @@ namespace HollowHost.Host
                 rb.constraints = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
             }
             currentKnockdownOrder = GetNextKnockedDownSortingOrder();
-            if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = currentKnockdownOrder;
+                spriteRenderer.color = Color.white;
+                if (CombatEffects.Instance != null)
+                {
+                    CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
             CharacterCollisionManager.RefreshIgnoreFor(gameObject);
 
             if (chimeAI != null)
             {
-                chimeAI.KnockDown();
+                chimeAI.KnockDownDirectRest();
             }
             SetKnockedDownRestVisual();
+            SetHighlight(false);
+        }
+
+        public override void ResetToAliveState(float hp, float maxHp)
+        {
+            StopAllCoroutines();
+            isPossessed = false;
+            isJumping = false;
+            isDashing = false;
+            isAttacking = false;
+            isStandingUp = false;
+            isKnockedDown = false;
+            gameObject.tag = "Enemy";
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.gravityScale = playerGravityScale;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            }
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = 20;
+                spriteRenderer.color = Color.white;
+                if (CombatEffects.Instance != null)
+                {
+                    CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
+                }
+            }
+
+            SetHealthDirect(hp, maxHp);
+            SetHighlight(false);
+
+            if (chimeAI != null)
+            {
+                chimeAI.ResetToAliveState(hp, maxHp);
+            }
+            else if (animator != null)
+            {
+                animator.Play(AnimJavelinIdle, 0, 0f);
+            }
+
+            CharacterCollisionManager.RefreshIgnoreFor(gameObject);
         }
 
         public override void ForceKnockDownState()
         {
-            ForceKnockDownInstant();
+            ForceKnockDownRestDirect();
         }
 
         protected override void SetKnockedDownRestVisual()
