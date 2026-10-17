@@ -17,12 +17,59 @@ namespace HollowHost.AI
         KnockedDown // Prepared for the Soul Host / Possession mechanic
     }
 
+    public enum GiantLevel
+    {
+        [InspectorName("Level 1 (Easy / ضعیف‌تر -۱۵)")]
+        Level1 = 1,
+        [InspectorName("Level 2 (Standard / پایه)")]
+        Level2 = 2,
+        [InspectorName("Level 3 (Hard / قوی‌تر +۱۵)")]
+        Level3 = 3
+    }
+
+    [System.Serializable]
+    public struct GiantLevelConfig
+    {
+        [Tooltip("دمیج ضربه نزدیک با پتک (Melee Smash Damage)")]
+        public float meleeDamage;
+        [Tooltip("دمیج کوبش مستقیم سر پتک به هدف (Direct Slam Damage)")]
+        public float slamDamage;
+        [Tooltip("دمیج پرتابه موج شوک زمینی حاصل از کوبش پتک (Shockwave Damage)")]
+        public float shockwaveDamage;
+
+        public GiantLevelConfig(float melee, float slam, float shockwave)
+        {
+            meleeDamage = melee;
+            slamDamage = slam;
+            shockwaveDamage = shockwave;
+        }
+    }
+
     [RequireComponent(typeof(Rigidbody2D))]
     public class GiantAI : MonoBehaviour
     {
         [Header("State Information")]
         [SerializeField] private GiantState currentState = GiantState.Idle;
         [SerializeField] private bool startKnockedDown = false;
+
+        #region Level & Difficulty Settings (سیستم سطح‌بندی جاینت دشمن)
+        [Header("--- تنظیمات لول انمی (Enemy Level System) ---")]
+        [Tooltip("سطح دشواری این جاینت دشمن (فقط برای انمی، نه هاست). با تغییر لول، دمیج‌ها متناسب با پریست لول آپدیت می‌شوند.")]
+        [SerializeField] private GiantLevel giantLevel = GiantLevel.Level1;
+
+        [Tooltip("اگر فعال باشد، با تغییر لول در اینسپکتور یا هنگام اجرای بازی، دمیج‌ها خودکار با پریست لول هماهنگ می‌شوند.")]
+        [SerializeField] private bool autoSyncDamageWithLevel = true;
+
+        [Header("Level Damage Presets (تنظیمات مقادیر دمیج هر لول در اینسپکتور)")]
+        [Tooltip("تنظیمات دمیج لول ۱ (پیش‌فرض: ۱۵ تا کمتر از حالت پایه) -> Melee: 35, Slam: 45, Shockwave: 45")]
+        [SerializeField] private GiantLevelConfig level1Config = new GiantLevelConfig(35f, 45f, 45f);
+
+        [Tooltip("تنظیمات دمیج لول ۲ (حالت پایه و نرمال) -> Melee: 50, Slam: 60, Shockwave: 60")]
+        [SerializeField] private GiantLevelConfig level2Config = new GiantLevelConfig(50f, 60f, 60f);
+
+        [Tooltip("تنظیمات دمیج لول ۳ (حالت سخت: ۱۵ تا بیشتر از حالت پایه) -> Melee: 65, Slam: 75, Shockwave: 75")]
+        [SerializeField] private GiantLevelConfig level3Config = new GiantLevelConfig(65f, 75f, 75f);
+        #endregion
 
         [Header("Target & Detection Settings")]
         [SerializeField] private Transform playerTransform;
@@ -41,9 +88,9 @@ namespace HollowHost.AI
         [Tooltip("شعاع برخورد مستقیم و فیزیکی سر پتک به زمین (فقط اهدافی که دقیقاً زیر سر پتک قرار دارند آسیب مستقیم می‌بینند)")]
         [SerializeField] private float hammerImpactRadius = 1.35f;
         [Tooltip("میزان دمیج مستقیم کوبش فیزیکی پتک روی سر هدف")]
-        [SerializeField] private float slamDamage = 60f;
-        [Tooltip("میزان دمیج موج شوک زمینی و صاعقه پتک (۱۵ تا افزایش یافته)")]
-        [SerializeField] private float shockwaveDamage = 60f;
+        [SerializeField] private float slamDamage = 45f;
+        [Tooltip("میزان دمیج موج شوک زمینی و صاعقه پتک")]
+        [SerializeField] private float shockwaveDamage = 45f;
         [SerializeField] private float slamCooldown = 7f;
         [Tooltip("مدت زمان بالا بردن پتک (در انیمیشن ۴۹ فریمی ۲۵ فریم بر ثانیه = ۰.۷۰ ثانیه)")]
         [SerializeField] private float slamWindupTime = 0.70f;
@@ -70,12 +117,61 @@ namespace HollowHost.AI
         public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
         public float ShockwaveDamage { get => shockwaveDamage; set => shockwaveDamage = value; }
         public float MeleeDamage { get => meleeDamage; set => meleeDamage = value; }
+        public float SlamDamage { get => slamDamage; set => slamDamage = value; }
+
+        public GiantLevel Level
+        {
+            get => giantLevel;
+            set
+            {
+                giantLevel = value;
+                ApplyLevelConfig();
+            }
+        }
+
+        public bool AutoSyncDamageWithLevel
+        {
+            get => autoSyncDamageWithLevel;
+            set => autoSyncDamageWithLevel = value;
+        }
+
+        public GiantLevelConfig Level1Config { get => level1Config; set => level1Config = value; }
+        public GiantLevelConfig Level2Config { get => level2Config; set => level2Config = value; }
+        public GiantLevelConfig Level3Config { get => level3Config; set => level3Config = value; }
+
+        public void SetLevel(GiantLevel newLevel, bool forceApply = true)
+        {
+            giantLevel = newLevel;
+            if (forceApply || autoSyncDamageWithLevel)
+            {
+                ApplyLevelConfig();
+            }
+        }
+
+        public void ApplyLevelConfig()
+        {
+            GiantLevelConfig cfg = GetConfigForLevel(giantLevel);
+            meleeDamage = cfg.meleeDamage;
+            slamDamage = cfg.slamDamage;
+            shockwaveDamage = cfg.shockwaveDamage;
+        }
+
+        public GiantLevelConfig GetConfigForLevel(GiantLevel lvl)
+        {
+            switch (lvl)
+            {
+                case GiantLevel.Level1: return level1Config;
+                case GiantLevel.Level2: return level2Config;
+                case GiantLevel.Level3: return level3Config;
+                default: return level1Config;
+            }
+        }
 
         [Header("Melee Smash Settings (Close-Range < 6 Units)")]
         [Tooltip("فاصله پیش‌فرض حمله نزدیک غول. این فاصله به طور پویا با CanMeleeHitPlayer چک می‌شود تا ضربه حتما به هیت‌باکس پلیر بخورد.")]
         [SerializeField] private float meleeSmashRange = 1.95f;
-        [Tooltip("میزان دمیج ضربه نزدیک/اسمش پتک (۱۵ تا افزایش یافته)")]
-        [SerializeField] private float meleeDamage = 50f;
+        [Tooltip("میزان دمیج ضربه نزدیک/اسمش پتک")]
+        [SerializeField] private float meleeDamage = 35f;
         [SerializeField] private float meleeCooldown = 3.5f;
         [Tooltip("مدت زمان آماده‌سازی چرخش پتک به بغل (۰.۶۰ ثانیه)")]
         [SerializeField] private float meleeWindupTime = 0.60f;
@@ -164,6 +260,11 @@ namespace HollowHost.AI
 
         private void Awake()
         {
+            if (autoSyncDamageWithLevel)
+            {
+                ApplyLevelConfig();
+            }
+
             var host = GetComponent<HollowHost.Host.HostController>();
             if (host != null && host.StartKnockedDown)
             {
@@ -226,6 +327,11 @@ namespace HollowHost.AI
 
         private void OnValidate()
         {
+            if (autoSyncDamageWithLevel)
+            {
+                ApplyLevelConfig();
+            }
+
             var host = GetComponent<HollowHost.Host.GiantHostController>();
             if (host != null)
             {

@@ -43,6 +43,7 @@ namespace HollowHost.Save
 
         private HashSet<string> sessionPassedPillars = new HashSet<string>();
         private HashSet<string> sessionDestroyedEntities = new HashSet<string>();
+        private HashSet<string> sessionUsedTowerHearts = new HashSet<string>();
         private string sessionActiveLevelTransitionId = "";
         private HashSet<string> sessionTriggeredTransitions = new HashSet<string>();
         private HashSet<string> sessionDisabledBackgrounds = new HashSet<string>();
@@ -130,6 +131,20 @@ namespace HollowHost.Save
             }
 
             return false;
+        }
+
+        public void RegisterUsedTowerHeart(string towerId)
+        {
+            if (!string.IsNullOrEmpty(towerId))
+            {
+                sessionUsedTowerHearts.Add(towerId);
+            }
+        }
+
+        public bool IsTowerHeartSavedAsUsed(string towerId)
+        {
+            if (string.IsNullOrEmpty(towerId)) return false;
+            return sessionUsedTowerHearts.Contains(towerId);
         }
 
         private static HashSet<string> s_SavedKnockedDownEntities = new HashSet<string>();
@@ -417,6 +432,10 @@ namespace HollowHost.Save
                             {
                                 foreach (var pid in oldData.passedPillarIds) sessionPassedPillars.Add(pid);
                             }
+                            if (oldData.usedTowerHeartIds != null)
+                            {
+                                foreach (var tid in oldData.usedTowerHeartIds) sessionUsedTowerHearts.Add(tid);
+                            }
                             if (oldData.destroyedEntityNames != null)
                             {
                                 foreach (var name in oldData.destroyedEntityNames) sessionDestroyedEntities.Add(name);
@@ -601,6 +620,17 @@ namespace HollowHost.Save
                 }
                 data.passedPillarIds = new List<string>(sessionPassedPillars);
                 data.destroyedEntityNames = new List<string>(sessionDestroyedEntities);
+
+                // تاور هارت‌های مصرف شده (Tower Hearts used)
+                var towers = FindObjectsByType<HollowHost.Environment.TowerHeart>(FindObjectsInactive.Include);
+                foreach (var t in towers)
+                {
+                    if (t.IsUsed)
+                    {
+                        sessionUsedTowerHearts.Add(t.TowerId);
+                    }
+                }
+                data.usedTowerHeartIds = new List<string>(sessionUsedTowerHearts);
 
                 // ۶. وضعیت دوربین، باندها، بایوم و ترنزیشن مرحله
                 if (CameraFollow.Instance != null)
@@ -904,6 +934,35 @@ namespace HollowHost.Save
                     }
                 }
 
+                // مقداردهی تاور هارت‌ها بر اساس آخرین چک‌پوینت ذخیره‌شده
+                sessionUsedTowerHearts.Clear();
+                if (data.usedTowerHeartIds != null)
+                {
+                    foreach (var tid in data.usedTowerHeartIds)
+                    {
+                        if (!string.IsNullOrEmpty(tid))
+                        {
+                            sessionUsedTowerHearts.Add(tid);
+                        }
+                    }
+                }
+
+                var allTowers = FindObjectsByType<HollowHost.Environment.TowerHeart>(FindObjectsInactive.Include);
+                foreach (var t in allTowers)
+                {
+                    if (t != null)
+                    {
+                        if (sessionUsedTowerHearts.Contains(t.TowerId))
+                        {
+                            t.SetUsedDirect();
+                        }
+                        else
+                        {
+                            t.ResetToActive();
+                        }
+                    }
+                }
+
                 // ۸. بازیابی وضعیت بایوم، ترنزیشن لول جدید و غیرفعال‌سازی بک‌گراند قبلی
                 LevelTransitionTrigger[] transitions = FindObjectsByType<LevelTransitionTrigger>(FindObjectsInactive.Include);
                 LevelTransitionTrigger activeTriggerToApply = null;
@@ -1074,6 +1133,7 @@ namespace HollowHost.Save
 
             sessionPassedPillars.Clear();
             sessionDestroyedEntities.Clear();
+            sessionUsedTowerHearts.Clear();
             sessionTriggeredTransitions.Clear();
             sessionDisabledBackgrounds.Clear();
             sessionActiveLevelTransitionId = "";

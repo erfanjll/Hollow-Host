@@ -49,12 +49,19 @@ namespace HollowHost.AI
         private GameObject shooter;
         private float spawnTime;
         private Coroutine lifetimeCoroutine;
+        private bool isExpired = false;
+
+        public float MaxLifetime { get => maxLifetime; set => maxLifetime = Mathf.Max(0.1f, value); }
 
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
             col = GetComponent<Collider2D>();
             spawnTime = Time.time;
+
+            if (maxLifetime <= 0f) maxLifetime = 2.0f;
+            // پاکسازی قطعی بعد از ۲ ثانیه در لایه داخلی موتور یونیتی
+            Destroy(gameObject, maxLifetime);
 
             if (explosionPrefab == null)
             {
@@ -97,6 +104,9 @@ namespace HollowHost.AI
 
         private void OnLifetimeExpired()
         {
+            if (isExpired) return;
+            isExpired = true;
+
             if (isExplosive)
             {
                 // Bomb blade EXPLODES after maxLifetime (default 2 seconds)!
@@ -122,9 +132,13 @@ namespace HollowHost.AI
         /// <summary>
         /// Initializes the spear with direction, velocity, and damage.
         /// </summary>
-        public void Initialize(Vector2 direction, float spearSpeed, float spearDamage, string targetTagOverride = null, Collider2D ignoreCollider = null, LayerMask? targetLayersOverride = null)
+        public void Initialize(Vector2 direction, float spearSpeed, float spearDamage, string targetTagOverride = null, Collider2D ignoreCollider = null, LayerMask? targetLayersOverride = null, float lifetime = 2.0f)
         {
             spawnTime = Time.time;
+            if (lifetime > 0f)
+            {
+                maxLifetime = lifetime;
+            }
 
             // Enforce purely horizontal straight trajectory (Direct Forward without arc)
             float dirX = Mathf.Sign(direction.x);
@@ -414,6 +428,13 @@ namespace HollowHost.AI
 
         private void Update()
         {
+            // نابودی خودکار تیرها پس از مدت زمان مشخص (پیش‌فرض ۲ ثانیه)
+            if (Time.time - spawnTime >= maxLifetime)
+            {
+                OnLifetimeExpired();
+                return;
+            }
+
             if (isExplosive && CombatEffects.Instance != null)
             {
                 flameParticleTimer += Time.deltaTime;

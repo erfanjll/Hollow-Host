@@ -1,0 +1,1393 @@
+fileFormatVersion: 2
+guid: e5b13fb3b1326924596f9b3736330016
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5365922816481620138
+    second: Tower-Heart 1_0
+  - first:
+      213: 499200335818242572
+    second: Tower-Heart 1_1
+  - first:
+      213: 418638007914791043
+    second: Tower-Heart 1_2
+  - first:
+      213: -2810160362307602387
+    second: Tower-Heart 1_3
+  - first:
+      213: -8530457500594882294
+    second: Tower-Heart 1_4
+  - first:
+      213: -7723388780213370693
+    second: Tower-Heart 1_5
+  - first:
+      213: -4578060081656915372
+    second: Tower-Heart 1_6
+  - first:
+      213: 1166741922068628092
+    second: Tower-Heart 1_7
+  - first:
+      213: 5863423201507199594
+    second: Tower-Heart 1_8
+  - first:
+      213: 3203926819768187265
+    second: Tower-Heart 1_9
+  - first:
+      213: 2963663331856600212
+    second: Tower-Heart 1_10
+  - first:
+      213: -4807733520770589885
+    second: Tower-Heart 1_11
+  - first:
+      213: -4161327368549194947
+    second: Tower-Heart 1_12
+  - first:
+      213: -5947432097920437673
+    second: Tower-Heart 1_13
+  - first:
+      213: -2907631551460010136
+    second: Tower-Heart 1_14
+  - first:
+      213: -5959872229046047254
+    second: Tower-Heart 1_15
+  - first:
+      213: 4738913519152397598
+    second: Tower-Heart 1_16
+  - first:
+      213: -1103256516714896641
+    second: Tower-Heart 1_17
+  - first:
+      213: 896663929616024759
+    second: Tower-Heart 1_18
+  - first:
+      213: -4173512123301574750
+    second: Tower-Heart 1_19
+  - first:
+      213: 2964100415818667387
+    second: Tower-Heart 1_20
+  - first:
+      213: -2183447661237088914
+    second: Tower-Heart 1_21
+  - first:
+      213: -5161940323967275094
+    second: Tower-Heart 1_22
+  - first:
+      213: 7546413855772790997
+    second: Tower-Heart 1_23
+  - first:
+      213: -4278682505681808761
+    second: Tower-Heart 1_24
+  - first:
+      213: -7598834077582213591
+    second: Tower-Heart 1_25
+  - first:
+      213: -2353880853632034084
+    second: Tower-Heart 1_26
+  - first:
+      213: 1346357059465489732
+    second: Tower-Heart 1_27
+  - first:
+      213: -4348050098571735016
+    second: Tower-Heart 1_28
+  - first:
+      213: -4021738409897446965
+    second: Tower-Heart 1_29
+  - first:
+      213: -4680808419549524806
+    second: Tower-Heart 1_30
+  - first:
+      213: 3166507326517954361
+    second: Tower-Heart 1_31
+  - first:
+      213: 176017388458487751
+    second: Tower-Heart 1_32
+  - first:
+      213: -5856411883085524696
+    second: Tower-Heart 1_33
+  - first:
+      213: -9155262667811049399
+    second: Tower-Heart 1_34
+  - first:
+      213: -185119530168848456
+    second: Tower-Heart 1_35
+  - first:
+      213: 8187340314976979944
+    second: Tower-Heart 1_36
+  - first:
+      213: 6482313060111339133
+    second: Tower-Heart 1_37
+  - first:
+      213: 5328812173463033905
+    second: Tower-Heart 1_38
+  - first:
+      213: 6662652514230868360
+    second: Tower-Heart 1_39
+  - first:
+      213: 1299688075726705918
+    second: Tower-Heart 1_40
+  - first:
+      213: -4527354619424012735
+    second: Tower-Heart 1_41
+  - first:
+      213: 1737462095568594631
+    second: Tower-Heart 1_42
+  - first:
+      213: 259290193571952239
+    second: Tower-Heart 1_43
+  - first:
+      213: 1134127878768358797
+    second: Tower-Heart 1_44
+  - first:
+      213: -6332293005162503755
+    second: Tower-Heart 1_45
+  - first:
+      213: 3623777052318755475
+    second: Tower-Heart 1_46
+  - first:
+      213: -4810212619825868296
+    second: Tower-Heart 1_47
+  - first:
+      213: -2550780450436564842
+    second: Tower-Heart 1_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Tower-Heart 1_0
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 4663
+        width: 323
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65f0377d0a96885b0800000000000000
+      internalID: -5365922816481620138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_1
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 4663
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0ab3308f048de600800000000000000
+      internalID: 499200335818242572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_2
+      rect:
+        serializedVersion: 2
+        x: 1758
+        y: 4663
+        width: 324
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3800d37dc0d4fc500800000000000000
+      internalID: 418638007914791043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_3
+      rect:
+        serializedVersion: 2
+        x: 2526
+        y: 4663
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d28b5c21a0e4009d0800000000000000
+      internalID: -2810160362307602387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_4
+      rect:
+        serializedVersion: 2
+        x: 3294
+        y: 4663
+        width: 325
+        height: 642
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a09b979791abd9980800000000000000
+      internalID: -8530457500594882294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_5
+      rect:
+        serializedVersion: 2
+        x: 4062
+        y: 4663
+        width: 325
+        height: 642
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb0052d13d201d490800000000000000
+      internalID: -7723388780213370693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_6
+      rect:
+        serializedVersion: 2
+        x: 4830
+        y: 4663
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45a91708c967770c0800000000000000
+      internalID: -4578060081656915372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_7
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 3895
+        width: 325
+        height: 642
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c720571b899113010800000000000000
+      internalID: 1166741922068628092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_8
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 3895
+        width: 324
+        height: 642
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6ace9506501f5150800000000000000
+      internalID: 5863423201507199594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_9
+      rect:
+        serializedVersion: 2
+        x: 1758
+        y: 3895
+        width: 325
+        height: 642
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18931aaa772a67c20800000000000000
+      internalID: 3203926819768187265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_10
+      rect:
+        serializedVersion: 2
+        x: 2526
+        y: 3895
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49cc921291c012920800000000000000
+      internalID: 2963663331856600212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_11
+      rect:
+        serializedVersion: 2
+        x: 3294
+        y: 3895
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34b1bb7d5df774db0800000000000000
+      internalID: -4807733520770589885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_12
+      rect:
+        serializedVersion: 2
+        x: 4062
+        y: 3895
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d33a3835eceff36c0800000000000000
+      internalID: -4161327368549194947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_13
+      rect:
+        serializedVersion: 2
+        x: 4830
+        y: 3895
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75232bd840a767da0800000000000000
+      internalID: -5947432097920437673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_14
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 3127
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 867128d528406a7d0800000000000000
+      internalID: -2907631551460010136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_15
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 3127
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aedaef0d8c74a4da0800000000000000
+      internalID: -5959872229046047254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_16
+      rect:
+        serializedVersion: 2
+        x: 1758
+        y: 3127
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1dff52ecb004c140800000000000000
+      internalID: 4738913519152397598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_17
+      rect:
+        serializedVersion: 2
+        x: 2526
+        y: 3127
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff2e2191b0270b0f0800000000000000
+      internalID: -1103256516714896641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_18
+      rect:
+        serializedVersion: 2
+        x: 3294
+        y: 3127
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b44bafd717917c00800000000000000
+      internalID: 896663929616024759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_19
+      rect:
+        serializedVersion: 2
+        x: 4062
+        y: 3127
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a7c2d806d4b416c0800000000000000
+      internalID: -4173512123301574750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_20
+      rect:
+        serializedVersion: 2
+        x: 4830
+        y: 3127
+        width: 324
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b75957baf99922920800000000000000
+      internalID: 2964100415818667387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_21
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 2359
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6d4e46abe5d2b1e0800000000000000
+      internalID: -2183447661237088914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_22
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 2359
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaf6a2edf9a1d58b0800000000000000
+      internalID: -5161940323967275094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_23
+      rect:
+        serializedVersion: 2
+        x: 1758
+        y: 2358
+        width: 325
+        height: 644
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d05c615b6f3ab860800000000000000
+      internalID: 7546413855772790997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_24
+      rect:
+        serializedVersion: 2
+        x: 2526
+        y: 2359
+        width: 325
+        height: 642
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78258263ee01f94c0800000000000000
+      internalID: -4278682505681808761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_25
+      rect:
+        serializedVersion: 2
+        x: 3294
+        y: 2359
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92e3492baa48b8690800000000000000
+      internalID: -7598834077582213591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_26
+      rect:
+        serializedVersion: 2
+        x: 4062
+        y: 2359
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cda5ba3c5d5555fd0800000000000000
+      internalID: -2353880853632034084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_27
+      rect:
+        serializedVersion: 2
+        x: 4830
+        y: 2359
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44da74ebc983fa210800000000000000
+      internalID: 1346357059465489732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_28
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 1591
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8109709e87f98a3c0800000000000000
+      internalID: -4348050098571735016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_29
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 1591
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc1b48a693aef28c0800000000000000
+      internalID: -4021738409897446965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_30
+      rect:
+        serializedVersion: 2
+        x: 1758
+        y: 1591
+        width: 325
+        height: 642
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abcc71bda8d6a0fb0800000000000000
+      internalID: -4680808419549524806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_31
+      rect:
+        serializedVersion: 2
+        x: 2526
+        y: 1591
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93746c7f2a1b1fb20800000000000000
+      internalID: 3166507326517954361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_32
+      rect:
+        serializedVersion: 2
+        x: 3294
+        y: 1591
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cf2c59d1e6517200800000000000000
+      internalID: 176017388458487751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_33
+      rect:
+        serializedVersion: 2
+        x: 4062
+        y: 1591
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8219f42cb68d9bea0800000000000000
+      internalID: -5856411883085524696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_34
+      rect:
+        serializedVersion: 2
+        x: 4830
+        y: 1591
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9403abb3c19f1f080800000000000000
+      internalID: -9155262667811049399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_35
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 823
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bf6c43a4c25e6df0800000000000000
+      internalID: -185119530168848456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_36
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 823
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8eb007953a64f9170800000000000000
+      internalID: 8187340314976979944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_37
+      rect:
+        serializedVersion: 2
+        x: 1758
+        y: 823
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7ecfc6226dc5f950800000000000000
+      internalID: 6482313060111339133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_38
+      rect:
+        serializedVersion: 2
+        x: 2526
+        y: 823
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1389a02407eb3f940800000000000000
+      internalID: 5328812173463033905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_39
+      rect:
+        serializedVersion: 2
+        x: 3294
+        y: 823
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8891894592f767c50800000000000000
+      internalID: 6662652514230868360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_40
+      rect:
+        serializedVersion: 2
+        x: 4062
+        y: 823
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef450883b6b690210800000000000000
+      internalID: 1299688075726705918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_41
+      rect:
+        serializedVersion: 2
+        x: 4830
+        y: 823
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1460209e5fa9b21c0800000000000000
+      internalID: -4527354619424012735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_42
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 55
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c662190294bc1810800000000000000
+      internalID: 1737462095568594631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_43
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 55
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f663999ae0f299300800000000000000
+      internalID: 259290193571952239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_44
+      rect:
+        serializedVersion: 2
+        x: 1758
+        y: 55
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d85fadffb4b3dbf00800000000000000
+      internalID: 1134127878768358797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_45
+      rect:
+        serializedVersion: 2
+        x: 2526
+        y: 55
+        width: 325
+        height: 642
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b1299dcf0d2f18a0800000000000000
+      internalID: -6332293005162503755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_46
+      rect:
+        serializedVersion: 2
+        x: 3295
+        y: 54
+        width: 324
+        height: 644
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39aebac870e3a4230800000000000000
+      internalID: 3623777052318755475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_47
+      rect:
+        serializedVersion: 2
+        x: 4062
+        y: 55
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f19d2d9b11be3db0800000000000000
+      internalID: -4810212619825868296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tower-Heart 1_48
+      rect:
+        serializedVersion: 2
+        x: 4830
+        y: 55
+        width: 325
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 698b7b7e1bec99cd0800000000000000
+      internalID: -2550780450436564842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Tower-Heart 1_0: -5365922816481620138
+      Tower-Heart 1_1: 499200335818242572
+      Tower-Heart 1_10: 2963663331856600212
+      Tower-Heart 1_11: -4807733520770589885
+      Tower-Heart 1_12: -4161327368549194947
+      Tower-Heart 1_13: -5947432097920437673
+      Tower-Heart 1_14: -2907631551460010136
+      Tower-Heart 1_15: -5959872229046047254
+      Tower-Heart 1_16: 4738913519152397598
+      Tower-Heart 1_17: -1103256516714896641
+      Tower-Heart 1_18: 896663929616024759
+      Tower-Heart 1_19: -4173512123301574750
+      Tower-Heart 1_2: 418638007914791043
+      Tower-Heart 1_20: 2964100415818667387
+      Tower-Heart 1_21: -2183447661237088914
+      Tower-Heart 1_22: -5161940323967275094
+      Tower-Heart 1_23: 7546413855772790997
+      Tower-Heart 1_24: -4278682505681808761
+      Tower-Heart 1_25: -7598834077582213591
+      Tower-Heart 1_26: -2353880853632034084
+      Tower-Heart 1_27: 1346357059465489732
+      Tower-Heart 1_28: -4348050098571735016
+      Tower-Heart 1_29: -4021738409897446965
+      Tower-Heart 1_3: -2810160362307602387
+      Tower-Heart 1_30: -4680808419549524806
+      Tower-Heart 1_31: 3166507326517954361
+      Tower-Heart 1_32: 176017388458487751
+      Tower-Heart 1_33: -5856411883085524696
+      Tower-Heart 1_34: -9155262667811049399
+      Tower-Heart 1_35: -185119530168848456
+      Tower-Heart 1_36: 8187340314976979944
+      Tower-Heart 1_37: 6482313060111339133
+      Tower-Heart 1_38: 5328812173463033905
+      Tower-Heart 1_39: 6662652514230868360
+      Tower-Heart 1_4: -8530457500594882294
+      Tower-Heart 1_40: 1299688075726705918
+      Tower-Heart 1_41: -4527354619424012735
+      Tower-Heart 1_42: 1737462095568594631
+      Tower-Heart 1_43: 259290193571952239
+      Tower-Heart 1_44: 1134127878768358797
+      Tower-Heart 1_45: -6332293005162503755
+      Tower-Heart 1_46: 3623777052318755475
+      Tower-Heart 1_47: -4810212619825868296
+      Tower-Heart 1_48: -2550780450436564842
+      Tower-Heart 1_5: -7723388780213370693
+      Tower-Heart 1_6: -4578060081656915372
+      Tower-Heart 1_7: 1166741922068628092
+      Tower-Heart 1_8: 5863423201507199594
+      Tower-Heart 1_9: 3203926819768187265
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -206,15 +206,15 @@ MonoBehaviour:
   slamMinRange: 5
   slamMaxRange: 8
   hammerImpactRadius: 1.35
-  slamDamage: 60
-  shockwaveDamage: 60
+  slamDamage: 45
+  shockwaveDamage: 45
   slamCooldown: 7
   slamWindupTime: 0.7
   slamRecoveryTime: 1.26
   slamImpactPoint: {fileID: 0}
   slamPointOffset: {x: 2.35, y: 1.7}
   meleeSmashRange: 1.95
-  meleeDamage: 50
+  meleeDamage: 35
   meleeCooldown: 3.5
   meleeWindupTime: 0.6
   meleeActiveTime: 0.25
@@ -223,6 +223,20 @@ MonoBehaviour:
   meleeHitboxOffset: {x: 1.7, y: 1.45}
   isPlatformer2D: 1
   animator: {fileID: 4000000000000000004}
+  giantLevel: 1
+  autoSyncDamageWithLevel: 1
+  level1Config:
+    meleeDamage: 35
+    slamDamage: 45
+    shockwaveDamage: 45
+  level2Config:
+    meleeDamage: 50
+    slamDamage: 60
+    shockwaveDamage: 60
+  level3Config:
+    meleeDamage: 65
+    slamDamage: 75
+    shockwaveDamage: 75
 --- !u!114 &4000000000000000008
 MonoBehaviour:
   m_ObjectHideFlags: 0

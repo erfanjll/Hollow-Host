@@ -63,6 +63,8 @@ namespace HollowHost.AI
         [SerializeField] private GameObject spearPrefabTypeA;
         [SerializeField] private GameObject spearPrefabTypeB;
         [SerializeField] private float spearSpeed = 28f;
+        [Tooltip("ضریب سرعت پخش انیمیشن اتک ژاولین (1.538 برابر باعث می‌شود انیمیشن کامل در 1.2 ثانیه اجرا شود)")]
+        [SerializeField] private float attackAnimSpeed = 1.538f;
 
         [Header("کاستومایز شخصی (Personal Customization)")]
         [Tooltip("فاصله نقطه اسپان پرتابه تیغه/نیزه از ژاولین (X, Y)")]
@@ -108,6 +110,7 @@ namespace HollowHost.AI
         public int LightAttacksBeforeHeavy { get => lightAttacksBeforeHeavy; set => lightAttacksBeforeHeavy = Mathf.Max(0, value); }
         public float JumpForce { get => jumpForce; set => jumpForce = value; }
         public float JumpForwardSpeed { get => jumpForwardSpeed; set => jumpForwardSpeed = value; }
+        public float AttackAnimSpeed { get => attackAnimSpeed; set => attackAnimSpeed = Mathf.Max(0.1f, value); }
 
         [Header("Critical Distance & Panic Dash (دش ۳ فاز فانتوم مشابه هاست)")]
         [Tooltip("Threshold where player gets dangerously close. Triggers backward dash.")]
@@ -150,11 +153,13 @@ namespace HollowHost.AI
             var javelinHost = GetComponent<HollowHost.Host.JavelinHostController>();
             if (javelinHost != null)
             {
-                spearSpawnOffset = javelinHost.SpearSpawnOffset;
-                panicDashSpeed = javelinHost.DashSpeed;
-                panicDashDuration = javelinHost.DashDuration;
-                allowHeavyAbility = javelinHost.AllowHeavyAbility;
-                heavyAbilityCooldown = javelinHost.HeavyAbilityCooldown;
+                javelinHost.SpearSpawnOffset = spearSpawnOffset;
+                javelinHost.DashSpeed = panicDashSpeed;
+                javelinHost.DashDuration = panicDashDuration;
+                javelinHost.AllowHeavyAbility = allowHeavyAbility;
+                javelinHost.HeavyAbilityCooldown = heavyAbilityCooldown;
+                javelinHost.JumpForce = jumpForce;
+                javelinHost.JumpForwardSpeed = jumpForwardSpeed;
             }
 
             rb = GetComponent<Rigidbody2D>();
@@ -499,20 +504,24 @@ namespace HollowHost.AI
                 FaceTarget(playerTransform.position);
             }
 
+            float originalAnimSpeed = animator != null ? animator.speed : 1f;
+            float currentAnimSpeed = attackAnimSpeed > 0.05f ? attackAnimSpeed : 1.538f;
+
             // Trigger Spear Throw Attack Animation (Windup through Release)
             if (animator != null)
             {
+                animator.speed = currentAnimSpeed;
                 animator.SetBool(IsPatrollingHash, false);
                 animator.SetBool(IsWalkingHash, false);
                 animator.SetInteger(StateHash, 2);
                 animator.Play("Attack", 0, 0f);
             }
 
-            // فاز ۱: آماده‌سازی و کشش دست تا لحظه دقیق باز شدن دست (فریم ۱۱ در ثانیه ۰.۴۲)
-            yield return new WaitForSeconds(0.42f);
+            // فاز ۱: آماده‌سازی و کشش دست تا لحظه دقیق باز شدن دست (فریم ۱۱ در ثانیه ۰.۴۲ مقیاس‌شده با سرعت)
+            yield return new WaitForSeconds(0.42f / currentAnimSpeed);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۲: دقیقاً در لحظه باز شدن دست (ثانیه ۰.۴۲) - پرتاب برق‌آسا و متناوب چاقو/تیغه از آستین
+            // فاز ۲: دقیقاً در لحظه باز شدن دست - پرتاب برق‌آسا و متناوب چاقو/تیغه از آستین
             EnsureSpearPrefabs();
             spearThrowCycle++;
             // تناوب پرتاب: بررسی اتک سنگین طبق تناوب تنظیم شده در کاستومایز شخصی
@@ -540,7 +549,8 @@ namespace HollowHost.AI
                 ChimeSpearProjectile projectile = spearInstance.GetComponent<ChimeSpearProjectile>();
                 if (projectile != null)
                 {
-                    projectile.Initialize(new Vector2(facingDirection, 0f), 28.0f, isBombSpear ? bombSpearDamage : spearDamage, playerTag, GetComponent<Collider2D>());
+                    float speed = spearSpeed > 0f ? spearSpeed : 28.0f;
+                    projectile.Initialize(new Vector2(facingDirection, 0f), speed, isBombSpear ? bombSpearDamage : spearDamage, playerTag, GetComponent<Collider2D>(), null, 2.0f);
                     if (isBombSpear)
                     {
                         projectile.SetExplosive(true, bombSpearDamage, bombRadius);
@@ -562,26 +572,28 @@ namespace HollowHost.AI
 
             // لگد تیز و مقطعی رو به عقب پرتاب چاقو (دقیقا همانند هاست)
             rb.linearVelocity = new Vector2(-facingDirection * 1.2f, rb.linearVelocity.y);
-            yield return new WaitForSeconds(0.10f);
+            yield return new WaitForSeconds(0.10f / currentAnimSpeed);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            // فاز ۳: تکمیل کشش دست و پخش کامل انیمیشن ریکاوری بدون پرش به آیدل (۱.۳۲ ثانیه)
-            yield return new WaitForSeconds(1.32f);
+            // فاز ۳: تکمیل کشش دست و پخش کامل انیمیشن ریکاوری بدون پرش به آیدل (۱.۳۲ ثانیه مقیاس‌شده با سرعت انیمیشن)
+            yield return new WaitForSeconds(1.32f / currentAnimSpeed);
 
             if (animator != null)
             {
+                animator.speed = originalAnimSpeed;
                 animator.SetInteger(StateHash, 0);
             }
 
-            // تنظیم کول‌داون حمله
-            float dist = playerTransform != null ? GetDistance(transform.position, playerTransform.position) : 999f;
-            if (dist < criticalDistance + 0.6f)
+            // تنظیم کول‌داون حمله:
+            // اگر اتک بمبی سنگین بود از Heavy Ability Cooldown استفاده می‌شود (حتی اگر 0 باشد)،
+            // در غیر این صورت دقیقاً از Attack Cooldown تنظیم شده در اینسپکتور استفاده می‌گردد.
+            if (isBombSpear)
             {
-                attackCooldownTimer = 0.85f;
+                attackCooldownTimer = Mathf.Max(0f, heavyAbilityCooldown);
             }
             else
             {
-                attackCooldownTimer = heavyAbilityCooldown > 0f ? heavyAbilityCooldown : attackCooldown;
+                attackCooldownTimer = Mathf.Max(0f, attackCooldown);
             }
 
             activeActionCoroutine = null;
@@ -981,6 +993,7 @@ namespace HollowHost.AI
             {
                 StopCoroutine(activeActionCoroutine);
                 activeActionCoroutine = null;
+                if (animator != null) animator.speed = 1f;
             }
 
             if (spriteRenderer != null)

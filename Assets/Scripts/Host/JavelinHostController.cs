@@ -67,8 +67,8 @@ namespace HollowHost.Host
         [Tooltip("Minimum time after releasing the blade before the player can cancel recovery with Dash or Movement.")]
         [SerializeField] private float attackRecoveryCancelDelay = 0.30f;
 
-        [Tooltip("Playback speed multiplier for the attack animation. (1.0 = original 26 fps speed)")]
-        [SerializeField] private float attackAnimSpeed = 1.0f;
+        [Tooltip("Playback speed multiplier for the attack animation. (1.538 = plays full 1.846s clip in exactly 1.20s)")]
+        [SerializeField] private float attackAnimSpeed = 1.538f;
 
         // کولایدرها و نقاط اسپان از تنظیمات انمی (ChimeAI) همگام‌سازی می‌شوند و در اینسپکتور هاست مخفی هستند
         [HideInInspector] [SerializeField] private Vector3 spearSpawnOffset = new Vector3(0.95f, 0.95f, 0f);
@@ -136,6 +136,16 @@ namespace HollowHost.Host
             if (chimeAI == null)
             {
                 chimeAI = GetComponent<ChimeAI>();
+            }
+            if (chimeAI != null)
+            {
+                spearSpawnOffset = chimeAI.SpearSpawnOffset;
+                dashSpeed = chimeAI.PanicDashSpeed;
+                dashDuration = chimeAI.PanicDashDuration;
+                allowHeavyAbility = chimeAI.AllowHeavyAbility;
+                heavyAbilityCooldown = chimeAI.HeavyAbilityCooldown;
+                jumpForce = chimeAI.JumpForce;
+                jumpForwardSpeed = chimeAI.JumpForwardSpeed;
             }
             SyncHitboxesFromEnemy();
 
@@ -414,7 +424,7 @@ namespace HollowHost.Host
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
             float originalAnimSpeed = animator != null ? animator.speed : 1f;
-            float currentAnimSpeed = attackAnimSpeed > 0.05f ? attackAnimSpeed : 1.0f;
+            float currentAnimSpeed = attackAnimSpeed > 0.05f ? attackAnimSpeed : 1.538f;
 
             if (animator != null)
             {
@@ -509,7 +519,7 @@ namespace HollowHost.Host
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
             float originalAnimSpeed = animator != null ? animator.speed : 1f;
-            float currentAnimSpeed = attackAnimSpeed > 0.05f ? attackAnimSpeed : 1.0f;
+            float currentAnimSpeed = attackAnimSpeed > 0.05f ? attackAnimSpeed : 1.538f;
 
             if (animator != null)
             {
@@ -632,7 +642,7 @@ namespace HollowHost.Host
             if (proj != null)
             {
                 float currentDmg = isBombSpear ? bombSpearDamage : throwDamage;
-                proj.Initialize(new Vector2(facingDirection, 0f), throwSpearSpeed, currentDmg, "Enemy", myCol, attackTargetLayers);
+                proj.Initialize(new Vector2(facingDirection, 0f), throwSpearSpeed, currentDmg, "Enemy", myCol, attackTargetLayers, 2.0f);
                 if (isBombSpear)
                 {
                     proj.SetExplosive(true, bombSpearDamage, bombRadius);
@@ -710,6 +720,7 @@ namespace HollowHost.Host
             if (UI.PlayerHUD.Instance != null)
             {
                 UI.PlayerHUD.Instance.SetHost(hostName, currentHealth, maxHealth, isFirstPossession);
+                UI.PlayerHUD.Instance.WeaponAbilityCooldown = heavyAbilityCooldown;
             }
 
             if (chimeAI != null)

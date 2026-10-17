@@ -1283,6 +1283,7 @@ namespace HollowHost.Host
             if (UI.PlayerHUD.Instance != null)
             {
                 UI.PlayerHUD.Instance.SetHost(hostName, currentHealth, maxHealth, isFirstPossession);
+                UI.PlayerHUD.Instance.WeaponAbilityCooldown = heavyAbilityCooldown;
             }
 
             if (needleAI != null)
@@ -1346,6 +1347,7 @@ namespace HollowHost.Host
             if (UI.PlayerHUD.Instance != null)
             {
                 UI.PlayerHUD.Instance.SetHost(hostName, currentHealth, maxHealth, isFirstPossession: false);
+                UI.PlayerHUD.Instance.WeaponAbilityCooldown = heavyAbilityCooldown;
             }
 
             if (needleAI != null) needleAI.enabled = false;

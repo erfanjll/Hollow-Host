@@ -33,6 +33,7 @@ namespace HollowHost.Save
         // Pillars & Gate Progressions
         public List<string> passedPillarIds = new List<string>();
         public List<string> destroyedEntityNames = new List<string>();
+        public List<string> usedTowerHeartIds = new List<string>();
 
         // Camera Bounds & Biome State
         public bool hasCustomCameraBounds;

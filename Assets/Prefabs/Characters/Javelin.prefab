@@ -205,24 +205,33 @@ MonoBehaviour:
   playerTag: Player
   detectionRange: 10
   patrolWaypoints: []
-  patrolSpeed: 2
+  patrolSpeed: 3
   waypointThreshold: 0.25
   patrolWaitDuration: 1
   minAttackRange: 2
-  maxAttackRange: 8
-  attackCooldown: 2.5
+  maxAttackRange: 11
+  attackCooldown: 0
   attackWindupDuration: 0.45
   attackRecoveryDuration: 0.35
   spearSpawnPoint: {fileID: 0}
   spearPrefabTypeA: {fileID: 6113653986797745874, guid: 45ee4d77bde0c2647a785ccbfb01fa67, type: 3}
   spearPrefabTypeB: {fileID: 7224572229648557126, guid: b5c4f25c04949424b887a52596d26822, type: 3}
-  spearSpeed: 14
+  spearSpeed: 10
+  attackAnimSpeed: 1.538
+  spearSpawnOffset: {x: 0.95, y: 0.98, z: 0}
   spearDamage: 20
   bombSpearDamage: 40
   bombRadius: 3.2
-  criticalDistance: 2
   panicDashSpeed: 12
   panicDashDuration: 0.3
+  maxPanicDashCount: 0
+  currentPanicDashCount: 0
+  allowHeavyAbility: 1
+  heavyAbilityCooldown: 0
+  lightAttacksBeforeHeavy: 2
+  jumpForce: 11.5
+  jumpForwardSpeed: 4.6
+  criticalDistance: 2.2
   postDashRecoveryDuration: 0.2
   isPlatformer2D: 1
   animator: {fileID: 3101921634831384118}
@@ -248,23 +257,27 @@ MonoBehaviour:
   groundDeceleration: 24
   airAcceleration: 18
   airMoveSpeed: 3.1
-  jumpForce: 12
   playerGravityScale: 2
   coyoteTimeDuration: 0.12
   jumpBufferDuration: 0.12
-  dashSpeed: 14
-  dashDuration: 0.96
   groundCheckPoint: {fileID: 0}
   groundCheckRadius: 0.25
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  dashSpeed: 14
+  dashDuration: 0.96
+  maxComboStrikes: 3
+  allowHeavyAbility: 1
+  heavyAbilityCooldown: 4
+  jumpForce: 11.5
+  jumpForwardSpeed: 4.6
   lightDamage1: 25
   lightDamage2: 30
   lightDamage3: 45
+  heavyDamage: 65
   lightHitboxOffset: {x: 0.85, y: 0.95}
   lightHitboxSize: {x: 1.3, y: 1.4}
-  heavyDamage: 65
   heavyHitboxOffset: {x: 1.1, y: 0.85}
   heavyHitboxSize: {x: 1.6, y: 1.5}
   attackTargetLayers:
@@ -283,12 +296,26 @@ MonoBehaviour:
   isAttacking: 0
   isDashing: 0
   isGrounded: 1
+  maxHealth: 300
+  currentHealth: 300
+  hasEverBeenPossessed: 0
   chimeAI: {fileID: 5000000000000000003}
   spearPrefabTypeA: {fileID: 6113653986797745874, guid: 45ee4d77bde0c2647a785ccbfb01fa67, type: 3}
   spearPrefabTypeB: {fileID: 7224572229648557126, guid: b5c4f25c04949424b887a52596d26822, type: 3}
-  spearSpawnOffset: {x: 0.95, y: 0.98, z: 0}
-  thrustDamage: 38
-  thrustHitboxOffset: {x: 1.15, y: 0.95}
-  thrustHitboxSize: {x: 1.8, y: 1}
   throwDamage: 42
   throwSpearSpeed: 28
+  bombSpearDamage: 36
+  bombRadius: 2.6
+  javelinDashSpeed: 14
+  javelinDashDuration: 0.96
+  javelinAllowHeavyAbility: 1
+  javelinHeavyAbilityCooldown: 4
+  javelinJumpForce: 11.5
+  javelinJumpForwardSpeed: 4.6
+  attackReleaseTime: 0.42
+  attackTotalDuration: 1.84
+  attackRecoveryCancelDelay: 0.3
+  attackAnimSpeed: 1.538
+  spearSpawnOffset: {x: 0.95, y: 0.98, z: 0}
+  thrustHitboxOffset: {x: 1.15, y: 0.95}
+  thrustHitboxSize: {x: 1.8, y: 1}
