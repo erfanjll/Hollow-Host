@@ -12,29 +12,41 @@ namespace HollowHost.Combat
     {
         private static readonly List<Collider2D> characterColliders = new List<Collider2D>();
 
+        private static bool IsBoss(GameObject obj)
+        {
+            if (obj == null) return false;
+            return obj.GetComponentInParent<AI.BossAI>() != null || obj.name.ToLower().Contains("boss");
+        }
+
+        private static bool IsBoss(Collider2D col)
+        {
+            if (col == null) return false;
+            return IsBoss(col.gameObject);
+        }
+
         public static void RegisterCharacter(GameObject character)
         {
-            if (character == null) return;
+            if (character == null || IsBoss(character)) return;
             Collider2D[] cols = character.GetComponentsInChildren<Collider2D>(true);
             foreach (var col in cols)
             {
-                if (col != null) RegisterCharacterCollider(col);
+                if (col != null && !IsBoss(col)) RegisterCharacterCollider(col);
             }
         }
 
         public static void RefreshIgnoreFor(GameObject character)
         {
-            if (character == null) return;
+            if (character == null || IsBoss(character)) return;
             Collider2D[] cols = character.GetComponentsInChildren<Collider2D>(true);
             foreach (var col in cols)
             {
-                if (col != null) RefreshIgnoreFor(col);
+                if (col != null && !IsBoss(col)) RefreshIgnoreFor(col);
             }
         }
 
         public static void RegisterCharacterCollider(Collider2D col)
         {
-            if (col == null) return;
+            if (col == null || IsBoss(col)) return;
 
             // Clean up nulls (destroyed objects)
             for (int i = characterColliders.Count - 1; i >= 0; i--)
@@ -47,11 +59,11 @@ namespace HollowHost.Combat
 
             if (characterColliders.Contains(col)) return;
 
-            // Ignore collision between this character and ALL existing characters
+            // Ignore collision between this character and ALL existing characters (except Boss!)
             for (int i = 0; i < characterColliders.Count; i++)
             {
                 Collider2D other = characterColliders[i];
-                if (other != null && other != col)
+                if (other != null && other != col && !IsBoss(other))
                 {
                     Physics2D.IgnoreCollision(col, other, true);
                 }
@@ -67,7 +79,7 @@ namespace HollowHost.Combat
         /// </summary>
         public static void RefreshIgnoreFor(Collider2D col)
         {
-            if (col == null) return;
+            if (col == null || IsBoss(col)) return;
 
             for (int i = characterColliders.Count - 1; i >= 0; i--)
             {
@@ -77,7 +89,7 @@ namespace HollowHost.Combat
                     continue;
                 }
 
-                if (characterColliders[i] != col)
+                if (characterColliders[i] != col && !IsBoss(characterColliders[i]))
                 {
                     Physics2D.IgnoreCollision(col, characterColliders[i], true);
                 }

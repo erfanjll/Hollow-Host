@@ -51,10 +51,10 @@ namespace HollowHost.AI
         [SerializeField] private string playerTag = "Player";
         [Tooltip("شعاع دید و آغاز تعقیب پلیر")]
         [SerializeField] private float detectionRange = 14f;
-        [Tooltip("فاصله آستانه شروع دویدن هجومی به سمت پلیر")]
-        [SerializeField] private float engageDistanceThreshold = 4.5f;
+        [Tooltip("فاصله آستانه شروع درگیری و ضربه شمشیر به سمت پلیر")]
+        [SerializeField] private float engageDistanceThreshold = 3.5f;
         [Tooltip("فاصله بهینه فرود ضربه شمشیر باس (مانع از رد شدن و رفتن پشت پلیر)")]
-        [SerializeField] private float meleeAttackDistance = 2.0f;
+        [SerializeField] private float meleeAttackDistance = 2.2f;
         [Tooltip("لایه‌های هدف برای اعمال دمیج شمشیر")]
         [SerializeField] private LayerMask targetLayers = ~0;
         [Tooltip("لایه‌های زمین برای تشخیص ارتفاع")]
@@ -66,11 +66,17 @@ namespace HollowHost.AI
         [Tooltip("در صورت نیاز به معکوس‌سازی جهت اسپرایت می‌توانید این تیک را فعال کنید")]
         [SerializeField] private bool invertFacing = false;
 
-        [Header("--- تنظیمات حرکتی و فیزیک (Movement & Physics) ---")]
-        [Tooltip("سرعت قدم زدن باس در حالت تعقیب اولیه پلیر (Walking)")]
-        [SerializeField] private float walkSpeed = 2.2f;
-        [Tooltip("سرعت دویدن معمولی در صورت نیاز به تعقیب سریع")]
-        [SerializeField] private float chaseSpeed = 2.2f;
+        [Header("--- کولایدر فیزیکی و مرز برخورد بدنه باس (Physical Body Collider) ---")]
+        [Tooltip("آفست کولایدر کپسولی بدنه باس (X در جهت نگاه ضرب می‌شود تا لبه شمشیر را پوشش دهد)")]
+        [SerializeField] private Vector2 bodyColliderOffset = new Vector2(0.5f, 2.2f);
+        [Tooltip("ابعاد کولایدر کپسولی بدنه باس (عرض و ارتفاع)")]
+        [SerializeField] private Vector2 bodyColliderSize = new Vector2(2.4f, 4.4f);
+
+        [Header("--- تنظیمات حرکتی و فیزیک (Movement & Physics - فقط واک) ---")]
+        [Tooltip("سرعت قدم زدن باس در حالت تعقیب و نزدیک شدن به پلیر (Walking)")]
+        [SerializeField] private float walkSpeed = 2.4f;
+        [Tooltip("سرعت قدم زدن هنگام نزدیک شدن به پلیر برای فرود ضربه")]
+        [SerializeField] private float chaseSpeed = 2.4f;
         [Tooltip("سرعت قدم‌زنان در حین کول‌داون (Pacing)")]
         [SerializeField] private float pacingSpeed = 1.8f;
         [Tooltip("شتاب افزایش سرعت حرکت روی زمین")]
@@ -81,10 +87,6 @@ namespace HollowHost.AI
         [SerializeField] private bool isPlatformer2D = true;
 
         [Header("--- رفتار اول: حمله شمشیر و عقب‌نشینی (Behavior 1: Sword Slash & Retreat) ---")]
-        [Tooltip("سرعت دویدن سریع / راش رو به جلو قبل از ضربه شمشیر")]
-        [SerializeField] private float rushSpeed = 6.8f;
-        [Tooltip("حداکثر مدت زمان راش رو به جلو به ثانیه")]
-        [SerializeField] private float rushDuration = 0.60f;
         [Tooltip("میزان دمیج ضربه شمشیر باس در رفتار اول")]
         [SerializeField] private float slashDamage = 25f;
         [Tooltip("زمان آغاز فاز برخورد و برش تیغه شمشیر در انیمیشن (ثانیه)")]
@@ -98,15 +100,15 @@ namespace HollowHost.AI
         [Tooltip("ابعاد مستطیل برخورد شمشیر (عرض و ارتفاع)")]
         [SerializeField] private Vector2 swordHitboxSize = new Vector2(3.0f, 2.6f);
 
-        [Header("--- عقب‌نشینی با چرخش رو از پلیر (Turn Away & Run Retreat) ---")]
-        [Tooltip("سرعت دویدن به عقب هنگامی که روشو از پلیر برمی‌گرداند")]
-        [SerializeField] private float retreatSpeed = 6.0f;
-        [Tooltip("مدت زمان فرار به عقب (ثانیه)")]
-        [SerializeField] private float retreatDuration = 0.70f;
+        [Header("--- عقب‌نشینی با چرخش رو از پلیر (Turn Away & Walk Retreat) ---")]
+        [Tooltip("سرعت قدم زدن به عقب هنگامی که روشو از پلیر برمی‌گرداند")]
+        [SerializeField] private float retreatSpeed = 2.6f;
+        [Tooltip("مدت زمان قدم‌زدن به عقب (ثانیه)")]
+        [SerializeField] private float retreatDuration = 1.10f;
         [Tooltip("حداکثر مسافت عقب‌نشینی به متر")]
-        [SerializeField] private float retreatDistance = 3.8f;
+        [SerializeField] private float retreatDistance = 2.8f;
         [Tooltip("کول‌داون بین حملات معمولی به ثانیه (فرصت ضدحمله پلیر)")]
-        [SerializeField] private float attackCooldown = 1.6f;
+        [SerializeField] private float attackCooldown = 1.8f;
 
         [Header("--- رفتار دوم: صاعقه آسمانی (Behavior 2: Sky Lightning Strike) ---")]
         [Tooltip("تعداد ضربات رفتار اول برای فعال شدن ۱ بار رفتار دوم (پیش‌فرض: ۳ ضربه)")]
@@ -137,6 +139,7 @@ namespace HollowHost.AI
 
         // کامپوننت‌ها و متغیرهای داخلی
         private Rigidbody2D rb;
+        private CapsuleCollider2D bodyCollider;
         private SpriteRenderer spriteRenderer;
         private Coroutine activeActionRoutine = null;
         private float attackCooldownTimer = 0f;
@@ -146,7 +149,7 @@ namespace HollowHost.AI
         // هَش‌های انیمیشن
         private static readonly int AnimIdle = Animator.StringToHash("Idle");
         private static readonly int AnimWalk = Animator.StringToHash("Walk");
-        private static readonly int AnimRun = Animator.StringToHash("Run");
+        private static readonly int AnimRun = Animator.StringToHash("Walk"); // ران کلاً به واک هدایت می‌شود
         private static readonly int AnimNormalAttack = Animator.StringToHash("NormalAttack");
         private static readonly int AnimSwordRaise = Animator.StringToHash("SwordRaise");
         private static readonly int AnimSwordLower = Animator.StringToHash("SwordLower");
@@ -170,13 +173,35 @@ namespace HollowHost.AI
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            bodyCollider = GetComponent<CapsuleCollider2D>();
             spriteRenderer = GetComponent<SpriteRenderer>();
             if (spriteRenderer != null)
             {
                 spriteRenderer.sortingOrder = 18;
             }
 
-            CharacterCollisionManager.RegisterCharacter(gameObject);
+            // جرم سنگین برای باس تا بازیکن نتواند آن را هل دهد
+            if (rb != null)
+            {
+                rb.mass = 5000f;
+            }
+
+            // تنظیم مرز کولایدر فیزیکی باس در امتداد لبه شمشیر
+            UpdateBodyCollider();
+
+            // توجه: باس هرگز در CharacterCollisionManager رجیستر نمی‌شود تا کولایدر آن صلب بماند
+            // و پلیر نتواند از لبه شمشیر یا داخل باس عبور کند
+            if (bodyCollider != null)
+            {
+                var allCols = FindObjectsByType<Collider2D>(FindObjectsSortMode.None);
+                for (int i = 0; i < allCols.Length; i++)
+                {
+                    if (allCols[i] != null && allCols[i] != bodyCollider && !allCols[i].isTrigger)
+                    {
+                        Physics2D.IgnoreCollision(bodyCollider, allCols[i], false);
+                    }
+                }
+            }
 
             if (animator == null)
             {
@@ -262,6 +287,21 @@ namespace HollowHost.AI
             Vector3 s = transform.localScale;
             s.x = Mathf.Abs(s.x);
             transform.localScale = s;
+
+            UpdateBodyCollider();
+        }
+
+        public void UpdateBodyCollider()
+        {
+            if (bodyCollider == null)
+            {
+                bodyCollider = GetComponent<CapsuleCollider2D>();
+            }
+            if (bodyCollider != null)
+            {
+                bodyCollider.offset = new Vector2(bodyColliderOffset.x * facingDirection, bodyColliderOffset.y);
+                bodyCollider.size = bodyColliderSize;
+            }
         }
 
         public void FaceTarget(Vector2 targetPosition)
@@ -403,34 +443,33 @@ namespace HollowHost.AI
                 FaceTarget(target.position);
             }
 
-            // --- مرحله ۱: نزدیک شدن سریع (Run/Rush) به سمت پلیر تا رسیدن به فاصله ضربه ---
+            // --- مرحله ۱: نزدیک شدن با قدم‌زدن به سمت پلیر تا رسیدن به فاصله ضربه شمشیر ---
             target = GetPlayerTarget();
             if (target != null)
             {
                 float initialDist = Mathf.Abs(transform.position.x - target.position.x);
-                // اگر فاصله بیشتر از برد حمله است، باس با دویدن سریع فاصله را می‌بندد
                 if (initialDist > meleeAttackDistance)
                 {
-                    PlayAnimation(AnimRun);
-                    float rushTimer = 0f;
+                    PlayAnimation(AnimWalk);
+                    float approachTimer = 0f;
 
-                    while (rushTimer < rushDuration)
+                    while (approachTimer < 1.0f)
                     {
-                        rushTimer += Time.deltaTime;
+                        approachTimer += Time.deltaTime;
                         target = GetPlayerTarget();
                         if (target == null) break;
 
                         float currentDist = Mathf.Abs(transform.position.x - target.position.x);
-                        // به محض رسیدن به فاصله بهینه ضربه، دویدن متوقف می‌شود تا هرگز از روی پلیر عبور نکند!
+                        // به محض رسیدن به فاصله بهینه ضربه، حرکت متوقف می‌شود
                         if (currentDist <= meleeAttackDistance)
                         {
                             break;
                         }
 
-                        int rushDir = (target.position.x >= transform.position.x) ? 1 : -1;
-                        SetFacing(rushDir);
+                        int moveDir = (target.position.x >= transform.position.x) ? 1 : -1;
+                        SetFacing(moveDir);
 
-                        float currentVx = Mathf.MoveTowards(GetCurrentHorizontalVelocity(), rushDir * rushSpeed, groundAcceleration * 2.5f * Time.deltaTime);
+                        float currentVx = Mathf.MoveTowards(GetCurrentHorizontalVelocity(), moveDir * chaseSpeed, groundAcceleration * Time.deltaTime);
                         SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
                         yield return null;
                     }
@@ -483,7 +522,7 @@ namespace HollowHost.AI
             // زمان پیگیری و اتمام فرود شمشیر (Recovery)
             yield return new WaitForSeconds(slashRecoveryTime);
 
-            // --- مرحله ۳: چرخش رو از پلیر و دویدن به عقب (Turn face away and run) ---
+            // --- مرحله ۳: چرخش رو از پلیر و قدم‌زدن به عقب (با انیمیشن Walk) ---
             target = GetPlayerTarget();
             int dirAwayFromPlayer = 1;
             if (target != null)
@@ -498,8 +537,8 @@ namespace HollowHost.AI
             // چرخش صورت باس به سمت فرار (پشت به پلیر)
             SetFacing(dirAwayFromPlayer);
 
-            // پخش انیمیشن دویدن
-            PlayAnimation(AnimRun);
+            // قدم زدن به عقب (فقط انیمیشن Walk)
+            PlayAnimation(AnimWalk);
 
             float retreatTimer = 0f;
             float startPosX = transform.position.x;
@@ -513,7 +552,7 @@ namespace HollowHost.AI
                     break;
                 }
 
-                float currentVx = Mathf.MoveTowards(GetCurrentHorizontalVelocity(), dirAwayFromPlayer * retreatSpeed, groundAcceleration * 2.2f * Time.deltaTime);
+                float currentVx = Mathf.MoveTowards(GetCurrentHorizontalVelocity(), dirAwayFromPlayer * retreatSpeed, groundAcceleration * Time.deltaTime);
                 SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
                 yield return null;
             }
@@ -866,15 +905,16 @@ namespace HollowHost.AI
         public void PlayAnimation(int animHash, bool force = false)
         {
             if (animator == null) return;
+            // در صورتی که به هر دلیلی انیمیشن ران درخواست شد، تماماً به واک هدایت شود
+            if (animHash == AnimRun)
+            {
+                animHash = AnimWalk;
+            }
+
             if (!force && currentAnimHash == animHash) return;
             currentAnimHash = animHash;
 
-            if (animHash == AnimRun)
-            {
-                animator.SetBool(ParamIsRunning, true);
-                animator.SetBool(ParamIsWalking, false);
-            }
-            else if (animHash == AnimWalk)
+            if (animHash == AnimWalk)
             {
                 animator.SetBool(ParamIsWalking, true);
                 animator.SetBool(ParamIsRunning, false);

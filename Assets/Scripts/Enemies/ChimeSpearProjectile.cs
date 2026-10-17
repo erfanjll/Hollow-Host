@@ -373,7 +373,9 @@ namespace HollowHost.AI
                 if (targetTag == "Enemy")
                 {
                     // Prioritize AI components because dormant HostController ignores damage on unpossessed enemies!
-                    if (targetNeedle != null) targetNeedle.TakeDamage(damage);
+                    var targetBoss = hitObject.GetComponentInParent<BossAI>() ?? hitObject.GetComponent<BossAI>();
+                    if (targetBoss != null) targetBoss.TakeDamage(damage);
+                    else if (targetNeedle != null) targetNeedle.TakeDamage(damage);
                     else if (targetGiant != null) targetGiant.TakeDamage(damage);
                     else if (targetChime != null) targetChime.TakeDamage(damage);
                     else if (targetHost != null && !targetHost.IsPossessed) targetHost.TakeDamage(damage);

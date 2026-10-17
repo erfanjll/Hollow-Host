@@ -306,7 +306,9 @@ namespace HollowHost.Host
             else
             {
                 // Hitting enemies — prioritize AI components since dormant HostController ignores damage
-                if (needleComp != null) needleComp.TakeDamage(damage);
+                var bossComp = collision.GetComponentInParent<AI.BossAI>() ?? collision.GetComponent<AI.BossAI>();
+                if (bossComp != null) bossComp.TakeDamage(damage);
+                else if (needleComp != null) needleComp.TakeDamage(damage);
                 else if (giantComp != null) giantComp.TakeDamage(damage);
                 else if (chimeComp != null) chimeComp.TakeDamage(damage);
                 else if (hostComp != null) hostComp.TakeDamage(damage);
