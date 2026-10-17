@@ -987,8 +987,6 @@ namespace HollowHost.AI
             RestoreHealth(hp, maxHp);
             hasEnteredPhase2 = (currentHealth / maxHealth) <= phase2HealthThreshold;
             currentPhase = hasEnteredPhase2 ? BossPhase.Phase2 : BossPhase.Phase1;
-            isSwordEmpowered = false;
-            empoweredStrikesRemaining = 0;
             currentSwordAttackCount = 0;
             attackCooldownTimer = 0f;
             isInvulnerable = false;
