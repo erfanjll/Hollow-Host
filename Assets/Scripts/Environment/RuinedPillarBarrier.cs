@@ -81,6 +81,10 @@ namespace HollowHost.Environment
         [Tooltip("آیا در صورت نزدیک شدن بازیکن و آماده نبودن شرایط (ناک نشدن انمی‌ها)، پنل هشدار گوتیک ۳ ثانیه در وسط صفحه نشان داده شود؟")]
         [SerializeField] private bool showWarningPanelOnBlocked = true;
 
+        [Tooltip("مقیاس اندازه پنل هشدار گوتیک (تنظیم سایز در اینسپکتور)")]
+        [Range(0.1f, 1.5f)]
+        [SerializeField] private float warningPanelScale = 0.45f;
+
         [Tooltip("فاصله زمانی بین تکرار نمایش هشدار به ثانیه برای جلوگیری از اسپم شدن")]
         [SerializeField] private float warningCooldown = 3.5f;
 
@@ -210,7 +214,7 @@ namespace HollowHost.Environment
                             if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                             {
                                 lastWarningTime = Time.time;
-                                HollowHost.UI.GothicWarningUI.ShowWarning(3.0f);
+                                HollowHost.UI.GothicWarningUI.ShowWarning(3.0f, warningPanelScale);
                             }
 
                             if (Time.time - lastLogTime > 4.0f)
@@ -627,7 +631,7 @@ namespace HollowHost.Environment
                         if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                         {
                             lastWarningTime = Time.time;
-                            HollowHost.UI.GothicWarningUI.ShowWarning(3.0f);
+                            HollowHost.UI.GothicWarningUI.ShowWarning(3.0f, warningPanelScale);
                         }
 
                         if (Time.time - lastLogTime > 3.0f)
@@ -656,7 +660,7 @@ namespace HollowHost.Environment
                         if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                         {
                             lastWarningTime = Time.time;
-                            HollowHost.UI.GothicWarningUI.ShowWarning(3.0f);
+                            HollowHost.UI.GothicWarningUI.ShowWarning(3.0f, warningPanelScale);
                         }
                     }
                 }

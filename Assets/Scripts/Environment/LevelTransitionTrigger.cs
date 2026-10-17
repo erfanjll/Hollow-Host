@@ -123,6 +123,10 @@ namespace HollowHost.Environment
         [Tooltip("نمایش بنر ۳ ثانیه‌ای هشدار گوتیک در وسط صفحه در صورت تلاش برای عبور بدون ناک کردن تمام انمی‌ها")]
         [SerializeField] private bool showWarningPanelOnBlocked = true;
 
+        [Tooltip("مقیاس اندازه پنل هشدار گوتیک (تنظیم سایز در اینسپکتور)")]
+        [Range(0.1f, 1.5f)]
+        [SerializeField] private float warningPanelScale = 0.45f;
+
         [Tooltip("فاصله زمانی بین تکرار نمایش هشدار برای جلوگیری از اسپم (به ثانیه)")]
         [SerializeField] private float warningCooldown = 3.5f;
 
@@ -286,7 +290,7 @@ namespace HollowHost.Environment
                 if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                 {
                     lastWarningTime = Time.time;
-                    GothicWarningUI.ShowWarning(3.0f);
+                    GothicWarningUI.ShowWarning(3.0f, warningPanelScale);
                 }
 
                 if (Time.time - lastLogTime > 3.0f)
@@ -1100,7 +1104,7 @@ namespace HollowHost.Environment
         [ContextMenu("Debug: Show Gothic Warning Banner")]
         public void DebugShowWarning()
         {
-            GothicWarningUI.ShowWarning(3.0f);
+            GothicWarningUI.ShowWarning(3.0f, warningPanelScale);
         }
         #endregion
     }

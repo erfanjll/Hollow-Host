@@ -67,10 +67,21 @@ namespace HollowHost.Soul
             }
         }
 
+        private float soulInteractBufferTimer = 0f;
+
         private void Update()
         {
             if (isSoulForm)
             {
+                if (soulController != null && soulController.WasInteractPressed())
+                {
+                    soulInteractBufferTimer = 0.40f;
+                }
+                else if (soulInteractBufferTimer > 0f)
+                {
+                    soulInteractBufferTimer -= Time.unscaledDeltaTime;
+                }
+
                 UpdateCandidateHostDetection();
                 HandleSoulPossessionInput();
             }
@@ -208,8 +219,9 @@ namespace HollowHost.Soul
                 return;
             }
 
-            if (soulController.WasInteractPressed())
+            if (soulInteractBufferTimer > 0f || soulController.WasInteractPressed())
             {
+                soulInteractBufferTimer = 0f;
                 StartPossessionSequence(candidateHost);
             }
         }
@@ -371,11 +383,29 @@ namespace HollowHost.Soul
 
             Debug.Log($"[PossessionManager] Ejecting Soul from {currentHost.HostName}...");
 
-            // خروج دقیقاً در مرکز X و با ارتفاع Y هم‌تراز با کالبد هاست (مطابق درخواست کاربر: Y روح با کالبدش یکی باشد)
+            // خروج در مرکز X هاست و انتخاب دقیق ارتفاع Y روح بر اساس دو سطح بازی:
+            // سطح پایینی (اول بازی): -1.9f
+            // سطح بالاتر: -0.09f
             float hostCenterX = GetHostCenterX(currentHost);
-            float hostY = currentHost.transform.position.y;
-            Vector3 emergePos = new Vector3(hostCenterX, hostY, soulController.transform.position.z);
-            soulBaselineFloatingY = hostY;
+
+            bool isUpperLevel = false;
+            var hostCol = currentHost.GetComponent<Collider2D>();
+            if (hostCol != null && hostCol.bounds.min.y > -1.8f)
+            {
+                isUpperLevel = true;
+            }
+            else if (currentHost is GiantHostController)
+            {
+                isUpperLevel = currentHost.transform.position.y > -0.2f;
+            }
+            else
+            {
+                isUpperLevel = currentHost.transform.position.y > -1.8f;
+            }
+
+            float targetSoulY = isUpperLevel ? -0.09f : -1.9f;
+            Vector3 emergePos = new Vector3(hostCenterX, targetSoulY, soulController.transform.position.z);
+            soulBaselineFloatingY = targetSoulY;
 
             currentHost.OnEjectedByPlayer();
 

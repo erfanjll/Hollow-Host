@@ -973,6 +973,12 @@ namespace HollowHost.AI
         /// </summary>
         private IEnumerator IdleToKnockDownRoutine()
         {
+            var host = GetComponent<HollowHost.Host.JavelinHostController>();
+            if (host != null && (host.IsKnockedDown || host.IsPossessed))
+            {
+                yield break;
+            }
+
             if (animator != null)
             {
                 animator.SetBool(IsPatrollingHash, false);
@@ -981,7 +987,12 @@ namespace HollowHost.AI
                 animator.Play("Idle", 0, 0f);
             }
 
-            yield return new WaitForSeconds(0.15f);
+            yield return new WaitForSecondsRealtime(0.15f);
+
+            if (host != null && (host.IsKnockedDown || host.IsPossessed))
+            {
+                yield break;
+            }
 
             if (animator != null)
             {

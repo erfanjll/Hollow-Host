@@ -185,7 +185,12 @@ namespace HollowHost.Host
 
         protected override void HandlePlayerActions()
         {
-            // در حین ضربه زدن یا بلند شدن، هیچ اکشن دیگری (اتک مجدد، خروج روح، و...) مجاز نیست تا انیمیشن کامل شود
+            if (WasEjectPressed())
+            {
+                ejectBufferTimer = EjectBufferDuration;
+            }
+
+            // در حین ضربه زدن یا بلند شدن، هیچ اکشن دیگری (اتک مجدد و...) مجاز نیست تا انیمیشن کامل شود
             if (isAttacking || isStandingUp) return;
             base.HandlePlayerActions();
         }

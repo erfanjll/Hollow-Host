@@ -1226,8 +1226,20 @@ namespace HollowHost.AI
         /// </summary>
         private IEnumerator NeedleIdleToKnockDownRoutine()
         {
+            var host = GetComponent<HollowHost.Host.HostController>();
+            if (host != null && (host.IsKnockedDown || host.IsPossessed))
+            {
+                yield break;
+            }
+
             PlayAnimation(AnimIdle, true);
-            yield return new WaitForSeconds(0.15f);
+            yield return new WaitForSecondsRealtime(0.15f);
+
+            if (host != null && (host.IsKnockedDown || host.IsPossessed))
+            {
+                yield break;
+            }
+
             PlayAnimation(AnimKnockedDown, true);
         }
         #endregion

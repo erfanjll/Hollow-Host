@@ -18,12 +18,12 @@ namespace HollowHost.UI
         [Tooltip("اسپریت پنل هشدار گوتیک (در صورت خالی بودن خودکار از Resources یا AssetDatabase بارگذاری می‌شود)")]
         [SerializeField] private Sprite warningPanelSprite;
 
-        [Tooltip("ابعاد کادر پنل روی رزولوشن پایه 1080p (پیش‌فرض 1014x376 متناسب با اسپریت 2028x752)")]
-        [SerializeField] private Vector2 panelSize = new Vector2(1014f, 376f);
+        [Tooltip("ابعاد کادر پنل روی رزولوشن پایه 1080p (پیش‌فرض 450x167 برای اندازه متناسب و جمع‌وجور)")]
+        [SerializeField] private Vector2 panelSize = new Vector2(450f, 167f);
 
-        [Tooltip("مقیاس کلی پنل در مرکز صفحه")]
-        [Range(0.2f, 2.0f)]
-        [SerializeField] private float panelScale = 1.0f;
+        [Tooltip("مقیاس کلی پنل در مرکز صفحه (تنظیم سایز در اینسپکتور)")]
+        [Range(0.1f, 2.0f)]
+        [SerializeField] private float panelScale = 0.45f;
 
         [Header("Animation Settings (تنظیمات انیمیشن و زمان‌بندی)")]
         [Tooltip("مدت زمان پدیدار شدن نرم (Fade In به ثانیه)")]
@@ -44,8 +44,18 @@ namespace HollowHost.UI
         private Coroutine activeWarningRoutine;
         private float currentHoldTimer = 0f;
         private float lastTriggerTime = -10f;
+        private float currentActiveScale = 0.45f;
 
         public static bool IsShowing => Instance != null && Instance.canvasGroup != null && Instance.canvasGroup.alpha > 0.01f;
+
+        private void OnValidate()
+        {
+            if (containerRect != null)
+            {
+                containerRect.sizeDelta = panelSize;
+                containerRect.localScale = Vector3.one * panelScale;
+            }
+        }
 
         private void Awake()
         {
@@ -155,6 +165,11 @@ namespace HollowHost.UI
                 }
             }
 
+            if (containerRect != null)
+            {
+                containerRect.sizeDelta = panelSize;
+            }
+
             if (panelImage != null && panelImage.sprite == null && warningPanelSprite != null)
             {
                 panelImage.sprite = warningPanelSprite;
@@ -169,9 +184,9 @@ namespace HollowHost.UI
         }
 
         /// <summary>
-        /// متد ایستا برای نمایش اعلان پنل هشدار گوتیک در وسط صفحه به مدت ۳ ثانیه
+        /// متد ایستا برای نمایش اعلان پنل هشدار گوتیک در وسط صفحه با پشتیبانی از مقیاس اختصاصی اینسپکتور
         /// </summary>
-        public static void ShowWarning(float duration = 3.0f)
+        public static void ShowWarning(float duration = 3.0f, float? customScale = null)
         {
             if (Instance == null)
             {
@@ -180,13 +195,13 @@ namespace HollowHost.UI
                 DontDestroyOnLoad(obj);
             }
 
-            Instance.TriggerWarning(duration);
+            Instance.TriggerWarning(duration, customScale);
         }
 
         /// <summary>
         /// اجرای انیمیشن هشدار با ریفرش زمان‌سنج در صورت باز بودن مجدد
         /// </summary>
-        public void TriggerWarning(float duration = 3.0f)
+        public void TriggerWarning(float duration = 3.0f, float? customScale = null)
         {
             LoadWarningSpriteIfMissing();
             EnsureUIHierarchy();
@@ -194,6 +209,9 @@ namespace HollowHost.UI
             if (containerRect == null || canvasGroup == null) return;
 
             if (duration <= 0f) duration = displayDuration;
+            currentActiveScale = customScale.HasValue ? customScale.Value : panelScale;
+            containerRect.sizeDelta = panelSize;
+            containerRect.localScale = Vector3.one * currentActiveScale;
 
             // اگر هم‌اکنون در حال نمایش است، فقط زمان‌سنج ماندگاری را ریفرش کن
             if (activeWarningRoutine != null && canvasGroup.alpha > 0.4f)
@@ -208,22 +226,23 @@ namespace HollowHost.UI
             }
 
             lastTriggerTime = Time.unscaledTime;
-            activeWarningRoutine = StartCoroutine(WarningAnimationRoutine(duration));
+            activeWarningRoutine = StartCoroutine(WarningAnimationRoutine(duration, currentActiveScale));
         }
 
-        private IEnumerator WarningAnimationRoutine(float holdTime)
+        private IEnumerator WarningAnimationRoutine(float holdTime, float targetScaleFactor)
         {
             currentHoldTimer = holdTime;
 
             if (containerRect != null)
             {
                 containerRect.anchoredPosition = Vector2.zero; // وسط صفحه
+                containerRect.sizeDelta = panelSize;
             }
 
             // فاز ۱: فید این روان همراه با افکت پالس ظریف
             float elapsed = 0f;
-            Vector3 startScale = Vector3.one * (panelScale * 0.94f);
-            Vector3 targetScale = Vector3.one * panelScale;
+            Vector3 startScale = Vector3.one * (targetScaleFactor * 0.94f);
+            Vector3 targetScale = Vector3.one * targetScaleFactor;
 
             while (elapsed < fadeInDuration)
             {
@@ -239,14 +258,14 @@ namespace HollowHost.UI
             if (canvasGroup != null) canvasGroup.alpha = 1f;
             if (containerRect != null) containerRect.localScale = targetScale;
 
-            // فاز ۲: ماندگاری ۳ ثانیه‌ای با تنفس ملایم و سینمایی
+            // فاز ۲: ماندگاری با تنفس ملایم و سینمایی
             while (currentHoldTimer > 0f)
             {
                 currentHoldTimer -= Time.unscaledDeltaTime;
 
                 if (containerRect != null)
                 {
-                    float breath = (1.0f + Mathf.Sin(Time.unscaledTime * 3.5f) * 0.015f) * panelScale;
+                    float breath = (1.0f + Mathf.Sin(Time.unscaledTime * 3.5f) * 0.015f) * targetScaleFactor;
                     containerRect.localScale = new Vector3(breath, breath, 1f);
                 }
                 yield return null;

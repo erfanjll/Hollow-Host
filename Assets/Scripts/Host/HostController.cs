@@ -170,6 +170,10 @@ namespace HollowHost.Host
         protected float attackBufferTimer = 0f;
         protected const float AttackBufferDuration = 0.22f;
 
+        // Eject Input Buffering (بافر کلید E برای خروج از کالبد حتی حین اجرای انیمیشن‌ها)
+        protected float ejectBufferTimer = 0f;
+        protected const float EjectBufferDuration = 0.85f;
+
         // Animation Hashes
         private static readonly int AnimIdle = Animator.StringToHash("Ran_Idle");
         private static readonly int AnimWalk = Animator.StringToHash("Ran_Walk");
@@ -388,6 +392,19 @@ namespace HollowHost.Host
                     bufferedAttack = BufferedAttackType.None;
                 }
             }
+
+            if (ejectBufferTimer > 0f)
+            {
+                ejectBufferTimer -= Time.deltaTime;
+                if (!isAttacking && !isStandingUp && !isDashing && isPossessed)
+                {
+                    ejectBufferTimer = 0f;
+                    if (PossessionManager.Instance != null)
+                    {
+                        PossessionManager.Instance.EjectSoulFromHost();
+                    }
+                }
+            }
         }
 
         #region Player Controls (حرکت نرم، وزین و کاملاً سینک)
@@ -481,6 +498,7 @@ namespace HollowHost.Host
 
                 if (jumpBufferCounter > 0f && coyoteTimeCounter > 0f && !isDashing && !isJumping)
                 {
+                    CancelAttack();
                     currentActionRoutine = StartCoroutine(PlayerJumpRoutine());
                     return;
                 }
@@ -596,12 +614,22 @@ namespace HollowHost.Host
                 }
             }
 
-            // 5. Eject Soul (کلید E)
-            if (WasEjectPressed() && !isAttacking)
+            // 5. Eject Soul (کلید E با پشتیبانی کامل از بافر حتی حین انیمیشن‌ها)
+            if (WasEjectPressed())
             {
-                if (PossessionManager.Instance != null)
+                if (!isAttacking && !isStandingUp && !isDashing)
                 {
-                    PossessionManager.Instance.EjectSoulFromHost();
+                    ejectBufferTimer = 0f;
+                    if (PossessionManager.Instance != null && isPossessed)
+                    {
+                        PossessionManager.Instance.EjectSoulFromHost();
+                        return;
+                    }
+                }
+                else
+                {
+                    // در وسط انیمیشن اتک یا دش، درخواست خروج بافر می‌شود تا بلافاصله پس از اتمام انجام گیرد
+                    ejectBufferTimer = EjectBufferDuration;
                 }
             }
         }
@@ -617,16 +645,33 @@ namespace HollowHost.Host
         }
 
         #region Jump Routine (سینک کامل و بی‌نقص پرش با انیمیشن ۴۹ فریمی)
+        public virtual void CancelAttack()
+        {
+            if (currentActionRoutine != null)
+            {
+                StopCoroutine(currentActionRoutine);
+                currentActionRoutine = null;
+            }
+
+            isAttacking = false;
+            comboQueued = false;
+            queuedComboCount = 0;
+            bufferedAttack = BufferedAttackType.None;
+            attackBufferTimer = 0f;
+
+            if (animator != null)
+            {
+                animator.speed = 1.0f;
+            }
+        }
+
         protected virtual IEnumerator PlayerJumpRoutine()
         {
             isJumping = true;
             jumpBufferCounter = 0f;
             coyoteTimeCounter = 0f;
 
-            if (currentActionRoutine != null && currentActionRoutine != CoroutineRunning)
-            {
-                isAttacking = false;
-            }
+            CancelAttack();
 
             float prevAnimSpeed = animator != null ? animator.speed : 1f;
 
@@ -1058,6 +1103,16 @@ namespace HollowHost.Host
                 animator.Play(AnimIdle, 0, 0f);
             }
             isAttacking = false;
+            currentActionRoutine = null;
+
+            if (ejectBufferTimer > 0f && !isStandingUp && !isDashing && isPossessed)
+            {
+                ejectBufferTimer = 0f;
+                if (PossessionManager.Instance != null)
+                {
+                    PossessionManager.Instance.EjectSoulFromHost();
+                }
+            }
         }
 
         /// <summary>
@@ -1469,7 +1524,9 @@ namespace HollowHost.Host
 
             if (needleAI != null)
             {
-                needleAI.KnockDown();
+                needleAI.StopAllCoroutines();
+                needleAI.enabled = false;
+                needleAI.KnockDownDirectRest();
             }
 
             StartCoroutine(KnockedDownCollapseRoutine());
@@ -1611,6 +1668,12 @@ namespace HollowHost.Host
             if (animator != null)
             {
                 animator.updateMode = prevUpdateMode;
+            }
+
+            if (needleAI != null)
+            {
+                needleAI.StopAllCoroutines();
+                needleAI.enabled = false;
             }
         }
 

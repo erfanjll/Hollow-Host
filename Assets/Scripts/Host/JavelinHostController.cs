@@ -223,10 +223,7 @@ namespace HollowHost.Host
             jumpBufferCounter = 0f;
             coyoteTimeCounter = 0f;
 
-            if (currentActionRoutine != null && currentActionRoutine != CoroutineRunning)
-            {
-                isAttacking = false;
-            }
+            CancelAttack();
 
             float prevAnimSpeed = animator != null ? animator.speed : 1f;
 
@@ -396,6 +393,11 @@ namespace HollowHost.Host
 
         protected override void HandlePlayerActions()
         {
+            if (WasEjectPressed())
+            {
+                ejectBufferTimer = EjectBufferDuration;
+            }
+
             if (isAttacking || isStandingUp) return;
             base.HandlePlayerActions();
         }
@@ -817,7 +819,9 @@ namespace HollowHost.Host
 
             if (chimeAI != null)
             {
-                chimeAI.KnockDown();
+                chimeAI.StopAllCoroutines();
+                chimeAI.enabled = false;
+                chimeAI.KnockDownDirectRest();
             }
 
             StartCoroutine(JavelinKnockedDownCollapseRoutine());
@@ -847,6 +851,12 @@ namespace HollowHost.Host
             if (animator != null)
             {
                 animator.updateMode = prevUpdateMode;
+            }
+
+            if (chimeAI != null)
+            {
+                chimeAI.StopAllCoroutines();
+                chimeAI.enabled = false;
             }
         }
 

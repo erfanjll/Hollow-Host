@@ -43,9 +43,9 @@ namespace HollowHost.Environment
         [Tooltip("حداکثر فاصله‌ای که صدا شنیده می‌شود (متر)")]
         [SerializeField] private float maxDistance = 16.0f;
         [Tooltip("پخش پیوسته صدای اتمسفریک در مجاورت چک‌پوینت")]
-        [SerializeField] private bool loopProximitySound = true;
+        [SerializeField] private bool loopProximitySound = false;
         [Tooltip("فقط وقتی فعال شد صدا بدهد یا برای تمام چک‌پوینت‌ها")]
-        [SerializeField] private bool playOnlyWhenActivated = false;
+        [SerializeField] private bool playOnlyWhenActivated = true;
 
         private AudioSource audioSource;
         private Transform cachedPlayerTransform;
@@ -127,6 +127,10 @@ namespace HollowHost.Environment
             }
 
             SetupAudio();
+            if (audioSource != null && audioSource.isPlaying)
+            {
+                audioSource.Stop();
+            }
         }
 
         private void Update()
@@ -154,9 +158,19 @@ namespace HollowHost.Environment
 
         private void TryActivateCheckpoint(Collider2D collision)
         {
-            // ۱. اگر قبلاً فعال شده، در حال ترنزیشن است، یا در سیستم ذخیره ثبت شده، هرگز دوباره اجرا نشود
+            // ۱. اگر قبلاً فعال شده، در حال ترنزیشن است، یا در سیستم ذخیره ثبت شده:
             if (isActivated || isTransitioning)
             {
+                // اگر فایل سیو در حالت روح است، اما اکنون بازیکن با یک هاست تسخیر شده وارد شده، سیو را به این هاست به‌روز کن
+                if (SaveManager.Instance != null && SaveManager.Instance.IsCurrentSaveInSoulForm())
+                {
+                    HostController ph = collision.GetComponentInParent<HostController>();
+                    if (ph != null && ph.IsPossessed && !ph.IsKnockedDown)
+                    {
+                        SaveManager.Instance.UpdateSavedPossessedHost(ph, GetGroundPosition());
+                        Debug.Log($"<color=cyan>[Checkpoint] Updated active checkpoint with possessed host '{ph.HostName}'!</color>");
+                    }
+                }
                 return;
             }
 
@@ -164,6 +178,15 @@ namespace HollowHost.Environment
             {
                 isActivated = true;
                 SetFrame(GetLastFrameIndex());
+                if (SaveManager.Instance.IsCurrentSaveInSoulForm())
+                {
+                    HostController ph = collision.GetComponentInParent<HostController>();
+                    if (ph != null && ph.IsPossessed && !ph.IsKnockedDown)
+                    {
+                        SaveManager.Instance.UpdateSavedPossessedHost(ph, GetGroundPosition());
+                        Debug.Log($"<color=cyan>[Checkpoint] Updated active checkpoint with possessed host '{ph.HostName}'!</color>");
+                    }
+                }
                 return;
             }
 
@@ -211,6 +234,10 @@ namespace HollowHost.Environment
             // ذخیره وضعیت در فایل JSON با موقعیت تراز شده روی سطح زمین
             if (SaveManager.Instance != null)
             {
+                if (host != null && host.IsPossessed)
+                {
+                    SaveManager.Instance.UpdateSavedPossessedHost(host, GetGroundPosition());
+                }
                 SaveManager.Instance.Save(CheckpointId, GetGroundPosition());
             }
 
@@ -382,7 +409,7 @@ namespace HollowHost.Environment
             {
                 audioSource.clip = checkpointClip;
                 audioSource.playOnAwake = false;
-                audioSource.loop = loopProximitySound;
+                audioSource.loop = false;
                 audioSource.spatialBlend = 1.0f; // صدای کاملاً ۳بعدی با تضعیف فاصله‌ای
                 audioSource.rolloffMode = AudioRolloffMode.Linear;
                 audioSource.minDistance = minDistance;
@@ -397,6 +424,7 @@ namespace HollowHost.Environment
             if (audioSource != null && checkpointClip != null)
             {
                 audioSource.clip = checkpointClip;
+                audioSource.loop = false;
                 audioSource.volume = Mathf.Clamp01(GetProximityVolume());
                 audioSource.Play();
             }
@@ -416,18 +444,8 @@ namespace HollowHost.Environment
 
         private void UpdateAudioProximity()
         {
-            if (audioSource == null) return;
-            if (checkpointClip == null)
-            {
-                SetupAudio();
-                if (checkpointClip == null) return;
-            }
-
-            if (playOnlyWhenActivated && !isActivated)
-            {
-                if (audioSource.isPlaying) audioSource.Stop();
-                return;
-            }
+            if (audioSource == null || !audioSource.isPlaying) return;
+            if (checkpointClip == null) return;
 
             if (cachedPlayerTransform == null || !cachedPlayerTransform.gameObject.activeInHierarchy)
             {
@@ -441,10 +459,7 @@ namespace HollowHost.Environment
 
             if (dist2D > maxDistance)
             {
-                if (audioSource.isPlaying)
-                {
-                    audioSource.volume = 0f;
-                }
+                audioSource.volume = 0f;
                 return;
             }
 
@@ -464,11 +479,6 @@ namespace HollowHost.Environment
             // موقعیت‌یابی استریو (سمت چپ یا راست بودن سنگ نسبت به پلیر)
             float dx = transform.position.x - cachedPlayerTransform.position.x;
             audioSource.panStereo = Mathf.Clamp(dx / (maxDistance * 0.5f), -0.75f, 0.75f);
-
-            if (!audioSource.isPlaying && loopProximitySound)
-            {
-                audioSource.Play();
-            }
         }
 
         private Transform ResolvePlayerTransform()
