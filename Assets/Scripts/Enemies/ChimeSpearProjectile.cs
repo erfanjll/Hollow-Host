@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using HollowHost.Combat;
 using HollowHost.Host;
+using HollowHost.Audio;
 
 namespace HollowHost.AI
 {
@@ -344,6 +345,7 @@ namespace HollowHost.AI
                     }
                     else
                     {
+                        GameAudioManager.PlaySpearHit(transform.position);
                         if (CombatEffects.Instance != null)
                         {
                             CombatEffects.Instance.SpawnDustPuff(transform.position, 1.0f);
@@ -405,11 +407,12 @@ namespace HollowHost.AI
                 if (isExplosive)
                 {
                     Vector3 expPos = hitCol != null ? hitCol.bounds.center : transform.position;
-                    TriggerExplosion(expPos);
+                    TriggerExplosion(expPos, playExplosionSound: true);
                 }
                 else
                 {
                     Vector3 sparkPos = hitCol != null ? hitCol.bounds.center : transform.position;
+                    GameAudioManager.PlaySpearHit(sparkPos);
                     if (CombatEffects.Instance != null)
                     {
                         CombatEffects.Instance.SpawnImpactSparks(sparkPos, 14);
@@ -465,7 +468,7 @@ namespace HollowHost.AI
             }
         }
 
-        private void TriggerExplosion(Vector3 hitPos)
+        private void TriggerExplosion(Vector3 hitPos, bool playExplosionSound = false)
         {
             if (explosionPrefab == null)
             {
@@ -503,6 +506,13 @@ namespace HollowHost.AI
                 CombatEffects.Instance.SpawnDustPuff(hitPos, 1.8f);
                 CombatEffects.Instance.TriggerHitStop(0.06f);
             }
+
+            // فقط در صورت اصابت مستقیم به کاراکتر پلیر یا انمی، افکت صوتی انفجار بمب پخش می‌شود
+            if (playExplosionSound)
+            {
+                GameAudioManager.PlayBombSpearExplosion(hitPos);
+            }
+
             if (CameraSystem.CameraFollow.Instance != null)
             {
                 CameraSystem.CameraFollow.Instance.DoShake(0.18f, 0.12f);

@@ -1,0 +1,483 @@
+fileFormatVersion: 2
+guid: 3111d1108fe8ade4b91784897c4d8f5f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5785093348254441306
+    second: Gothic Fantasy Warning Panel_0
+  - first:
+      213: 6216985120424462512
+    second: Gothic Fantasy Warning Panel_1
+  - first:
+      213: -5005332919544242948
+    second: Gothic Fantasy Warning Panel_2
+  - first:
+      213: 5523821966731430448
+    second: Gothic Fantasy Warning Panel_3
+  - first:
+      213: 4348231876176508935
+    second: Gothic Fantasy Warning Panel_4
+  - first:
+      213: 460722698076823214
+    second: Gothic Fantasy Warning Panel_5
+  - first:
+      213: 4033842930141946316
+    second: Gothic Fantasy Warning Panel_6
+  - first:
+      213: 3918415147783894596
+    second: Gothic Fantasy Warning Panel_7
+  - first:
+      213: 19844336624276609
+    second: Gothic Fantasy Warning Panel_8
+  - first:
+      213: -146542878137708613
+    second: Gothic Fantasy Warning Panel_9
+  - first:
+      213: -6107275902330879064
+    second: Gothic Fantasy Warning Panel_10
+  - first:
+      213: -3831147078812592014
+    second: Gothic Fantasy Warning Panel_11
+  - first:
+      213: -2875211108318197779
+    second: Gothic Fantasy Warning Panel_12
+  - first:
+      213: -3188079095762136412
+    second: Gothic Fantasy Warning Panel_13
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_0
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 753
+        width: 18
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5f5e2fdfb7c84050800000000000000
+      internalID: 5785093348254441306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2028
+        height: 752
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b80acc270b274650800000000000000
+      internalID: 6216985120424462512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 635
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfc1ff3aa3c798ab0800000000000000
+      internalID: -5005332919544242948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_3
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 17
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03ac681ffce88ac40800000000000000
+      internalID: 5523821966731430448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_4
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 15
+        width: 31
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 708f78c7ad5085c30800000000000000
+      internalID: 4348231876176508935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_5
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 13
+        width: 31
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eae14d65ad0d46600800000000000000
+      internalID: 460722698076823214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_6
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 17
+        width: 45
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc1e4d2d5c61bf730800000000000000
+      internalID: 4033842930141946316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_7
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 17
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4463b26f0d1016630800000000000000
+      internalID: 3918415147783894596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_8
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 17
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1841b4ba150864000800000000000000
+      internalID: 19844336624276609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_9
+      rect:
+        serializedVersion: 2
+        x: 1255
+        y: 21
+        width: 40
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbf0d3c570067fdf0800000000000000
+      internalID: -146542878137708613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_10
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 27
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a3c340bce89e3ba0800000000000000
+      internalID: -6107275902330879064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_11
+      rect:
+        serializedVersion: 2
+        x: 1411
+        y: 15
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2789915b70805dac0800000000000000
+      internalID: -3831147078812592014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_12
+      rect:
+        serializedVersion: 2
+        x: 1446
+        y: 28
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de7cf620bb23918d0800000000000000
+      internalID: -2875211108318197779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gothic Fantasy Warning Panel_13
+      rect:
+        serializedVersion: 2
+        x: 1406
+        y: 17
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a2df3d14faa1c3d0800000000000000
+      internalID: -3188079095762136412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Gothic Fantasy Warning Panel_0: 5785093348254441306
+      Gothic Fantasy Warning Panel_1: 6216985120424462512
+      Gothic Fantasy Warning Panel_10: -6107275902330879064
+      Gothic Fantasy Warning Panel_11: -3831147078812592014
+      Gothic Fantasy Warning Panel_12: -2875211108318197779
+      Gothic Fantasy Warning Panel_13: -3188079095762136412
+      Gothic Fantasy Warning Panel_2: -5005332919544242948
+      Gothic Fantasy Warning Panel_3: 5523821966731430448
+      Gothic Fantasy Warning Panel_4: 4348231876176508935
+      Gothic Fantasy Warning Panel_5: 460722698076823214
+      Gothic Fantasy Warning Panel_6: 4033842930141946316
+      Gothic Fantasy Warning Panel_7: 3918415147783894596
+      Gothic Fantasy Warning Panel_8: 19844336624276609
+      Gothic Fantasy Warning Panel_9: -146542878137708613
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

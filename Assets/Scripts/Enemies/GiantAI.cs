@@ -5,6 +5,7 @@ using HollowHost.Combat;
 using HollowHost.CameraSystem;
 using HollowHost.Host;
 using HollowHost.Environment;
+using HollowHost.Audio;
 
 namespace HollowHost.AI
 {
@@ -637,6 +638,7 @@ namespace HollowHost.AI
                 CombatEffects.Instance.SpawnDustPuff(impactPosition, 2.5f);
                 CombatEffects.Instance.SpawnImpactSparks(impactPosition, 12);
             }
+            GameAudioManager.PlayHammerHeavy(transform.position);
 
             // 3. Long-Range Energy Shockwave: Red ground electricity surge traveling towards player
             SpawnShockwave();
@@ -737,6 +739,7 @@ namespace HollowHost.AI
                 CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * (1.5f * scaleMul), 0f, 0f), 1.8f * scaleMul);
             }
             SwordSlashVFX.Spawn(SwordSlashType.GiantSweep, transform.position + new Vector3(facingDirection * (1.80f * scaleMul), 1.45f * scaleMul, 0f), facingDirection, 1.75f * scaleMul);
+            GameAudioManager.PlayHammerLight(transform.position);
             ApplyMeleeBoxDamage();
             if (CameraSystem.CameraFollow.Instance != null)
             {

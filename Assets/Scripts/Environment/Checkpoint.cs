@@ -6,6 +6,7 @@ using HollowHost.Save;
 using HollowHost.Soul;
 using HollowHost.Host;
 using HollowHost.AI;
+using HollowHost.Audio;
 
 namespace HollowHost.Environment
 {
@@ -32,7 +33,26 @@ namespace HollowHost.Environment
         [Header("Stone Sheet Frames (49 Frames: 0=Red, 48=Blue)")]
         [SerializeField] private Sprite[] stoneFrames;
 
+        [Header("Audio Settings (Spatial 3D Checkpoint SFX)")]
+        [Tooltip("فایل صوتی اختصاصی چک‌پوینت (Ch.mp3)")]
+        [SerializeField] private AudioClip checkpointClip;
+        [Tooltip("بلندی پایه صدا")]
+        [Range(0f, 1f)] [SerializeField] private float baseVolume = 0.32f;
+        [Tooltip("حداقل فاصله برای بلندی ۱۰۰٪ صدا (متر)")]
+        [SerializeField] private float minDistance = 2.5f;
+        [Tooltip("حداکثر فاصله‌ای که صدا شنیده می‌شود (متر)")]
+        [SerializeField] private float maxDistance = 16.0f;
+        [Tooltip("پخش پیوسته صدای اتمسفریک در مجاورت چک‌پوینت")]
+        [SerializeField] private bool loopProximitySound = true;
+        [Tooltip("فقط وقتی فعال شد صدا بدهد یا برای تمام چک‌پوینت‌ها")]
+        [SerializeField] private bool playOnlyWhenActivated = false;
+
+        private AudioSource audioSource;
+        private Transform cachedPlayerTransform;
         private bool isTransitioning = false;
+
+        public float BaseVolume { get => baseVolume; set => baseVolume = Mathf.Clamp01(value); }
+        public AudioClip CheckpointClip { get => checkpointClip; set => checkpointClip = value; }
 
         public string CheckpointId
         {
@@ -61,6 +81,7 @@ namespace HollowHost.Environment
             }
 
             ResolveSprites();
+            SetupAudio();
         }
 
         private void OnValidate()
@@ -75,6 +96,7 @@ namespace HollowHost.Environment
             }
 
             ResolveSprites();
+            SetupAudio();
 
             if (spriteRenderer != null && (spriteRenderer.sprite == null || !isActivated))
             {
@@ -102,6 +124,21 @@ namespace HollowHost.Environment
             else
             {
                 SetFrame(0);
+            }
+
+            SetupAudio();
+        }
+
+        private void Update()
+        {
+            UpdateAudioProximity();
+        }
+
+        private void OnDisable()
+        {
+            if (audioSource != null && audioSource.isPlaying)
+            {
+                audioSource.Stop();
             }
         }
 
@@ -167,6 +204,9 @@ namespace HollowHost.Environment
                 CombatEffects.Instance.SpawnDustPuff(transform.position, 1.8f);
             }
             Debug.Log($"<color=cyan>[Checkpoint] Checkpoint '{CheckpointId}' activating transition to blue...</color>");
+
+            // پخش صدای ۳بعدی فعال‌سازی چک‌پوینت
+            PlayActivationSound();
 
             // ذخیره وضعیت در فایل JSON با موقعیت تراز شده روی سطح زمین
             if (SaveManager.Instance != null)
@@ -313,5 +353,145 @@ namespace HollowHost.Environment
             }
             return 0;
         }
+
+        #region Spatial 3D Audio System
+        private void SetupAudio()
+        {
+            if (audioSource == null)
+            {
+                audioSource = GetComponent<AudioSource>();
+                if (audioSource == null)
+                {
+                    audioSource = gameObject.AddComponent<AudioSource>();
+                }
+            }
+
+#if UNITY_EDITOR
+            if (checkpointClip == null)
+            {
+                checkpointClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sound/SFX/Ch.mp3");
+            }
+#endif
+
+            if (PlayerPrefs.HasKey("HH_Vol_Checkpoint"))
+            {
+                baseVolume = PlayerPrefs.GetFloat("HH_Vol_Checkpoint", baseVolume);
+            }
+
+            if (audioSource != null)
+            {
+                audioSource.clip = checkpointClip;
+                audioSource.playOnAwake = false;
+                audioSource.loop = loopProximitySound;
+                audioSource.spatialBlend = 1.0f; // صدای کاملاً ۳بعدی با تضعیف فاصله‌ای
+                audioSource.rolloffMode = AudioRolloffMode.Linear;
+                audioSource.minDistance = minDistance;
+                audioSource.maxDistance = maxDistance;
+                audioSource.dopplerLevel = 0f;
+            }
+        }
+
+        public void PlayActivationSound()
+        {
+            if (audioSource == null) SetupAudio();
+            if (audioSource != null && checkpointClip != null)
+            {
+                audioSource.clip = checkpointClip;
+                audioSource.volume = Mathf.Clamp01(GetProximityVolume());
+                audioSource.Play();
+            }
+        }
+
+        private float GetProximityVolume()
+        {
+            float effectiveVol = baseVolume;
+            if (GameAudioManager.Instance != null)
+            {
+                float masterPref = PlayerPrefs.GetFloat("HH_MasterVol", 1.0f);
+                float sfxPref = PlayerPrefs.GetFloat("HH_SFXVol", 1.0f);
+                effectiveVol *= masterPref * sfxPref * GameAudioManager.Instance.MasterVolumeMultiplier;
+            }
+            return effectiveVol;
+        }
+
+        private void UpdateAudioProximity()
+        {
+            if (audioSource == null) return;
+            if (checkpointClip == null)
+            {
+                SetupAudio();
+                if (checkpointClip == null) return;
+            }
+
+            if (playOnlyWhenActivated && !isActivated)
+            {
+                if (audioSource.isPlaying) audioSource.Stop();
+                return;
+            }
+
+            if (cachedPlayerTransform == null || !cachedPlayerTransform.gameObject.activeInHierarchy)
+            {
+                cachedPlayerTransform = ResolvePlayerTransform();
+            }
+
+            if (cachedPlayerTransform == null) return;
+
+            // محاسبه فاصله دوبعدی دقیق بین پلیر و چک‌پوینت
+            float dist2D = Vector2.Distance(cachedPlayerTransform.position, transform.position);
+
+            if (dist2D > maxDistance)
+            {
+                if (audioSource.isPlaying)
+                {
+                    audioSource.volume = 0f;
+                }
+                return;
+            }
+
+            // محاسبه تضعیف صدا با فاصله (نزدیک‌تر = بلندتر، دورتر = آرام‌تر)
+            float t = Mathf.InverseLerp(maxDistance, minDistance, dist2D);
+            float effectiveVol = t * baseVolume;
+
+            if (GameAudioManager.Instance != null)
+            {
+                float masterPref = PlayerPrefs.GetFloat("HH_MasterVol", 1.0f);
+                float sfxPref = PlayerPrefs.GetFloat("HH_SFXVol", 1.0f);
+                effectiveVol *= masterPref * sfxPref * GameAudioManager.Instance.MasterVolumeMultiplier;
+            }
+
+            audioSource.volume = Mathf.Clamp01(effectiveVol);
+
+            // موقعیت‌یابی استریو (سمت چپ یا راست بودن سنگ نسبت به پلیر)
+            float dx = transform.position.x - cachedPlayerTransform.position.x;
+            audioSource.panStereo = Mathf.Clamp(dx / (maxDistance * 0.5f), -0.75f, 0.75f);
+
+            if (!audioSource.isPlaying && loopProximitySound)
+            {
+                audioSource.Play();
+            }
+        }
+
+        private Transform ResolvePlayerTransform()
+        {
+            if (PossessionManager.Instance != null)
+            {
+                if (!PossessionManager.Instance.IsSoulForm && PossessionManager.Instance.CurrentHost != null)
+                {
+                    return PossessionManager.Instance.CurrentHost.transform;
+                }
+                if (PossessionManager.Instance.Soul != null)
+                {
+                    return PossessionManager.Instance.Soul.transform;
+                }
+            }
+
+            var playerGo = GameObject.FindWithTag("Player");
+            if (playerGo != null) return playerGo.transform;
+
+            if (Camera.main != null) return Camera.main.transform;
+
+            return null;
+        }
+        #endregion
     }
 }

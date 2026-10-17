@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using HollowHost.Host;
+using HollowHost.Audio;
 
 namespace HollowHost.AI
 {
@@ -554,7 +555,12 @@ namespace HollowHost.AI
                     if (isBombSpear)
                     {
                         projectile.SetExplosive(true, bombSpearDamage, bombRadius);
+                        GameAudioManager.PlaySpearThrowHeavy(transform.position);
                         Debug.Log("[ChimeAI] Enemy Javelin threw EXPLOSIVE BOMB SPEAR with fiery trail!");
+                    }
+                    else
+                    {
+                        GameAudioManager.PlaySpearThrowLight(transform.position);
                     }
                 }
             }
@@ -648,6 +654,7 @@ namespace HollowHost.AI
             {
                 Combat.CombatEffects.Instance.SpawnDustPuff(transform.position, 1.4f);
             }
+            GameAudioManager.PlayDash(transform.position);
             rb.linearVelocity = new Vector2(dashDir * dashSpeed, 0f);
             Coroutine ghostTrail = StartCoroutine(SpawnDashGhostTrail(rushTime));
             yield return new WaitForSeconds(rushTime);

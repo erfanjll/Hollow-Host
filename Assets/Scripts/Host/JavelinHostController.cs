@@ -4,6 +4,7 @@ using HollowHost.AI;
 using HollowHost.CameraSystem;
 using HollowHost.Combat;
 using HollowHost.Soul;
+using HollowHost.Audio;
 
 namespace HollowHost.Host
 {
@@ -101,6 +102,7 @@ namespace HollowHost.Host
         protected override Color DashShadowColor => new Color(0.12f, 0.14f, 0.22f, 0.90f);
         protected override Color DashGhostColor => new Color(0.10f, 0.14f, 0.25f, 0.65f);
         protected override float DashDirectionMultiplier => -1f;
+        public override HostCharacterType CharacterType => HostCharacterType.Javelin;
 
         protected override void SyncHitboxesFromEnemy()
         {
@@ -245,6 +247,9 @@ namespace HollowHost.Host
             float inputX = GetHorizontalInput();
             float initialVx = Mathf.Abs(inputX) > 0.05f ? Mathf.Sign(inputX) * jumpForwardSpeed : rb.linearVelocity.x;
             rb.linearVelocity = new Vector2(initialVx, jumpForce);
+
+            // پخش صدای پرش (مشابه پرش ران)
+            GameAudioManager.PlayJump(transform.position);
 
             // در کلیپ ۴۹ فریمی جامپ ژاولین، فریم‌های پرواز ۱.۰۹ ثانیه طول دارند (از ۰.۰۶ تا ۱.۱۵)
             // سینک دقیق سرعت پخش فریم‌های پرواز در آسمان با مدت زمان حضور در هوا
@@ -451,6 +456,7 @@ namespace HollowHost.Host
             if (thrustSpear != null)
             {
                 SpawnSingleSpear(thrustSpear, 0f, false);
+                GameAudioManager.PlaySpearThrowLight(transform.position);
             }
 
             if (CombatEffects.Instance != null)
@@ -546,6 +552,7 @@ namespace HollowHost.Host
             if (spearToThrow != null)
             {
                 SpawnSingleSpear(spearToThrow, 0f, true);
+                GameAudioManager.PlaySpearThrowHeavy(transform.position);
             }
 
             if (CombatEffects.Instance != null)

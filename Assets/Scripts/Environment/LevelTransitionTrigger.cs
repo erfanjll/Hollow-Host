@@ -1,9 +1,13 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using HollowHost.Host;
 using HollowHost.Soul;
 using HollowHost.CameraSystem;
+using HollowHost.Combat;
+using HollowHost.AI;
+using HollowHost.UI;
 
 namespace HollowHost.Environment
 {
@@ -109,12 +113,41 @@ namespace HollowHost.Environment
         [Tooltip("آیا هنگام رسیدن به مرحله جدید، چک‌پوینت بازی در مقصد ذخیره شود؟")]
         [SerializeField] private bool saveCheckpointAtDestination = true;
 
+        [Header("Enemy Requirements (شرط ناک‌داون انمی‌های مرحله قبل برای ورود به مرحله بعد)")]
+        [Tooltip("آیا قبل از ورود به مرحله بعدی، تمام انمی‌های پیش‌نیاز باید ناک‌داون یا نابود شده باشند؟")]
+        [SerializeField] private bool requireEnemiesCleared = true;
+
+        [Tooltip("لیست دستی انمی‌های شرط ورود به مرحله بعد (در صورت خالی بودن، خودکار تمام انمی‌های قبل از تریگر بررسی می‌شوند)")]
+        [SerializeField] private List<GameObject> requiredEnemies = new List<GameObject>();
+
+        [Tooltip("نمایش بنر ۳ ثانیه‌ای هشدار گوتیک در وسط صفحه در صورت تلاش برای عبور بدون ناک کردن تمام انمی‌ها")]
+        [SerializeField] private bool showWarningPanelOnBlocked = true;
+
+        [Tooltip("فاصله زمانی بین تکرار نمایش هشدار برای جلوگیری از اسپم (به ثانیه)")]
+        [SerializeField] private float warningCooldown = 3.5f;
+
+        [Header("Post-Transition Cleanup (حذف انمی‌های قبل از تریگر پس از انتقال)")]
+        [Tooltip("آیا پس از ورود به بایوم بعدی، انمی‌های مرحله قبلی حذف شوند؟ (می‌توانید تیک را بردارید تا کاراکترها و انمی‌های قبل حفظ شوند)")]
+        [SerializeField] private bool cleanupPreviousEntities = true;
+
+        [Tooltip("آیا هاست‌های تسخیرنشده قبل از این تریگر هم حذف شوند؟ (هاست فعال پلیر هرگز حذف نمی‌شود)")]
+        [SerializeField] private bool cleanupUnpossessedHosts = true;
+
+        [Tooltip("لیست اختیاری آبجکت‌های دلخواه قبل از تریگر جهت حذف پس از انتقال")]
+        [SerializeField] private List<GameObject> extraObjectsToCleanup = new List<GameObject>();
+
         private bool hasTriggered = false;
         private GameObject spawnedBackgroundInstance;
         private static Canvas globalTransitionCanvas;
         private static CanvasGroup globalCanvasGroup;
         private static Image globalBackdropImage;
         private static Image globalForegroundImage;
+        private float lastWarningTime = -10f;
+        private float lastLogTime = -10f;
+
+        public bool RequireEnemiesCleared { get => requireEnemiesCleared; set => requireEnemiesCleared = value; }
+        public bool CleanupPreviousEntitiesEnabled { get => cleanupPreviousEntities; set => cleanupPreviousEntities = value; }
+        public List<GameObject> RequiredEnemies => requiredEnemies;
 
         public string TriggerId => !string.IsNullOrEmpty(triggerId) ? triggerId : gameObject.name;
         public bool HasTriggered => hasTriggered;
@@ -229,8 +262,42 @@ namespace HollowHost.Environment
             // تشخیص اینکه آیا ورودی متعلق به پلیر (هاست تحت کنترل یا فرم روح) است
             if (IsPlayerCollider(other))
             {
-                StartTransition();
+                TryTriggerTransition();
             }
+        }
+
+        private void OnTriggerStay2D(Collider2D other)
+        {
+            if (hasTriggered && triggerOnce) return;
+
+            if (IsPlayerCollider(other))
+            {
+                TryTriggerTransition();
+            }
+        }
+
+        private void TryTriggerTransition()
+        {
+            if (hasTriggered && triggerOnce) return;
+
+            // بررسی شرط ناک بودن تمام انمی‌های پیش‌نیاز قبل از فعال‌سازی تریگر
+            if (requireEnemiesCleared && !AreAllRequiredEnemiesCleared(out int remaining))
+            {
+                if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
+                {
+                    lastWarningTime = Time.time;
+                    GothicWarningUI.ShowWarning(3.0f);
+                }
+
+                if (Time.time - lastLogTime > 3.0f)
+                {
+                    lastLogTime = Time.time;
+                    Debug.Log($"<color=orange>[LevelTransitionTrigger] Player reached biome transition '{TriggerId}', but {remaining} required enemies are not yet knocked down. Transition BLOCKED.</color>");
+                }
+                return;
+            }
+
+            StartTransition();
         }
 
         private bool IsPlayerCollider(Collider2D col)
@@ -385,6 +452,12 @@ namespace HollowHost.Environment
             {
                 string checkpointId = $"BiomeTransition_{TriggerId}_{Mathf.RoundToInt(destination.x)}";
                 Save.SaveManager.Instance.SaveWithBiome(checkpointId, destination, TriggerId, newMinBounds, newMaxBounds);
+            }
+
+            // ۵. پاک‌سازی انمی‌ها و هاست‌های مرحله قبلی در صورت فعال بودن گزینه پاک‌سازی
+            if (cleanupPreviousEntities)
+            {
+                CleanupPreviousEntities();
             }
         }
 
@@ -758,5 +831,277 @@ namespace HollowHost.Environment
                       $"Background Width: {bgWidth}, Camera Viewport Width: {camWidth}, Scrollable Slack: {slack}\n" +
                       $"Calculated Horizontal Offset: {hOffset}, Calculated Drift Speed: {effectiveSpeed:F5}");
         }
+
+        #region Enemy Verification & Prior Entities Cleanup
+        /// <summary>
+        /// بررسی اینکه آیا یک شیء دشمن ناک‌داون، تسخیر، کشته یا پذیرای هاست شده است یا خیر
+        /// </summary>
+        public bool IsEnemyCleared(GameObject enemyObj, Transform playerT)
+        {
+            if (enemyObj == null) return true; // شیء قبلاً نابود شده است
+            if (!enemyObj.activeInHierarchy) return true; // غیرفعال است
+
+            // ۱. اگر این آبجکت همان کاراکتر فعلی بازیکن باشد (مثلا هاست تسخیر شده فعلی پلیر)
+            if (playerT != null)
+            {
+                if (enemyObj == playerT.gameObject || enemyObj.transform.root == playerT.root || enemyObj.transform.IsChildOf(playerT))
+                    return true;
+            }
+            if (enemyObj.CompareTag("Player"))
+                return true;
+
+            // ۲. بررسی HostController (آیا تسخیر شده یا ناک‌داون است؟)
+            var host = enemyObj.GetComponentInChildren<HostController>() ?? enemyObj.GetComponentInParent<HostController>();
+            if (host != null)
+            {
+                if (host.IsPossessed || host.IsKnockedDown || host.gameObject.CompareTag("Player"))
+                    return true;
+            }
+
+            // ۳. بررسی CharacterCollisionManager (ثبت حالت ناک‌داون سراسری)
+            if (CharacterCollisionManager.IsKnockedDown(enemyObj))
+                return true;
+
+            // ۴. بررسی هوش مصنوعی ChimeAI (جاولین)
+            var chime = enemyObj.GetComponentInChildren<ChimeAI>() ?? enemyObj.GetComponentInParent<ChimeAI>();
+            if (chime != null)
+            {
+                if (chime.IsKnockedDown || chime.IsSurrendered || !chime.enabled)
+                    return true;
+            }
+
+            // ۵. بررسی هوش مصنوعی GiantAI (غول)
+            var giant = enemyObj.GetComponentInChildren<GiantAI>() ?? enemyObj.GetComponentInParent<GiantAI>();
+            if (giant != null)
+            {
+                if (giant.IsKnockedDown || !giant.enabled)
+                    return true;
+            }
+
+            // ۶. بررسی هوش مصنوعی NeedleAI (ران / کاتانا)
+            var needle = enemyObj.GetComponentInChildren<NeedleAI>() ?? enemyObj.GetComponentInParent<NeedleAI>();
+            if (needle != null)
+            {
+                if (needle.IsKnockedDown || !needle.enabled)
+                    return true;
+            }
+
+            // ۷. بررسی هوش مصنوعی BossAI (باس)
+            var boss = enemyObj.GetComponentInChildren<BossAI>() ?? enemyObj.GetComponentInParent<BossAI>();
+            if (boss != null)
+            {
+                if (boss.IsKnockedDown || !boss.enabled)
+                    return true;
+            }
+
+            // ۸. بررسی تغییر تگ از Enemy به Untagged
+            if (!enemyObj.CompareTag("Enemy"))
+            {
+                if (host != null || chime != null || giant != null || needle != null)
+                    return true;
+            }
+
+            // ۹. بررسی وضعیت انیماتور: آیا انیمیشن KnockedDown یا Rest در حال پخش است؟
+            var anim = enemyObj.GetComponentInChildren<Animator>();
+            if (anim != null)
+            {
+                var state = anim.GetCurrentAnimatorStateInfo(0);
+                if (state.IsName("KnockedDown") || state.IsName("KnockedDown_Rest") || state.IsName("Rest"))
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// بررسی شرط باز بودن تریگر بایوم: آیا تمام انمی‌های پیش‌نیاز ناک‌داون شده‌اند؟
+        /// </summary>
+        public bool AreAllRequiredEnemiesCleared(out int remainingActiveCount)
+        {
+            remainingActiveCount = 0;
+            Transform playerT = GetCurrentPlayerTransform();
+
+            List<GameObject> enemiesToCheck = new List<GameObject>();
+            if (requiredEnemies != null)
+            {
+                for (int i = 0; i < requiredEnemies.Count; i++)
+                {
+                    if (requiredEnemies[i] != null && !enemiesToCheck.Contains(requiredEnemies[i]))
+                        enemiesToCheck.Add(requiredEnemies[i]);
+                }
+            }
+
+            // اگر هیچ انمی‌ای در لیست‌ها تعیین نشده باشد، تمام انمی‌های فعال مرحله قبل از تریگر را خودکار بررسی کن
+            if (enemiesToCheck.Count == 0)
+            {
+                float triggerX = transform.position.x;
+                foreach (var n in FindObjectsByType<NeedleAI>(FindObjectsInactive.Exclude))
+                {
+                    if (n != null && n.transform.position.x < triggerX && !enemiesToCheck.Contains(n.gameObject))
+                        enemiesToCheck.Add(n.gameObject);
+                }
+                foreach (var c in FindObjectsByType<ChimeAI>(FindObjectsInactive.Exclude))
+                {
+                    if (c != null && c.transform.position.x < triggerX && !enemiesToCheck.Contains(c.gameObject))
+                        enemiesToCheck.Add(c.gameObject);
+                }
+                foreach (var g in FindObjectsByType<GiantAI>(FindObjectsInactive.Exclude))
+                {
+                    if (g != null && g.transform.position.x < triggerX && !enemiesToCheck.Contains(g.gameObject))
+                        enemiesToCheck.Add(g.gameObject);
+                }
+                foreach (var b in FindObjectsByType<BossAI>(FindObjectsInactive.Exclude))
+                {
+                    if (b != null && b.transform.position.x < triggerX && !enemiesToCheck.Contains(b.gameObject))
+                        enemiesToCheck.Add(b.gameObject);
+                }
+                foreach (var t in GameObject.FindGameObjectsWithTag("Enemy"))
+                {
+                    if (t != null && t.transform.position.x < triggerX && !enemiesToCheck.Contains(t))
+                        enemiesToCheck.Add(t);
+                }
+            }
+
+            for (int i = 0; i < enemiesToCheck.Count; i++)
+            {
+                GameObject enemyObj = enemiesToCheck[i];
+                if (IsEnemyCleared(enemyObj, playerT))
+                {
+                    continue;
+                }
+
+                remainingActiveCount++;
+            }
+
+            return remainingActiveCount == 0;
+        }
+
+        private Transform GetCurrentPlayerTransform()
+        {
+            Transform p = HostController.GetCurrentPlayerTarget();
+            if (p != null) return p;
+
+            var soul = FindAnyObjectByType<SoulController>();
+            if (soul != null) return soul.transform;
+
+            GameObject playerGo = GameObject.FindGameObjectWithTag("Player");
+            if (playerGo != null) return playerGo.transform;
+
+            return null;
+        }
+
+        /// <summary>
+        /// پاک‌سازی کامل کاراکترها و انمی‌های مرحله قبلی پس از انتقال به مرحله جدید (مطابق گزینه اینسپکتور cleanupPreviousEntities)
+        /// </summary>
+        public void CleanupPreviousEntities()
+        {
+            Transform playerT = GetCurrentPlayerTransform();
+            float triggerX = transform.position.x;
+
+            HashSet<GameObject> objectsToDestroy = new HashSet<GameObject>();
+
+            // الف) افزودن موارد داخل لیست‌های دستی
+            if (requiredEnemies != null)
+            {
+                foreach (var e in requiredEnemies)
+                {
+                    if (e != null) objectsToDestroy.Add(e);
+                }
+            }
+            if (extraObjectsToCleanup != null)
+            {
+                foreach (var obj in extraObjectsToCleanup)
+                {
+                    if (obj != null) objectsToDestroy.Add(obj);
+                }
+            }
+
+            // ب) پویش خودکار در تمام انمی‌های صحنه قبل از این تریگر (X < triggerX)
+            foreach (var n in FindObjectsByType<NeedleAI>(FindObjectsInactive.Include))
+            {
+                if (n != null && n.transform.position.x < triggerX - 0.2f)
+                    objectsToDestroy.Add(n.gameObject);
+            }
+            foreach (var c in FindObjectsByType<ChimeAI>(FindObjectsInactive.Include))
+            {
+                if (c != null && c.transform.position.x < triggerX - 0.2f)
+                    objectsToDestroy.Add(c.gameObject);
+            }
+            foreach (var g in FindObjectsByType<GiantAI>(FindObjectsInactive.Include))
+            {
+                if (g != null && g.transform.position.x < triggerX - 0.2f)
+                    objectsToDestroy.Add(g.gameObject);
+            }
+            foreach (var b in FindObjectsByType<BossAI>(FindObjectsInactive.Include))
+            {
+                if (b != null && b.transform.position.x < triggerX - 0.2f)
+                    objectsToDestroy.Add(b.gameObject);
+            }
+            foreach (var t in GameObject.FindGameObjectsWithTag("Enemy"))
+            {
+                if (t != null && t.transform.position.x < triggerX - 0.2f)
+                    objectsToDestroy.Add(t);
+            }
+
+            // پ) پویش هاست‌های ناک‌شده یا تسخیرنشده قبل از تریگر در صورت تایید
+            if (cleanupUnpossessedHosts)
+            {
+                foreach (var h in FindObjectsByType<HostController>(FindObjectsInactive.Include))
+                {
+                    if (h != null && !h.IsPossessed && h.transform.position.x < triggerX - 0.2f)
+                        objectsToDestroy.Add(h.gameObject);
+                }
+            }
+
+            // ت) اجرای ایمن عملیات نابودی بدون آسیب رساندن به هاست و روح فعال بازیکن
+            int count = 0;
+            foreach (var targetObj in objectsToDestroy)
+            {
+                if (targetObj == null) continue;
+
+                // محافظت قطعی از هاست و روح بازیکن
+                if (playerT != null)
+                {
+                    if (targetObj == playerT.gameObject || targetObj.transform.root == playerT.root || targetObj.transform.IsChildOf(playerT))
+                        continue;
+                }
+                if (targetObj.CompareTag("Player"))
+                    continue;
+
+                var host = targetObj.GetComponent<HostController>() ?? targetObj.GetComponentInParent<HostController>();
+                if (host != null && host.IsPossessed)
+                    continue;
+
+                try
+                {
+                    if (Save.SaveManager.Instance != null)
+                    {
+                        Save.SaveManager.Instance.RegisterDestroyedEntity(targetObj.name);
+                    }
+                    Destroy(targetObj);
+                    count++;
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogWarning($"[LevelTransitionTrigger] Could not destroy '{targetObj.name}' before transition: {ex.Message}. Skipping safely.");
+                }
+            }
+
+            Debug.Log($"<color=yellow>[LevelTransitionTrigger] Post-transition cleanup completed: Safely removed {count} previous biome entities before X={triggerX:F1}.</color>");
+        }
+
+        [ContextMenu("Debug: Check Biome Transition Enemies Cleared")]
+        public void DebugCheckTransitionEnemies()
+        {
+            bool cleared = AreAllRequiredEnemiesCleared(out int remaining);
+            Debug.Log($"[LevelTransitionTrigger] '{TriggerId}' Enemies Cleared: {cleared}, Remaining: {remaining}");
+        }
+
+        [ContextMenu("Debug: Show Gothic Warning Banner")]
+        public void DebugShowWarning()
+        {
+            GothicWarningUI.ShowWarning(3.0f);
+        }
+        #endregion
     }
 }

@@ -77,6 +77,13 @@ namespace HollowHost.Environment
         [SerializeField] private bool screenShakeOnClose = true;
         [SerializeField] private float shakeMagnitude = 0.12f;
 
+        [Header("Warning UI (نمایش بنر هشدار گوتیک در صورت عدم صعود ستون)")]
+        [Tooltip("آیا در صورت نزدیک شدن بازیکن و آماده نبودن شرایط (ناک نشدن انمی‌ها)، پنل هشدار گوتیک ۳ ثانیه در وسط صفحه نشان داده شود؟")]
+        [SerializeField] private bool showWarningPanelOnBlocked = true;
+
+        [Tooltip("فاصله زمانی بین تکرار نمایش هشدار به ثانیه برای جلوگیری از اسپم شدن")]
+        [SerializeField] private float warningCooldown = 3.5f;
+
         // وضعیت داخلی
         private PillarState currentState = PillarState.Closed;
         private Vector3 closedPosition;
@@ -84,6 +91,7 @@ namespace HollowHost.Environment
         private bool isInitialized = false;
         private bool isPlayerInTriggerZone = false;
         private float lastLogTime = -10f;
+        private float lastWarningTime = -10f;
 
         public string PillarId
         {
@@ -198,7 +206,13 @@ namespace HollowHost.Environment
                         }
                         else
                         {
-                            // اگر نشدن بالا نره
+                            // اگر نشدن بالا نره و بنر ۳ ثانیه‌ای هشدار گوتیک در وسط صفحه ظاهر شود
+                            if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
+                            {
+                                lastWarningTime = Time.time;
+                                HollowHost.UI.GothicWarningUI.ShowWarning(3.0f);
+                            }
+
                             if (Time.time - lastLogTime > 4.0f)
                             {
                                 lastLogTime = Time.time;
@@ -610,6 +624,12 @@ namespace HollowHost.Environment
                     }
                     else
                     {
+                        if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
+                        {
+                            lastWarningTime = Time.time;
+                            HollowHost.UI.GothicWarningUI.ShowWarning(3.0f);
+                        }
+
                         if (Time.time - lastLogTime > 3.0f)
                         {
                             lastLogTime = Time.time;
@@ -630,6 +650,14 @@ namespace HollowHost.Environment
                     if (AreAllRequiredEnemiesCleared(out _))
                     {
                         StartOpening();
+                    }
+                    else
+                    {
+                        if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
+                        {
+                            lastWarningTime = Time.time;
+                            HollowHost.UI.GothicWarningUI.ShowWarning(3.0f);
+                        }
                     }
                 }
             }

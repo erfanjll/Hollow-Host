@@ -210,13 +210,13 @@ MonoBehaviour:
   patrolWaitDuration: 1
   minAttackRange: 2
   maxAttackRange: 11
-  attackCooldown: 0
+  attackCooldown: 0.5
   attackWindupDuration: 0.45
   attackRecoveryDuration: 0.35
   spearSpawnPoint: {fileID: 0}
   spearPrefabTypeA: {fileID: 6113653986797745874, guid: 45ee4d77bde0c2647a785ccbfb01fa67, type: 3}
   spearPrefabTypeB: {fileID: 7224572229648557126, guid: b5c4f25c04949424b887a52596d26822, type: 3}
-  spearSpeed: 10
+  spearSpeed: 14
   attackAnimSpeed: 1.538
   spearSpawnOffset: {x: 0.95, y: 0.98, z: 0}
   spearDamage: 20
@@ -227,7 +227,7 @@ MonoBehaviour:
   maxPanicDashCount: 0
   currentPanicDashCount: 0
   allowHeavyAbility: 1
-  heavyAbilityCooldown: 0
+  heavyAbilityCooldown: 2
   lightAttacksBeforeHeavy: 2
   jumpForce: 11.5
   jumpForwardSpeed: 4.6

@@ -239,12 +239,17 @@ namespace HollowHost.Soul
             // Hide candidate highlight immediately upon pressing E
             targetHost.SetHighlight(false);
 
-            // Compute target position at host's visual center, maintaining soul's floating height Y
+            // Compute target position at host's visual center, matching host's exact Y
             float hostCenterX = GetHostCenterX(targetHost);
-            Vector3 targetPos = new Vector3(hostCenterX, soulBaselineFloatingY, soulController.transform.position.z);
+            float hostY = targetHost.transform.position.y;
+            Vector3 targetPos = new Vector3(hostCenterX, hostY, soulController != null ? soulController.transform.position.z : 0f);
+            soulBaselineFloatingY = hostY;
 
             // Trigger Soul EnterHost state with smooth convergence target (no instant teleportation!)
-            soulController.PossessTarget(targetPos);
+            if (soulController != null)
+            {
+                soulController.PossessTarget(targetPos);
+            }
         }
 
         /// <summary>
@@ -289,6 +294,12 @@ namespace HollowHost.Soul
             UI.EnemyHealthBar.DestroyOrHideBarFor(hostToPossess.transform);
             hostToPossess.OnPossessedByPlayer();
 
+            // 6. همگام‌سازی کالبد تسخیر شده با سیستم چک‌پوینت و سیو بازی
+            if (Save.SaveManager.Instance != null)
+            {
+                Save.SaveManager.Instance.EnsureSavedHostUpdated(hostToPossess);
+            }
+
             Debug.Log($"[PossessionManager] Possession Complete! Time Scale restored. Controlling {hostToPossess.HostName}.");
         }
 
@@ -303,11 +314,12 @@ namespace HollowHost.Soul
             currentHost = host;
             ClearAllHostHighlights();
 
-            // 1. Hide Soul
+            // 1. Hide Soul completely
             if (soulController != null)
             {
                 soulController.SetVisible(false);
                 soulController.SetInputEnabled(false);
+                soulController.gameObject.SetActive(false);
             }
 
             // 2. Unfreeze World Time back to Normal
@@ -359,9 +371,12 @@ namespace HollowHost.Soul
 
             Debug.Log($"[PossessionManager] Ejecting Soul from {currentHost.HostName}...");
 
-            // Emerge at the exact center X of host, while strictly maintaining soul's floating height Y!
+            // خروج دقیقاً در مرکز X و با ارتفاع Y هم‌تراز با کالبد هاست (مطابق درخواست کاربر: Y روح با کالبدش یکی باشد)
             float hostCenterX = GetHostCenterX(currentHost);
-            Vector3 emergePos = new Vector3(hostCenterX, soulBaselineFloatingY, soulController.transform.position.z);
+            float hostY = currentHost.transform.position.y;
+            Vector3 emergePos = new Vector3(hostCenterX, hostY, soulController.transform.position.z);
+            soulBaselineFloatingY = hostY;
+
             currentHost.OnEjectedByPlayer();
 
             // 1. Position and trigger Soul ExitHost

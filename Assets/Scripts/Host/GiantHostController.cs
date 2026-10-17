@@ -4,6 +4,7 @@ using HollowHost.AI;
 using HollowHost.CameraSystem;
 using HollowHost.Combat;
 using HollowHost.Soul;
+using HollowHost.Audio;
 
 namespace HollowHost.Host
 {
@@ -79,6 +80,8 @@ namespace HollowHost.Host
         // Animator Parameters
         private static readonly int ParamIsWalking = Animator.StringToHash("IsWalking");
         private static readonly int ParamState = Animator.StringToHash("State");
+
+        public override HostCharacterType CharacterType => HostCharacterType.Giant;
 
         protected override void SyncHitboxesFromEnemy()
         {
@@ -244,6 +247,7 @@ namespace HollowHost.Host
             // فاز ۲: لحظه اصابت ضربه افقی همراه با گرد و خاک ضربه و افکت هلالی عظیم چرخش پتک
             float scaleMul = Mathf.Abs(transform.localScale.x);
             CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * (1.5f * scaleMul), 0f, 0f), 1.8f * scaleMul);
+            GameAudioManager.PlayHammerLight(transform.position);
             SwordSlashVFX.Spawn(SwordSlashType.GiantSweep, transform.position + new Vector3(facingDirection * (1.80f * scaleMul), 1.45f * scaleMul, 0f), facingDirection, 1.75f * scaleMul);
             DealAttackDamage(meleeSmashDamage, meleeHitboxOffset * scaleMul, meleeHitboxSize * scaleMul, "GIANT MELEE SMASH");
             if (CameraFollow.Instance != null)
@@ -293,6 +297,7 @@ namespace HollowHost.Host
             float scaleMul = Mathf.Abs(transform.localScale.x);
             // فرود پتک: غبار و خاک کوبش عظیم پتک بر زمین
             CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * (1.8f * scaleMul), 0f, 0f), 2.5f * scaleMul);
+            GameAudioManager.PlayHammerHeavy(transform.position);
 
             // فاز ۲: لحظه فرود پتک - بررسی دقیق اصابت به انمی (نه به زمین یا دیوار!)
             Vector2 hitCenter = (Vector2)transform.position + new Vector2(slamDirectHitOffset.x * facingDirection * scaleMul, slamDirectHitOffset.y * scaleMul);
@@ -585,7 +590,9 @@ namespace HollowHost.Host
 
             if (giantAI != null)
             {
-                giantAI.KnockDown();
+                giantAI.StopAllCoroutines();
+                giantAI.enabled = false;
+                giantAI.KnockDownDirectRest();
             }
 
             StartCoroutine(GiantKnockedDownCollapseRoutine());
@@ -615,6 +622,12 @@ namespace HollowHost.Host
             if (animator != null)
             {
                 animator.updateMode = prevUpdateMode;
+            }
+
+            if (giantAI != null)
+            {
+                giantAI.StopAllCoroutines();
+                giantAI.enabled = false;
             }
         }
 

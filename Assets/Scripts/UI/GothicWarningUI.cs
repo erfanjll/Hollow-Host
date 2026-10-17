@@ -1,0 +1,290 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HollowHost.UI
+{
+    /// <summary>
+    /// کنترلر و سیستم نمایش پنل هشدار گوتیک (Gothic Fantasy Warning Panel):
+    /// - نمایش در مرکز دقیق صفحه هنگام بسته بودن ستون یا مسدود بودن تریگر ورود به بایوم بعدی
+    /// - مدت زمان نمایش ۳ ثانیه با پدیدار شدن (Fade In) و محو شدن (Fade Out) بسیار نرم و سینمایی
+    /// - ساخت و اتصال خودکار به بوم (Canvas) با تناسب خودکار در تمامی رزولوشن‌ها (1920x1080)
+    /// </summary>
+    public class GothicWarningUI : MonoBehaviour
+    {
+        public static GothicWarningUI Instance { get; private set; }
+
+        [Header("Sprite & Visuals (اسپریت و ظاهر پنل)")]
+        [Tooltip("اسپریت پنل هشدار گوتیک (در صورت خالی بودن خودکار از Resources یا AssetDatabase بارگذاری می‌شود)")]
+        [SerializeField] private Sprite warningPanelSprite;
+
+        [Tooltip("ابعاد کادر پنل روی رزولوشن پایه 1080p (پیش‌فرض 1014x376 متناسب با اسپریت 2028x752)")]
+        [SerializeField] private Vector2 panelSize = new Vector2(1014f, 376f);
+
+        [Tooltip("مقیاس کلی پنل در مرکز صفحه")]
+        [Range(0.2f, 2.0f)]
+        [SerializeField] private float panelScale = 1.0f;
+
+        [Header("Animation Settings (تنظیمات انیمیشن و زمان‌بندی)")]
+        [Tooltip("مدت زمان پدیدار شدن نرم (Fade In به ثانیه)")]
+        [SerializeField] private float fadeInDuration = 0.25f;
+
+        [Tooltip("مدت زمان ماندگاری کامل پنل در مرکز صفحه (پیش‌فرض ۳ ثانیه طبق درخواست کاربر)")]
+        [SerializeField] private float displayDuration = 3.0f;
+
+        [Tooltip("مدت زمان محو شدن نرم (Fade Out به ثانیه)")]
+        [SerializeField] private float fadeOutDuration = 0.40f;
+
+        [Header("UI Hierarchy References (Auto-created if null)")]
+        [SerializeField] private Canvas targetCanvas;
+        [SerializeField] private RectTransform containerRect;
+        [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField] private Image panelImage;
+
+        private Coroutine activeWarningRoutine;
+        private float currentHoldTimer = 0f;
+        private float lastTriggerTime = -10f;
+
+        public static bool IsShowing => Instance != null && Instance.canvasGroup != null && Instance.canvasGroup.alpha > 0.01f;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+
+            LoadWarningSpriteIfMissing();
+            EnsureUIHierarchy();
+        }
+
+        private void LoadWarningSpriteIfMissing()
+        {
+            if (warningPanelSprite != null) return;
+
+            // ۱. بارگذاری از فولدر Resources/Sprites
+            warningPanelSprite = Resources.Load<Sprite>("Sprites/GothicWarningPanel");
+
+            // ۲. در محیط ادیتور: بارگذاری مستقیم ساب‌اسپریت Gothic Fantasy Warning Panel_1
+#if UNITY_EDITOR
+            if (warningPanelSprite == null)
+            {
+                var allAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Gothic Fantasy Warning Panel.png");
+                foreach (var asset in allAssets)
+                {
+                    if (asset is Sprite sp && (sp.name == "Gothic Fantasy Warning Panel_1" || sp.rect.width > 500))
+                    {
+                        warningPanelSprite = sp;
+                        break;
+                    }
+                }
+            }
+#endif
+        }
+
+        private void EnsureUIHierarchy()
+        {
+            if (targetCanvas == null)
+            {
+                // ابتدا بررسی وجود ScreenPromptCanvas
+                GameObject promptCanvas = GameObject.Find("ScreenPromptCanvas");
+                if (promptCanvas != null)
+                {
+                    targetCanvas = promptCanvas.GetComponent<Canvas>();
+                }
+            }
+
+            if (targetCanvas == null && PlayerHUD.Instance != null)
+            {
+                targetCanvas = PlayerHUD.Instance.GetComponentInParent<Canvas>();
+            }
+
+            if (targetCanvas == null)
+            {
+                targetCanvas = FindAnyObjectByType<Canvas>();
+            }
+
+            if (targetCanvas == null)
+            {
+                // ایجاد Canvas اختصاصی با CanvasScaler استاندارد 1920x1080
+                GameObject canvasObj = new GameObject("GothicWarningCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                targetCanvas = canvasObj.GetComponent<Canvas>();
+                targetCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                targetCanvas.sortingOrder = 850; // بالای HUD و زیر ترنزیشن کامل صحنه
+                DontDestroyOnLoad(canvasObj);
+
+                CanvasScaler scaler = canvasObj.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                scaler.matchWidthOrHeight = 0.5f;
+            }
+
+            if (containerRect == null && targetCanvas != null)
+            {
+                Transform existing = targetCanvas.transform.Find("GothicWarningPanel");
+                if (existing != null)
+                {
+                    containerRect = existing.GetComponent<RectTransform>();
+                    canvasGroup = existing.GetComponent<CanvasGroup>();
+                    panelImage = existing.GetComponent<Image>();
+                }
+                else
+                {
+                    GameObject panelObj = new GameObject("GothicWarningPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
+                    panelObj.transform.SetParent(targetCanvas.transform, false);
+
+                    containerRect = panelObj.GetComponent<RectTransform>();
+                    containerRect.anchorMin = new Vector2(0.5f, 0.5f);
+                    containerRect.anchorMax = new Vector2(0.5f, 0.5f);
+                    containerRect.pivot = new Vector2(0.5f, 0.5f);
+                    containerRect.anchoredPosition = Vector2.zero; // وسط صفحه
+                    containerRect.sizeDelta = panelSize;
+                    containerRect.localScale = Vector3.one * panelScale;
+
+                    panelImage = panelObj.GetComponent<Image>();
+                    panelImage.preserveAspect = true;
+                    if (warningPanelSprite != null)
+                    {
+                        panelImage.sprite = warningPanelSprite;
+                    }
+
+                    canvasGroup = panelObj.GetComponent<CanvasGroup>();
+                }
+            }
+
+            if (panelImage != null && panelImage.sprite == null && warningPanelSprite != null)
+            {
+                panelImage.sprite = warningPanelSprite;
+            }
+
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 0f;
+                canvasGroup.blocksRaycasts = false;
+                canvasGroup.interactable = false;
+            }
+        }
+
+        /// <summary>
+        /// متد ایستا برای نمایش اعلان پنل هشدار گوتیک در وسط صفحه به مدت ۳ ثانیه
+        /// </summary>
+        public static void ShowWarning(float duration = 3.0f)
+        {
+            if (Instance == null)
+            {
+                GameObject obj = new GameObject("[GothicWarningUI]");
+                Instance = obj.AddComponent<GothicWarningUI>();
+                DontDestroyOnLoad(obj);
+            }
+
+            Instance.TriggerWarning(duration);
+        }
+
+        /// <summary>
+        /// اجرای انیمیشن هشدار با ریفرش زمان‌سنج در صورت باز بودن مجدد
+        /// </summary>
+        public void TriggerWarning(float duration = 3.0f)
+        {
+            LoadWarningSpriteIfMissing();
+            EnsureUIHierarchy();
+
+            if (containerRect == null || canvasGroup == null) return;
+
+            if (duration <= 0f) duration = displayDuration;
+
+            // اگر هم‌اکنون در حال نمایش است، فقط زمان‌سنج ماندگاری را ریفرش کن
+            if (activeWarningRoutine != null && canvasGroup.alpha > 0.4f)
+            {
+                currentHoldTimer = duration;
+                return;
+            }
+
+            if (activeWarningRoutine != null)
+            {
+                StopCoroutine(activeWarningRoutine);
+            }
+
+            lastTriggerTime = Time.unscaledTime;
+            activeWarningRoutine = StartCoroutine(WarningAnimationRoutine(duration));
+        }
+
+        private IEnumerator WarningAnimationRoutine(float holdTime)
+        {
+            currentHoldTimer = holdTime;
+
+            if (containerRect != null)
+            {
+                containerRect.anchoredPosition = Vector2.zero; // وسط صفحه
+            }
+
+            // فاز ۱: فید این روان همراه با افکت پالس ظریف
+            float elapsed = 0f;
+            Vector3 startScale = Vector3.one * (panelScale * 0.94f);
+            Vector3 targetScale = Vector3.one * panelScale;
+
+            while (elapsed < fadeInDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, fadeInDuration));
+                float smoothT = Mathf.SmoothStep(0f, 1f, t);
+
+                if (canvasGroup != null) canvasGroup.alpha = smoothT;
+                if (containerRect != null) containerRect.localScale = Vector3.Lerp(startScale, targetScale, smoothT);
+                yield return null;
+            }
+
+            if (canvasGroup != null) canvasGroup.alpha = 1f;
+            if (containerRect != null) containerRect.localScale = targetScale;
+
+            // فاز ۲: ماندگاری ۳ ثانیه‌ای با تنفس ملایم و سینمایی
+            while (currentHoldTimer > 0f)
+            {
+                currentHoldTimer -= Time.unscaledDeltaTime;
+
+                if (containerRect != null)
+                {
+                    float breath = (1.0f + Mathf.Sin(Time.unscaledTime * 3.5f) * 0.015f) * panelScale;
+                    containerRect.localScale = new Vector3(breath, breath, 1f);
+                }
+                yield return null;
+            }
+
+            // فاز ۳: فید اوت بسیار نرم
+            elapsed = 0f;
+            float initialAlpha = canvasGroup != null ? canvasGroup.alpha : 1f;
+
+            while (elapsed < fadeOutDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, fadeOutDuration));
+                float smoothT = Mathf.SmoothStep(0f, 1f, t);
+
+                if (canvasGroup != null) canvasGroup.alpha = Mathf.Lerp(initialAlpha, 0f, smoothT);
+                yield return null;
+            }
+
+            if (canvasGroup != null) canvasGroup.alpha = 0f;
+            if (containerRect != null) containerRect.localScale = targetScale;
+            activeWarningRoutine = null;
+        }
+
+        /// <summary>
+        /// مخفی‌سازی فوری در صورت نیاز
+        /// </summary>
+        public void HideInstant()
+        {
+            if (activeWarningRoutine != null)
+            {
+                StopCoroutine(activeWarningRoutine);
+                activeWarningRoutine = null;
+            }
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 0f;
+            }
+        }
+    }
+}

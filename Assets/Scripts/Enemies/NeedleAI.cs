@@ -4,6 +4,7 @@ using HollowHost.Combat;
 using HollowHost.CameraSystem;
 using HollowHost.Host;
 using HollowHost.Environment;
+using HollowHost.Audio;
 
 namespace HollowHost.AI
 {
@@ -573,6 +574,7 @@ namespace HollowHost.AI
 
             // Spawn visual slash effect & apply damage
             SwordSlashVFX.Spawn(SwordSlashType.Heavy, transform.position + new Vector3(facingDirection * (1.65f + targetExtra * 0.4f), 0.92f, 0f), facingDirection, 1.45f);
+            GameAudioManager.PlayKatanaHeavy(transform.position);
             CheckAndApplyHeavyAttackDamage();
 
             yield return new WaitForSeconds(heavyLungeDuration);
@@ -662,6 +664,7 @@ namespace HollowHost.AI
             StopMovement();
 
             SwordSlashVFX.Spawn(SwordSlashType.Light1, transform.position + new Vector3(facingDirection * (1.0f + targetExtra * 0.4f), 0.95f, 0f), facingDirection, 1.0f);
+            GameAudioManager.PlayKatanaLight(transform.position);
             CheckAndApplyMeleeDamage(lightDamage, new Vector2(lightHitboxOffset.x + targetExtra * 0.4f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x + targetExtra, lightHitboxSize.y));
             yield return new WaitForSeconds(0.08f);
 
@@ -678,6 +681,7 @@ namespace HollowHost.AI
                 StopMovement();
 
                 SwordSlashVFX.Spawn(SwordSlashType.Light2, transform.position + new Vector3(facingDirection * (1.05f + targetExtra * 0.4f), 0.95f, 0f), facingDirection, 1.1f);
+                GameAudioManager.PlayKatanaHeavy(transform.position);
                 CheckAndApplyMeleeDamage(lightDamage * 1.15f, new Vector2(lightHitboxOffset.x + targetExtra * 0.4f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x + targetExtra, lightHitboxSize.y));
                 yield return new WaitForSeconds(0.08f);
 
@@ -694,6 +698,7 @@ namespace HollowHost.AI
                     StopMovement();
 
                     SwordSlashVFX.Spawn(SwordSlashType.Light3, transform.position + new Vector3(facingDirection * (1.25f + targetExtra * 0.5f), 0.95f, 0f), facingDirection, 1.25f);
+                    GameAudioManager.PlayKatanaLight(transform.position);
                     CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 0.8f, 0f, 0f), 1.2f);
                     CheckAndApplyMeleeDamage(lightDamage * 1.45f, new Vector2(lightHitboxOffset.x * 1.2f + targetExtra * 0.5f, lightHitboxOffset.y), new Vector2(lightHitboxSize.x * 1.2f + targetExtra, lightHitboxSize.y * 1.1f));
                     yield return new WaitForSeconds(0.25f);
@@ -815,6 +820,7 @@ namespace HollowHost.AI
 
             // فاز ۲: راش سرعتی رو به پلیر با بررسی هر فریم برای توقف در محل دقیق
             CombatEffects.Instance.SpawnDustPuff(transform.position, 1.4f);
+            GameAudioManager.PlayDash(transform.position);
             Coroutine ghostTrail = StartCoroutine(SpawnDashGhostTrail(0.7f));
 
             float maxRushDuration = 0.55f;

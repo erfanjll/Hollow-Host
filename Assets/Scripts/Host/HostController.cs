@@ -5,6 +5,7 @@ using HollowHost.AI;
 using HollowHost.Soul;
 using HollowHost.CameraSystem;
 using HollowHost.Combat;
+using HollowHost.Audio;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -189,8 +190,10 @@ namespace HollowHost.Host
         public bool IsGrounded => isGrounded;
         public bool IsAttacking => isAttacking;
         public string HostName => hostName;
+        public virtual HostCharacterType CharacterType => HostCharacterType.Ran;
 
         protected Coroutine ghostTrailRoutine = null;
+        protected AudioSource footstepAudioSource = null;
 
         protected virtual void OnValidate()
         {
@@ -243,6 +246,10 @@ namespace HollowHost.Host
             {
                 colAdapter = gameObject.AddComponent<Combat.CharacterColliderAdapter>();
             }
+
+            footstepAudioSource = gameObject.AddComponent<AudioSource>();
+            footstepAudioSource.playOnAwake = false;
+            footstepAudioSource.spatialBlend = 0.08f;
 
             if (isPossessed)
             {
@@ -327,13 +334,34 @@ namespace HollowHost.Host
         {
             UpdateHighlightVisual();
 
-            if (!isPossessed || isStandingUp || currentHealth <= 0f) return;
+            if (!isPossessed || isStandingUp || currentHealth <= 0f)
+            {
+                if (footstepAudioSource != null && footstepAudioSource.isPlaying) footstepAudioSource.Stop();
+                return;
+            }
 
             // Player Inputs when controlling this host
             CheckGround();
             UpdateTimers();
             HandlePlayerMovement();
             HandlePlayerActions();
+            UpdateFootsteps();
+        }
+
+        protected virtual void UpdateFootsteps()
+        {
+            if (footstepAudioSource == null) return;
+            float inputX = GetHorizontalInput();
+            bool isMovingOnGround = isGrounded && Mathf.Abs(inputX) > 0.05f && !isAttacking && !isDashing && !isJumping && !isStandingUp;
+            GameAudioManager.UpdateFootstepLoop(footstepAudioSource, isMovingOnGround, CharacterType);
+        }
+
+        protected virtual void OnDisable()
+        {
+            if (footstepAudioSource != null && footstepAudioSource.isPlaying)
+            {
+                footstepAudioSource.Stop();
+            }
         }
 
         protected virtual void UpdateTimers()
@@ -619,6 +647,7 @@ namespace HollowHost.Host
             float inputX = GetHorizontalInput();
             float initialVx = Mathf.Abs(inputX) > 0.05f ? Mathf.Sign(inputX) * jumpForwardSpeed : rb.linearVelocity.x;
             rb.linearVelocity = new Vector2(initialVx, jumpForce);
+            GameAudioManager.PlayJump(transform.position);
 
             // سینک دقیق سرعت پخش فریم‌های پرواز در آسمان با مدت زمان حضور در هوا
             // در کلیپ جامپ ران فریم‌های پرواز ۱.۰۹ ثانیه طول دارند (از ۰.۰۶ تا ۱.۱۵)
@@ -640,6 +669,7 @@ namespace HollowHost.Host
             }
 
             // فاز ۳: فرود آرام روی زمین
+            GameAudioManager.PlayLand(transform.position);
             if (animator != null) animator.speed = 1.0f;
             if (CombatEffects.Instance != null)
             {
@@ -787,6 +817,7 @@ namespace HollowHost.Host
 
             // فاز ۲: راش فانتوم و پرواز برشی سرعتی همراه با رد سایه‌های شبح
             CombatEffects.Instance.SpawnDustPuff(transform.position, 1.4f);
+            GameAudioManager.PlayDash(transform.position);
             rb.linearVelocity = new Vector2(dashDir * dashSpeed, 0f);
             ghostTrailRoutine = StartCoroutine(SpawnDashGhostTrail(rushTime));
             yield return new WaitForSeconds(rushTime);
@@ -947,6 +978,7 @@ namespace HollowHost.Host
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
             SwordSlashVFX.Spawn(SwordSlashType.Light1, transform.position + new Vector3(facingDirection * 1.0f, 0.95f, 0f), facingDirection, 1.0f);
+            GameAudioManager.PlayKatanaLight(transform.position);
             DealAttackDamage(lightDamage1, lightHitboxOffset, lightHitboxSize, "Light Slash 1");
             yield return new WaitForSeconds(0.08f);
 
@@ -964,6 +996,7 @@ namespace HollowHost.Host
                 rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
                 SwordSlashVFX.Spawn(SwordSlashType.Light2, transform.position + new Vector3(facingDirection * 1.0f, 0.95f, 0f), facingDirection, 1.0f);
+                GameAudioManager.PlayKatanaHeavy(transform.position);
                 DealAttackDamage(lightDamage2, lightHitboxOffset, lightHitboxSize, "Light Spin Slash 2");
                 yield return new WaitForSeconds(0.08f);
 
@@ -981,6 +1014,7 @@ namespace HollowHost.Host
                     rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
                     SwordSlashVFX.Spawn(SwordSlashType.Light3, transform.position + new Vector3(facingDirection * 1.10f, 0.92f, 0f), facingDirection, 1.05f);
+                    GameAudioManager.PlayKatanaLight(transform.position);
                     CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 0.8f, 0f, 0f), 1.2f);
                     DealAttackDamage(lightDamage3, lightHitboxOffset * 1.15f, lightHitboxSize * 1.2f, "Light Finisher 3");
 
@@ -1050,6 +1084,7 @@ namespace HollowHost.Host
 
             // فاز ۲: اصابت سهمگین شمشیر سنگین دقیقا در لحظه برخورد تیغه با هوا/زمین
             SwordSlashVFX.Spawn(SwordSlashType.Heavy, transform.position + new Vector3(facingDirection * 1.50f, 0.92f, 0f), facingDirection, 1.45f);
+            GameAudioManager.PlayKatanaHeavy(transform.position);
             CombatEffects.Instance.SpawnDustPuff(transform.position + new Vector3(facingDirection * 1.1f, 0f, 0f), 1.5f);
             DealAttackDamage(heavyDamage, heavyHitboxOffset, heavyHitboxSize, "HEAVY KATANA CLEAVE");
             if (CameraFollow.Instance != null)

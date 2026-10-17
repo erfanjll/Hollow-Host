@@ -206,4 +206,9 @@ MonoBehaviour:
   - {fileID: -9172193136017695504, guid: b72a223881aadac4aa7bfaf91a29ec29, type: 3}
   - {fileID: -5000374454706923320, guid: b72a223881aadac4aa7bfaf91a29ec29, type: 3}
   - {fileID: 8583167408159740192, guid: b72a223881aadac4aa7bfaf91a29ec29, type: 3}
-  healAmount: 300
+  checkpointClip: {fileID: 8300000, guid: 1a891b7283b2c2a40849aee7f443cdee, type: 3}
+  baseVolume: 0.32
+  minDistance: 2.5
+  maxDistance: 16
+  loopProximitySound: 1
+  playOnlyWhenActivated: 0
