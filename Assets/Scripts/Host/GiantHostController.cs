@@ -28,16 +28,16 @@ namespace HollowHost.Host
         [SerializeField] private Vector2 meleeHitboxOffset = new Vector2(1.70f, 1.45f);
         [Tooltip("ابعاد کولایدر ضربه مشت/اسمش افقی")]
         [SerializeField] private Vector2 meleeHitboxSize = new Vector2(2.60f, 2.10f);
-        [SerializeField] private float meleeSmashDamage = 45f;
+        [SerializeField] private float meleeSmashDamage = 28f;
 
         [Tooltip("فاصله مرکز کولایدر کوبش مستقیم پتک به زمین - قرمز/نارنجی در Scene")]
         [SerializeField] private Vector2 slamDirectHitOffset = new Vector2(2.35f, 1.70f);
         [Tooltip("ابعاد کولایدر کوبش مستقیم پتک به زمین")]
         [SerializeField] private Vector2 slamDirectHitSize = new Vector2(1.80f, 3.20f);
-        [SerializeField] private float slamDirectDamage = 85f;
+        [SerializeField] private float slamDirectDamage = 45f;
 
         [Header("Ground Shockwave Settings (موج انرژی ساطع شونده)")]
-        [SerializeField] private float shockwaveDamage = 35f;
+        [SerializeField] private float shockwaveDamage = 20f;
         [SerializeField] private float groundSlamYOffset = 0.0f;
 
         public Vector2 MeleeHitboxOffset { get => meleeHitboxOffset; set => meleeHitboxOffset = value; }
@@ -287,6 +287,9 @@ namespace HollowHost.Host
                     hitEnemyDirectly = true;
                     if (bossAI != null)
                     {
+                        float dirX = Mathf.Sign(bossAI.transform.position.x - transform.position.x);
+                        if (dirX == 0) dirX = facingDirection;
+                        bossAI.ApplyKnockback(3.5f, dirX, 0.40f);
                         bossAI.TakeDamage(slamDirectDamage);
                     }
                     else
@@ -299,48 +302,26 @@ namespace HollowHost.Host
                 }
             }
 
-            if (hitEnemyDirectly)
+            // لرزش دوربین متناسب با برخورد سهمگین پتک به زمین و انمی
+            if (CameraFollow.Instance != null)
             {
-                // حالت اول: اصابت مستقیم به دشمن
-                if (CameraFollow.Instance != null)
-                {
-                    CameraFollow.Instance.DoShake(0.22f, 0.16f);
-                }
-
-                // ریورس کردن انیمیشن برای بازگشت سریع پتک به حالت آماده‌باش و آیدل (۱۸ فریم در ۳۶ فریم بر ثانیه = ۰.۵۰ ثانیه)
-                animator.Play(AnimGiantSlamReturn, 0, 0f);
-                yield return new WaitForSeconds(0.50f);
-
-                if (animator != null)
-                {
-                    animator.ResetTrigger(AnimGiantSlam);
-                    animator.SetInteger(ParamState, 0);
-                    animator.Play(AnimGiantIdle, 0, 0f);
-                }
-                isAttacking = false;
+                CameraFollow.Instance.DoShake(hitEnemyDirectly ? 0.22f : 0.16f, hitEnemyDirectly ? 0.16f : 0.12f);
             }
-            else
+
+            // تولید و ساطع شدن موج انرژی سرخ رو به جلو روی زمین (همواره اجرا می‌شود تا انرژی به سمت باس حرکت کند)
+            SpawnShockwave();
+
+            // غول ضربه کوبش زمین را تا انتهای ۴۹ فریم کامل دنبال کرده و پتک را به آرامی و باوقار از زمین برمی‌دارد (۱.۲۶ ثانیه)
+            // طبق باگ ۲: انیمیشن حمله جاینت حتی در صورت نزدیکی کامل به باس قطع نشده و کامل اجرا می‌شود
+            yield return new WaitForSeconds(1.26f);
+
+            if (animator != null)
             {
-                // حالت دوم: کوبیده شدن پتک به زمین (بدون اصابت مستقیم به انمی)
-                if (CameraFollow.Instance != null)
-                {
-                    CameraFollow.Instance.DoShake(0.14f, 0.10f);
-                }
-
-                // تولید و ساطع شدن موج انرژی سرخ رو به جلو روی زمین
-                SpawnShockwave();
-
-                // غول ضربه زمین را تا انتهای ۴۹ فریم دنبال کرده و پتک را به آرامی از زمین برمی‌دارد (۱.۲۶ ثانیه باقیمانده)
-                yield return new WaitForSeconds(1.26f);
-
-                if (animator != null)
-                {
-                    animator.ResetTrigger(AnimGiantSlam);
-                    animator.SetInteger(ParamState, 0);
-                    animator.Play(AnimGiantIdle, 0, 0f);
-                }
-                isAttacking = false;
+                animator.ResetTrigger(AnimGiantSlam);
+                animator.SetInteger(ParamState, 0);
+                animator.Play(AnimGiantIdle, 0, 0f);
             }
+            isAttacking = false;
         }
 
         private void SpawnShockwave()

@@ -111,6 +111,33 @@ namespace HollowHost.Combat
         }
 
         /// <summary>
+        /// نادیده‌گیری موقت برخورد فیزیکی کاراکتر (مانند رن یا ژاولین در حین دش) با بدنه باس
+        /// </summary>
+        public static void SetBossCollisionIgnoredFor(GameObject character, bool ignore)
+        {
+            if (character == null) return;
+            var boss = Object.FindFirstObjectByType<AI.BossAI>();
+            if (boss == null) return;
+
+            var bossCols = boss.GetComponentsInChildren<Collider2D>();
+            var charCols = character.GetComponentsInChildren<Collider2D>();
+
+            for (int i = 0; i < bossCols.Length; i++)
+            {
+                var bCol = bossCols[i];
+                if (bCol == null || bCol.isTrigger) continue;
+
+                for (int j = 0; j < charCols.Length; j++)
+                {
+                    var cCol = charCols[j];
+                    if (cCol == null || cCol.isTrigger) continue;
+
+                    Physics2D.IgnoreCollision(cCol, bCol, ignore);
+                }
+            }
+        }
+
+        /// <summary>
         /// Helper to determine if an object is currently in a knocked-down / surrendered / vulnerable state.
         /// Knocked-down characters are completely invulnerable, do not take damage, do not flash red,
         /// and are ignored by incoming attacks.

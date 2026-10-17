@@ -85,12 +85,12 @@ namespace HollowHost.Host
         public float JumpForwardSpeed { get => jumpForwardSpeed; set => jumpForwardSpeed = value; }
 
         [Header("Light Attack Damage (دمیج کمبوی سبک)")]
-        [SerializeField] protected float lightDamage1 = 25f;
-        [SerializeField] protected float lightDamage2 = 30f;
-        [SerializeField] protected float lightDamage3 = 45f;
+        [SerializeField] protected float lightDamage1 = 14f;
+        [SerializeField] protected float lightDamage2 = 18f;
+        [SerializeField] protected float lightDamage3 = 26f;
 
         [Header("Heavy Attack Damage (دمیج اتک سنگین)")]
-        [SerializeField] protected float heavyDamage = 65f;
+        [SerializeField] protected float heavyDamage = 38f;
 
         [Header("Aura & Visual Highlight")]
         [SerializeField] protected GameObject highlightVisual;
@@ -684,12 +684,17 @@ namespace HollowHost.Host
             {
                 colAdapter.SetNormal();
             }
+
+            // بازگردانی برخورد با باس پس از خروج از فاز دش
+            StartCoroutine(RestoreBossCollisionRoutine());
         }
 
         #region Dash Routine (دش فانتوم سایه‌ای با افکت تاری، سایه‌های شبح و تیرگی)
         protected virtual IEnumerator PlayerDashRoutine()
         {
             isDashing = true;
+            // طبق باگ ۱: دش‌های جولین و رن باید از داخل باس عبور کنند
+            Combat.CharacterCollisionManager.SetBossCollisionIgnoredFor(gameObject, true);
 
             var colAdapter = GetComponent<Combat.CharacterColliderAdapter>();
             if (colAdapter != null)
@@ -786,6 +791,34 @@ namespace HollowHost.Host
             {
                 colAdapter.SetNormal();
             }
+
+            // بازگردانی امن برخورد پس از عبور کامل از داخل باس
+            StartCoroutine(RestoreBossCollisionRoutine());
+        }
+
+        private IEnumerator RestoreBossCollisionRoutine()
+        {
+            var boss = FindFirstObjectByType<HollowHost.AI.BossAI>();
+            if (boss == null) yield break;
+
+            var bossCol = boss.GetComponent<Collider2D>();
+            var myCol = GetComponent<Collider2D>();
+            if (bossCol == null || myCol == null) yield break;
+
+            float timeout = 0.40f;
+            while (timeout > 0f && myCol.IsTouching(bossCol))
+            {
+                timeout -= Time.deltaTime;
+                yield return null;
+            }
+
+            // اگر به هر دلیلی هنوز درون کولایدر بود، کمی به جلو هدایتش کن تا گیر نکند
+            if (myCol.IsTouching(bossCol))
+            {
+                transform.position += new Vector3(facingDirection * 1.1f, 0f, 0f);
+            }
+
+            Combat.CharacterCollisionManager.SetBossCollisionIgnoredFor(gameObject, false);
         }
 
         protected IEnumerator SpawnDashGhostTrail(float duration)
@@ -1044,7 +1077,15 @@ namespace HollowHost.Host
                 var aiChime = hit.GetComponentInParent<ChimeAI>();
                 var otherHost = hit.GetComponentInParent<HostController>();
 
-                if (aiBoss != null) aiBoss.TakeDamage(damage);
+                if (aiBoss != null)
+                {
+                    float recoilDist = attackName.Contains("GIANT") ? 2.2f : (attackName.Contains("HEAVY") ? 1.6f : 0.8f);
+                    float duration = attackName.Contains("GIANT") ? 0.30f : 0.18f;
+                    float dirX = Mathf.Sign(aiBoss.transform.position.x - transform.position.x);
+                    if (dirX == 0) dirX = facingDirection;
+                    aiBoss.ApplyKnockback(recoilDist, dirX, duration);
+                    aiBoss.TakeDamage(damage);
+                }
                 else if (aiNeedle != null) aiNeedle.TakeDamage(damage);
                 else if (aiGiant != null) aiGiant.TakeDamage(damage);
                 else if (aiChime != null) aiChime.TakeDamage(damage);

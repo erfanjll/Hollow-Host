@@ -15,7 +15,7 @@ namespace HollowHost.Host
     public class GiantShockwave : MonoBehaviour
     {
         [Header("Damage & Targeting")]
-        [SerializeField] private float damage = 35f;
+        [SerializeField] private float damage = 20f;
         [SerializeField] private LayerMask targetLayers;
 
         [Header("Surge Animation & Timing")]
@@ -305,9 +305,14 @@ namespace HollowHost.Host
             }
             else
             {
-                // Hitting enemies — prioritize AI components since dormant HostController ignores damage
                 var bossComp = collision.GetComponentInParent<AI.BossAI>() ?? collision.GetComponent<AI.BossAI>();
-                if (bossComp != null) bossComp.TakeDamage(damage);
+                if (bossComp != null)
+                {
+                    float dirX = Mathf.Sign(bossComp.transform.position.x - transform.position.x);
+                    if (dirX == 0) dirX = direction;
+                    bossComp.ApplyKnockback(3.0f, dirX, 0.35f);
+                    bossComp.TakeDamage(damage);
+                }
                 else if (needleComp != null) needleComp.TakeDamage(damage);
                 else if (giantComp != null) giantComp.TakeDamage(damage);
                 else if (chimeComp != null) chimeComp.TakeDamage(damage);

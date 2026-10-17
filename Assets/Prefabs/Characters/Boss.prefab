@@ -31,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.55, y: 0.55, z: 1}
+  m_LocalScale: {x: 0.58, y: 0.58, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -179,8 +179,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.5, y: 2.2}
-  m_Size: {x: 2.4, y: 4.4}
+  m_Offset: {x: 0.35, y: 1.8}
+  m_Size: {x: 2, y: 3.6}
   m_Direction: 0
 --- !u!114 &6000000000000000007
 MonoBehaviour:
@@ -197,24 +197,27 @@ MonoBehaviour:
   currentPhase: 0
   currentState: 0
   phase2HealthThreshold: 0.5
-  maxHealth: 400
-  currentHealth: 400
+  maxHealth: 1200
+  currentHealth: 1200
   isInvulnerable: 0
+  bossHealthBarFill: {fileID: 0}
+  smoothHealthDrain: 1
+  smoothDrainSpeed: 3.5
   playerTransform: {fileID: 0}
   playerTag: Player
-  detectionRange: 14
-  engageDistanceThreshold: 3.5
-  meleeAttackDistance: 2.2
+  detectionRange: 16
+  engageDistanceThreshold: 3.6
+  meleeAttackDistance: 2.4
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
   groundLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
   facingDirection: 1
   invertFacing: 0
-  bodyColliderOffset: {x: 0.5, y: 2.2}
-  bodyColliderSize: {x: 2.4, y: 4.4}
+  bodyColliderOffset: {x: 0.35, y: 1.8}
+  bodyColliderSize: {x: 2, y: 3.6}
   walkSpeed: 2.4
   approachSpeed: 2.4
   pacingSpeed: 1.8
@@ -225,16 +228,17 @@ MonoBehaviour:
   slashImpactStart: 0.48
   slashImpactEnd: 0.62
   slashRecoveryTime: 0.35
-  swordHitboxOffset: {x: 2.0, y: 1.8}
-  swordHitboxSize: {x: 3.0, y: 2.6}
-  retreatSpeed: 2.6
-  retreatDuration: 1.1
-  retreatDistance: 2.8
-  attackCooldown: 1.8
+  swordHitboxOffset: {x: 2, y: 1.6}
+  swordHitboxSize: {x: 2.8, y: 2.4}
+  retreatSpeed: 2.8
+  retreatDuration: 1.35
+  retreatDistance: 3.2
+  attackCooldown: 0.5
+  postRetreatStandoffDuration: 0.6
   swordAttacksToTriggerLightning: 3
   currentSwordAttackCount: 0
   swordRaiseWindup: 0.5
-  lightningTelegraphDuration: 1.1
+  lightningTelegraphDuration: 1.25
   lightningDamage: 40
   lightningRadius: 2.2
   swordLowerDuration: 0.7

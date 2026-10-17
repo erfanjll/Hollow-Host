@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using HollowHost.Combat;
 using HollowHost.CameraSystem;
 using HollowHost.Host;
@@ -37,12 +38,22 @@ namespace HollowHost.AI
         [SerializeField] private float phase2HealthThreshold = 0.5f;
 
         [Header("--- تنظیمات سلامتی و جان (Health Settings) ---")]
-        [Tooltip("حداکثر میزان جان باس")]
-        [SerializeField] private float maxHealth = 400f;
+        [Tooltip("حداکثر میزان جان باس (برای نبرد ۲ الی ۳ دقیقه‌ای)")]
+        [SerializeField] private float maxHealth = 1200f;
         [Tooltip("میزان جان فعلی باس")]
-        [SerializeField] private float currentHealth = 400f;
+        [SerializeField] private float currentHealth = 1200f;
         [Tooltip("آیا باس در حال حاضر ضدضربه است؟")]
         [SerializeField] private bool isInvulnerable = false;
+
+        [Header("--- رابط کاربری خط سلامت باس در سین (Boss Health Bar UI) ---")]
+        [Tooltip("تصویر پرشونده خط خون باس در کنواس صحنه (HealthBar_Fill در زیرمجموعه Boss)")]
+        [SerializeField] private Image bossHealthBarFill;
+        [Tooltip("کاهش نرم خط خون با انیمیشن هنگام ضربه")]
+        [SerializeField] private bool smoothHealthDrain = true;
+        [Tooltip("سرعت کاهش نرم خط سلامت")]
+        [SerializeField] private float smoothDrainSpeed = 3.5f;
+
+        public Image BossHealthBarFill => bossHealthBarFill;
 
         [Header("--- تشخیص هدف و پلیر (Target & Detection) ---")]
         [Tooltip("ترنسفورم تارگت پلیر (به صورت پویا بر اساس تسخیر رن، غول یا ژاولین آپدیت می‌شود)")]
@@ -52,9 +63,9 @@ namespace HollowHost.AI
         [Tooltip("شعاع دید و آغاز تعقیب پلیر")]
         [SerializeField] private float detectionRange = 14f;
         [Tooltip("فاصله آستانه شروع درگیری و ضربه شمشیر به سمت پلیر")]
-        [SerializeField] private float engageDistanceThreshold = 3.5f;
-        [Tooltip("فاصله بهینه فرود ضربه شمشیر باس (مانع از رد شدن و رفتن پشت پلیر)")]
-        [SerializeField] private float meleeAttackDistance = 2.2f;
+        [SerializeField] private float engageDistanceThreshold = 3.6f;
+        [Tooltip("فاصله بهینه فرود ضربه شمشیر باس (متناسب با سایز جدید جاینت)")]
+        [SerializeField] private float meleeAttackDistance = 2.4f;
         [Tooltip("لایه‌های هدف برای اعمال دمیج شمشیر")]
         [SerializeField] private LayerMask targetLayers = ~0;
         [Tooltip("لایه‌های زمین برای تشخیص ارتفاع")]
@@ -66,11 +77,11 @@ namespace HollowHost.AI
         [Tooltip("در صورت نیاز به معکوس‌سازی جهت اسپرایت می‌توانید این تیک را فعال کنید")]
         [SerializeField] private bool invertFacing = false;
 
-        [Header("--- کولایدر فیزیکی و مرز برخورد بدنه باس (Physical Body Collider) ---")]
+        [Header("--- کولایدر فیزیکی و مرز برخورد بدنه باس (Physical Body Collider - متناسب با جاینت) ---")]
         [Tooltip("آفست کولایدر کپسولی بدنه باس (X در جهت نگاه ضرب می‌شود تا لبه شمشیر را پوشش دهد)")]
-        [SerializeField] private Vector2 bodyColliderOffset = new Vector2(0.5f, 2.2f);
+        [SerializeField] private Vector2 bodyColliderOffset = new Vector2(0.35f, 1.8f);
         [Tooltip("ابعاد کولایدر کپسولی بدنه باس (عرض و ارتفاع)")]
-        [SerializeField] private Vector2 bodyColliderSize = new Vector2(2.4f, 4.4f);
+        [SerializeField] private Vector2 bodyColliderSize = new Vector2(2.0f, 3.6f);
 
         [Header("--- تنظیمات حرکتی و فیزیک (Movement & Physics - فقط واک) ---")]
         [Tooltip("سرعت قدم زدن باس در حالت تعقیب و نزدیک شدن به پلیر (Walking)")]
@@ -96,19 +107,21 @@ namespace HollowHost.AI
         [Tooltip("زمان ریکاوری پس از فرود ضربه شمشیر (ثانیه)")]
         [SerializeField] private float slashRecoveryTime = 0.35f;
         [Tooltip("فاصله مرکز هیت‌باکس شمشیر از بدن باس (X, Y)")]
-        [SerializeField] private Vector2 swordHitboxOffset = new Vector2(2.0f, 1.8f);
+        [SerializeField] private Vector2 swordHitboxOffset = new Vector2(2.0f, 1.6f);
         [Tooltip("ابعاد مستطیل برخورد شمشیر (عرض و ارتفاع)")]
-        [SerializeField] private Vector2 swordHitboxSize = new Vector2(3.0f, 2.6f);
+        [SerializeField] private Vector2 swordHitboxSize = new Vector2(2.8f, 2.4f);
 
         [Header("--- عقب‌نشینی با چرخش رو از پلیر (Turn Away & Walk Retreat) ---")]
         [Tooltip("سرعت قدم زدن به عقب هنگامی که روشو از پلیر برمی‌گرداند")]
-        [SerializeField] private float retreatSpeed = 2.6f;
+        [SerializeField] private float retreatSpeed = 2.8f;
         [Tooltip("مدت زمان قدم‌زدن به عقب (ثانیه)")]
-        [SerializeField] private float retreatDuration = 1.10f;
-        [Tooltip("حداکثر مسافت عقب‌نشینی به متر")]
-        [SerializeField] private float retreatDistance = 2.8f;
-        [Tooltip("کول‌داون بین حملات معمولی به ثانیه (فرصت ضدحمله پلیر)")]
-        [SerializeField] private float attackCooldown = 1.8f;
+        [SerializeField] private float retreatDuration = 1.35f;
+        [Tooltip("حداکثر مسافت عقب‌نشینی به متر برای ایجاد فاصله مناسب از پلیر")]
+        [SerializeField] private float retreatDistance = 3.2f;
+        [Tooltip("کول‌داون بین حملات معمولی به ثانیه قبل از آغاز درگیری جدید")]
+        [SerializeField] private float attackCooldown = 0.5f;
+        [Tooltip("مدت زمان مکث ایستادن چشم در چشم پس از عقب‌نشینی قبل از حرکت مجدد به سمت پلیر")]
+        [SerializeField] private float postRetreatStandoffDuration = 0.60f;
 
         [Header("--- رفتار دوم: صاعقه آسمانی (Behavior 2: Sky Lightning Strike) ---")]
         [Tooltip("تعداد ضربات رفتار اول برای فعال شدن ۱ بار رفتار دوم (پیش‌فرض: ۳ ضربه)")]
@@ -118,7 +131,7 @@ namespace HollowHost.AI
         [Tooltip("مدت زمان مکث بالا بردن شمشیر قبل از ایجاد صاعقه (ثانیه)")]
         [SerializeField] private float swordRaiseWindup = 0.50f;
         [Tooltip("مدت زمان تلگراف و هشدار رعد و برق روی زمین (فرصت فرار پلیر)")]
-        [SerializeField] private float lightningTelegraphDuration = 1.1f;
+        [SerializeField] private float lightningTelegraphDuration = 1.25f;
         [Tooltip("میزان دمیج صاعقه آسمانی")]
         [SerializeField] private float lightningDamage = 40f;
         [Tooltip("شعاع اصابت صاعقه به زمین")]
@@ -137,6 +150,8 @@ namespace HollowHost.AI
         [Header("--- انیماتور و کامپوننت‌ها (Components & Animation) ---")]
         [SerializeField] private Animator animator;
 
+        private Coroutine activeKnockbackRoutine = null;
+
         // کامپوننت‌ها و متغیرهای داخلی
         private Rigidbody2D rb;
         private CapsuleCollider2D bodyCollider;
@@ -145,6 +160,8 @@ namespace HollowHost.AI
         private float attackCooldownTimer = 0f;
         private bool hasEnteredPhase2 = false;
         private UI.EnemyHealthBar healthBar;
+        private float prevHealth = -1f;
+        private float prevMaxHealth = -1f;
 
         // هَش‌های انیمیشن
         private static readonly int AnimIdle = Animator.StringToHash("Idle");
@@ -169,6 +186,11 @@ namespace HollowHost.AI
         public int CurrentSwordAttackCount => currentSwordAttackCount;
         public int SwordAttacksToTriggerLightning => swordAttacksToTriggerLightning;
         public int FacingDirection => facingDirection;
+
+        // رویدادهای تغییر سلامت و فاز برای رابط کاربری بالای صفحه (BossHealthBarUI)
+        public event System.Action<float, float> OnHealthChanged;
+        public event System.Action<BossPhase> OnPhaseChanged;
+        public event System.Action OnBossDefeated;
 
         private void Awake()
         {
@@ -210,7 +232,9 @@ namespace HollowHost.AI
 
             if (groundLayers == 0)
             {
-                groundLayers = LayerMask.GetMask("Default", "Ground");
+                int groundMask = LayerMask.GetMask("Default", "Ground", "Platform", "Environment");
+                if (groundMask == 0) groundMask = ~LayerMask.GetMask("Ignore Raycast");
+                groundLayers = groundMask;
             }
             if (targetLayers == 0)
             {
@@ -222,13 +246,19 @@ namespace HollowHost.AI
             {
                 colAdapter = gameObject.AddComponent<CharacterColliderAdapter>();
             }
+
+            FindBossHealthBarFill();
         }
 
         private void Start()
         {
-            currentHealth = maxHealth;
-            currentPhase = BossPhase.Phase1;
-            hasEnteredPhase2 = false;
+            // حفظ مقدار تنظیم شده در اینسپکتور در صورتی که معتبر باشد، در غیر این صورت پر کردن کامل
+            if (currentHealth <= 0f || currentHealth > maxHealth)
+            {
+                currentHealth = maxHealth;
+            }
+            currentPhase = (currentHealth / Mathf.Max(1f, maxHealth) <= phase2HealthThreshold) ? BossPhase.Phase2 : BossPhase.Phase1;
+            hasEnteredPhase2 = currentPhase == BossPhase.Phase2;
             currentSwordAttackCount = 0;
 
             // تشخیص اولیه پلیر
@@ -238,11 +268,45 @@ namespace HollowHost.AI
                 FaceTarget(playerTransform.position);
             }
 
-            healthBar = UI.EnemyHealthBar.Create(transform, 0.45f, "Boss", maxHealth);
+            // هلث‌بار بالای سر باس حذف شد (مطابق درخواست کاربر جهت انتقال به UI بالای صحنه)
+            var oldOverheadBars = GetComponentsInChildren<UI.EnemyHealthBar>(true);
+            foreach (var b in oldOverheadBars)
+            {
+                if (b != null) Destroy(b.gameObject);
+            }
+            var rootBar = GameObject.Find("HealthBar_Boss");
+            if (rootBar != null) Destroy(rootBar);
+
+            // اتصال یا ساخت خودکار رابط کاربری نوار سلامت بالای صفحه برای باس
+            FindBossHealthBarFill();
+            UpdateBossHealthBar(instant: true);
+
+            prevHealth = currentHealth;
+            prevMaxHealth = maxHealth;
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
+            if (UI.BossHealthBarUI.Instance != null)
+            {
+                UI.BossHealthBarUI.Instance.UpdateHealth(currentHealth, maxHealth);
+            }
         }
 
         private void Update()
         {
+            // نظارت لحظه‌ای فریم‌به‌فریم بر کم و زیاد شدن currentHealth باس (هیل، دمیج، یا تغییر دستی در اینسپکتور)
+            if (Mathf.Abs(currentHealth - prevHealth) > 0.005f || Mathf.Abs(maxHealth - prevMaxHealth) > 0.005f)
+            {
+                prevHealth = currentHealth;
+                prevMaxHealth = maxHealth;
+                OnHealthChanged?.Invoke(currentHealth, maxHealth);
+                if (UI.BossHealthBarUI.Instance != null)
+                {
+                    UI.BossHealthBarUI.Instance.UpdateHealth(currentHealth, maxHealth);
+                }
+            }
+
+            // انیمیشن نرم یا تغییر خط سلامت باس در کنواس متناسب با currentHealth
+            UpdateBossHealthBar(instant: false);
+
             if (currentState == BossState.KnockedDown || currentState == BossState.PhaseTransition)
                 return;
 
@@ -409,16 +473,23 @@ namespace HollowHost.AI
                 return;
             }
 
-            // بهبود گیم‌پلی: اگر در زمان کول‌داون هستیم و پلیر در فاصله نزدیک است،
-            // باس سرعتش را کم کرده و با وقار قدم می‌زند تا به پلیر فرصت ضدحمله بدهد
-            if (attackCooldownTimer > 0f && distToPlayer <= meleeAttackDistance + 0.6f)
+            // اگر در زمان کول‌داون هستیم و در فاصله ضربه قرار داریم، باس در آیدل می‌ایستد
+            if (attackCooldownTimer > 0f && distToPlayer <= meleeAttackDistance)
             {
                 StopMovement();
-                PlayAnimation(AnimWalk);
+                PlayAnimation(AnimIdle);
                 return;
             }
 
-            // طبق درخواست کاربر: در حالت تعقیب باس با انیمیشن واک (Walk) و قدم‌زنان به سمت پلیر می‌آید
+            // اگر به فاصله بهینه شمشیر رسیدیم و آماده حمله نیستیم، متوقف شو و درجا راه نرو
+            if (distToPlayer <= meleeAttackDistance)
+            {
+                StopMovement();
+                PlayAnimation(AnimIdle);
+                return;
+            }
+
+            // در حالت تعقیب باس با قدم‌زدن به سمت پلیر حرکت می‌کند تا دوباره به هم نزدیک شوند
             float speedToUse = walkSpeed > 0f ? walkSpeed : chaseSpeed;
             MoveTowardsTarget(target.position, speedToUse);
             PlayAnimation(AnimWalk);
@@ -453,7 +524,7 @@ namespace HollowHost.AI
                     PlayAnimation(AnimWalk);
                     float approachTimer = 0f;
 
-                    while (approachTimer < 1.0f)
+                    while (approachTimer < 2.5f)
                     {
                         approachTimer += Time.deltaTime;
                         target = GetPlayerTarget();
@@ -522,7 +593,7 @@ namespace HollowHost.AI
             // زمان پیگیری و اتمام فرود شمشیر (Recovery)
             yield return new WaitForSeconds(slashRecoveryTime);
 
-            // --- مرحله ۳: چرخش رو از پلیر و قدم‌زدن به عقب (با انیمیشن Walk) ---
+            // --- مرحله ۳: عقب‌نشینی با چرخش رو از پلیر (Turn Away & Retreat) طبق باگ ۶ ---
             target = GetPlayerTarget();
             int dirAwayFromPlayer = 1;
             if (target != null)
@@ -536,18 +607,25 @@ namespace HollowHost.AI
 
             // چرخش صورت باس به سمت فرار (پشت به پلیر)
             SetFacing(dirAwayFromPlayer);
-
-            // قدم زدن به عقب (فقط انیمیشن Walk)
             PlayAnimation(AnimWalk);
 
             float retreatTimer = 0f;
             float startPosX = transform.position.x;
+            float scaleMul = Mathf.Abs(transform.localScale.x);
 
             while (retreatTimer < retreatDuration)
             {
                 retreatTimer += Time.deltaTime;
                 float distTraveled = Mathf.Abs(transform.position.x - startPosX);
                 if (distTraveled >= retreatDistance)
+                {
+                    break;
+                }
+
+                // مبدأ ری‌کست بیرون کولایدر بدنه باس قرار می‌گیرد تا با کولایدر خود باس تداخل نکند
+                Vector2 rayOrigin = (Vector2)transform.position + new Vector2(dirAwayFromPlayer * (1.2f * scaleMul), 1.5f * scaleMul);
+                RaycastHit2D wallHit = Physics2D.Raycast(rayOrigin, Vector2.right * dirAwayFromPlayer, 0.6f, groundLayers);
+                if (wallHit.collider != null && wallHit.collider.transform.root != transform.root && !wallHit.collider.isTrigger)
                 {
                     break;
                 }
@@ -568,12 +646,16 @@ namespace HollowHost.AI
             }
             StopMovement();
 
-            // پس از اتمام فرار، بلافاصله صورتش به سمت پلیر برمی‌گردد و چشم در چشم او می‌ایستد
+            // پس از ایجاد فاصله کافی از پلیر، اکنون صورتش را به سمت پلیر برمی‌گرداند
             target = GetPlayerTarget();
             if (target != null)
             {
                 FaceTarget(target.position);
             }
+            PlayAnimation(AnimIdle);
+
+            // مکث چشم در چشم در فاصله دور (Standoff) تا بازیکن فاصله را حس کند و فرصت ضدحمله داشته باشد
+            yield return new WaitForSeconds(postRetreatStandoffDuration);
 
             // --- مرحله ۴: افزایش شمارنده ضربات رفتار اول ---
             currentSwordAttackCount++;
@@ -587,7 +669,7 @@ namespace HollowHost.AI
                 yield break;
             }
 
-            // کول‌داون قبل از حمله بعدی (پنجره ضدحمله برای پلیر)
+            // آغاز حرکت مجدد به سمت پلیر (نزدیک شدن مجدد برای ضربه بعدی)
             attackCooldownTimer = attackCooldown;
             activeActionRoutine = null;
             TransitionToState(BossState.Chase);
@@ -642,6 +724,13 @@ namespace HollowHost.AI
                 else
                 {
                     hit.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                }
+
+                // اعمال عقب‌راندگی به بازیکن متناسب با ضربه شمشیر عظیم باس تا فضا برای فرار و عقب‌نشینی باس باز شود
+                Rigidbody2D targetRb = hit.GetComponentInParent<Rigidbody2D>() ?? hit.GetComponent<Rigidbody2D>();
+                if (targetRb != null)
+                {
+                    targetRb.linearVelocity = new Vector2(facingDirection * 4.8f, targetRb.linearVelocity.y);
                 }
 
                 // ۲. در فاز دوم: تخلیه استامینا و قفل شدن قابلیت‌های پلیر برای چند ثانیه (فقط می‌تواند راه برود)
@@ -709,7 +798,7 @@ namespace HollowHost.AI
             PlayAnimation(AnimSwordRaise, true);
             yield return new WaitForSeconds(swordRaiseWindup);
 
-            // ۲. ثبت پوزیشن پلیر در همین لحظه
+            // ۲. ثبت پوزیشن و ترنسفورم پلیر در همین لحظه
             target = GetPlayerTarget();
             Vector3 strikeGroundPos = target != null ? target.position : transform.position + (Vector3)(transform.right * 4f);
 
@@ -720,11 +809,12 @@ namespace HollowHost.AI
                 strikeGroundPos.y = groundHit.point.y;
             }
 
-            Debug.Log($"<color=yellow>[BossAI] Behavior 2: Channeling Sky Lightning at target position {strikeGroundPos}!</color>");
+            Debug.Log($"<color=yellow>[BossAI] Behavior 2: Channeling 10-Frame Sky Lightning at target {(target != null ? target.name : "pos")} {strikeGroundPos}!</color>");
 
-            // ۳. ایجاد افکت صاعقه آسمانی با تلگراف و فرصت فرار پلیر
+            // ۳. ایجاد افکت صاعقه آسمانی با تلگراف در کنار پای پلیر و انیمیشن ۱۰ فریمی
             bool isDrainActive = (currentPhase == BossPhase.Phase2);
             BossLightningStrike.Create(
+                target,
                 strikeGroundPos,
                 lightningDamage,
                 lightningRadius,
@@ -734,8 +824,8 @@ namespace HollowHost.AI
                 skillDrainDuration
             );
 
-            // شمشیر در هوا بالا می‌ماند تا تلگراف تمام شود و صاعقه از آسمان فرود بیاید
-            yield return new WaitForSeconds(lightningTelegraphDuration + 0.25f);
+            // شمشیر در هوا بالا می‌ماند تا تلگراف تمام شود و صاعقه ۱۶ فریمی سرخ از آسمان فرود بیاید
+            yield return new WaitForSeconds(lightningTelegraphDuration + 0.75f);
 
             // ۴. پایین آوردن شمشیر پس از اجرای رعد و برق (SwordLower)
             PlayAnimation(AnimSwordLower, true);
@@ -759,11 +849,19 @@ namespace HollowHost.AI
 
             currentHealth -= damage;
             if (currentHealth < 0f) currentHealth = 0f;
+            prevHealth = currentHealth;
 
             if (healthBar != null)
             {
                 healthBar.SetHealth(currentHealth, maxHealth);
             }
+
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
+            if (UI.BossHealthBarUI.Instance != null)
+            {
+                UI.BossHealthBarUI.Instance.UpdateHealth(currentHealth, maxHealth);
+            }
+            UpdateBossHealthBar(instant: false);
 
             Debug.Log($"[BossAI] Took {damage} damage! Remaining Health: {currentHealth}/{maxHealth} ({(currentHealth / maxHealth) * 100f:F1}%)");
 
@@ -794,6 +892,12 @@ namespace HollowHost.AI
             hasEnteredPhase2 = true;
             currentPhase = BossPhase.Phase2;
 
+            OnPhaseChanged?.Invoke(BossPhase.Phase2);
+            if (UI.BossHealthBarUI.Instance != null)
+            {
+                UI.BossHealthBarUI.Instance.OnPhase2Entered();
+            }
+
             Debug.Log("<color=red>[BossAI] >>> ENTERING PHASE 2 (HP < 50%)! <<<</color>");
             TransitionToState(BossState.PhaseTransition);
         }
@@ -806,7 +910,6 @@ namespace HollowHost.AI
             if (CombatEffects.Instance != null)
             {
                 CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.5f, 25);
-                CombatEffects.Instance.SpawnDustPuff(transform.position, 2.5f);
             }
             if (CameraFollow.Instance != null)
             {
@@ -824,14 +927,29 @@ namespace HollowHost.AI
         {
             if (maxHp > 0f) maxHealth = maxHp;
             currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
+            prevHealth = currentHealth;
+            prevMaxHealth = maxHealth;
             if (healthBar != null)
             {
                 healthBar.SetHealth(currentHealth, maxHealth);
             }
+
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
+            if (UI.BossHealthBarUI.Instance != null)
+            {
+                UI.BossHealthBarUI.Instance.UpdateHealth(currentHealth, maxHealth);
+            }
+            UpdateBossHealthBar(instant: false);
         }
 
         public void KnockDown()
         {
+            OnBossDefeated?.Invoke();
+            if (UI.BossHealthBarUI.Instance != null)
+            {
+                UI.BossHealthBarUI.Instance.OnBossDefeated();
+            }
+
             if (spriteRenderer != null)
             {
                 spriteRenderer.color = Color.white;
@@ -932,6 +1050,7 @@ namespace HollowHost.AI
         #region فیزیک و حرکت (Movement & Physics)
         private void MoveTowardsTarget(Vector2 targetPos, float speed)
         {
+            if (activeKnockbackRoutine != null) return;
             FaceTarget(targetPos);
 
             if (isPlatformer2D)
@@ -954,6 +1073,7 @@ namespace HollowHost.AI
 
         private void StopMovement()
         {
+            if (activeKnockbackRoutine != null) return;
             float currentVx = GetCurrentHorizontalVelocity();
             float newVx = Mathf.MoveTowards(currentVx, 0f, groundDeceleration * 2f * Time.deltaTime);
             SetMovementVelocity(new Vector2(newVx, GetCurrentVerticalVelocity()));
@@ -981,7 +1101,164 @@ namespace HollowHost.AI
         {
             return (Vector2)transform.position + new Vector2(swordHitboxOffset.x * facingDirection, swordHitboxOffset.y);
         }
+
+
+        public void ApplyKnockback(float distance, float directionX, float duration = 0.35f)
+        {
+            if (currentState == BossState.KnockedDown) return;
+            if (activeKnockbackRoutine != null)
+            {
+                StopCoroutine(activeKnockbackRoutine);
+            }
+            activeKnockbackRoutine = StartCoroutine(KnockbackRoutine(distance, Mathf.Sign(directionX), duration));
+        }
+
+        public void ApplyRecoil(float distance, float directionX, float duration = 0.15f)
+        {
+            if (currentState == BossState.KnockedDown) return;
+            if (activeKnockbackRoutine != null)
+            {
+                StopCoroutine(activeKnockbackRoutine);
+            }
+            activeKnockbackRoutine = StartCoroutine(KnockbackRoutine(distance, Mathf.Sign(directionX), duration));
+        }
+
+        private IEnumerator KnockbackRoutine(float distance, float dirX, float duration)
+        {
+            float elapsed = 0f;
+            float initialSpeed = (distance * 2f) / Mathf.Max(0.05f, duration);
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = elapsed / duration;
+                float currentSpeed = Mathf.Lerp(initialSpeed, 0f, t);
+                SetMovementVelocity(new Vector2(dirX * currentSpeed, GetCurrentVerticalVelocity()));
+                yield return null;
+            }
+
+            SetMovementVelocity(new Vector2(0f, GetCurrentVerticalVelocity()));
+            activeKnockbackRoutine = null;
+        }
         #endregion
+
+        #region رابط کاربری خط سلامت باس (Boss Screen Health Bar UI)
+        /// <summary>
+        /// پیدا کردن خودکار نوار سلامت Boss و تصویر HealthBar_Fill در کنواس صحنه
+        /// </summary>
+        public void FindBossHealthBarFill()
+        {
+            if (bossHealthBarFill != null) return;
+
+            // جستجو در بین کنواس‌های فعال صحنه
+            var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+            foreach (var canvas in canvases)
+            {
+                if (canvas == null) continue;
+
+                // گشتن به دنبال آبجکت Boss داخل کنواس (به عنوان فرزند یا نوه)
+                var allTransforms = canvas.GetComponentsInChildren<Transform>(true);
+                foreach (var t in allTransforms)
+                {
+                    if (t == canvas.transform) continue;
+
+                    // بررسی این‌که این آبجکت UI است و نامش Boss می‌باشد
+                    if (t.name.Equals("Boss", System.StringComparison.OrdinalIgnoreCase) && t is RectTransform)
+                    {
+                        // ۱. جستجوی مستقیم برای چایلد HealthBar_Fill یا HealthBar_Fill (1)
+                        foreach (Transform sub in t)
+                        {
+                            if (sub.name.StartsWith("HealthBar_Fill", System.StringComparison.OrdinalIgnoreCase))
+                            {
+                                var img = sub.GetComponent<Image>();
+                                if (img != null)
+                                {
+                                    bossHealthBarFill = img;
+                                    break;
+                                }
+                            }
+                        }
+
+                        // ۲. اگر با نام دقیق یافت نشد، هر فرزندی با کامپوننت Image که fill دارد
+                        if (bossHealthBarFill == null)
+                        {
+                            var images = t.GetComponentsInChildren<Image>(true);
+                            foreach (var img in images)
+                            {
+                                if (img == null) continue;
+                                string n = img.gameObject.name.ToLower();
+                                if (n.Contains("fill") || img.type == Image.Type.Filled)
+                                {
+                                    bossHealthBarFill = img;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (bossHealthBarFill != null)
+                        {
+                            bossHealthBarFill.type = Image.Type.Filled;
+                            bossHealthBarFill.fillMethod = Image.FillMethod.Horizontal;
+                            Debug.Log($"<color=green>[BossAI] Linked Boss Health Bar to '{bossHealthBarFill.gameObject.name}' under Canvas/Boss</color>");
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// بروزرسانی میزان پر بودن HealthBar_Fill باس با توجه به currentHealth
+        /// </summary>
+        public void UpdateBossHealthBar(bool instant = false)
+        {
+            if (bossHealthBarFill == null)
+            {
+                FindBossHealthBarFill();
+            }
+
+            if (bossHealthBarFill != null)
+            {
+                float targetRatio = (maxHealth > 0f) ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;
+                if (instant || !Application.isPlaying || !smoothHealthDrain)
+                {
+                    bossHealthBarFill.fillAmount = targetRatio;
+                }
+                else
+                {
+                    if (Mathf.Abs(bossHealthBarFill.fillAmount - targetRatio) > 0.001f)
+                    {
+                        bossHealthBarFill.fillAmount = Mathf.MoveTowards(bossHealthBarFill.fillAmount, targetRatio, smoothDrainSpeed * Time.deltaTime);
+                    }
+                }
+            }
+        }
+
+        public void EnsureBossHealthBarUI()
+        {
+            FindBossHealthBarFill();
+            UpdateBossHealthBar(instant: true);
+        }
+        #endregion
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (maxHealth <= 0f) maxHealth = 1f;
+            currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
+            if (Mathf.Abs(currentHealth - prevHealth) > 0.001f || Mathf.Abs(maxHealth - prevMaxHealth) > 0.001f)
+            {
+                prevHealth = currentHealth;
+                prevMaxHealth = maxHealth;
+                OnHealthChanged?.Invoke(currentHealth, maxHealth);
+                if (UI.BossHealthBarUI.Instance != null)
+                {
+                    UI.BossHealthBarUI.Instance.UpdateHealth(currentHealth, maxHealth);
+                }
+            }
+            UpdateBossHealthBar(instant: true);
+        }
+#endif
 
         #region گیزموس برای دیباگ بصری در اینسپکتور (Gizmos)
         private void OnDrawGizmosSelected()
