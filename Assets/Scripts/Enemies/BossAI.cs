@@ -1,141 +1,155 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using HollowHost.Combat;
 using HollowHost.CameraSystem;
+using HollowHost.Host;
+using HollowHost.Soul;
 
 namespace HollowHost.AI
 {
     public enum BossPhase
     {
-        Phase1, // Health > 50%: Standard movement, 2-hit sword combo, backstep disengage, special ability every 3 strikes
-        Phase2  // Health <= 50%: Enhanced patterns, special ability empowers sword for 3 skill-draining strikes
+        Phase1, // جان بالای ۵۰٪: تعقیب هوشمند -> راش و ضربه شمشیر -> چرخش رو به عقب و فرار -> هر ۳ ضربه یک صاعقه آسمانی
+        Phase2  // جان زیر ۵۰٪: همان مکانیک‌ها + دزدیده شدن مهارت‌های پلیر (استامینا) با ضربه شمشیر به مدت چند ثانیه
     }
 
     public enum BossState
     {
-        Idle,               // Stationary when player is out of detection range
-        Chase,              // Running towards player
-        EngageSequence,     // Forward rush -> 2-Hit Sword Combo -> Backstep disengage
-        SpecialAbility,     // High-impact special ability executed every 3 sword attacks
-        PhaseTransition,    // Invulnerable transition sequence when entering Phase 2
-        KnockedDown         // Vulnerable state for Soul Possession / defeat
+        Idle,               // سکون در صورت عدم حضور پلیر در محدوده دید
+        Chase,              // دویدن و تعقیب کاراکتر تسخیر شده توسط پلیر (رن، غول یا ژاولین)
+        EngageSequence,     // رفتار اول: راش رو به جلو -> ۱ ضربه شمشیر رو به پلیر -> برگشتن رو از پلیر و دویدن به عقب
+        LightningStrike,    // رفتار دوم: بالا بردن شمشیر -> صاعقه آسمانی به پوزیشن پلیر با فرصت فرار -> پایین آوردن شمشیر
+        PhaseTransition,    // انیمیشن و فاز ورود به فاز دوم (زیر ۵۰٪ جان)
+        KnockedDown         // شکست باس و حالت ناک‌اوت برای تسخیر روح یا پایان
     }
 
     [RequireComponent(typeof(Rigidbody2D))]
     public class BossAI : MonoBehaviour
     {
-        [Header("Phase & State Information")]
+        [Header("--- فاز و وضعیت فعلی (Phase & State) ---")]
+        [Tooltip("فاز فعلی باس (فاز ۱ بالای ۵۰٪، فاز ۲ زیر ۵۰٪)")]
         [SerializeField] private BossPhase currentPhase = BossPhase.Phase1;
+        [Tooltip("وضعیت رفتاری فعلی ماشین حالت باس")]
         [SerializeField] private BossState currentState = BossState.Idle;
-        [Tooltip("Percentage threshold of max health to trigger Phase 2 (default 0.5 = 50%).")]
+        [Tooltip("درصد آستانه جان برای ورود به فاز ۲ (۰.۵ = ۵۰٪)")]
         [Range(0.1f, 0.9f)]
         [SerializeField] private float phase2HealthThreshold = 0.5f;
 
-        [Header("Health & Damage Settings")]
-        [SerializeField] private float maxHealth = 500f;
-        [SerializeField] private float currentHealth = 500f;
+        [Header("--- تنظیمات سلامتی و جان (Health Settings) ---")]
+        [Tooltip("حداکثر میزان جان باس")]
+        [SerializeField] private float maxHealth = 400f;
+        [Tooltip("میزان جان فعلی باس")]
+        [SerializeField] private float currentHealth = 400f;
+        [Tooltip("آیا باس در حال حاضر ضدضربه است؟")]
         [SerializeField] private bool isInvulnerable = false;
 
-        [Header("Target & Detection Settings")]
+        [Header("--- تشخیص هدف و پلیر (Target & Detection) ---")]
+        [Tooltip("ترنسفورم تارگت پلیر (به صورت پویا بر اساس تسخیر رن، غول یا ژاولین آپدیت می‌شود)")]
         [SerializeField] private Transform playerTransform;
+        [Tooltip("تگ اختصاصی پلیر")]
         [SerializeField] private string playerTag = "Player";
-        [Tooltip("Distance threshold to detect and begin pursuing the player.")]
-        [SerializeField] private float detectionRange = 12f;
-        [Tooltip("Distance threshold (< 4 units) to trigger forward rush and sword engagement.")]
-        [SerializeField] private float engageDistanceThreshold = 4f;
-        [SerializeField] private LayerMask targetLayers;
+        [Tooltip("شعاع دید و آغاز تعقیب پلیر")]
+        [SerializeField] private float detectionRange = 14f;
+        [Tooltip("فاصله آستانه شروع درگیری و ضربه شمشیر به سمت پلیر")]
+        [SerializeField] private float engageDistanceThreshold = 3.5f;
+        [Tooltip("فاصله بهینه فرود ضربه شمشیر باس (مانع از رد شدن و رفتن پشت پلیر)")]
+        [SerializeField] private float meleeAttackDistance = 2.2f;
+        [Tooltip("لایه‌های هدف برای اعمال دمیج شمشیر")]
+        [SerializeField] private LayerMask targetLayers = ~0;
+        [Tooltip("لایه‌های زمین برای تشخیص ارتفاع")]
+        [SerializeField] private LayerMask groundLayers;
 
-        [Header("Movement Settings")]
-        [SerializeField] private float chaseSpeed = 3.5f;
-        [Tooltip("Speed when backstepping away from player after the combo.")]
-        [SerializeField] private float backstepSpeed = 6.5f;
-        [SerializeField] private float backstepDuration = 0.35f;
-        [Tooltip("Cooldown period between complete attack sequences.")]
-        [SerializeField] private float attackSequenceCooldown = 1.5f;
-        [Tooltip("شتاب و نرمی افزایش سرعت باس")]
-        [SerializeField] private float groundAcceleration = 18f;
-        [Tooltip("شتاب ترمز و نرمی توقف باس")]
-        [SerializeField] private float groundDeceleration = 24f;
+        [Header("--- جهت و چرخش اسپرایت (Facing & Orientation) ---")]
+        [Tooltip("جهت نگاه فعلی باس (۱ راست، -۱ چپ)")]
+        [SerializeField] private int facingDirection = 1;
+        [Tooltip("در صورت نیاز به معکوس‌سازی جهت اسپرایت می‌توانید این تیک را فعال کنید")]
+        [SerializeField] private bool invertFacing = false;
 
-        [Header("کاستومایز شخصی (Personal Customization)")]
-        [Tooltip("فاصله مرکز کولایدر ضربه شمشیر از باس (X, Y)")]
-        [SerializeField] private Vector2 swordHitboxOffset = new Vector2(1.2f, 1.2f);
-        [Tooltip("ابعاد کولایدر ضربه شمشیر باس (عرض و ارتفاع)")]
-        [SerializeField] private Vector2 swordHitboxSize = new Vector2(2.4f, 1.8f);
+        [Header("--- کولایدر فیزیکی و مرز برخورد بدنه باس (Physical Body Collider) ---")]
+        [Tooltip("آفست کولایدر کپسولی بدنه باس (X در جهت نگاه ضرب می‌شود تا لبه شمشیر را پوشش دهد)")]
+        [SerializeField] private Vector2 bodyColliderOffset = new Vector2(0.5f, 2.2f);
+        [Tooltip("ابعاد کولایدر کپسولی بدنه باس (عرض و ارتفاع)")]
+        [SerializeField] private Vector2 bodyColliderSize = new Vector2(2.4f, 4.4f);
 
-        [Tooltip("سرعت راش / دش سریع رو به جلوی باس")]
-        [SerializeField] private float rushSpeed = 7.5f;
-        [Tooltip("مدت زمان راش / دش رو به جلو")]
-        [SerializeField] private float rushDuration = 0.25f;
-
-        [Tooltip("مجوز استفاده از ابیلیتی سنگین / ویژه باس (Special Ability)")]
-        [SerializeField] private bool allowHeavyAbility = true;
-
-        [Tooltip("تعداد توالی‌های اتک شمشیر قبل از اجرای ابیلیتی سنگین ویژه")]
-        [SerializeField] private int swordAttacksToTriggerSpecial = 3;
-
-        [Tooltip("کول‌داون بین زنجیره‌های اتک شمشیر به ثانیه")]
-        [SerializeField] private float heavyAbilityCooldown = 1.5f;
-
-        public Vector2 SwordHitboxOffset { get => swordHitboxOffset; set => swordHitboxOffset = value; }
-        public Vector2 SwordHitboxSize { get => swordHitboxSize; set => swordHitboxSize = value; }
-        public float RushSpeed { get => rushSpeed; set => rushSpeed = value; }
-        public float RushDuration { get => rushDuration; set => rushDuration = value; }
-        public bool AllowHeavyAbility { get => allowHeavyAbility; set => allowHeavyAbility = value; }
-        public int SwordAttacksToTriggerSpecial { get => swordAttacksToTriggerSpecial; set => swordAttacksToTriggerSpecial = Mathf.Max(1, value); }
-        public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
-
-        [Header("Sword Combo Settings (2 Consecutive Strikes)")]
-        [SerializeField] private float slash1Damage = 25f;
-        [SerializeField] private float slash2Damage = 35f;
-        [SerializeField] private float slash1Windup = 0.42f;
-        [SerializeField] private float comboInterval = 0.38f;
-        [SerializeField] private float slash2Windup = 0.10f;
-        [SerializeField] private float comboRecoveryTime = 0.55f;
-
-        [Header("Special Ability Settings")]
-        [Tooltip("Current counter tracking completed sword attacks.")]
-        [SerializeField] private int currentSwordAttackCount = 0;
-        [SerializeField] private float specialAbilityWindup = 0.85f;
-        [SerializeField] private float specialAbilityDuration = 1.15f;
-        [SerializeField] private float specialAbilityDamage = 60f;
-        [SerializeField] private float specialAbilityRadius = 5.5f;
-
-        [Header("Phase 2: Empowered Sword & Skill-Drain Settings")]
-        [Tooltip("True when the sword is empowered with skill-draining energy.")]
-        [SerializeField] private bool isSwordEmpowered = false;
-        [Tooltip("Number of empowered skill-drain strikes granted after Special Ability in Phase 2.")]
-        [SerializeField] private int maxEmpoweredStrikes = 3;
-        [Tooltip("Remaining empowered strikes before sword returns to normal state.")]
-        [SerializeField] private int empoweredStrikesRemaining = 0;
-        [Tooltip("Bonus damage dealt by each empowered strike in Phase 2.")]
-        [SerializeField] private float empoweredBonusDamage = 15f;
-        [Tooltip("Duration in seconds that the player's skill is drained / disabled.")]
-        [SerializeField] private float skillDrainDuration = 4.0f;
-
-        [Header("Phase Transition Settings")]
-        [Tooltip("Duration of the invulnerable Phase 2 roar / transition sequence.")]
-        [SerializeField] private float phaseTransitionDuration = 1.6f;
-
-        [Header("Movement Options")]
-        [Tooltip("If true, treats character as a 2D Platformer (moves along X axis, keeps gravity intact). If false, moves freely in 2D (Top-Down).")]
+        [Header("--- تنظیمات حرکتی و فیزیک (Movement & Physics - فقط واک) ---")]
+        [Tooltip("سرعت قدم زدن باس در حالت تعقیب و نزدیک شدن به پلیر (Walking)")]
+        [SerializeField] private float walkSpeed = 2.4f;
+        [Tooltip("سرعت قدم زدن هنگام نزدیک شدن به پلیر برای فرود ضربه")]
+        [SerializeField] private float chaseSpeed = 2.4f;
+        [Tooltip("سرعت قدم‌زنان در حین کول‌داون (Pacing)")]
+        [SerializeField] private float pacingSpeed = 1.8f;
+        [Tooltip("شتاب افزایش سرعت حرکت روی زمین")]
+        [SerializeField] private float groundAcceleration = 24f;
+        [Tooltip("شتاب ترمز و توقف باس")]
+        [SerializeField] private float groundDeceleration = 28f;
+        [Tooltip("آیا باس در فضای پلتفرمر دوبعدی حرکت می‌کند؟")]
         [SerializeField] private bool isPlatformer2D = true;
 
-        [Header("Animation Settings")]
+        [Header("--- رفتار اول: حمله شمشیر و عقب‌نشینی (Behavior 1: Sword Slash & Retreat) ---")]
+        [Tooltip("میزان دمیج ضربه شمشیر باس در رفتار اول")]
+        [SerializeField] private float slashDamage = 25f;
+        [Tooltip("زمان آغاز فاز برخورد و برش تیغه شمشیر در انیمیشن (ثانیه)")]
+        [SerializeField] private float slashImpactStart = 0.48f;
+        [Tooltip("زمان پایان فاز برخورد و برش تیغه شمشیر در انیمیشن (ثانیه)")]
+        [SerializeField] private float slashImpactEnd = 0.62f;
+        [Tooltip("زمان ریکاوری پس از فرود ضربه شمشیر (ثانیه)")]
+        [SerializeField] private float slashRecoveryTime = 0.35f;
+        [Tooltip("فاصله مرکز هیت‌باکس شمشیر از بدن باس (X, Y)")]
+        [SerializeField] private Vector2 swordHitboxOffset = new Vector2(2.0f, 1.8f);
+        [Tooltip("ابعاد مستطیل برخورد شمشیر (عرض و ارتفاع)")]
+        [SerializeField] private Vector2 swordHitboxSize = new Vector2(3.0f, 2.6f);
+
+        [Header("--- عقب‌نشینی با چرخش رو از پلیر (Turn Away & Walk Retreat) ---")]
+        [Tooltip("سرعت قدم زدن به عقب هنگامی که روشو از پلیر برمی‌گرداند")]
+        [SerializeField] private float retreatSpeed = 2.6f;
+        [Tooltip("مدت زمان قدم‌زدن به عقب (ثانیه)")]
+        [SerializeField] private float retreatDuration = 1.10f;
+        [Tooltip("حداکثر مسافت عقب‌نشینی به متر")]
+        [SerializeField] private float retreatDistance = 2.8f;
+        [Tooltip("کول‌داون بین حملات معمولی به ثانیه (فرصت ضدحمله پلیر)")]
+        [SerializeField] private float attackCooldown = 1.8f;
+
+        [Header("--- رفتار دوم: صاعقه آسمانی (Behavior 2: Sky Lightning Strike) ---")]
+        [Tooltip("تعداد ضربات رفتار اول برای فعال شدن ۱ بار رفتار دوم (پیش‌فرض: ۳ ضربه)")]
+        [SerializeField] private int swordAttacksToTriggerLightning = 3;
+        [Tooltip("شمارنده ضربات شمشیر انجام شده در رفتار اول")]
+        [SerializeField] private int currentSwordAttackCount = 0;
+        [Tooltip("مدت زمان مکث بالا بردن شمشیر قبل از ایجاد صاعقه (ثانیه)")]
+        [SerializeField] private float swordRaiseWindup = 0.50f;
+        [Tooltip("مدت زمان تلگراف و هشدار رعد و برق روی زمین (فرصت فرار پلیر)")]
+        [SerializeField] private float lightningTelegraphDuration = 1.1f;
+        [Tooltip("میزان دمیج صاعقه آسمانی")]
+        [SerializeField] private float lightningDamage = 40f;
+        [Tooltip("شعاع اصابت صاعقه به زمین")]
+        [SerializeField] private float lightningRadius = 2.2f;
+        [Tooltip("مدت زمان انیمیشن پایین آوردن شمشیر پس از صاعقه")]
+        [SerializeField] private float swordLowerDuration = 0.70f;
+        [Tooltip("کول‌داون بعد از پایان رفتار دوم به ثانیه")]
+        [SerializeField] private float lightningCooldown = 1.5f;
+
+        [Header("--- فاز دوم: تخلیه استامینا و قابلیت‌های پلیر (Phase 2 Skill Drain) ---")]
+        [Tooltip("مدت زمان قفل شدن قابلیت‌ها و مهارت‌های پلیر با ضربه شمشیر در فاز ۲ (فقط راه رفتن)")]
+        [SerializeField] private float skillDrainDuration = 3.5f;
+        [Tooltip("مدت زمان انیمیشن تغییر فاز باس به فاز دوم")]
+        [SerializeField] private float phaseTransitionDuration = 1.4f;
+
+        [Header("--- انیماتور و کامپوننت‌ها (Components & Animation) ---")]
         [SerializeField] private Animator animator;
 
-        // References & Internal State
+        // کامپوننت‌ها و متغیرهای داخلی
         private Rigidbody2D rb;
+        private CapsuleCollider2D bodyCollider;
         private SpriteRenderer spriteRenderer;
         private Coroutine activeActionRoutine = null;
         private float attackCooldownTimer = 0f;
         private bool hasEnteredPhase2 = false;
         private UI.EnemyHealthBar healthBar;
 
-        // Animation Hashes & Parameters
+        // هَش‌های انیمیشن
         private static readonly int AnimIdle = Animator.StringToHash("Idle");
         private static readonly int AnimWalk = Animator.StringToHash("Walk");
-        private static readonly int AnimRun = Animator.StringToHash("Run");
+        private static readonly int AnimRun = Animator.StringToHash("Walk"); // ران کلاً به واک هدایت می‌شود
         private static readonly int AnimNormalAttack = Animator.StringToHash("NormalAttack");
         private static readonly int AnimSwordRaise = Animator.StringToHash("SwordRaise");
         private static readonly int AnimSwordLower = Animator.StringToHash("SwordLower");
@@ -146,53 +160,82 @@ namespace HollowHost.AI
 
         private int currentAnimHash = 0;
 
-        // Public Properties
+        // خواص عمومی برای بررسی بیرونی
         public BossPhase CurrentPhase => currentPhase;
         public BossState CurrentState => currentState;
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public bool IsKnockedDown => currentState == BossState.KnockedDown;
-        public bool IsSwordEmpowered => isSwordEmpowered;
         public int CurrentSwordAttackCount => currentSwordAttackCount;
-        public int EmpoweredStrikesRemaining => empoweredStrikesRemaining;
+        public int SwordAttacksToTriggerLightning => swordAttacksToTriggerLightning;
+        public int FacingDirection => facingDirection;
 
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            bodyCollider = GetComponent<CapsuleCollider2D>();
             spriteRenderer = GetComponent<SpriteRenderer>();
             if (spriteRenderer != null)
             {
                 spriteRenderer.sortingOrder = 18;
             }
 
-            CharacterCollisionManager.RegisterCharacter(gameObject);
-
-            if (animator == null)
+            // جرم سنگین برای باس تا بازیکن نتواند آن را هل دهد
+            if (rb != null)
             {
-                animator = GetComponent<Animator>();
-                if (animator == null)
+                rb.mass = 5000f;
+            }
+
+            // تنظیم مرز کولایدر فیزیکی باس در امتداد لبه شمشیر
+            UpdateBodyCollider();
+
+            // توجه: باس هرگز در CharacterCollisionManager رجیستر نمی‌شود تا کولایدر آن صلب بماند
+            // و پلیر نتواند از لبه شمشیر یا داخل باس عبور کند
+            if (bodyCollider != null)
+            {
+                var allCols = FindObjectsByType<Collider2D>(FindObjectsSortMode.None);
+                for (int i = 0; i < allCols.Length; i++)
                 {
-                    animator = GetComponentInChildren<Animator>();
+                    if (allCols[i] != null && allCols[i] != bodyCollider && !allCols[i].isTrigger)
+                    {
+                        Physics2D.IgnoreCollision(bodyCollider, allCols[i], false);
+                    }
                 }
             }
 
-            targetLayers = ~0;
+            if (animator == null)
+            {
+                animator = GetComponent<Animator>() ?? GetComponentInChildren<Animator>();
+            }
 
-            var colAdapter = GetComponent<Combat.CharacterColliderAdapter>();
+            if (groundLayers == 0)
+            {
+                groundLayers = LayerMask.GetMask("Default", "Ground");
+            }
+            if (targetLayers == 0)
+            {
+                targetLayers = ~0;
+            }
+
+            var colAdapter = GetComponent<CharacterColliderAdapter>();
             if (colAdapter == null)
             {
-                colAdapter = gameObject.AddComponent<Combat.CharacterColliderAdapter>();
+                colAdapter = gameObject.AddComponent<CharacterColliderAdapter>();
             }
         }
 
         private void Start()
         {
             currentHealth = maxHealth;
+            currentPhase = BossPhase.Phase1;
+            hasEnteredPhase2 = false;
+            currentSwordAttackCount = 0;
 
-            // Auto-locate player if not assigned in Inspector
-            if (playerTransform == null)
+            // تشخیص اولیه پلیر
+            playerTransform = GetPlayerTarget();
+            if (playerTransform != null)
             {
-                playerTransform = GetPlayerTarget();
+                FaceTarget(playerTransform.position);
             }
 
             healthBar = UI.EnemyHealthBar.Create(transform, 0.45f, "Boss", maxHealth);
@@ -203,11 +246,15 @@ namespace HollowHost.AI
             if (currentState == BossState.KnockedDown || currentState == BossState.PhaseTransition)
                 return;
 
-            // Update Cooldown Timer
+            // کاهش تایمر کول‌داون حمله
             if (attackCooldownTimer > 0f)
-                attackCooldownTimer -= Time.deltaTime;  
+            {
+                attackCooldownTimer -= Time.deltaTime;
+            }
 
-            // State Machine Tick
+            // همواره تارگت فعال پلیر را زیر نظر داشته باش (ممکن است بین رن، غول یا ژاولین تعویض کرده باشد)
+            playerTransform = GetPlayerTarget();
+
             switch (currentState)
             {
                 case BossState.Idle:
@@ -219,57 +266,113 @@ namespace HollowHost.AI
                     break;
 
                 case BossState.EngageSequence:
-                case BossState.SpecialAbility:
-                    // Combat execution is controlled by active Coroutines
+                case BossState.LightningStrike:
+                    // توسط کوروتین مدیریت می‌شود
                     break;
             }
         }
 
-        #region Player Target Helper
-        private Transform GetPlayerTarget()
+        #region چرخش و جهت نگاه (Robust Facing System)
+        public void SetFacing(int dir)
         {
-            if (playerTransform != null && playerTransform.gameObject.activeInHierarchy)
+            facingDirection = dir >= 0 ? 1 : -1;
+            int visualDir = invertFacing ? -facingDirection : facingDirection;
+
+            if (spriteRenderer != null)
             {
-                return playerTransform;
+                spriteRenderer.flipX = visualDir < 0;
             }
 
-            Transform dynamicTarget = HollowHost.Host.HostController.GetCurrentPlayerTarget();
-            if (dynamicTarget != null)
-            {
-                playerTransform = dynamicTarget;
-                return playerTransform;
-            }
+            // مقیاس ترنسفورم همواره مثبت حفظ می‌شود تا کولایدرها و فرزندان وارونه نشوند
+            Vector3 s = transform.localScale;
+            s.x = Mathf.Abs(s.x);
+            transform.localScale = s;
 
-            GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
-            if (playerObj != null)
-            {
-                playerTransform = playerObj.transform;
-                return playerTransform;
-            }
+            UpdateBodyCollider();
+        }
 
-            return null;
+        public void UpdateBodyCollider()
+        {
+            if (bodyCollider == null)
+            {
+                bodyCollider = GetComponent<CapsuleCollider2D>();
+            }
+            if (bodyCollider != null)
+            {
+                bodyCollider.offset = new Vector2(bodyColliderOffset.x * facingDirection, bodyColliderOffset.y);
+                bodyCollider.size = bodyColliderSize;
+            }
+        }
+
+        public void FaceTarget(Vector2 targetPosition)
+        {
+            float dirX = targetPosition.x - transform.position.x;
+            if (Mathf.Abs(dirX) > 0.12f)
+            {
+                SetFacing(dirX > 0 ? 1 : -1);
+            }
         }
         #endregion
 
-        #region Idle Logic
+        #region تشخیص داینامیک پلیر (Ran, Giant, Javelin, Soul)
+        /// <summary>
+        /// تشخیص دقیق کاراکتری که پلیر در حال حاضر در آن حضور دارد (رن، غول، ژاولین یا فرم روح)
+        /// </summary>
+        public Transform GetPlayerTarget()
+        {
+            // ۱. بررسی از طریق PossessionManager
+            if (PossessionManager.Instance != null)
+            {
+                if (!PossessionManager.Instance.IsSoulForm && PossessionManager.Instance.CurrentHost != null)
+                {
+                    return PossessionManager.Instance.CurrentHost.transform;
+                }
+                if (PossessionManager.Instance.Soul != null && PossessionManager.Instance.Soul.gameObject.activeInHierarchy)
+                {
+                    return PossessionManager.Instance.Soul.transform;
+                }
+            }
+
+            // ۲. جستجو در تمام هاست‌های موجود در صحنه (Ran, Giant, Javelin) برای پیدا کردن تسخیر شده
+            var hosts = FindObjectsByType<HostController>(FindObjectsSortMode.None);
+            for (int i = 0; i < hosts.Length; i++)
+            {
+                if (hosts[i] != null && hosts[i].IsPossessed)
+                {
+                    return hosts[i].transform;
+                }
+            }
+
+            // ۳. جستجوی تگ پلیر
+            GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
+            if (playerObj != null)
+            {
+                return playerObj.transform;
+            }
+
+            return playerTransform;
+        }
+        #endregion
+
+        #region حالت سکون (Idle)
         private void HandleIdle()
         {
             StopMovement();
             PlayAnimation(AnimIdle);
 
             Transform target = GetPlayerTarget();
-            if (target == null)
-                return;
+            if (target == null) return;
 
-            float distToPlayer = GetDistance(transform.position, target.position);
+            float distToPlayer = Vector2.Distance(transform.position, target.position);
             if (distToPlayer <= detectionRange)
             {
+                FaceTarget(target.position);
                 TransitionToState(BossState.Chase);
             }
         }
         #endregion
 
-        #region Chase Logic
+        #region حالت تعقیب هوشمند و مدیریت فاصله (Smart Chase & Spacing)
         private void HandleChase()
         {
             Transform target = GetPlayerTarget();
@@ -279,305 +382,376 @@ namespace HollowHost.AI
                 return;
             }
 
-            float distToPlayer = GetDistance(transform.position, target.position);
+            float distToPlayer = Vector2.Distance(transform.position, target.position);
 
-            // Lost player / outside arena bounds -> Return to Idle
+            // اگر پلیر از شعاع دید خارج شد
             if (distToPlayer > detectionRange)
             {
                 TransitionToState(BossState.Idle);
                 return;
             }
 
-            // Engage condition: Distance < 4 units and attack cooldown has elapsed
-            if (distToPlayer < engageDistanceThreshold && attackCooldownTimer <= 0f)
+            // همواره رو به سمت پلیر بایستد
+            FaceTarget(target.position);
+
+            // شرط شروع درگیری: فاصله کمتر از engageDistanceThreshold و پایان کول‌داون
+            if (distToPlayer <= engageDistanceThreshold && attackCooldownTimer <= 0f)
             {
-                TransitionToState(BossState.EngageSequence);
+                // بررسی نوبت صاعقه آسمانی: به ازای هر ۳ بار ضربه در رفتار اول، ۱ بار رفتار دوم فعال می‌شود
+                if (currentSwordAttackCount >= swordAttacksToTriggerLightning)
+                {
+                    TransitionToState(BossState.LightningStrike);
+                }
+                else
+                {
+                    TransitionToState(BossState.EngageSequence);
+                }
                 return;
             }
 
-            // Continue chasing player
-            MoveTowardsTarget(target.position, chaseSpeed);
-            PlayAnimation(AnimRun);
+            // بهبود گیم‌پلی: اگر در زمان کول‌داون هستیم و پلیر در فاصله نزدیک است،
+            // باس سرعتش را کم کرده و با وقار قدم می‌زند تا به پلیر فرصت ضدحمله بدهد
+            if (attackCooldownTimer > 0f && distToPlayer <= meleeAttackDistance + 0.6f)
+            {
+                StopMovement();
+                PlayAnimation(AnimWalk);
+                return;
+            }
+
+            // طبق درخواست کاربر: در حالت تعقیب باس با انیمیشن واک (Walk) و قدم‌زنان به سمت پلیر می‌آید
+            float speedToUse = walkSpeed > 0f ? walkSpeed : chaseSpeed;
+            MoveTowardsTarget(target.position, speedToUse);
+            PlayAnimation(AnimWalk);
         }
         #endregion
 
-        #region Engage Sequence (Forward Rush -> 2-Hit Sword Combo -> Backstep)
+        #region رفتار اول: راش هوشمند، ضربه شمشیر رو به پلیر و فرار به عقب (Behavior 1 Routine)
         /// <summary>
-        /// Executes the complete engagement loop:
-        /// 1. Forward Rush towards player to close the gap with smooth acceleration
-        /// 2. 2 Consecutive Sword Strikes synchronized with actual animation swing frames
-        /// 3. In Phase 2, if empowered, hits also drain player skill and decrement empowered count
-        /// 4. Backstep / Disengage away from player with smooth deceleration
-        /// 5. Checks counter: If 3 successful attacks reached -> triggers Special Ability
+        /// رفتار اول:
+        /// ۱. دویدن سریع (Run/Rush) به سمت پلیر برای بستن فاصله و توقف در فاصله بهینه شمشیر (meleeAttackDistance)
+        /// ۲. چرخش قاطع رو به پلیر
+        /// ۳. اجرای انیمیشن NormalAttack و بررسی فریم‌به‌فریم برخورد شمشیر در بازه ضربه (0.48s تا 0.62s)
+        /// ۴. برگشتن رو از پلیر (۱۸۰ درجه چرخش به سمت فرار) و دویدن به عقب به اندازه چند متر
+        /// ۵. در فاز ۲: در صورت برخورد شمشیر با پلیر، تخلیه استامینا و قابلیت‌های پلیر
+        /// ۶. افزایش شمارنده ضربات شمشیر و ورود به کول‌داون ضدحمله
         /// </summary>
         private IEnumerator EngageSequenceRoutine()
         {
-            if (playerTransform != null)
+            Transform target = GetPlayerTarget();
+            if (target != null)
             {
-                FaceTarget(playerTransform.position);
+                FaceTarget(target.position);
             }
 
-            // --- STEP 1: FORWARD RUSH (Smooth Acceleration & Brake) ---
-            float rushTimer = 0f;
-            Vector2 rushDirection = playerTransform != null ? GetHorizontalDirection(playerTransform.position) : (Vector2)transform.right;
-
-            while (rushTimer < rushDuration)
+            // --- مرحله ۱: نزدیک شدن با قدم‌زدن به سمت پلیر تا رسیدن به فاصله ضربه شمشیر ---
+            target = GetPlayerTarget();
+            if (target != null)
             {
-                rushTimer += Time.deltaTime;
-                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, rushDirection.x * rushSpeed, 45f * Time.deltaTime);
-                SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
-                yield return null;
+                float initialDist = Mathf.Abs(transform.position.x - target.position.x);
+                if (initialDist > meleeAttackDistance)
+                {
+                    PlayAnimation(AnimWalk);
+                    float approachTimer = 0f;
+
+                    while (approachTimer < 1.0f)
+                    {
+                        approachTimer += Time.deltaTime;
+                        target = GetPlayerTarget();
+                        if (target == null) break;
+
+                        float currentDist = Mathf.Abs(transform.position.x - target.position.x);
+                        // به محض رسیدن به فاصله بهینه ضربه، حرکت متوقف می‌شود
+                        if (currentDist <= meleeAttackDistance)
+                        {
+                            break;
+                        }
+
+                        int moveDir = (target.position.x >= transform.position.x) ? 1 : -1;
+                        SetFacing(moveDir);
+
+                        float currentVx = Mathf.MoveTowards(GetCurrentHorizontalVelocity(), moveDir * chaseSpeed, groundAcceleration * Time.deltaTime);
+                        SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
+                        yield return null;
+                    }
+                }
             }
 
-            // Smooth brake before striking
+            // ترمز و توقف در نقطه حمله
             float brakeTimer = 0f;
             while (brakeTimer < 0.08f)
             {
                 brakeTimer += Time.deltaTime;
-                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, 0f, 50f * Time.deltaTime);
+                float currentVx = Mathf.MoveTowards(GetCurrentHorizontalVelocity(), 0f, groundDeceleration * 2f * Time.deltaTime);
                 SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
                 yield return null;
             }
             StopMovement();
 
-            if (playerTransform != null)
+            // تنظیم قاطعانه جهت نگاه دقیقاً رو به پلیر قبل از زدن ضربه
+            target = GetPlayerTarget();
+            if (target != null)
             {
-                FaceTarget(playerTransform.position);
+                FaceTarget(target.position);
             }
 
-            // --- STEP 2: SWORD STRIKE 1 (Synchronized with swing frame 14) ---
+            // --- مرحله ۲: اجرای ۱ ضربه شمشیر (NormalAttack) رو به پلیر و بررسی فریم‌های ضربه ---
             PlayAnimation(AnimNormalAttack, true);
-            yield return new WaitForSeconds(slash1Windup);
 
-            ExecuteSwordHit(slash1Damage);
-
-            // Brief pause as animation transitions into Strike 2 (Frame 28)
-            yield return new WaitForSeconds(comboInterval);
-
-            if (playerTransform != null)
+            // ایجاد جرقه هشدار در فریم شروع ضربه برای جذابیت بصری
+            if (CombatEffects.Instance != null)
             {
-                FaceTarget(playerTransform.position);
+                Vector2 sparkPos = GetSwordHitboxCenter() + Vector2.up * 0.8f;
+                CombatEffects.Instance.SpawnImpactSparks(sparkPos, 5);
             }
 
-            // --- STEP 3: SWORD STRIKE 2 (Synchronized with heavy swing frame 28) ---
-            ExecuteSwordHit(slash2Damage);
+            // انتظار برای رسیدن انیمیشن به فریم شروع برش شمشیر (فاز بالا بردن شمشیر، ثانیه ۰ تا ۰.۴۸)
+            yield return new WaitForSeconds(slashImpactStart);
 
-            // Recovery: allow swing follow-through and return to stance before backstep
-            yield return new WaitForSeconds(comboRecoveryTime);
+            // فاز فعال برخورد فیزیکی شمشیر (بررسی فریم‌ها در طول قوس ضربه، ثانیه ۰.۴۸ تا ۰.۶۲)
+            HashSet<GameObject> hitTargetsThisSwing = new HashSet<GameObject>();
+            float swingTimer = 0f;
+            float swingDuration = Mathf.Max(0.04f, slashImpactEnd - slashImpactStart);
 
-            // --- STEP 4: BACKSTEP / DISENGAGE (Smooth leap & deceleration) ---
-            float backstepTimer = 0f;
-            Vector2 backstepDirection = playerTransform != null ? -GetHorizontalDirection(playerTransform.position) : -(Vector2)transform.right;
-
-            while (backstepTimer < backstepDuration)
+            while (swingTimer < swingDuration)
             {
-                backstepTimer += Time.deltaTime;
-                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, backstepDirection.x * backstepSpeed, 40f * Time.deltaTime);
-                SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
+                swingTimer += Time.deltaTime;
+                ExecuteSwordHitWindow(slashDamage, hitTargetsThisSwing);
                 yield return null;
             }
 
-            // Smooth stop
-            float backBrakeTimer = 0f;
-            while (backBrakeTimer < 0.1f)
+            // زمان پیگیری و اتمام فرود شمشیر (Recovery)
+            yield return new WaitForSeconds(slashRecoveryTime);
+
+            // --- مرحله ۳: چرخش رو از پلیر و قدم‌زدن به عقب (با انیمیشن Walk) ---
+            target = GetPlayerTarget();
+            int dirAwayFromPlayer = 1;
+            if (target != null)
             {
-                backBrakeTimer += Time.deltaTime;
-                float currentVx = Mathf.MoveTowards(rb.linearVelocity.x, 0f, 45f * Time.deltaTime);
-                SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
-                yield return null;
-            }
-            StopMovement();
-
-            // --- STEP 5: COUNTER CHECK & SPECIAL ABILITY TRIGGER ---
-            currentSwordAttackCount++;
-
-            // If sword attack sequences completed and allowHeavyAbility -> Trigger Special Ability
-            if (allowHeavyAbility && currentSwordAttackCount >= swordAttacksToTriggerSpecial)
-            {
-                currentSwordAttackCount = 0;
-                activeActionRoutine = null;
-                TransitionToState(BossState.SpecialAbility);
-                yield break;
-            }
-
-            // Cooldown before next sequence
-            attackCooldownTimer = heavyAbilityCooldown > 0f ? heavyAbilityCooldown : attackSequenceCooldown;
-            activeActionRoutine = null;
-            TransitionToState(BossState.Chase);
-        }
-
-        private void ExecuteSwordHit(float baseDamage)
-        {
-            float totalDamage = baseDamage;
-            if (isSwordEmpowered)
-            {
-                totalDamage += empoweredBonusDamage;
-            }
-
-            Vector2 hitboxCenter = GetSwordHitboxCenter();
-            Collider2D[] hits = Physics2D.OverlapBoxAll(hitboxCenter, swordHitboxSize, 0f, targetLayers);
-
-            bool hitPlayer = false;
-
-            foreach (Collider2D hit in hits)
-            {
-                bool isPlayer = hit.CompareTag(playerTag) || (hit.transform.root != null && hit.transform.root.CompareTag(playerTag));
-                if (isPlayer)
-                {
-                    hitPlayer = true;
-
-                    // Apply Damage (via SendMessageUpwards to reach root / host component)
-                    hit.SendMessageUpwards("TakeDamage", totalDamage, SendMessageOptions.DontRequireReceiver);
-
-                    // If sword is empowered in Phase 2, drain/steal player skill
-                    if (isSwordEmpowered)
-                    {
-                        DrainPlayerSkill(hit.transform);
-                    }
-
-                    // Trigger combat juice effects
-                    if (CombatEffects.Instance != null)
-                    {
-                        CombatEffects.Instance.TriggerHitStop(isSwordEmpowered ? 0.08f : 0.05f);
-                        CombatEffects.Instance.SpawnImpactSparks(hitboxCenter, isSwordEmpowered ? 10 : 6);
-                    }
-
-                    Debug.Log($"[BossAI] Sword hit player for {totalDamage} damage! Empowered: {isSwordEmpowered}");
-                }
-            }
-
-            // Consume an empowered strike if active and landed
-            if (isSwordEmpowered && hitPlayer)
-            {
-                empoweredStrikesRemaining--;
-                Debug.Log($"[BossAI] Empowered strikes remaining: {empoweredStrikesRemaining}");
-
-                if (empoweredStrikesRemaining <= 0)
-                {
-                    DeactivateEmpoweredState();
-                }
-            }
-        }
-        #endregion
-
-        #region Special Ability Logic
-        /// <summary>
-        /// Triggered every 3 successful sword attack cycles.
-        /// In Phase 1: High-impact AOE or ultimate strike.
-        /// In Phase 2: Unleashes the special ability, then ignites the sword into Empowered State (Skill-Drain mode) for 3 strikes.
-        /// </summary>
-        private IEnumerator SpecialAbilityRoutine()
-        {
-            StopMovement();
-
-            if (playerTransform != null)
-            {
-                FaceTarget(playerTransform.position);
-            }
-
-            // 1. Windup & Telegraph: SwordRaise Animation
-            PlayAnimation(AnimSwordRaise, true);
-            yield return new WaitForSeconds(specialAbilityWindup);
-
-            // 2. Sword swings down towards ground (impact on frame 30!)
-            PlayAnimation(AnimSwordLower, true);
-            yield return new WaitForSeconds(0.28f);
-
-            // 3. Execution of Special Ability on ground impact
-            ExecuteSpecialAbilityAttack();
-
-            if (currentPhase == BossPhase.Phase2)
-            {
-                ActivateEmpoweredState();
-            }
-
-            // Remaining recovery of SwordLower
-            yield return new WaitForSeconds(Mathf.Max(0.1f, specialAbilityDuration - 0.28f));
-
-            // Finish and return to Chase
-            attackCooldownTimer = attackSequenceCooldown;
-            activeActionRoutine = null;
-            TransitionToState(BossState.Chase);
-        }
-
-        private void ExecuteSpecialAbilityAttack()
-        {
-            if (playerTransform != null)
-            {
-                float dist = GetDistance(transform.position, playerTransform.position);
-                if (dist <= specialAbilityRadius)
-                {
-                    playerTransform.SendMessageUpwards("TakeDamage", specialAbilityDamage, SendMessageOptions.DontRequireReceiver);
-                    if (CombatEffects.Instance != null)
-                    {
-                        CombatEffects.Instance.TriggerHitStop(0.12f);
-                        CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.0f, 15);
-                    }
-                    if (CameraFollow.Instance != null)
-                    {
-                        CameraFollow.Instance.DoShake(0.25f, 0.20f);
-                    }
-                    Debug.Log($"[BossAI] Special Ability hit player for {specialAbilityDamage} damage!");
-                }
-            }
-        }
-        #endregion
-
-        #region Phase 2 & Skill-Drain Mechanics
-        /// <summary>
-        /// Activates the Empowered State for the boss's sword in Phase 2.
-        /// Grants up to 3 skill-draining strikes.
-        /// </summary>
-        public void ActivateEmpoweredState()
-        {
-            isSwordEmpowered = true;
-            empoweredStrikesRemaining = maxEmpoweredStrikes;
-
-            // // TODO: Trigger Empowered Sword Ignition VFX (flames / dark aura) & SFX here
-            Debug.Log("[BossAI] Sword enters EMPOWERED state! (Skill-Drain active for 3 strikes)");
-        }
-
-        /// <summary>
-        /// Deactivates the Empowered State and returns sword to normal.
-        /// </summary>
-        public void DeactivateEmpoweredState()
-        {
-            isSwordEmpowered = false;
-            empoweredStrikesRemaining = 0;
-
-            // // TODO: Disable Empowered Sword VFX (flames extinguish) here
-            Debug.Log("[BossAI] Empowered state expired. Sword returns to normal.");
-        }
-
-        /// <summary>
-        /// Modular logic to drain / steal / disable the player's skill or abilities.
-        /// </summary>
-        private void DrainPlayerSkill(Transform target)
-        {
-            // 1. Check for ISkillDrainable interface on target or parent
-            ISkillDrainable drainable = target.GetComponent<ISkillDrainable>() ?? target.GetComponentInParent<ISkillDrainable>();
-            if (drainable != null)
-            {
-                drainable.DrainSkill(skillDrainDuration);
+                dirAwayFromPlayer = (transform.position.x >= target.position.x) ? 1 : -1;
             }
             else
             {
-                // Fallback message for loose coupling with player components
-                target.SendMessageUpwards("DrainSkill", skillDrainDuration, SendMessageOptions.DontRequireReceiver);
+                dirAwayFromPlayer = -facingDirection;
             }
 
-            // // TODO: Trigger Skill Drain Visual Effect (soul particles streaming from player to boss)
-            // // TODO: Play Skill Drain Audio Cue / Stolen Skill SFX
-            // // TODO: Trigger UI Prompt / Icon on HUD showing sealed ability
-            Debug.Log($"[BossAI] Skill Drain applied to {target.name} for {skillDrainDuration} seconds!");
+            // چرخش صورت باس به سمت فرار (پشت به پلیر)
+            SetFacing(dirAwayFromPlayer);
+
+            // قدم زدن به عقب (فقط انیمیشن Walk)
+            PlayAnimation(AnimWalk);
+
+            float retreatTimer = 0f;
+            float startPosX = transform.position.x;
+
+            while (retreatTimer < retreatDuration)
+            {
+                retreatTimer += Time.deltaTime;
+                float distTraveled = Mathf.Abs(transform.position.x - startPosX);
+                if (distTraveled >= retreatDistance)
+                {
+                    break;
+                }
+
+                float currentVx = Mathf.MoveTowards(GetCurrentHorizontalVelocity(), dirAwayFromPlayer * retreatSpeed, groundAcceleration * Time.deltaTime);
+                SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
+                yield return null;
+            }
+
+            // ترمز و توقف نرم
+            float stopTimer = 0f;
+            while (stopTimer < 0.10f)
+            {
+                stopTimer += Time.deltaTime;
+                float currentVx = Mathf.MoveTowards(GetCurrentHorizontalVelocity(), 0f, groundDeceleration * 2f * Time.deltaTime);
+                SetMovementVelocity(new Vector2(currentVx, GetCurrentVerticalVelocity()));
+                yield return null;
+            }
+            StopMovement();
+
+            // پس از اتمام فرار، بلافاصله صورتش به سمت پلیر برمی‌گردد و چشم در چشم او می‌ایستد
+            target = GetPlayerTarget();
+            if (target != null)
+            {
+                FaceTarget(target.position);
+            }
+
+            // --- مرحله ۴: افزایش شمارنده ضربات رفتار اول ---
+            currentSwordAttackCount++;
+            Debug.Log($"<color=cyan>[BossAI] Behavior 1 Sword Attack completed. Counter: {currentSwordAttackCount}/{swordAttacksToTriggerLightning}</color>");
+
+            // بررسی رسیدن به ۳ ضربه شمشیر برای فعال‌سازی رفتار دوم
+            if (currentSwordAttackCount >= swordAttacksToTriggerLightning)
+            {
+                activeActionRoutine = null;
+                TransitionToState(BossState.LightningStrike);
+                yield break;
+            }
+
+            // کول‌داون قبل از حمله بعدی (پنجره ضدحمله برای پلیر)
+            attackCooldownTimer = attackCooldown;
+            activeActionRoutine = null;
+            TransitionToState(BossState.Chase);
+        }
+
+        public bool ExecuteSwordHit(float damage)
+        {
+            return ExecuteSwordHitWindow(damage, new HashSet<GameObject>());
+        }
+
+        private bool ExecuteSwordHitWindow(float damage, HashSet<GameObject> hitTargetsThisSwing)
+        {
+            Vector2 hitboxCenter = GetSwordHitboxCenter();
+            Collider2D[] hits = Physics2D.OverlapBoxAll(hitboxCenter, swordHitboxSize, 0f, targetLayers);
+            bool landedNewHit = false;
+
+            foreach (var hit in hits)
+            {
+                if (hit == null) continue;
+
+                var host = hit.GetComponentInParent<HostController>() ?? hit.GetComponent<HostController>();
+                var soul = hit.GetComponentInParent<SoulController>() ?? hit.GetComponent<SoulController>();
+
+                bool isPlayer = (host != null && host.IsPossessed) ||
+                                soul != null ||
+                                hit.CompareTag(playerTag) ||
+                                (hit.transform.root != null && hit.transform.root.CompareTag(playerTag));
+
+                if (!isPlayer) continue;
+
+                GameObject rootObj = hit.transform.root != null ? hit.transform.root.gameObject : hit.gameObject;
+                if (hitTargetsThisSwing.Contains(rootObj)) continue;
+                hitTargetsThisSwing.Add(rootObj);
+
+                landedNewHit = true;
+
+                // ۱. اعمال دمیج به کاراکتر تسخیر شده یا روح بر اساس سیستم بازی
+                if (host != null && host.IsPossessed)
+                {
+                    host.TakeDamage(damage);
+                    Debug.Log($"<color=red>[BossAI] Sword frame hit possessed host {host.HostName} for {damage} damage!</color>");
+                }
+                else if (soul != null)
+                {
+                    soul.TakeDamage(damage);
+                    Debug.Log($"<color=red>[BossAI] Sword frame hit soul for {damage} damage!</color>");
+                }
+                else if (host != null)
+                {
+                    host.TakeDamage(damage);
+                }
+                else
+                {
+                    hit.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                }
+
+                // ۲. در فاز دوم: تخلیه استامینا و قفل شدن قابلیت‌های پلیر برای چند ثانیه (فقط می‌تواند راه برود)
+                if (currentPhase == BossPhase.Phase2)
+                {
+                    DrainPlayerAbilities(host, hit.transform);
+                }
+
+                // افکت‌های صوتی و تصویری ضربه (Combat Juice)
+                if (CombatEffects.Instance != null)
+                {
+                    CombatEffects.Instance.TriggerHitStop(0.08f);
+                    CombatEffects.Instance.SpawnImpactSparks(hitboxCenter, 12);
+                }
+                if (CameraFollow.Instance != null)
+                {
+                    CameraFollow.Instance.DoShake(0.20f, 0.14f);
+                }
+            }
+
+            return landedNewHit;
+        }
+
+        private void DrainPlayerAbilities(HostController host, Transform hitTransform)
+        {
+            if (host != null)
+            {
+                host.DrainSkill(skillDrainDuration);
+            }
+            else
+            {
+                hitTransform.SendMessageUpwards("DrainSkill", skillDrainDuration, SendMessageOptions.DontRequireReceiver);
+            }
+
+            if (UI.PlayerHUD.Instance != null)
+            {
+                UI.PlayerHUD.Instance.DrainAbilities(skillDrainDuration);
+            }
+
+            Debug.Log($"<color=magenta>[BossAI - Phase 2] Player skills drained for {skillDrainDuration} seconds! (Only walk allowed)</color>");
         }
         #endregion
 
-        #region Phase Transition & Health Management
+        #region رفتار دوم: بالا بردن شمشیر، صاعقه آسمانی با فرصت فرار و پایین آوردن شمشیر (Behavior 2 Routine)
         /// <summary>
-        /// Called when the boss takes damage. Handles health reduction, damage flashes,
-        /// and transitions into Phase 2 when crossing 50% health.
+        /// رفتار دوم:
+        /// ۱. باس شمشیرش را بالا می‌گیرد (SwordRaise)
+        /// ۲. دریافت پوزیشن پلیر در آن لحظه
+        /// ۳. ایجاد حلقه تلگراف و هشدار رعد و برق روی زمین (فرصت فرار به پلیر)
+        /// ۴. اصابت صاعقه چند شاخه از آسمان و اعمال دمیج در شعاع مشخص
+        /// ۵. باس شمشیرش را پایین می‌آورد (SwordLower)
+        /// ۶. ریست شمارنده و بازگشت به تعقیب
         /// </summary>
+        private IEnumerator LightningStrikeRoutine()
+        {
+            StopMovement();
+
+            Transform target = GetPlayerTarget();
+            if (target != null)
+            {
+                FaceTarget(target.position);
+            }
+
+            // ۱. بالا بردن شمشیر (SwordRaise)
+            PlayAnimation(AnimSwordRaise, true);
+            yield return new WaitForSeconds(swordRaiseWindup);
+
+            // ۲. ثبت پوزیشن پلیر در همین لحظه
+            target = GetPlayerTarget();
+            Vector3 strikeGroundPos = target != null ? target.position : transform.position + (Vector3)(transform.right * 4f);
+
+            // تنظیم دقیق Y روی سطح زمین از طریق ری‌کست
+            RaycastHit2D groundHit = Physics2D.Raycast(strikeGroundPos + Vector3.up * 1.5f, Vector2.down, 5f, groundLayers);
+            if (groundHit.collider != null)
+            {
+                strikeGroundPos.y = groundHit.point.y;
+            }
+
+            Debug.Log($"<color=yellow>[BossAI] Behavior 2: Channeling Sky Lightning at target position {strikeGroundPos}!</color>");
+
+            // ۳. ایجاد افکت صاعقه آسمانی با تلگراف و فرصت فرار پلیر
+            bool isDrainActive = (currentPhase == BossPhase.Phase2);
+            BossLightningStrike.Create(
+                strikeGroundPos,
+                lightningDamage,
+                lightningRadius,
+                lightningTelegraphDuration,
+                targetLayers,
+                isDrainActive,
+                skillDrainDuration
+            );
+
+            // شمشیر در هوا بالا می‌ماند تا تلگراف تمام شود و صاعقه از آسمان فرود بیاید
+            yield return new WaitForSeconds(lightningTelegraphDuration + 0.25f);
+
+            // ۴. پایین آوردن شمشیر پس از اجرای رعد و برق (SwordLower)
+            PlayAnimation(AnimSwordLower, true);
+            yield return new WaitForSeconds(swordLowerDuration);
+
+            // ۵. ریست شمارنده ضربات شمشیر
+            currentSwordAttackCount = 0;
+
+            // کول‌داون قبل از بازگشت به تعقیب
+            attackCooldownTimer = lightningCooldown;
+            activeActionRoutine = null;
+            TransitionToState(BossState.Chase);
+        }
+        #endregion
+
+        #region سیستم دمیج خوردن باس و انتقال به فاز دوم (Boss Damage & Phase 2)
         public void TakeDamage(float damage)
         {
             if (isInvulnerable || currentState == BossState.KnockedDown)
@@ -593,17 +767,14 @@ namespace HollowHost.AI
 
             Debug.Log($"[BossAI] Took {damage} damage! Remaining Health: {currentHealth}/{maxHealth} ({(currentHealth / maxHealth) * 100f:F1}%)");
 
-            // Damage flash and sparks
+            // فلش قرمز و جرقه‌ها
             if (spriteRenderer != null && CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.12f, 0.12f, 1f), 0.20f);
-            }
-            if (CombatEffects.Instance != null)
-            {
+                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.15f, 0.15f, 1f), 0.18f);
                 CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.2f, 8);
             }
 
-            // Phase 2 Transition Check (Health <= 50%)
+            // بررسی ورود به فاز دوم (جان کمتر از ۵۰٪)
             if (!hasEnteredPhase2 && (currentHealth / maxHealth) <= phase2HealthThreshold)
             {
                 if (currentHealth < 1f) currentHealth = 1f;
@@ -611,16 +782,44 @@ namespace HollowHost.AI
                 return;
             }
 
-            // Death / Knockdown Check
+            // بررسی ناک‌اوت و شکست باس
             if (currentHealth <= 0f)
             {
                 KnockDown();
             }
         }
 
-        /// <summary>
-        /// Restores health and updates UI health bar, used by checkpoint loading.
-        /// </summary>
+        private void TriggerPhase2Transition()
+        {
+            hasEnteredPhase2 = true;
+            currentPhase = BossPhase.Phase2;
+
+            Debug.Log("<color=red>[BossAI] >>> ENTERING PHASE 2 (HP < 50%)! <<<</color>");
+            TransitionToState(BossState.PhaseTransition);
+        }
+
+        private IEnumerator PhaseTransitionRoutine()
+        {
+            isInvulnerable = true;
+            StopMovement();
+
+            if (CombatEffects.Instance != null)
+            {
+                CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 1.5f, 25);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 2.5f);
+            }
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.DoShake(0.35f, 0.25f);
+            }
+
+            yield return new WaitForSeconds(phaseTransitionDuration);
+
+            isInvulnerable = false;
+            activeActionRoutine = null;
+            TransitionToState(BossState.Chase);
+        }
+
         public void RestoreHealth(float hp, float maxHp = -1f)
         {
             if (maxHp > 0f) maxHealth = maxHp;
@@ -631,36 +830,6 @@ namespace HollowHost.AI
             }
         }
 
-        private void TriggerPhase2Transition()
-        {
-            hasEnteredPhase2 = true;
-            currentPhase = BossPhase.Phase2;
-
-            Debug.Log("[BossAI] >>> ENTERING PHASE 2! <<<");
-            TransitionToState(BossState.PhaseTransition);
-        }
-
-        private IEnumerator PhaseTransitionRoutine()
-        {
-            isInvulnerable = true;
-            StopMovement();
-
-            // // TODO: Trigger Phase 2 Roar / Power Surge Animation here
-            // // TODO: Trigger Strong Camera Shake & Arena Shockwave VFX
-            // // TODO: Play Phase 2 Theme Music Shift / Roar SFX
-
-            yield return new WaitForSeconds(phaseTransitionDuration);
-
-            isInvulnerable = false;
-            activeActionRoutine = null;
-
-            // Immediately resume combat in Phase 2
-            TransitionToState(BossState.Chase);
-        }
-
-        /// <summary>
-        /// Can be called externally or on health depletion, preparing boss for defeat or Soul Possession.
-        /// </summary>
         public void KnockDown()
         {
             if (spriteRenderer != null)
@@ -675,20 +844,17 @@ namespace HollowHost.AI
         }
         #endregion
 
-        #region State Machine Helpers
+        #region ماشین حالت (State Machine Transitions)
         private void TransitionToState(BossState newState)
         {
-            if (currentState == newState)
-                return;
+            if (currentState == newState) return;
 
-            // Exit previous state coroutine if active
             if (activeActionRoutine != null)
             {
                 StopCoroutine(activeActionRoutine);
                 activeActionRoutine = null;
             }
 
-            // Ensure invulnerability is cleared if exiting Phase Transition
             if (currentState == BossState.PhaseTransition)
             {
                 isInvulnerable = false;
@@ -696,7 +862,6 @@ namespace HollowHost.AI
 
             currentState = newState;
 
-            // Enter new state
             switch (currentState)
             {
                 case BossState.Idle:
@@ -705,15 +870,15 @@ namespace HollowHost.AI
                     break;
 
                 case BossState.Chase:
-                    PlayAnimation(AnimRun);
+                    PlayAnimation(AnimWalk);
                     break;
 
                 case BossState.EngageSequence:
                     activeActionRoutine = StartCoroutine(EngageSequenceRoutine());
                     break;
 
-                case BossState.SpecialAbility:
-                    activeActionRoutine = StartCoroutine(SpecialAbilityRoutine());
+                case BossState.LightningStrike:
+                    activeActionRoutine = StartCoroutine(LightningStrikeRoutine());
                     break;
 
                 case BossState.PhaseTransition:
@@ -736,19 +901,20 @@ namespace HollowHost.AI
         }
         #endregion
 
-        #region Animation Control
+        #region کنترل انیمیشن (Animation Helpers)
         public void PlayAnimation(int animHash, bool force = false)
         {
             if (animator == null) return;
+            // در صورتی که به هر دلیلی انیمیشن ران درخواست شد، تماماً به واک هدایت شود
+            if (animHash == AnimRun)
+            {
+                animHash = AnimWalk;
+            }
+
             if (!force && currentAnimHash == animHash) return;
             currentAnimHash = animHash;
 
-            if (animHash == AnimRun)
-            {
-                animator.SetBool(ParamIsRunning, true);
-                animator.SetBool(ParamIsWalking, false);
-            }
-            else if (animHash == AnimWalk)
+            if (animHash == AnimWalk)
             {
                 animator.SetBool(ParamIsWalking, true);
                 animator.SetBool(ParamIsRunning, false);
@@ -763,7 +929,7 @@ namespace HollowHost.AI
         }
         #endregion
 
-        #region Movement & Physics
+        #region فیزیک و حرکت (Movement & Physics)
         private void MoveTowardsTarget(Vector2 targetPos, float speed)
         {
             FaceTarget(targetPos);
@@ -780,12 +946,7 @@ namespace HollowHost.AI
             else
             {
                 Vector2 targetVel = (targetPos - (Vector2)transform.position).normalized * speed;
-                Vector2 currentVel;
-#if UNITY_6000_0_OR_NEWER
-                currentVel = rb != null ? rb.linearVelocity : Vector2.zero;
-#else
-                currentVel = rb != null ? rb.velocity : Vector2.zero;
-#endif
+                Vector2 currentVel = rb != null ? rb.linearVelocity : Vector2.zero;
                 Vector2 newVel = Vector2.MoveTowards(currentVel, targetVel, groundAcceleration * Time.deltaTime);
                 SetMovementVelocity(newVel);
             }
@@ -793,96 +954,62 @@ namespace HollowHost.AI
 
         private void StopMovement()
         {
-            if (isPlatformer2D)
-            {
-                float currentVx = GetCurrentHorizontalVelocity();
-                float newVx = Mathf.MoveTowards(currentVx, 0f, groundDeceleration * Time.deltaTime);
-                SetMovementVelocity(new Vector2(newVx, GetCurrentVerticalVelocity()));
-            }
-            else
-            {
-                Vector2 currentVel;
-#if UNITY_6000_0_OR_NEWER
-                currentVel = rb != null ? rb.linearVelocity : Vector2.zero;
-#else
-                currentVel = rb != null ? rb.velocity : Vector2.zero;
-#endif
-                Vector2 newVel = Vector2.MoveTowards(currentVel, Vector2.zero, groundDeceleration * Time.deltaTime);
-                SetMovementVelocity(newVel);
-            }
+            float currentVx = GetCurrentHorizontalVelocity();
+            float newVx = Mathf.MoveTowards(currentVx, 0f, groundDeceleration * 2f * Time.deltaTime);
+            SetMovementVelocity(new Vector2(newVx, GetCurrentVerticalVelocity()));
         }
 
         private void SetMovementVelocity(Vector2 velocity)
         {
-#if UNITY_6000_0_OR_NEWER
-            rb.linearVelocity = velocity;
-#else
-            rb.velocity = velocity;
-#endif
+            if (rb != null)
+            {
+                rb.linearVelocity = velocity;
+            }
         }
 
         private float GetCurrentHorizontalVelocity()
         {
-#if UNITY_6000_0_OR_NEWER
             return rb != null ? rb.linearVelocity.x : 0f;
-#else
-            return rb != null ? rb.velocity.x : 0f;
-#endif
         }
 
         private float GetCurrentVerticalVelocity()
         {
-#if UNITY_6000_0_OR_NEWER
             return rb != null ? rb.linearVelocity.y : 0f;
-#else
-            return rb != null ? rb.velocity.y : 0f;
-#endif
-        }
-
-        private void FaceTarget(Vector2 targetPosition)
-        {
-            float directionX = targetPosition.x - transform.position.x;
-            if (Mathf.Abs(directionX) > 0.05f)
-            {
-                Vector3 scale = transform.localScale;
-                scale.x = directionX > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x);
-                transform.localScale = scale;
-            }
-        }
-
-        private Vector2 GetHorizontalDirection(Vector2 targetPosition)
-        {
-            float directionX = Mathf.Sign(targetPosition.x - transform.position.x);
-            return new Vector2(directionX, 0f);
-        }
-
-        private float GetDistance(Vector2 a, Vector2 b)
-        {
-            return Vector2.Distance(a, b);
         }
 
         private Vector2 GetSwordHitboxCenter()
         {
-            float facingDirection = Mathf.Sign(transform.localScale.x);
             return (Vector2)transform.position + new Vector2(swordHitboxOffset.x * facingDirection, swordHitboxOffset.y);
         }
         #endregion
 
-        #region Editor Visualization (Gizmos)
+        #region گیزموس برای دیباگ بصری در اینسپکتور (Gizmos)
         private void OnDrawGizmosSelected()
         {
-            // 1. Hurtbox (محدوده دریافت ضربه باس)
+            // ۱. باکس آسیب‌پذیری بدن باس (سبز)
             Collider2D bodyCol = GetComponent<Collider2D>();
             if (bodyCol != null)
             {
-                Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.85f); // سبز فسفری
+                Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.85f);
                 Gizmos.DrawWireCube(bodyCol.bounds.center, bodyCol.bounds.size);
             }
 
-            // 2. Sword Hitbox (Red / Magenta if Empowered) - ضربه شمشیر باس
-            Gizmos.color = isSwordEmpowered ? new Color(0.8f, 0.2f, 1f, 0.6f) : new Color(1f, 0f, 0f, 0.5f);
+            // ۲. هیت‌باکس ضربه شمشیر در جلوی باس (قرمز در فاز ۱، بنفش در فاز ۲)
+            Gizmos.color = currentPhase == BossPhase.Phase2 ? new Color(0.85f, 0.15f, 1f, 0.65f) : new Color(1f, 0.1f, 0.1f, 0.65f);
             Vector2 hitboxCenter = GetSwordHitboxCenter();
             Gizmos.DrawWireCube(hitboxCenter, swordHitboxSize);
+
+            // ۳. شعاع دید و تعقیب (زرد)
+            Gizmos.color = new Color(1f, 0.9f, 0.2f, 0.35f);
+            Gizmos.DrawWireSphere(transform.position, detectionRange);
+
+            // ۴. فاصله شروع درگیری (نارنجی)
+            Gizmos.color = new Color(1f, 0.5f, 0f, 0.5f);
+            Gizmos.DrawWireSphere(transform.position, engageDistanceThreshold);
+
+            // ۵. فاصله بهینه ضربه شمشیر (فیروزه‌ای)
+            Gizmos.color = new Color(0f, 0.9f, 1f, 0.5f);
+            Gizmos.DrawWireSphere(transform.position, meleeAttackDistance);
         }
         #endregion
     }

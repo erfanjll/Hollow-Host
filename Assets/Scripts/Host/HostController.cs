@@ -109,6 +109,8 @@ namespace HollowHost.Host
         [SerializeField] protected bool isAttacking = false;
         [SerializeField] protected bool isDashing = false;
         [SerializeField] protected bool isGrounded = true;
+        protected float skillDrainTimer = 0f;
+        public bool IsSkillDrained => skillDrainTimer > 0f;
 
         [Header("Health & Stats")]
         [SerializeField] protected float maxHealth = 300f;
@@ -422,6 +424,13 @@ namespace HollowHost.Host
 
         protected virtual void HandlePlayerActions()
         {
+            // اگر قابلیت‌ها توسط باس دزدیده شده باشند، پلیر توان پرش، دش و حمله ندارد و فقط می‌تواند راه برود
+            if (skillDrainTimer > 0f)
+            {
+                skillDrainTimer -= Time.deltaTime;
+                return;
+            }
+
             // 1. Jump Buffer Check (Space, W, UpArrow)
             if (allowJump)
             {
@@ -1029,12 +1038,14 @@ namespace HollowHost.Host
 
                 Debug.Log($"[{hostName}] {attackName} hit: {hit.name} for {damage} damage!");
 
+                var aiBoss = hit.GetComponentInParent<HollowHost.AI.BossAI>() ?? hit.GetComponent<HollowHost.AI.BossAI>();
                 var aiNeedle = hit.GetComponentInParent<NeedleAI>();
                 var aiGiant = hit.GetComponentInParent<GiantAI>();
                 var aiChime = hit.GetComponentInParent<ChimeAI>();
                 var otherHost = hit.GetComponentInParent<HostController>();
 
-                if (aiNeedle != null) aiNeedle.TakeDamage(damage);
+                if (aiBoss != null) aiBoss.TakeDamage(damage);
+                else if (aiNeedle != null) aiNeedle.TakeDamage(damage);
                 else if (aiGiant != null) aiGiant.TakeDamage(damage);
                 else if (aiChime != null) aiChime.TakeDamage(damage);
                 else if (otherHost != null && otherHost != this) otherHost.TakeDamage(damage);
@@ -1088,6 +1099,7 @@ namespace HollowHost.Host
 
         public virtual void DrainSkill(float duration)
         {
+            skillDrainTimer = Mathf.Max(skillDrainTimer, duration);
             if (isPossessed && UI.PlayerHUD.Instance != null)
             {
                 UI.PlayerHUD.Instance.DrainAbilities(duration);

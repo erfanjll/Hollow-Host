@@ -218,7 +218,9 @@ namespace HollowHost.Combat
                     damagedRoots.Add(rootObj);
 
                     // When targeting enemies, prioritize AI components first since dormant HostController ignores damage on unpossessed hosts!
-                    if (targetNeedle != null) targetNeedle.TakeDamage(damage);
+                    var targetBoss = hit.GetComponentInParent<AI.BossAI>() ?? hit.GetComponent<AI.BossAI>();
+                    if (targetBoss != null) targetBoss.TakeDamage(damage);
+                    else if (targetNeedle != null) targetNeedle.TakeDamage(damage);
                     else if (targetGiant != null) targetGiant.TakeDamage(damage);
                     else if (targetChime != null) targetChime.TakeDamage(damage);
                     else if (targetHost != null && !targetHost.IsPossessed) targetHost.TakeDamage(damage);

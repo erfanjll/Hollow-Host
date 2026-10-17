@@ -268,7 +268,9 @@ namespace HollowHost.Host
                 }
 
                 // دشمن معتبر (کاراکترهای دیگر، انمی‌ها یا هاست‌های دیگر)
-                bool isValidEnemy = hit.gameObject.tag == "Enemy" ||
+                var bossAI = hit.GetComponentInParent<BossAI>() ?? hit.GetComponent<BossAI>();
+                bool isValidEnemy = bossAI != null ||
+                                    hit.gameObject.tag == "Enemy" ||
                                     hit.GetComponent<NeedleAI>() != null ||
                                     hit.GetComponent<GiantAI>() != null ||
                                     hit.GetComponent<HollowHost.AI.ChimeAI>() != null ||
@@ -283,7 +285,14 @@ namespace HollowHost.Host
                     }
 
                     hitEnemyDirectly = true;
-                    hit.SendMessage("TakeDamage", slamDirectDamage, SendMessageOptions.DontRequireReceiver);
+                    if (bossAI != null)
+                    {
+                        bossAI.TakeDamage(slamDirectDamage);
+                    }
+                    else
+                    {
+                        hit.SendMessage("TakeDamage", slamDirectDamage, SendMessageOptions.DontRequireReceiver);
+                    }
                     CombatEffects.Instance.SpawnImpactSparks(hit.bounds.center, 10);
                     CombatEffects.Instance.TriggerHitStop(0.10f);
                     Debug.Log($"[Giant Host] DIRECT HAMMER SLAM HIT ENEMY: {hit.name} for {slamDirectDamage} damage!");
