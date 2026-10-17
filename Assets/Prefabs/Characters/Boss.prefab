@@ -197,43 +197,48 @@ MonoBehaviour:
   currentPhase: 0
   currentState: 0
   phase2HealthThreshold: 0.5
-  maxHealth: 500
-  currentHealth: 500
+  maxHealth: 400
+  currentHealth: 400
   isInvulnerable: 0
   playerTransform: {fileID: 0}
   playerTag: Player
-  detectionRange: 12
-  engageDistanceThreshold: 4
+  detectionRange: 14
+  engageDistanceThreshold: 4.5
+  meleeAttackDistance: 2.0
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  chaseSpeed: 3.5
-  rushSpeed: 7.5
-  rushDuration: 0.25
-  backstepSpeed: 6.5
-  backstepDuration: 0.35
-  attackSequenceCooldown: 1.5
-  groundAcceleration: 18
-  groundDeceleration: 24
-  slash1Damage: 25
-  slash2Damage: 35
-  slash1Windup: 0.42
-  comboInterval: 0.38
-  slash2Windup: 0.1
-  comboRecoveryTime: 0.55
-  swordHitboxSize: {x: 2.4, y: 1.8}
-  swordHitboxOffset: {x: 1.2, y: 1.2}
-  swordAttacksToTriggerSpecial: 3
-  currentSwordAttackCount: 0
-  specialAbilityWindup: 0.85
-  specialAbilityDuration: 1.15
-  specialAbilityDamage: 60
-  specialAbilityRadius: 5.5
-  isSwordEmpowered: 0
-  maxEmpoweredStrikes: 3
-  empoweredStrikesRemaining: 0
-  empoweredBonusDamage: 15
-  skillDrainDuration: 4
-  phaseTransitionDuration: 1.6
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  facingDirection: 1
+  invertFacing: 0
+  walkSpeed: 2.2
+  chaseSpeed: 2.2
+  pacingSpeed: 1.8
+  groundAcceleration: 24
+  groundDeceleration: 28
   isPlatformer2D: 1
+  rushSpeed: 6.8
+  rushDuration: 0.6
+  slashDamage: 25
+  slashImpactStart: 0.48
+  slashImpactEnd: 0.62
+  slashRecoveryTime: 0.35
+  swordHitboxOffset: {x: 2.0, y: 1.8}
+  swordHitboxSize: {x: 3.0, y: 2.6}
+  retreatSpeed: 6.0
+  retreatDuration: 0.7
+  retreatDistance: 3.8
+  attackCooldown: 1.6
+  swordAttacksToTriggerLightning: 3
+  currentSwordAttackCount: 0
+  swordRaiseWindup: 0.5
+  lightningTelegraphDuration: 1.1
+  lightningDamage: 40
+  lightningRadius: 2.2
+  swordLowerDuration: 0.7
+  lightningCooldown: 1.5
+  skillDrainDuration: 3.5
+  phaseTransitionDuration: 1.4
   animator: {fileID: 8458397837565988185}

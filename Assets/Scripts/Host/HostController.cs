@@ -109,6 +109,8 @@ namespace HollowHost.Host
         [SerializeField] protected bool isAttacking = false;
         [SerializeField] protected bool isDashing = false;
         [SerializeField] protected bool isGrounded = true;
+        protected float skillDrainTimer = 0f;
+        public bool IsSkillDrained => skillDrainTimer > 0f;
 
         [Header("Health & Stats")]
         [SerializeField] protected float maxHealth = 300f;
@@ -422,6 +424,13 @@ namespace HollowHost.Host
 
         protected virtual void HandlePlayerActions()
         {
+            // اگر قابلیت‌ها توسط باس دزدیده شده باشند، پلیر توان پرش، دش و حمله ندارد و فقط می‌تواند راه برود
+            if (skillDrainTimer > 0f)
+            {
+                skillDrainTimer -= Time.deltaTime;
+                return;
+            }
+
             // 1. Jump Buffer Check (Space, W, UpArrow)
             if (allowJump)
             {
@@ -1088,6 +1097,7 @@ namespace HollowHost.Host
 
         public virtual void DrainSkill(float duration)
         {
+            skillDrainTimer = Mathf.Max(skillDrainTimer, duration);
             if (isPossessed && UI.PlayerHUD.Instance != null)
             {
                 UI.PlayerHUD.Instance.DrainAbilities(duration);
