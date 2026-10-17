@@ -53,6 +53,30 @@ namespace HollowHost.Environment
             ResolveSprites();
         }
 
+        private void OnValidate()
+        {
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = GetComponent<SpriteRenderer>();
+                if (spriteRenderer == null)
+                {
+                    spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+                }
+            }
+
+            ResolveSprites();
+
+            if (spriteRenderer != null && (spriteRenderer.sprite == null || !isActivated))
+            {
+                SetFrame(0);
+            }
+        }
+
+        private void Reset()
+        {
+            OnValidate();
+        }
+
         private void Start()
         {
             // اگر قبلاً در این چک‌پوینت بازی ذخیره شده بود، از ابتدا به صورت فعال و روشن (فریم ۴۸ آبی) نمایش داده شود
