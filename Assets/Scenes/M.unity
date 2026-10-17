@@ -864,6 +864,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1092316991}
+  - {fileID: 884255451}
   - {fileID: 884255434}
   - {fileID: 736935998}
   - {fileID: 143533915}
@@ -876,6 +877,7 @@ RectTransform:
   - {fileID: 1239119460}
   - {fileID: 1242212529}
   - {fileID: 1910547304}
+  - {fileID: 1757845015}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2226,7 +2228,7 @@ MonoBehaviour:
   fadeOverlay: {fileID: 0}
   fadeDuration: 3
   settingsPanel: {fileID: 1910547303}
-  creditsPanel: {fileID: 0}
+  creditsPanel: {fileID: 1757845014}
   exitDelay: 0.35
 --- !u!4 &584392921
 Transform:
@@ -2257,8 +2259,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.UI.MenuAudioManager
   hoverSound: {fileID: 8300000, guid: 5a6b747f732e7fa40896ec26d3b379d0, type: 3}
   clickSound: {fileID: 8300000, guid: 5696d9a5697224f48aa44df76adbf626, type: 3}
-  enterPlaySound: {fileID: 8300000, guid: 2f4dfc61fba44d04faf3a4147b0829a4, type: 3}
+  enterPlaySound: {fileID: 8300000, guid: 69d6264e9a0279942b60c0debeaefabb, type: 3}
   sfxVolume: 1
+  musicVolume: 0.8
+  musicSource: {fileID: 0}
+  backgroundMusic: {fileID: 0}
 --- !u!1 &592858040
 GameObject:
   m_ObjectHideFlags: 0
@@ -3649,6 +3654,75 @@ MonoBehaviour:
   swayAmount: 25
   swaySpeed: 1.2
   matchBackgroundZones: 1
+--- !u!1 &884255450
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 884255451}
+  - component: {fileID: 884255452}
+  m_Layer: 5
+  m_Name: Menu-SmokeFog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &884255451
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 884255450}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 216537834}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &884255452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 884255450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e72c849bf0441959714a6011c2a8f90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HollowHost.UI.MenuSmokeFog
+  smokeSprites:
+  - {fileID: 21300000, guid: 66d94db2033c4d0a8d962128588bfbf1, type: 3}
+  - {fileID: 21300000, guid: 51b601ea1ae9400db4d27045eaf45685, type: 3}
+  - {fileID: 21300000, guid: 1f6551e63dbb4e0c8e16c3c873f14d2b, type: 3}
+  smokeCount: 12
+  minStartSize: 380
+  maxStartSize: 600
+  expansionFactor: 1.45
+  minSpeedY: 12
+  maxSpeedY: 28
+  minRotSpeed: -5
+  maxRotSpeed: 5
+  swayAmount: 30
+  swaySpeed: 0.5
+  maxRiseOffsetY: 60
+  maxOpacity: 0.11
+  primaryMistColor: {r: 0.6, g: 0.7, b: 0.82, a: 1}
+  secondaryMistColor: {r: 0.72, g: 0.78, b: 0.86, a: 1}
+  enableGroundFogStrip: 1
+  groundFogHeight: 140
+  groundFogAlpha: 0.08
 --- !u!1 &935553704
 GameObject:
   m_ObjectHideFlags: 0
@@ -4117,7 +4191,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -4167223194851629778, guid: 244e2b9d0eea29141add88dff8c468d9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 244e2b9d0eea29141add88dff8c468d9, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6505,7 +6579,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 3686962169364992275, guid: d2f4772acd7c3ef4fb7a5fbfb26b1970, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d2f4772acd7c3ef4fb7a5fbfb26b1970, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6828,6 +6902,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1701896933}
+  m_CullTransparentMesh: 1
+--- !u!1 &1757845014
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1757845015}
+  - component: {fileID: 1757845017}
+  - component: {fileID: 1757845016}
+  m_Layer: 5
+  m_Name: Credits-PopUp
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1757845015
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757845014}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 216537834}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1196.5061, y: 1059.1729}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1757845016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757845014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: eebb9991e3c122349befde0048ed8c50, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1757845017
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757845014}
   m_CullTransparentMesh: 1
 --- !u!1 &1773423961
 GameObject:

@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2000000000000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2000000000000000002}
+  - component: {fileID: 2000000000000000003}
+  m_Layer: 0
+  m_Name: BossLightningStrike
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2000000000000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000000000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2000000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d293c8efbdba142469d898a5595c5c7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HollowHost.AI.BossLightningStrike
+  damage: 40
+  strikeRadius: 2.2
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  telegraphDuration: 1.25
+  lockInitialPosition: 1
+  animationFps: 22
+  drainSkillOnHit: 0
+  skillDrainDuration: 3.5
+  telegraphSprite: {fileID: 21300000, guid: 6931e2de0e244a5abe96854fcc69d484, type: 3}
+  animationFrames:
+  - {fileID: 21300000, guid: f9eb65b55505460491ea122ec1f13015, type: 3}
+  - {fileID: 21300000, guid: 3ccf30950bfa419aa88c15d3f0db4929, type: 3}
+  - {fileID: 21300000, guid: beaad7fa9af04be28a1583a36299ac5a, type: 3}
+  - {fileID: 21300000, guid: e64841b915894bb48b5ff05a56dfdf85, type: 3}
+  - {fileID: 21300000, guid: 1aa647ec04364fd6b322bf781910f9bd, type: 3}
+  - {fileID: 21300000, guid: 7823273c533d416ab67cff6f1e984cbc, type: 3}
+  - {fileID: 21300000, guid: 64ad51dc4bd846a2939158b6030eee8b, type: 3}
+  - {fileID: 21300000, guid: b99a204c64df47258ba8a314bfa7f779, type: 3}
+  - {fileID: 21300000, guid: e7d14a66ca154224aab70851b57f5b82, type: 3}
+  - {fileID: 21300000, guid: 928a3433afb747a8b83ddce74c4b7e67, type: 3}
+  - {fileID: 21300000, guid: 63a1910134904a9f88dce759079e9e5d, type: 3}
+  - {fileID: 21300000, guid: 4265a43e422e4c2a99a1340a1b184abc, type: 3}
+  - {fileID: 21300000, guid: a9dda876c78e45b4bb063135288ac389, type: 3}
+  - {fileID: 21300000, guid: 0e7b3ca893b74b969ae61f56d0f9a4b2, type: 3}
+  - {fileID: 21300000, guid: 6b58411c2ff64e79a6f3d45d74208df9, type: 3}
+  - {fileID: 21300000, guid: da70055b332b41358e38475669d3bb4f, type: 3}

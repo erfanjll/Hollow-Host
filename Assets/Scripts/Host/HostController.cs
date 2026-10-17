@@ -38,46 +38,37 @@ namespace HollowHost.Host
         [SerializeField] protected float groundCheckRadius = 0.25f;
         [SerializeField] protected LayerMask groundLayers;
 
-        [Header("کاستومایز شخصی هاست (Host Customization)")]
-        [Tooltip("سرعت حرکت و مانور فرار در حین دش سریع فانتوم")]
-        [SerializeField] protected float dashSpeed = 14.0f;
+        [Header("کاستومایز شخصی (Personal Customization)")]
+        [Tooltip("فاصله مرکز کولایدر ضربه سبک از کاراکتر (X, Y) - فیروزه‌ای در Scene")]
+        [SerializeField] protected Vector2 lightHitboxOffset = new Vector2(0.95f, 0.95f);
+        [Tooltip("ابعاد کولایدر ضربه سبک (عرض و ارتفاع)")]
+        [SerializeField] protected Vector2 lightHitboxSize = new Vector2(1.65f, 1.55f);
 
-        [Tooltip("مدت زمان فعال بودن مانور دش بر حسب ثانیه")]
+        [Tooltip("فاصله مرکز کولایدر ضربه سنگین از کاراکتر (X, Y) - بنفش/سرخابی در Scene")]
+        [SerializeField] protected Vector2 heavyHitboxOffset = new Vector2(1.15f, 0.90f);
+        [Tooltip("ابعاد کولایدر ضربه سنگین (عرض و ارتفاع)")]
+        [SerializeField] protected Vector2 heavyHitboxSize = new Vector2(1.95f, 1.65f);
+
+        [Tooltip("سرعت دش")]
+        [SerializeField] protected float dashSpeed = 14.0f;
+        [Tooltip("مدت زمان دش")]
         [SerializeField] protected float dashDuration = 0.96f;
 
-        [Tooltip("حداکثر تعداد ضربات متوالی کمبوی کاتانا (۱: تک‌ضربه اول، ۲: دو ضربه پشت‌سرهم، ۳: کمبوی کامل ۳ ضربه)")]
+        [Tooltip("تعداد ضربه مجاز کمبو (۱: فقط تک‌ضربه اول، ۲: دو ضربه پشت‌سرهم، ۳: کمبوی کامل ۳ ضربه)")]
         [Range(1, 3)]
         [SerializeField] protected int maxComboStrikes = 3;
 
-        [Tooltip("مجوز استفاده از ابیلیتی سنگین کاتانا با کلیک راست (اگر غیرفعال باشد اتک سنگین اجرا نمی‌شود)")]
+        [Tooltip("مجوز استفاده از ابیلیتی سنگین (اگر غیرفعال باشد کلیک راست / اتک سنگین غیرفعال می‌شود)")]
         [SerializeField] protected bool allowHeavyAbility = true;
 
-        [Tooltip("زمان خنک‌شدن و شارژ مجدد ابیلیتی سنگین کاتانا به ثانیه")]
+        [Tooltip("کول‌داون ضربه سنگین به ثانیه")]
         [SerializeField] protected float heavyAbilityCooldown = 4.5f;
 
-        [Tooltip("قدرت پرش عمودی به سمت بالا و ارتفاع جامپ اسپیس")]
+        [Tooltip("قدرت پرش رو به بالا (ارتفاع جامپ بر حسب سرعت عمودی)")]
         [SerializeField] protected float jumpForce = 11.0f;
 
-        [Tooltip("سرعت خیزش و پرواز افقی رو به جلو در حین پرش در هوا")]
+        [Tooltip("سرعت پرش رو به جلو (خیزش افقی در حین پرش)")]
         [SerializeField] protected float jumpForwardSpeed = 4.8f;
-
-        [Tooltip("میزان دمیج ضربه اول کمبوی سبک کاتانا با کلیک چپ")]
-        [SerializeField] protected float lightDamage1 = 25f;
-
-        [Tooltip("میزان دمیج ضربه دوم کمبوی سبک کاتانا با کلیک چپ")]
-        [SerializeField] protected float lightDamage2 = 30f;
-
-        [Tooltip("میزان دمیج ضربه سوم و پایانی کمبوی سبک کاتانا با کلیک چپ")]
-        [SerializeField] protected float lightDamage3 = 45f;
-
-        [Tooltip("میزان دمیج ضربه سنگین لانژ کاتانا با کلیک راست")]
-        [SerializeField] protected float heavyDamage = 65f;
-
-        // کولایدرها و هیت‌باکس‌ها مستقیماً از تنظیمات انمی (NeedleAI) همگام‌سازی می‌شوند و در اینسپکتور هاست نمایش داده نمی‌شوند
-        [HideInInspector] [SerializeField] protected Vector2 lightHitboxOffset = new Vector2(0.95f, 0.95f);
-        [HideInInspector] [SerializeField] protected Vector2 lightHitboxSize = new Vector2(1.65f, 1.55f);
-        [HideInInspector] [SerializeField] protected Vector2 heavyHitboxOffset = new Vector2(1.15f, 0.90f);
-        [HideInInspector] [SerializeField] protected Vector2 heavyHitboxSize = new Vector2(1.95f, 1.65f);
 
         [SerializeField] protected LayerMask attackTargetLayers;
 
@@ -92,6 +83,14 @@ namespace HollowHost.Host
         public float HeavyAbilityCooldown { get => heavyAbilityCooldown; set => heavyAbilityCooldown = value; }
         public float JumpForce { get => jumpForce; set => jumpForce = value; }
         public float JumpForwardSpeed { get => jumpForwardSpeed; set => jumpForwardSpeed = value; }
+
+        [Header("Light Attack Damage (دمیج کمبوی سبک)")]
+        [SerializeField] protected float lightDamage1 = 14f;
+        [SerializeField] protected float lightDamage2 = 18f;
+        [SerializeField] protected float lightDamage3 = 26f;
+
+        [Header("Heavy Attack Damage (دمیج اتک سنگین)")]
+        [SerializeField] protected float heavyDamage = 38f;
 
         [Header("Aura & Visual Highlight")]
         [SerializeField] protected GameObject highlightVisual;
@@ -110,6 +109,8 @@ namespace HollowHost.Host
         [SerializeField] protected bool isAttacking = false;
         [SerializeField] protected bool isDashing = false;
         [SerializeField] protected bool isGrounded = true;
+        protected float skillDrainTimer = 0f;
+        public bool IsSkillDrained => skillDrainTimer > 0f;
 
         [Header("Health & Stats")]
         [SerializeField] protected float maxHealth = 300f;
@@ -130,21 +131,6 @@ namespace HollowHost.Host
             return order;
         }
 
-        /// <summary>
-        /// تثبیت آنی کاراکتر روی زمین و صفر کردن شتاب سقوط در زمان لود بازی یا اسپاون
-        /// </summary>
-        public virtual void ForceGroundedState()
-        {
-            isGrounded = true;
-            isJumping = false;
-            coyoteTimeCounter = coyoteTimeDuration;
-            if (rb != null)
-            {
-                rb.linearVelocity = Vector2.zero;
-                rb.angularVelocity = 0f;
-            }
-        }
-
         // Components
         protected Rigidbody2D rb;
         protected Animator animator;
@@ -158,7 +144,6 @@ namespace HollowHost.Host
 
         // Combo & Action State
         protected bool comboQueued = false;
-        protected int queuedComboCount = 0;
         protected Coroutine currentActionRoutine;
 
         // Attack Input Buffering (ثبت و ذخیره کلیک‌های اتک در حین انیمیشن برای اجرای روان و بی‌نقص)
@@ -184,28 +169,10 @@ namespace HollowHost.Host
         public bool IsStandingUp => isStandingUp;
         public bool IsDashing => isDashing;
         public bool IsJumping => isJumping;
-        public bool IsGrounded => isGrounded;
         public bool IsAttacking => isAttacking;
         public string HostName => hostName;
 
         protected Coroutine ghostTrailRoutine = null;
-
-        protected virtual void OnValidate()
-        {
-            SyncHitboxesFromEnemy();
-        }
-
-        protected virtual void SyncHitboxesFromEnemy()
-        {
-            if (needleAI == null) needleAI = GetComponent<NeedleAI>();
-            if (needleAI != null)
-            {
-                lightHitboxOffset = needleAI.LightHitboxOffset;
-                lightHitboxSize = needleAI.LightHitboxSize;
-                heavyHitboxOffset = needleAI.HeavyHitboxOffset;
-                heavyHitboxSize = needleAI.HeavyHitboxSize;
-            }
-        }
 
         protected virtual void Awake()
         {
@@ -216,7 +183,21 @@ namespace HollowHost.Host
             {
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             }
-            SyncHitboxesFromEnemy();
+            needleAI = GetComponent<NeedleAI>();
+            if (needleAI != null)
+            {
+                lightHitboxOffset = needleAI.LightHitboxOffset;
+                lightHitboxSize = needleAI.LightHitboxSize;
+                heavyHitboxOffset = needleAI.HeavyHitboxOffset;
+                heavyHitboxSize = needleAI.HeavyHitboxSize;
+                dashSpeed = needleAI.DashSpeed;
+                dashDuration = needleAI.DashDuration;
+                maxComboStrikes = needleAI.MaxComboStrikes;
+                allowHeavyAbility = needleAI.AllowHeavyAbility;
+                heavyAbilityCooldown = needleAI.HeavyAbilityCooldown;
+                jumpForce = needleAI.JumpForce;
+                jumpForwardSpeed = needleAI.JumpForwardSpeed;
+            }
 
             if (groundLayers == 0)
             {
@@ -248,11 +229,6 @@ namespace HollowHost.Host
             }
             else
             {
-                if (Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
-                {
-                    startKnockedDown = true;
-                }
-
                 if (startKnockedDown)
                 {
                     isKnockedDown = true;
@@ -265,6 +241,24 @@ namespace HollowHost.Host
             }
         }
 
+        protected virtual void OnValidate()
+        {
+            if (needleAI == null) needleAI = GetComponent<NeedleAI>();
+            if (needleAI != null)
+            {
+                if (needleAI.LightHitboxOffset != lightHitboxOffset) needleAI.LightHitboxOffset = lightHitboxOffset;
+                if (needleAI.LightHitboxSize != lightHitboxSize) needleAI.LightHitboxSize = lightHitboxSize;
+                if (needleAI.HeavyHitboxOffset != heavyHitboxOffset) needleAI.HeavyHitboxOffset = heavyHitboxOffset;
+                if (needleAI.HeavyHitboxSize != heavyHitboxSize) needleAI.HeavyHitboxSize = heavyHitboxSize;
+                if (needleAI.DashSpeed != dashSpeed) needleAI.DashSpeed = dashSpeed;
+                if (needleAI.DashDuration != dashDuration) needleAI.DashDuration = dashDuration;
+                if (needleAI.MaxComboStrikes != maxComboStrikes) needleAI.MaxComboStrikes = maxComboStrikes;
+                if (needleAI.AllowHeavyAbility != allowHeavyAbility) needleAI.AllowHeavyAbility = allowHeavyAbility;
+                if (needleAI.HeavyAbilityCooldown != heavyAbilityCooldown) needleAI.HeavyAbilityCooldown = heavyAbilityCooldown;
+                if (needleAI.JumpForce != jumpForce) needleAI.JumpForce = jumpForce;
+                if (needleAI.JumpForwardSpeed != jumpForwardSpeed) needleAI.JumpForwardSpeed = jumpForwardSpeed;
+            }
+        }
 
         public static Transform GetCurrentPlayerTarget()
         {
@@ -296,15 +290,11 @@ namespace HollowHost.Host
                 return;
             }
 
-            if (Save.SaveManager.IsEntitySavedAsKnockedDown(gameObject.name))
-            {
-                startKnockedDown = true;
-            }
-
             if (startKnockedDown)
             {
-                ForceKnockDownRestDirect();
-                return;
+                currentKnockdownOrder = GetNextKnockedDownSortingOrder();
+                SetKnockedDown(true);
+                if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             }
             else
             {
@@ -325,7 +315,7 @@ namespace HollowHost.Host
         {
             UpdateHighlightVisual();
 
-            if (!isPossessed || isStandingUp || currentHealth <= 0f) return;
+            if (!isPossessed || isStandingUp) return;
 
             // Player Inputs when controlling this host
             CheckGround();
@@ -434,6 +424,13 @@ namespace HollowHost.Host
 
         protected virtual void HandlePlayerActions()
         {
+            // اگر قابلیت‌ها توسط باس دزدیده شده باشند، پلیر توان پرش، دش و حمله ندارد و فقط می‌تواند راه برود
+            if (skillDrainTimer > 0f)
+            {
+                skillDrainTimer -= Time.deltaTime;
+                return;
+            }
+
             // 1. Jump Buffer Check (Space, W, UpArrow)
             if (allowJump)
             {
@@ -524,15 +521,13 @@ namespace HollowHost.Host
             {
                 if (!isAttacking && !isStandingUp)
                 {
-                    queuedComboCount = 1;
                     StartLightAttack();
                 }
-                else if (isAttacking)
+                else
                 {
                     comboQueued = true;
-                    queuedComboCount = Mathf.Min(queuedComboCount + 1, maxComboStrikes);
                     bufferedAttack = BufferedAttackType.Light;
-                    attackBufferTimer = 0.50f;
+                    attackBufferTimer = AttackBufferDuration;
                 }
             }
 
@@ -618,7 +613,7 @@ namespace HollowHost.Host
 
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.0f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.2f);
             }
 
             // صبر کوتاه برای عبور از سنسور تماس با زمین
@@ -630,46 +625,18 @@ namespace HollowHost.Host
                 yield return null;
             }
 
-            // فاز ۳: فرود آرام روی زمین
+            // فاز ۳: برخورد پاها با زمین (فریم ۲۷ انیمیشن به بعد)!
+            // بازگرداندن سرعت به ۱.۰ و پخش فریم‌های فرود، جذب ضربه روی زانو و برخاستن بدون قطع شدن انیمیشن (۰.۳۰ ثانیه)
             if (animator != null) animator.speed = 1.0f;
             if (CombatEffects.Instance != null)
             {
-                CombatEffects.Instance.SpawnLandingDust(transform.position, 1.0f);
+                CombatEffects.Instance.SpawnDustPuff(transform.position, 1.1f);
             }
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            yield return new WaitForSeconds(0.30f);
 
-            float landingInputX = GetHorizontalInput();
-            if (Mathf.Abs(landingInputX) > 0.05f)
-            {
-                // ۱. فرود در حال دویدن: حفظ ممنتوم رو به جلو و انتقال آنی به انیمیشن راه رفتن بدون افت فریم
-                isJumping = false;
-                if (animator != null) animator.speed = prevAnimSpeed;
-                PlayAnimationIfNotPlaying(AnimWalk);
-            }
-            else
-            {
-                // ۲. فرود درجا: جذب نرم ضربه فرود روی زانو (حدود ۰.۰۸ ثانیه) با کاهش نرم سرعت، قابل لغو آنی با هر ورودی
-                float cushionTimer = 0.09f;
-                while (cushionTimer > 0f)
-                {
-                    cushionTimer -= Time.deltaTime;
-                    float smoothVx = Mathf.MoveTowards(rb.linearVelocity.x, 0f, groundDeceleration * 2.5f * Time.deltaTime);
-                    rb.linearVelocity = new Vector2(smoothVx, rb.linearVelocity.y);
-
-                    // لغو آنی فرود در صورت دریافت هرگونه کلید حرکت، پرش، دش یا اتک
-                    if (Mathf.Abs(GetHorizontalInput()) > 0.05f || WasJumpPressed() || WasLightAttackPressed() || WasHeavyAttackPressed())
-                    {
-                        break;
-                    }
-                    yield return null;
-                }
-
-                isJumping = false;
-                if (animator != null) animator.speed = prevAnimSpeed;
-                if (isGrounded && Mathf.Abs(GetHorizontalInput()) <= 0.05f)
-                {
-                    PlayAnimationIfNotPlaying(AnimIdle);
-                }
-            }
+            if (animator != null) animator.speed = prevAnimSpeed;
+            isJumping = false;
         }
 
         private static readonly Coroutine CoroutineRunning = null;
@@ -717,12 +684,17 @@ namespace HollowHost.Host
             {
                 colAdapter.SetNormal();
             }
+
+            // بازگردانی برخورد با باس پس از خروج از فاز دش
+            StartCoroutine(RestoreBossCollisionRoutine());
         }
 
         #region Dash Routine (دش فانتوم سایه‌ای با افکت تاری، سایه‌های شبح و تیرگی)
         protected virtual IEnumerator PlayerDashRoutine()
         {
             isDashing = true;
+            // طبق باگ ۱: دش‌های جولین و رن باید از داخل باس عبور کنند
+            Combat.CharacterCollisionManager.SetBossCollisionIgnoredFor(gameObject, true);
 
             var colAdapter = GetComponent<Combat.CharacterColliderAdapter>();
             if (colAdapter != null)
@@ -819,6 +791,34 @@ namespace HollowHost.Host
             {
                 colAdapter.SetNormal();
             }
+
+            // بازگردانی امن برخورد پس از عبور کامل از داخل باس
+            StartCoroutine(RestoreBossCollisionRoutine());
+        }
+
+        private IEnumerator RestoreBossCollisionRoutine()
+        {
+            var boss = FindFirstObjectByType<HollowHost.AI.BossAI>();
+            if (boss == null) yield break;
+
+            var bossCol = boss.GetComponent<Collider2D>();
+            var myCol = GetComponent<Collider2D>();
+            if (bossCol == null || myCol == null) yield break;
+
+            float timeout = 0.40f;
+            while (timeout > 0f && myCol.IsTouching(bossCol))
+            {
+                timeout -= Time.deltaTime;
+                yield return null;
+            }
+
+            // اگر به هر دلیلی هنوز درون کولایدر بود، کمی به جلو هدایتش کن تا گیر نکند
+            if (myCol.IsTouching(bossCol))
+            {
+                transform.position += new Vector3(facingDirection * 1.1f, 0f, 0f);
+            }
+
+            Combat.CharacterCollisionManager.SetBossCollisionIgnoredFor(gameObject, false);
         }
 
         protected IEnumerator SpawnDashGhostTrail(float duration)
@@ -888,7 +888,6 @@ namespace HollowHost.Host
         private IEnumerator LightAttackComboRoutine()
         {
             isAttacking = true;
-            if (queuedComboCount <= 0) queuedComboCount = 1;
             comboQueued = false;
             bufferedAttack = BufferedAttackType.None;
             attackBufferTimer = 0f;
@@ -909,7 +908,7 @@ namespace HollowHost.Host
             yield return new WaitForSeconds(0.08f);
 
             // پنجره کمبو برای ضربه ۲ (در صورت مجاز بودن در کاستومایز شخصی)
-            if (maxComboStrikes >= 2 && (queuedComboCount >= 2 || comboQueued || (bufferedAttack == BufferedAttackType.Light && attackBufferTimer > 0f)))
+            if (maxComboStrikes >= 2 && (comboQueued || (bufferedAttack == BufferedAttackType.Light && attackBufferTimer > 0f)))
             {
                 comboQueued = false;
                 bufferedAttack = BufferedAttackType.None;
@@ -926,7 +925,7 @@ namespace HollowHost.Host
                 yield return new WaitForSeconds(0.08f);
 
                 // پنجره کمبو برای ضربه ۳ (در صورت مجاز بودن در کاستومایز شخصی)
-                if (maxComboStrikes >= 3 && (queuedComboCount >= 3 || comboQueued || (bufferedAttack == BufferedAttackType.Light && attackBufferTimer > 0f)))
+                if (maxComboStrikes >= 3 && (comboQueued || (bufferedAttack == BufferedAttackType.Light && attackBufferTimer > 0f)))
                 {
                     comboQueued = false;
                     bufferedAttack = BufferedAttackType.None;
@@ -973,7 +972,6 @@ namespace HollowHost.Host
                 }
             }
 
-            queuedComboCount = 0;
             comboQueued = false;
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             if (animator != null)
@@ -1073,12 +1071,22 @@ namespace HollowHost.Host
 
                 Debug.Log($"[{hostName}] {attackName} hit: {hit.name} for {damage} damage!");
 
+                var aiBoss = hit.GetComponentInParent<HollowHost.AI.BossAI>() ?? hit.GetComponent<HollowHost.AI.BossAI>();
                 var aiNeedle = hit.GetComponentInParent<NeedleAI>();
                 var aiGiant = hit.GetComponentInParent<GiantAI>();
                 var aiChime = hit.GetComponentInParent<ChimeAI>();
                 var otherHost = hit.GetComponentInParent<HostController>();
 
-                if (aiNeedle != null) aiNeedle.TakeDamage(damage);
+                if (aiBoss != null)
+                {
+                    float recoilDist = attackName.Contains("GIANT") ? 2.2f : (attackName.Contains("HEAVY") ? 1.6f : 0.8f);
+                    float duration = attackName.Contains("GIANT") ? 0.30f : 0.18f;
+                    float dirX = Mathf.Sign(aiBoss.transform.position.x - transform.position.x);
+                    if (dirX == 0) dirX = facingDirection;
+                    aiBoss.ApplyKnockback(recoilDist, dirX, duration);
+                    aiBoss.TakeDamage(damage);
+                }
+                else if (aiNeedle != null) aiNeedle.TakeDamage(damage);
                 else if (aiGiant != null) aiGiant.TakeDamage(damage);
                 else if (aiChime != null) aiChime.TakeDamage(damage);
                 else if (otherHost != null && otherHost != this) otherHost.TakeDamage(damage);
@@ -1122,61 +1130,17 @@ namespace HollowHost.Host
 
             if (currentHealth <= 0f)
             {
-                HandlePlayerHostDefeated();
-            }
-        }
-
-        /// <summary>
-        /// مرگ فوری هاست (مثلاً برخورد با تله تبر یا ضربه مرگبار)
-        /// </summary>
-        public virtual void KillInstant()
-        {
-            if (isKnockedDown) return;
-
-            currentHealth = 0f;
-            SyncAIHealth();
-
-            if (UI.PlayerHUD.Instance != null)
-            {
-                UI.PlayerHUD.Instance.OnHostDamaged(0f, maxHealth);
-            }
-
-            if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-            if (spriteRenderer != null)
-            {
-                CombatEffects.Instance.TriggerDamageFlash(spriteRenderer, new Color(1f, 0.12f, 0.12f, 1f), 0.25f);
-            }
-            CombatEffects.Instance.SpawnImpactSparks(transform.position + Vector3.up * 0.9f, 8);
-            CombatEffects.Instance.TriggerHitStop(0.08f);
-
-            HandlePlayerHostDefeated();
-        }
-
-        protected virtual void HandlePlayerHostDefeated()
-        {
-            currentHealth = 0f;
-            if (rb != null) rb.linearVelocity = Vector2.zero;
-
-            if (isPossessed)
-            {
-                // وقتی پلیر داخل هاست می‌میرد: صفحه سیاه می‌شود برای ۱ ثانیه و بازی از چک‌پوینت آخر لود می‌شود
-                if (Save.SaveManager.Instance != null)
-                {
-                    Save.SaveManager.Instance.TriggerPlayerDeathAndRespawn();
-                }
-                else if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost == this)
+                // Host defeated -> Eject soul automatically and host collapses
+                if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost == this)
                 {
                     Soul.PossessionManager.Instance.EjectSoulFromHost();
                 }
-            }
-            else
-            {
-                ForceKnockDownInstant();
             }
         }
 
         public virtual void DrainSkill(float duration)
         {
+            skillDrainTimer = Mathf.Max(skillDrainTimer, duration);
             if (isPossessed && UI.PlayerHUD.Instance != null)
             {
                 UI.PlayerHUD.Instance.DrainAbilities(duration);
@@ -1237,9 +1201,6 @@ namespace HollowHost.Host
                 needleAI.enabled = false;
             }
 
-            // Immediately destroy any enemy overhead health bar for this host
-            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
-
             // Restore physics with gravity for 2D platformer controls
             rb.bodyType = RigidbodyType2D.Dynamic;
             rb.simulated = true;
@@ -1296,9 +1257,6 @@ namespace HollowHost.Host
             }
 
             if (needleAI != null) needleAI.enabled = false;
-
-            // Immediately destroy any enemy overhead health bar for this host
-            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
 
             if (rb != null)
             {
@@ -1411,11 +1369,6 @@ namespace HollowHost.Host
 
         public virtual void ForceKnockDownInstant()
         {
-            ForceKnockDownRestDirect();
-        }
-
-        public virtual void ForceKnockDownRestDirect()
-        {
             StopAllCoroutines();
             isPossessed = false;
             isJumping = false;
@@ -1441,55 +1394,12 @@ namespace HollowHost.Host
                 }
             }
 
-            if (needleAI != null && needleAI.CurrentState != NeedleState.KnockedDown)
+            if (needleAI != null)
             {
-                needleAI.KnockDownDirectRest();
+                needleAI.KnockDown();
             }
             SetKnockedDownRestVisual();
             SetHighlight(false);
-            Combat.CharacterCollisionManager.RefreshIgnoreFor(gameObject);
-        }
-
-        public virtual void ResetToAliveState(float hp, float maxHp)
-        {
-            StopAllCoroutines();
-            isPossessed = false;
-            isJumping = false;
-            isDashing = false;
-            isAttacking = false;
-            isStandingUp = false;
-            isKnockedDown = false;
-            gameObject.tag = "Enemy";
-
-            if (rb != null)
-            {
-                rb.linearVelocity = Vector2.zero;
-                rb.gravityScale = playerGravityScale;
-                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-            }
-
-            if (spriteRenderer != null)
-            {
-                spriteRenderer.sortingOrder = 20;
-                spriteRenderer.color = Color.white;
-                if (Combat.CombatEffects.Instance != null)
-                {
-                    Combat.CombatEffects.Instance.ResetFlash(spriteRenderer, Color.white);
-                }
-            }
-
-            SetHealthDirect(hp, maxHp);
-            SetHighlight(false);
-
-            if (needleAI != null)
-            {
-                needleAI.ResetToAliveState(hp, maxHp);
-            }
-            else
-            {
-                PlayAnimationIfNotPlaying(AnimIdle);
-            }
-
             Combat.CharacterCollisionManager.RefreshIgnoreFor(gameObject);
         }
 
@@ -1560,9 +1470,14 @@ namespace HollowHost.Host
             if (spriteRenderer != null) spriteRenderer.sortingOrder = currentKnockdownOrder;
             if (animator != null)
             {
-                animator.ResetTrigger("KnockDown");
-                animator.Play(AnimKnockedDownRest, 0, 1.0f);
+                animator.Play(AnimKnockedDownRest, 0, 0f);
                 animator.Update(0f);
+            }
+
+            Sprite restingSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Ran/RanKnockedDown.png");
+            if (restingSprite != null && spriteRenderer != null)
+            {
+                spriteRenderer.sprite = restingSprite;
             }
         }
         #endregion
@@ -1596,15 +1511,11 @@ namespace HollowHost.Host
                     rSr.sortingOrder = Mathf.Max(1, bodyOrder - 2);
                     rSr.color = new Color(0.45f, 0.88f, 1.0f, 0.75f);
 
-                    Sprite runeSprite = Resources.Load<Sprite>("Sprites/HostSelectRune") ??
-                                        Resources.Load<Sprite>("Sprites/SoulPossessRune");
-#if UNITY_EDITOR
+                    Sprite runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png");
                     if (runeSprite == null)
                     {
-                        runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png") ??
-                                     UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/SoulPossessRune.png");
+                        runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/SoulPossessRune.png");
                     }
-#endif
                     if (runeSprite != null) rSr.sprite = runeSprite;
 
                     // 2. Floating Mystic [E] Key Prompt (نشان اثیری تسخیر بالای سر)
@@ -1617,13 +1528,7 @@ namespace HollowHost.Host
                     pSr.sortingOrder = (spriteRenderer != null ? spriteRenderer.sortingOrder : 5) + 10;
                     pSr.color = Color.white;
 
-                    Sprite promptSprite = Resources.Load<Sprite>("Sprites/KeyPromptE");
-#if UNITY_EDITOR
-                    if (promptSprite == null)
-                    {
-                        promptSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/KeyPromptE.png");
-                    }
-#endif
+                    Sprite promptSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/KeyPromptE.png");
                     if (promptSprite != null) pSr.sprite = promptSprite;
 
                     highlightVisual = container;
@@ -1638,13 +1543,7 @@ namespace HollowHost.Host
                 promptSpriteRenderer.sortingOrder = bodyOrder + 10;
                 promptSpriteRenderer.transform.localScale = new Vector3(0.32f, 0.32f, 1f);
                 promptSpriteRenderer.transform.localPosition = new Vector3(0f, promptYOffset, 0f);
-                Sprite promptSprite = Resources.Load<Sprite>("Sprites/KeyPromptE");
-#if UNITY_EDITOR
-                if (promptSprite == null)
-                {
-                    promptSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/KeyPromptE.png");
-                }
-#endif
+                Sprite promptSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/KeyPromptE.png");
                 if (promptSprite != null) promptSpriteRenderer.sprite = promptSprite;
             }
 
@@ -1653,15 +1552,11 @@ namespace HollowHost.Host
                 int bodyOrder = spriteRenderer != null ? spriteRenderer.sortingOrder : 5;
                 runeSpriteRenderer.sortingOrder = Mathf.Max(1, bodyOrder - 2);
                 runeSpriteRenderer.transform.localScale = runeScale;
-                Sprite runeSprite = Resources.Load<Sprite>("Sprites/HostSelectRune") ??
-                                    Resources.Load<Sprite>("Sprites/SoulPossessRune");
-#if UNITY_EDITOR
+                Sprite runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png");
                 if (runeSprite == null)
                 {
-                    runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png") ??
-                                 UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/SoulPossessRune.png");
+                    runeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/SoulPossessRune.png");
                 }
-#endif
                 if (runeSprite != null) runeSpriteRenderer.sprite = runeSprite;
             }
 

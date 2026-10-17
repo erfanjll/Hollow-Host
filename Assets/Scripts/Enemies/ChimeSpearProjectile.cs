@@ -15,7 +15,7 @@ namespace HollowHost.AI
     {
         [Header("Projectile Properties")]
         [SerializeField] private float speed = 28f;
-        [SerializeField] private float damage = 20f;
+        [SerializeField] private float damage = 18f;
         [Tooltip("مدت زمان ماندگاری بلید بر حسب ثانیه قبل از ناپدید شدن یا انفجار خودکار (پیش‌فرض ۲ ثانیه - قابل تنظیم در اینسپکتور)")]
         [SerializeField] private float maxLifetime = 2.0f;
         [SerializeField] private string targetTag = "Player";
@@ -27,7 +27,7 @@ namespace HollowHost.AI
         [Header("Bomb / Explosive Settings")]
         [SerializeField] private bool isExplosive = false;
         [SerializeField] private GameObject explosionPrefab;
-        [SerializeField] private float explosionDamage = 45f;
+        [SerializeField] private float explosionDamage = 22f;
         [SerializeField] private float explosionRadius = 2.4f;
 
         [Header("Spear Visuals & Rotation")]
@@ -373,7 +373,9 @@ namespace HollowHost.AI
                 if (targetTag == "Enemy")
                 {
                     // Prioritize AI components because dormant HostController ignores damage on unpossessed enemies!
-                    if (targetNeedle != null) targetNeedle.TakeDamage(damage);
+                    var targetBoss = hitObject.GetComponentInParent<BossAI>() ?? hitObject.GetComponent<BossAI>();
+                    if (targetBoss != null) targetBoss.TakeDamage(damage);
+                    else if (targetNeedle != null) targetNeedle.TakeDamage(damage);
                     else if (targetGiant != null) targetGiant.TakeDamage(damage);
                     else if (targetChime != null) targetChime.TakeDamage(damage);
                     else if (targetHost != null && !targetHost.IsPossessed) targetHost.TakeDamage(damage);

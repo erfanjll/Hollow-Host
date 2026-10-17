@@ -1,0 +1,393 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using HollowHost.Combat;
+using HollowHost.CameraSystem;
+using HollowHost.Host;
+using HollowHost.Soul;
+
+namespace HollowHost.AI
+{
+    /// <summary>
+    /// صاعقه آسمانی سرخ باس (Boss Red Celestial Lightning Strike):
+    /// ۱. فاز تلگراف مینیاتوری سرخ در کنار پای پلیر:
+    ///    - سایز دقیقاً مطابق نشانگر تسخیر کاراکتر (کلید E): رونی بیضوی و جمع‌وجور (1.35x, 0.45y)
+    ///    - رنگ زرشکی/قرمز خونی الکتریکی درخشان
+    ///    - در ابتدا رتیکل هشدار دقیقاً روی سطح زمین پای پلیر را تعقیب می‌کند
+    ///    - در لحظه آخر (Lock Phase) روی زمین قفل شده و با تپش سریع هشدار فرار می‌دهد
+    /// ۲. شلیک صاعقه سرخ طبیعی ۱۶ فریمی با کیفیت اولترا:
+    ///    - توالی ۱۶ فریمی فرود صاعقه سرخ از آسمان به زمین با انشعابات پلاسمای سرکش
+    ///    - لحظه انفجار برگشتی (Return Stroke Explosion) در فریم ۸ با لرزش دوربین، ترقه‌ها و هیت‌استاپ
+    ///    - بدون هیچ‌گونه سطح مربعی یا کات خوردگی روی زمین
+    /// </summary>
+    public class BossLightningStrike : MonoBehaviour
+    {
+        [Header("Damage & Radius")]
+        [SerializeField] private float damage = 40f;
+        [SerializeField] private float strikeRadius = 2.2f;
+        [SerializeField] private LayerMask targetLayers = ~0;
+        [SerializeField] private LayerMask groundLayers = ~0;
+
+        [Header("Telegraph & Timing")]
+        [Tooltip("مدت زمان ماندگاری نشانگر هشدار روی زمین و فرصت فرار بازیکن (ثانیه)")]
+        [SerializeField] private float telegraphDuration = 1.25f;
+        [Tooltip("آیا نشانگر در پوزیشن اولیه قفل باشد و پلیر را تعقیب نکند؟ (همواره روشن جهت امکان فرار پلیر)")]
+        [SerializeField] private bool lockInitialPosition = true;
+        [SerializeField] private float animationFps = 22f;
+
+        [Header("Skill Drain (Phase 2)")]
+        [SerializeField] private bool drainSkillOnHit = false;
+        [SerializeField] private float skillDrainDuration = 3.5f;
+
+        [Header("Visual Sprites")]
+        [SerializeField] private Sprite telegraphSprite;
+        [SerializeField] private Sprite[] animationFrames;
+
+        private Transform targetTransform;
+        private Vector3 lockedGroundPosition;
+        private bool isLocked = false;
+
+        public static BossLightningStrike Create(
+            Transform target,
+            Vector3 initialGroundPos,
+            float damage,
+            float radius,
+            float telegraphDelay,
+            LayerMask layers,
+            bool drainSkill = false,
+            float drainDuration = 3.5f)
+        {
+            GameObject prefab = null;
+#if UNITY_EDITOR
+            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/BossLightningStrike.prefab");
+#endif
+            GameObject go;
+            BossLightningStrike strike;
+            if (prefab != null)
+            {
+                go = Instantiate(prefab, initialGroundPos, Quaternion.identity);
+                strike = go.GetComponent<BossLightningStrike>();
+            }
+            else
+            {
+                go = new GameObject("BossLightningStrike");
+                go.transform.position = initialGroundPos;
+                strike = go.AddComponent<BossLightningStrike>();
+            }
+
+            strike.targetTransform = target;
+            strike.damage = damage;
+            strike.strikeRadius = radius;
+            strike.telegraphDuration = telegraphDelay;
+            strike.targetLayers = layers;
+            strike.drainSkillOnHit = drainSkill;
+            strike.skillDrainDuration = drainDuration;
+
+            return strike;
+        }
+
+        public static BossLightningStrike Create(
+            Vector3 groundPosition,
+            float damage,
+            float radius,
+            float telegraphDelay,
+            LayerMask layers,
+            bool drainSkill = false,
+            float drainDuration = 3.5f)
+        {
+            return Create(null, groundPosition, damage, radius, telegraphDelay, layers, drainSkill, drainDuration);
+        }
+
+        private void Awake()
+        {
+            LoadSpritesIfNeeded();
+        }
+
+        private void Start()
+        {
+            StartCoroutine(ExecuteStrikeSequenceRoutine());
+        }
+
+        private void LoadSpritesIfNeeded()
+        {
+#if UNITY_EDITOR
+            if (telegraphSprite == null)
+            {
+                telegraphSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/BOSS/Lightning/BossLightningTelegraphRed.png");
+                if (telegraphSprite == null)
+                {
+                    telegraphSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png");
+                }
+            }
+
+            if (animationFrames == null || animationFrames.Length < 16)
+            {
+                var framesList = new List<Sprite>();
+                for (int i = 0; i < 16; i++)
+                {
+                    var sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Sprites/BOSS/Lightning/BossLightning_{i}.png");
+                    if (sp != null)
+                    {
+                        framesList.Add(sp);
+                    }
+                }
+
+                if (framesList.Count == 16)
+                {
+                    animationFrames = framesList.ToArray();
+                }
+                else
+                {
+                    // Fallback to sliced sheet
+                    var allAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/BOSS/Lightning/BossLightningSheet.png");
+                    framesList.Clear();
+                    for (int i = 0; i < 16; i++)
+                    {
+                        string frameName = "BossLightning_" + i;
+                        foreach (var a in allAssets)
+                        {
+                            if (a is Sprite sp && sp.name == frameName)
+                            {
+                                framesList.Add(sp);
+                                break;
+                            }
+                        }
+                    }
+                    if (framesList.Count == 16)
+                    {
+                        animationFrames = framesList.ToArray();
+                    }
+                }
+            }
+#endif
+        }
+
+        /// <summary>
+        /// تشخیص دقیق پوزیشن سطح زمین در کنار پای پلیر
+        /// </summary>
+        public Vector3 ResolveFeetPosition(Transform target)
+        {
+            if (target == null) return transform.position;
+
+            Vector3 pos = target.position;
+
+            // ۱. بررسی انتهای پایینی کولایدر پلیر
+            Collider2D col = target.GetComponentInChildren<Collider2D>();
+            if (col != null)
+            {
+                pos.y = col.bounds.min.y;
+            }
+
+            // ۲. ری‌کست به سمت پایین برای پیدا کردن سطح دقیق زمین
+            Vector2 rayOrigin = new Vector2(pos.x, pos.y + 0.45f);
+            RaycastHit2D[] hits = Physics2D.RaycastAll(rayOrigin, Vector2.down, 5.0f);
+            float bestY = pos.y;
+            bool foundGround = false;
+
+            foreach (var hit in hits)
+            {
+                if (hit.collider != null && !hit.collider.isTrigger &&
+                    !hit.collider.transform.IsChildOf(target) &&
+                    !hit.collider.transform.IsChildOf(transform) &&
+                    !hit.collider.CompareTag("Player") &&
+                    !hit.collider.CompareTag("Enemy"))
+                {
+                    bestY = hit.point.y;
+                    foundGround = true;
+                    break;
+                }
+            }
+
+            if (foundGround)
+            {
+                pos.y = bestY;
+            }
+
+            return pos;
+        }
+
+        private IEnumerator ExecuteStrikeSequenceRoutine()
+        {
+            // ۱. ثبت و قفل فوری پوزیشن اولیه پلیر روی زمین بدون تعقیب
+            lockedGroundPosition = (targetTransform != null) ? ResolveFeetPosition(targetTransform) : transform.position;
+            transform.position = lockedGroundPosition;
+            isLocked = true;
+
+            // --- فاز ۱: ایجاد نشانگر مینیاتوری سرخ در محل اولیه پای پلیر (مشابه نشانگر تسخیر با کلید E) ---
+            GameObject runeObj = new GameObject("TelegraphRune");
+            runeObj.transform.SetParent(transform);
+            runeObj.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+
+            // مقیاس بیضوی جمع‌وجور دقیقاً مطابق سایز رونی تسخیر کاراکتر در هاست کنترلر (1.35x, 0.45y)
+            Vector3 baseScale = new Vector3(1.35f, 0.45f, 1f);
+            runeObj.transform.localScale = baseScale;
+
+            SpriteRenderer telegraphRune = runeObj.AddComponent<SpriteRenderer>();
+            telegraphRune.sortingOrder = 6;
+            // رنگ سرخ آتشین/زرشکی درخشان
+            telegraphRune.color = new Color(1f, 0.15f, 0.2f, 0.90f);
+
+            if (telegraphSprite != null)
+            {
+                telegraphRune.sprite = telegraphSprite;
+            }
+
+            float elapsed = 0f;
+
+            // شمارش معکوس کول‌داون تلگراف جهت فرار پلیر از نشانگر
+            while (elapsed < telegraphDuration)
+            {
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / telegraphDuration);
+
+                // پوزیشن نشانگر همواره در پوزیشن اولیه ثابت و قفل می‌ماند و پلیر را تعقیب نمی‌کند
+                transform.position = lockedGroundPosition;
+
+                // سرعت تپش با نزدیک شدن به لحظه اصابت افزایش می‌یابد
+                float flashSpeed = Mathf.Lerp(12f, 36f, progress);
+                float flash = 0.5f + 0.5f * Mathf.Sin(elapsed * flashSpeed);
+                Color flashCol = Color.Lerp(new Color(1f, 0.15f, 0.2f, 0.85f), Color.white, flash * progress);
+                telegraphRune.color = flashCol;
+
+                // پالس جزئی اندازه نشانگر برای القای تمرکز انرژی
+                float pulseScale = 1f + 0.08f * Mathf.Sin(elapsed * flashSpeed);
+                runeObj.transform.localScale = baseScale * pulseScale;
+
+                // جرقه‌های سرخ هشدار روی زمین در نیمه دوم زمان فرار
+                if (progress > 0.45f && Random.value < 0.35f && CombatEffects.Instance != null)
+                {
+                    CombatEffects.Instance.SpawnImpactSparks(lockedGroundPosition + Vector3.up * 0.15f, 2);
+                }
+
+                yield return null;
+            }
+
+            // پاک‌سازی نشانگر تلگراف
+            if (runeObj != null)
+            {
+                Destroy(runeObj);
+            }
+
+            // --- فاز ۲: انیمیشن ۱۶ فریمی صاعقه سرخ آسمانی ---
+            yield return StartCoroutine(PlayLightningAnimationRoutine(lockedGroundPosition));
+
+            // پایان چرخه و حذف ابجکت صاعقه
+            Destroy(gameObject);
+        }
+
+        private IEnumerator PlayLightningAnimationRoutine(Vector3 strikePos)
+        {
+            transform.position = strikePos;
+
+            GameObject boltObj = new GameObject("LightningBoltSprite");
+            boltObj.transform.SetParent(transform);
+            boltObj.transform.position = strikePos;
+
+            SpriteRenderer boltSr = boltObj.AddComponent<SpriteRenderer>();
+            boltSr.sortingOrder = 24; // رندر بالاتر از همه کاراکترها و افکت‌ها
+            boltSr.color = Color.white;
+
+            Material defaultMat = new Material(Shader.Find("Sprites/Default"));
+            boltSr.material = defaultMat;
+
+            int frameCount = (animationFrames != null) ? animationFrames.Length : 0;
+            float frameInterval = 1f / Mathf.Max(5f, animationFps);
+
+            bool damageApplied = false;
+
+            if (frameCount >= 16)
+            {
+                for (int i = 0; i < frameCount; i++)
+                {
+                    boltSr.sprite = animationFrames[i];
+
+                    // لحظه برخورد اصلی صاعقه برگشتی سرخ (Return Stroke Explosion) در فریم ۸
+                    if (i == 8 && !damageApplied)
+                    {
+                        damageApplied = true;
+                        TriggerStrikeImpact(strikePos);
+                    }
+
+                    yield return new WaitForSeconds(frameInterval);
+                }
+            }
+            else
+            {
+                // حالت فال‌بک
+                TriggerStrikeImpact(strikePos);
+                yield return new WaitForSeconds(0.4f);
+            }
+
+            if (boltObj != null)
+            {
+                Destroy(boltObj);
+            }
+        }
+
+        private void TriggerStrikeImpact(Vector3 strikePos)
+        {
+            // ۱. لرزش شدید دوربین
+            if (CameraFollow.Instance != null)
+            {
+                CameraFollow.Instance.DoShake(0.42f, 0.25f);
+            }
+
+            // ۲. جرقه‌های انفجاری سرخ در نقطه برخورد (ترکیدن بدون ذرات مربعی داکت)
+            if (CombatEffects.Instance != null)
+            {
+                CombatEffects.Instance.SpawnImpactSparks(strikePos + Vector3.up * 0.4f, 28);
+                CombatEffects.Instance.TriggerHitStop(0.10f);
+            }
+
+            // ۳. اعمال دمیج و تخلیه اسکیل در شعاع مشخص
+            Collider2D[] hits = Physics2D.OverlapCircleAll(strikePos, strikeRadius, targetLayers);
+            bool playerHit = false;
+
+            foreach (var col in hits)
+            {
+                if (col == null) continue;
+
+                var host = col.GetComponentInParent<HostController>() ?? col.GetComponent<HostController>();
+                var soul = col.GetComponentInParent<SoulController>() ?? col.GetComponent<SoulController>();
+
+                if (host != null && host.IsPossessed && !host.IsKnockedDown)
+                {
+                    playerHit = true;
+                    host.TakeDamage(damage);
+                    if (drainSkillOnHit)
+                    {
+                        host.DrainSkill(skillDrainDuration);
+                    }
+                    Debug.Log($"<color=red>[BossLightning] 16-Frame RED Lightning STRUCK possessed host {host.HostName} for {damage} damage!</color>");
+                }
+                else if (soul != null)
+                {
+                    playerHit = true;
+                    soul.TakeDamage(damage);
+                    Debug.Log($"<color=red>[BossLightning] 16-Frame RED Lightning STRUCK soul for {damage} damage!</color>");
+                }
+                else if (col.CompareTag("Player") || (col.attachedRigidbody != null && col.attachedRigidbody.CompareTag("Player")))
+                {
+                    playerHit = true;
+                    col.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
+                    if (drainSkillOnHit)
+                    {
+                        col.SendMessageUpwards("DrainSkill", skillDrainDuration, SendMessageOptions.DontRequireReceiver);
+                    }
+                    Debug.Log($"<color=red>[BossLightning] 16-Frame RED Lightning STRUCK Player tag object {col.name} for {damage} damage!</color>");
+                }
+            }
+
+            if (playerHit && CombatEffects.Instance != null)
+            {
+                CombatEffects.Instance.TriggerHitStop(0.12f);
+            }
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.7f);
+            Gizmos.DrawWireSphere(transform.position, strikeRadius);
+        }
+    }
+}

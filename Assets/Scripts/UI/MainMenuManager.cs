@@ -37,6 +37,21 @@ namespace HollowHost.UI
             EnsureFadeOverlayExists();
         }
 
+        private void Start()
+        {
+            // اطمینان از مخفی بودن پاپ‌آپ‌ها در ابتدای ورود به منو
+            if (settingsPanel != null && settingsPanel.activeSelf)
+            {
+                settingsPanel.SetActive(false);
+            }
+
+            GameObject credits = FindCreditsPanel();
+            if (credits != null && credits.activeSelf)
+            {
+                credits.SetActive(false);
+            }
+        }
+
         private void EnsureFadeOverlayExists()
         {
             if (fadeOverlay == null)
@@ -189,14 +204,79 @@ namespace HollowHost.UI
         }
 
         /// <summary>
-        /// عملکرد دکمه Credits
+        /// جستجوی هوشمند برای پیدا کردن آبجکت پاپ‌آپ Credits در صورتی که در اینسپکتور ست نشده باشد
+        /// </summary>
+        private GameObject FindCreditsPanel()
+        {
+            if (creditsPanel != null) return creditsPanel;
+
+            // ۱. جستجو برای کامپوننت CreditsPopupManager در صحنه (حتی غیرفعال‌ها)
+            CreditsPopupManager popupMgr = FindAnyObjectByType<CreditsPopupManager>(FindObjectsInactive.Include);
+            if (popupMgr != null)
+            {
+                creditsPanel = popupMgr.gameObject;
+                return creditsPanel;
+            }
+
+            // ۲. جستجو در فرزندان مستقیم Canvas برای آبجکتی که نامش شامل credit باشد ولی دکمه نباشد
+            Canvas canvas = FindAnyObjectByType<Canvas>();
+            if (canvas != null)
+            {
+                for (int i = 0; i < canvas.transform.childCount; i++)
+                {
+                    Transform child = canvas.transform.GetChild(i);
+                    string lower = child.name.ToLower();
+                    if (lower.Contains("credit") && !lower.Contains("button"))
+                    {
+                        creditsPanel = child.gameObject;
+                        return creditsPanel;
+                    }
+                }
+            }
+
+            // ۳. جستجو بر اساس نام‌های استاندارد
+            string[] candidateNames = { "Credits-Popup", "CreditsPopup", "Credits_Popup", "Credits-Panel", "CreditsPanel", "Credits" };
+            for (int i = 0; i < candidateNames.Length; i++)
+            {
+                GameObject obj = GameObject.Find(candidateNames[i]);
+                if (obj != null && !obj.name.ToLower().Contains("button"))
+                {
+                    creditsPanel = obj;
+                    return creditsPanel;
+                }
+            }
+
+            return creditsPanel;
+        }
+
+        /// <summary>
+        /// عملکرد دکمه Credits همراه با انیمیشن و قابلیت خروج با کلیک بیرون
         /// </summary>
         public void OnCreditsClicked()
         {
             Debug.Log("<color=yellow>[MainMenu]</color> دکمه Credits فشرده شد!");
-            if (creditsPanel != null)
+
+            // پخش صدای کلیک
+            if (MenuAudioManager.Instance != null)
             {
-                creditsPanel.SetActive(true);
+                MenuAudioManager.Instance.PlayClick();
+            }
+
+            GameObject panel = FindCreditsPanel();
+            if (panel != null)
+            {
+                // اطمینان از وجود کامپوننت هوشمند CreditsPopupManager روی پاپ‌آپ
+                CreditsPopupManager popup = panel.GetComponent<CreditsPopupManager>();
+                if (popup == null)
+                {
+                    popup = panel.AddComponent<CreditsPopupManager>();
+                }
+
+                popup.OpenCredits();
+            }
+            else
+            {
+                Debug.LogWarning("<color=orange>[MainMenu]</color> آبجکت پاپ‌آپ Credits پیدا نشد! لطفاً مطمئن شوید نام آن شامل Credits-Popup است یا در اینسپکتور به فیلد Credits Panel متصل شده است.");
             }
         }
 
@@ -205,9 +285,18 @@ namespace HollowHost.UI
         /// </summary>
         public void OnCloseCreditsClicked()
         {
-            if (creditsPanel != null)
+            GameObject panel = FindCreditsPanel();
+            if (panel != null)
             {
-                creditsPanel.SetActive(false);
+                CreditsPopupManager popup = panel.GetComponent<CreditsPopupManager>();
+                if (popup != null)
+                {
+                    popup.CloseCredits();
+                }
+                else
+                {
+                    panel.SetActive(false);
+                }
             }
         }
 
