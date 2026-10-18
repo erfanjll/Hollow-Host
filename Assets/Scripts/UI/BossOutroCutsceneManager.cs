@@ -85,6 +85,13 @@ namespace HollowHost.UI
         [Range(0f, 1f)] [SerializeField] private float volume = 1f;
         [SerializeField] private bool fadeAudioWithVideo = true;
 
+        [Tooltip("آیا موزیک زمینه بازی (موزیک باس فایت یا محیط) موقع شروع کات‌سین به نرمی محو شود؟")]
+        [SerializeField] private bool fadeOutGameMusic = true;
+
+        [Tooltip("مدت زمان محو شدن نرم موسیقی بازی (ثانیه)")]
+        [Range(0.5f, 6f)]
+        [SerializeField] private float musicFadeOutDuration = 2.0f;
+
         [Header("امکان رد کردن ویدیو (Skip)")]
         [SerializeField] private bool allowSkip = true;
         [SerializeField] private KeyCode[] skipKeys = new KeyCode[] { KeyCode.Space, KeyCode.Escape, KeyCode.Return };
@@ -290,6 +297,12 @@ namespace HollowHost.UI
 
         private IEnumerator BossOutroSequenceRoutine()
         {
+            // ۰. محو شدن آرام و تدریجی موسیقی بازی (موزیک باس فایت یا مرحله)
+            if (fadeOutGameMusic && HollowHost.Audio.MusicManager.Instance != null)
+            {
+                HollowHost.Audio.MusicManager.Instance.FadeOutMusic(musicFadeOutDuration);
+            }
+
             // ۱. مخفی‌سازی آبجکت‌های مزاحم مثل HUD خط سلامت باس
             if (objectsToHideOnDefeat != null)
             {
@@ -381,6 +394,12 @@ namespace HollowHost.UI
             if (blackHoldBeforeVideo > 0f)
             {
                 yield return new WaitForSecondsRealtime(blackHoldBeforeVideo);
+            }
+
+            // اطمینان از قطع کامل موزیک بازی قبل از آغاز پخش صدای ویدیو
+            if (fadeOutGameMusic && HollowHost.Audio.MusicManager.Instance != null)
+            {
+                HollowHost.Audio.MusicManager.Instance.StopMusic(0f);
             }
 
             // ۶. پخش فیلم و صدای مربوطه
