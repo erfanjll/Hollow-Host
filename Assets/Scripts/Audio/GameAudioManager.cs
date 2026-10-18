@@ -39,53 +39,63 @@ namespace HollowHost.Audio
             }
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void AutoInitializeGameAudioManager()
+        {
+            var mgr = Instance;
+            if (mgr != null)
+            {
+                mgr.LoadDefaultClips();
+            }
+        }
+
         [Header("--- Katana SFX (شمشیر کاتانای ران و نیدل) ---")]
         [Tooltip("صدای اتک سبک کاتانا (ضربات کمبو)")]
         [SerializeField] private AudioClip katanaLightClip;
-        [Range(0f, 1f)] [SerializeField] private float katanaLightVolume = 0.28f;
+        [Range(0f, 1f)] [SerializeField] private float katanaLightVolume = 0.65f;
 
         [Tooltip("صدای اتک سنگین کاتانا")]
         [SerializeField] private AudioClip katanaHeavyClip;
-        [Range(0f, 1f)] [SerializeField] private float katanaHeavyVolume = 0.35f;
+        [Range(0f, 1f)] [SerializeField] private float katanaHeavyVolume = 0.75f;
 
         [Header("--- Hammer SFX (پتک سنگین غول) ---")]
         [Tooltip("صدای اتک نزدیک‌برد و چرخش افقی پتک غول (Light Melee)")]
         [SerializeField] private AudioClip hammerLightClip;
-        [Range(0f, 1f)] [SerializeField] private float hammerLightVolume = 0.30f;
+        [Range(0f, 1f)] [SerializeField] private float hammerLightVolume = 0.70f;
 
         [Tooltip("صدای کوبش سنگین پتک غول بر زمین (Heavy Slam)")]
         [SerializeField] private AudioClip hammerHeavyClip;
-        [Range(0f, 1f)] [SerializeField] private float hammerHeavyVolume = 0.38f;
+        [Range(0f, 1f)] [SerializeField] private float hammerHeavyVolume = 0.85f;
 
         [Header("--- Javelin SFX (پرتاب تیغه ژاولین) ---")]
         [Tooltip("صدای پرتاب تیغه سبک/عادی")]
         [SerializeField] private AudioClip spearThrowLightClip;
-        [Range(0f, 1f)] [SerializeField] private float spearThrowLightVolume = 0.11f;
+        [Range(0f, 1f)] [SerializeField] private float spearThrowLightVolume = 0.55f;
 
         [Tooltip("صدای پرتاب تیغه بمبی سنگین")]
         [SerializeField] private AudioClip spearThrowHeavyClip;
-        [Range(0f, 1f)] [SerializeField] private float spearThrowHeavyVolume = 0.13f;
+        [Range(0f, 1f)] [SerializeField] private float spearThrowHeavyVolume = 0.65f;
 
         [Tooltip("صدای انفجار تیغه بمبی ژاولین")]
         [SerializeField] private AudioClip bombSpearExplosionClip;
-        [Range(0f, 1f)] [SerializeField] private float bombSpearVolume = 0.12f;
+        [Range(0f, 1f)] [SerializeField] private float bombSpearVolume = 0.70f;
 
         [Tooltip("صدای اصابت تیغه به هدف یا دیوار")]
         [SerializeField] private AudioClip spearHitClip;
-        [Range(0f, 1f)] [SerializeField] private float spearHitVolume = 0.12f;
+        [Range(0f, 1f)] [SerializeField] private float spearHitVolume = 0.55f;
 
         [Header("--- Movement SFX (حرکت، پرش و دش) ---")]
         [Tooltip("صدای اوج‌گیری و پرش به بالا (Jump)")]
         [SerializeField] private AudioClip jumpClip;
-        [Range(0f, 1f)] [SerializeField] private float jumpVolume = 0.22f;
+        [Range(0f, 1f)] [SerializeField] private float jumpVolume = 0.55f;
 
         [Tooltip("صدای فرود روی زمین (Land)")]
         [SerializeField] private AudioClip landClip;
-        [Range(0f, 1f)] [SerializeField] private float landVolume = 0.20f;
+        [Range(0f, 1f)] [SerializeField] private float landVolume = 0.50f;
 
         [Tooltip("صدای مانور دش و فرار فانتوم (Dash با افکت Woosh)")]
         [SerializeField] private AudioClip dashClip;
-        [Range(0f, 1f)] [SerializeField] private float dashVolume = 0.28f;
+        [Range(0f, 1f)] [SerializeField] private float dashVolume = 0.65f;
 
         [Header("--- Footstep SFX (صدای گام‌ها و راه رفتن) ---")]
         [Tooltip("فعال یا غیرفعال بودن صدای راه رفتن")]
@@ -94,21 +104,21 @@ namespace HollowHost.Audio
         [Header("Ran Footsteps")]
         [Tooltip("صدای راه رفتن ران")]
         [SerializeField] private AudioClip walkRanClip;
-        [Range(0f, 1f)] [SerializeField] private float ranFootstepVolume = 0.028f;
+        [Range(0f, 1f)] [SerializeField] private float ranFootstepVolume = 0.08f;
         [Tooltip("سرعت/فرکانس پخش گام‌های ران برای هماهنگی دقیق با ۲ قدم در انیمیشن راه رفتن ران (۱.۳۷ ثانیه)")]
         [Range(0.5f, 2f)] [SerializeField] private float ranFootstepPitch = 0.88f;
 
         [Header("Javelin Footsteps")]
         [Tooltip("صدای راه رفتن ژاولین")]
         [SerializeField] private AudioClip walkJavelinClip;
-        [Range(0f, 1f)] [SerializeField] private float javelinFootstepVolume = 0.024f;
+        [Range(0f, 1f)] [SerializeField] private float javelinFootstepVolume = 0.07f;
         [Tooltip("سرعت/فرکانس پخش گام‌های ژاولین برای هماهنگی با گام‌های تند و پرسرعت انیمیشن (۲ قدم در ۰.۷۳ ثانیه)")]
         [Range(0.5f, 2.5f)] [SerializeField] private float javelinFootstepPitch = 1.62f;
 
         [Header("Giant Footsteps")]
         [Tooltip("صدای گام‌های سنگین غول")]
         [SerializeField] private AudioClip giantFootstepClip;
-        [Range(0f, 1f)] [SerializeField] private float giantFootstepVolume = 0.038f;
+        [Range(0f, 1f)] [SerializeField] private float giantFootstepVolume = 0.12f;
         [Tooltip("سرعت/فرکانس پخش گام‌های غول برای هماهنگی با انیمیشن (۲ قدم در ۱.۰۶ ثانیه)")]
         [Range(0.5f, 2f)] [SerializeField] private float giantFootstepPitch = 1.01f;
 
@@ -116,7 +126,7 @@ namespace HollowHost.Audio
 
         [Header("--- Master SFX Settings ---")]
         [Tooltip("ضریب کلی بلندی تمام افکت‌های صوتی گیم‌پلی")]
-        [Range(0f, 1f)] [SerializeField] private float masterVolumeMultiplier = 0.85f;
+        [Range(0f, 1f)] [SerializeField] private float masterVolumeMultiplier = 1.0f;
         [Tooltip("تنوع رندوم فرکانس برای جلوگیری از رباتیک شدن صداها")]
         [SerializeField] private bool usePitchVariation = true;
         [SerializeField] private Vector2 pitchRange = new Vector2(0.96f, 1.04f);
@@ -129,7 +139,7 @@ namespace HollowHost.Audio
         [Header("--- Boss SFX ---")]
         [Tooltip("صدای مهیب برخورد صاعقه آسمانی باس")]
         [SerializeField] private AudioClip bossLightningClip;
-        [Range(0f, 1f)] [SerializeField] private float bossLightningVolume = 0.50f;
+        [Range(0f, 1f)] [SerializeField] private float bossLightningVolume = 0.85f;
 
         private void Awake()
         {
@@ -157,10 +167,10 @@ namespace HollowHost.Audio
             {
                 AudioSource src = gameObject.AddComponent<AudioSource>();
                 src.playOnAwake = false;
-                src.spatialBlend = 0.12f; // صدای شفاف ۲بعدی با عمق جزئی استریو
+                src.spatialBlend = 0f; // صدای شفاف ۲بعدی بدون افت فاصله در محیط
                 src.rolloffMode = AudioRolloffMode.Linear;
-                src.minDistance = 6f;
-                src.maxDistance = 35f;
+                src.minDistance = 10f;
+                src.maxDistance = 100f;
                 audioSourcePool.Add(src);
             }
         }
@@ -438,17 +448,17 @@ namespace HollowHost.Audio
 
         public void LoadCustomVolumes()
         {
-            if (PlayerPrefs.HasKey("HH_Vol_SpearLight")) spearThrowLightVolume = PlayerPrefs.GetFloat("HH_Vol_SpearLight");
-            if (PlayerPrefs.HasKey("HH_Vol_SpearHeavy")) spearThrowHeavyVolume = PlayerPrefs.GetFloat("HH_Vol_SpearHeavy");
-            if (PlayerPrefs.HasKey("HH_Vol_BombSpear")) bombSpearVolume = PlayerPrefs.GetFloat("HH_Vol_BombSpear");
-            if (PlayerPrefs.HasKey("HH_Vol_SpearHit")) spearHitVolume = PlayerPrefs.GetFloat("HH_Vol_SpearHit");
-            if (PlayerPrefs.HasKey("HH_Vol_KatanaLight")) katanaLightVolume = PlayerPrefs.GetFloat("HH_Vol_KatanaLight");
-            if (PlayerPrefs.HasKey("HH_Vol_KatanaHeavy")) katanaHeavyVolume = PlayerPrefs.GetFloat("HH_Vol_KatanaHeavy");
-            if (PlayerPrefs.HasKey("HH_Vol_HammerLight")) hammerLightVolume = PlayerPrefs.GetFloat("HH_Vol_HammerLight");
-            if (PlayerPrefs.HasKey("HH_Vol_HammerHeavy")) hammerHeavyVolume = PlayerPrefs.GetFloat("HH_Vol_HammerHeavy");
-            if (PlayerPrefs.HasKey("HH_Vol_Dash")) dashVolume = PlayerPrefs.GetFloat("HH_Vol_Dash");
-            if (PlayerPrefs.HasKey("HH_Vol_Jump")) jumpVolume = PlayerPrefs.GetFloat("HH_Vol_Jump");
-            if (PlayerPrefs.HasKey("HH_Vol_Land")) landVolume = PlayerPrefs.GetFloat("HH_Vol_Land");
+            if (PlayerPrefs.HasKey("HH_Vol_SpearLight")) spearThrowLightVolume = Mathf.Max(0.55f, PlayerPrefs.GetFloat("HH_Vol_SpearLight"));
+            if (PlayerPrefs.HasKey("HH_Vol_SpearHeavy")) spearThrowHeavyVolume = Mathf.Max(0.65f, PlayerPrefs.GetFloat("HH_Vol_SpearHeavy"));
+            if (PlayerPrefs.HasKey("HH_Vol_BombSpear")) bombSpearVolume = Mathf.Max(0.70f, PlayerPrefs.GetFloat("HH_Vol_BombSpear"));
+            if (PlayerPrefs.HasKey("HH_Vol_SpearHit")) spearHitVolume = Mathf.Max(0.55f, PlayerPrefs.GetFloat("HH_Vol_SpearHit"));
+            if (PlayerPrefs.HasKey("HH_Vol_KatanaLight")) katanaLightVolume = Mathf.Max(0.65f, PlayerPrefs.GetFloat("HH_Vol_KatanaLight"));
+            if (PlayerPrefs.HasKey("HH_Vol_KatanaHeavy")) katanaHeavyVolume = Mathf.Max(0.75f, PlayerPrefs.GetFloat("HH_Vol_KatanaHeavy"));
+            if (PlayerPrefs.HasKey("HH_Vol_HammerLight")) hammerLightVolume = Mathf.Max(0.70f, PlayerPrefs.GetFloat("HH_Vol_HammerLight"));
+            if (PlayerPrefs.HasKey("HH_Vol_HammerHeavy")) hammerHeavyVolume = Mathf.Max(0.85f, PlayerPrefs.GetFloat("HH_Vol_HammerHeavy"));
+            if (PlayerPrefs.HasKey("HH_Vol_Dash")) dashVolume = Mathf.Max(0.65f, PlayerPrefs.GetFloat("HH_Vol_Dash"));
+            if (PlayerPrefs.HasKey("HH_Vol_Jump")) jumpVolume = Mathf.Max(0.55f, PlayerPrefs.GetFloat("HH_Vol_Jump"));
+            if (PlayerPrefs.HasKey("HH_Vol_Land")) landVolume = Mathf.Max(0.50f, PlayerPrefs.GetFloat("HH_Vol_Land"));
             if (PlayerPrefs.HasKey("HH_Vol_RanWalk")) ranFootstepVolume = PlayerPrefs.GetFloat("HH_Vol_RanWalk");
             if (PlayerPrefs.HasKey("HH_Vol_RanPitch")) ranFootstepPitch = PlayerPrefs.GetFloat("HH_Vol_RanPitch");
             if (PlayerPrefs.HasKey("HH_Vol_JavWalk")) javelinFootstepVolume = PlayerPrefs.GetFloat("HH_Vol_JavWalk");
@@ -456,7 +466,7 @@ namespace HollowHost.Audio
             if (PlayerPrefs.HasKey("HH_Vol_GiantWalk")) giantFootstepVolume = PlayerPrefs.GetFloat("HH_Vol_GiantWalk");
             if (PlayerPrefs.HasKey("HH_Vol_GiantPitch")) giantFootstepPitch = PlayerPrefs.GetFloat("HH_Vol_GiantPitch");
             if (PlayerPrefs.HasKey("HH_EnableFootsteps")) enableFootsteps = PlayerPrefs.GetInt("HH_EnableFootsteps", 1) == 1;
-            if (PlayerPrefs.HasKey("HH_MasterVolMultiplier")) masterVolumeMultiplier = PlayerPrefs.GetFloat("HH_MasterVolMultiplier");
+            if (PlayerPrefs.HasKey("HH_MasterVolMultiplier")) masterVolumeMultiplier = Mathf.Max(0.85f, PlayerPrefs.GetFloat("HH_MasterVolMultiplier"));
         }
 
         public void SaveCustomVolumes()
@@ -506,25 +516,25 @@ namespace HollowHost.Audio
             PlayerPrefs.DeleteKey("HH_MasterVolMultiplier");
             PlayerPrefs.Save();
 
-            spearThrowLightVolume = 0.11f;
-            spearThrowHeavyVolume = 0.13f;
-            bombSpearVolume = 0.12f;
-            spearHitVolume = 0.12f;
-            katanaLightVolume = 0.28f;
-            katanaHeavyVolume = 0.35f;
-            hammerLightVolume = 0.30f;
-            hammerHeavyVolume = 0.38f;
-            dashVolume = 0.28f;
-            jumpVolume = 0.22f;
-            landVolume = 0.20f;
+            spearThrowLightVolume = 0.55f;
+            spearThrowHeavyVolume = 0.65f;
+            bombSpearVolume = 0.70f;
+            spearHitVolume = 0.55f;
+            katanaLightVolume = 0.65f;
+            katanaHeavyVolume = 0.75f;
+            hammerLightVolume = 0.70f;
+            hammerHeavyVolume = 0.85f;
+            dashVolume = 0.65f;
+            jumpVolume = 0.55f;
+            landVolume = 0.50f;
             enableFootsteps = true;
-            ranFootstepVolume = 0.028f;
+            ranFootstepVolume = 0.08f;
             ranFootstepPitch = 0.88f;
-            javelinFootstepVolume = 0.024f;
+            javelinFootstepVolume = 0.07f;
             javelinFootstepPitch = 1.62f;
-            giantFootstepVolume = 0.038f;
+            giantFootstepVolume = 0.12f;
             giantFootstepPitch = 1.01f;
-            masterVolumeMultiplier = 0.85f;
+            masterVolumeMultiplier = 1.0f;
         }
         #endregion
     }

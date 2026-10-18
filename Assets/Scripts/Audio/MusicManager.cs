@@ -54,7 +54,7 @@ namespace HollowHost.Audio
 
         [Header("تنظیمات کلی ولوم موسیقی (Master Music Volume)")]
         [Range(0f, 1f)]
-        [SerializeField] private float masterVolume = 0.8f;
+        [SerializeField] private float masterVolume = 0.60f; // کاهش ۲۰ درصدی صدای موزیک متن نسبت به قبل (۰.۶۰ به جای ۰.۸۰)
 
         [Header("تنظیمات فید هنگام لوپ شدن (Looping Fade Settings)")]
         [Tooltip("حالت فید شدن در زمان لوپ: CrossfadeIntoSelf انتها را با ابتدای موزیک فید می‌کند")]
@@ -219,7 +219,12 @@ namespace HollowHost.Audio
 
             if (PlayerPrefs.HasKey("HH_MusicVol"))
             {
-                masterVolume = PlayerPrefs.GetFloat("HH_MusicVol", masterVolume);
+                float saved = PlayerPrefs.GetFloat("HH_MusicVol", 0.60f);
+                masterVolume = (saved >= 0.75f) ? 0.60f : saved;
+            }
+            else
+            {
+                masterVolume = 0.60f;
             }
 
             SetupAudioSources();

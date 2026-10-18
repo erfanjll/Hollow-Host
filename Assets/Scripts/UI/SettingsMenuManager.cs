@@ -391,7 +391,8 @@ namespace HollowHost.UI
             ValidateAndOrderAudioSliders();
 
             float savedMaster = PlayerPrefs.GetFloat(PREF_VOL_MASTER, 1f);
-            float savedMusic = PlayerPrefs.GetFloat(PREF_VOL_MUSIC, 0.8f);
+            float savedMusic = PlayerPrefs.GetFloat(PREF_VOL_MUSIC, 0.60f);
+            if (savedMusic >= 0.75f) savedMusic = 0.60f;
             float savedSfx = PlayerPrefs.GetFloat(PREF_VOL_SFX, 1f);
 
             // ۱. اسلایدر Master Volume (ولوم کل بازی)

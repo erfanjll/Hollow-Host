@@ -42,7 +42,7 @@ namespace HollowHost.UI
 
         [Header("تنظیمات ولوم موزیک متن (Music Volume)")]
         [Range(0f, 1f)]
-        [SerializeField] private float musicVolume = 0.8f;
+        [SerializeField] private float musicVolume = 0.60f;
 
         [Header("پخش موزیک پس‌زمینه (اختیاری)")]
         [SerializeField] private AudioSource musicSource;
@@ -102,7 +102,8 @@ namespace HollowHost.UI
 
             // لود مقادیر ذخیره شده ولوم از قبل
             sfxVolume = PlayerPrefs.GetFloat("HH_SFXVol", 1f);
-            musicVolume = PlayerPrefs.GetFloat("HH_MusicVol", 0.8f);
+            float savedMusic = PlayerPrefs.GetFloat("HH_MusicVol", 0.60f);
+            musicVolume = (savedMusic >= 0.75f) ? 0.60f : savedMusic;
 
             // ساخت یا دریافت AudioSource افکت‌های صوتی (SFX)
             sfxAudioSource = GetComponent<AudioSource>();

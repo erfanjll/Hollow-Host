@@ -65,6 +65,7 @@ namespace HollowHost.Environment
         private Vector3 pressedUpLocalPos;
         private Collider2D upCollider;
         private bool isPressed = false;
+        private bool isInitialPosCached = false;
         private Coroutine animateCoroutine;
         private readonly HashSet<Collider2D> currentOccupants = new HashSet<Collider2D>();
 
@@ -92,11 +93,12 @@ namespace HollowHost.Environment
                 }
             }
 
-            if (upPartTransform != null)
+            if (upPartTransform != null && !isInitialPosCached)
             {
                 initialUpLocalPos = upPartTransform.localPosition;
                 pressedUpLocalPos = initialUpLocalPos - new Vector3(0f, pressDownDistance, 0f);
                 upCollider = upPartTransform.GetComponent<Collider2D>();
+                isInitialPosCached = true;
             }
 
             // ۲. یافتن خودکار کولایدر بدنه Plate
@@ -138,11 +140,12 @@ namespace HollowHost.Environment
 
         private void Start()
         {
-            if (upPartTransform != null)
+            if (upPartTransform != null && !isInitialPosCached)
             {
                 initialUpLocalPos = upPartTransform.localPosition;
                 pressedUpLocalPos = initialUpLocalPos - new Vector3(0f, pressDownDistance, 0f);
                 if (upCollider == null) upCollider = upPartTransform.GetComponent<Collider2D>();
+                isInitialPosCached = true;
             }
         }
 
@@ -510,10 +513,6 @@ namespace HollowHost.Environment
                 }
 
                 riderRb.position += new Vector2(0f, deltaY);
-            }
-            else if (root != null)
-            {
-                root.position += new Vector3(0f, deltaY, 0f);
             }
         }
         #endregion

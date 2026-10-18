@@ -103,6 +103,23 @@ namespace HollowHost.UI
                 panelRoot = this.gameObject;
             }
 
+            if (panelRoot != null)
+            {
+                Canvas pauseCanvas = panelRoot.GetComponent<Canvas>();
+                if (pauseCanvas == null)
+                {
+                    pauseCanvas = panelRoot.AddComponent<Canvas>();
+                }
+                pauseCanvas.overrideSorting = true;
+                pauseCanvas.sortingOrder = 32760;
+
+                GraphicRaycaster raycaster = panelRoot.GetComponent<GraphicRaycaster>();
+                if (raycaster == null)
+                {
+                    panelRoot.AddComponent<GraphicRaycaster>();
+                }
+            }
+
             if (canvasGroup == null && panelRoot != null)
             {
                 canvasGroup = panelRoot.GetComponent<CanvasGroup>();
@@ -505,6 +522,13 @@ namespace HollowHost.UI
                 if (visible)
                 {
                     panelRoot.SetActive(true);
+                    Canvas pauseCanvas = panelRoot.GetComponent<Canvas>();
+                    if (pauseCanvas == null)
+                    {
+                        pauseCanvas = panelRoot.AddComponent<Canvas>();
+                    }
+                    pauseCanvas.overrideSorting = true;
+                    pauseCanvas.sortingOrder = 32760;
                     panelRoot.transform.SetAsLastSibling();
                 }
 
