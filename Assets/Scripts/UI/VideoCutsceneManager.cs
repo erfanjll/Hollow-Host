@@ -665,15 +665,41 @@ namespace HollowHost.UI
                 blackOverlay.color = Color.black;
             }
 
-            // متوقف کردن ویدیو
-            if (videoPlayer != null && videoPlayer.isPlaying)
+            // متوقف کردن ویدیو و قطع بافت
+            if (videoPlayer != null)
             {
                 videoPlayer.Stop();
+                videoPlayer.targetTexture = null;
             }
 
             if (audioSource != null && audioSource.isPlaying)
             {
                 audioSource.Stop();
+            }
+
+            // خاموش کردن کامل نمایشگر ویدیو، بافت فریم آخر، و پس‌زمینه سیاه قبل از شروع فید به بازی
+            // این کار تضمین می‌کند در حین محو شدن پرده سیاه، به هیچ وجه آخرین فریم ویدیو دیده نشود
+            if (videoDisplay != null)
+            {
+                videoDisplay.texture = null;
+                videoDisplay.gameObject.SetActive(false);
+            }
+
+            if (cutsceneCanvas != null)
+            {
+                Transform bg = cutsceneCanvas.transform.Find("BlackBackdrop");
+                if (bg != null) bg.gameObject.SetActive(false);
+
+                Transform prompt = cutsceneCanvas.transform.Find("SkipPrompt");
+                if (prompt != null) prompt.gameObject.SetActive(false);
+            }
+
+            if (runtimeRenderTexture != null && runtimeRenderTexture.IsCreated())
+            {
+                RenderTexture currentActive = RenderTexture.active;
+                RenderTexture.active = runtimeRenderTexture;
+                GL.Clear(true, true, Color.black);
+                RenderTexture.active = currentActive;
             }
 
             // فعال‌سازی المان‌های بازی
@@ -683,7 +709,7 @@ namespace HollowHost.UI
             switch (postCutsceneAction)
             {
                 case PostCutsceneAction.RevealGameplayInCurrentScene:
-                    // محو شدن نرم پرده سیاه و نمایان شدن دنیای بازی
+                    // محو شدن نرم پرده سیاه و نمایان شدن مستقیم دنیای بازی
                     float revealElapsed = 0f;
                     while (revealElapsed < gameRevealFadeDuration)
                     {
@@ -740,6 +766,29 @@ namespace HollowHost.UI
         private IEnumerator RevealGameplayDirectlyRoutine()
         {
             EnableGameplayObjects();
+
+            if (videoDisplay != null)
+            {
+                videoDisplay.texture = null;
+                videoDisplay.gameObject.SetActive(false);
+            }
+
+            if (cutsceneCanvas != null)
+            {
+                Transform bg = cutsceneCanvas.transform.Find("BlackBackdrop");
+                if (bg != null) bg.gameObject.SetActive(false);
+
+                Transform prompt = cutsceneCanvas.transform.Find("SkipPrompt");
+                if (prompt != null) prompt.gameObject.SetActive(false);
+            }
+
+            if (runtimeRenderTexture != null && runtimeRenderTexture.IsCreated())
+            {
+                RenderTexture currentActive = RenderTexture.active;
+                RenderTexture.active = runtimeRenderTexture;
+                GL.Clear(true, true, Color.black);
+                RenderTexture.active = currentActive;
+            }
 
             float elapsed = 0f;
             while (elapsed < gameRevealFadeDuration)

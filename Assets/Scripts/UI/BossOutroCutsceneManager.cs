@@ -429,14 +429,38 @@ namespace HollowHost.UI
                 blackOverlay.color = Color.black;
             }
 
-            if (videoPlayer != null && videoPlayer.isPlaying)
+            if (videoPlayer != null)
             {
                 videoPlayer.Stop();
+                videoPlayer.targetTexture = null;
             }
 
             if (audioSource != null && audioSource.isPlaying)
             {
                 audioSource.Stop();
+            }
+
+            if (videoDisplay != null)
+            {
+                videoDisplay.texture = null;
+                videoDisplay.gameObject.SetActive(false);
+            }
+
+            if (cutsceneCanvas != null)
+            {
+                Transform bg = cutsceneCanvas.transform.Find("BlackBackdrop");
+                if (bg != null) bg.gameObject.SetActive(false);
+
+                Transform prompt = cutsceneCanvas.transform.Find("SkipPrompt");
+                if (prompt != null) prompt.gameObject.SetActive(false);
+            }
+
+            if (runtimeRenderTexture != null && runtimeRenderTexture.IsCreated())
+            {
+                RenderTexture currentActive = RenderTexture.active;
+                RenderTexture.active = runtimeRenderTexture;
+                GL.Clear(true, true, Color.black);
+                RenderTexture.active = currentActive;
             }
 
             isCutscenePlaying = false;
