@@ -451,6 +451,10 @@ PrefabInstance:
       value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: 6000000000000000007, guid: 292753ac7a823474e847111e2adab308, type: 3}
+      propertyPath: telegraphInFrontOfCharacters
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6000000000000000007, guid: 292753ac7a823474e847111e2adab308, type: 3}
       propertyPath: swordAttacksToTriggerLightning
       value: 1
       objectReference: {fileID: 0}
