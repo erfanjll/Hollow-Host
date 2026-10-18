@@ -50,6 +50,36 @@ namespace HollowHost.UI
             {
                 credits.SetActive(false);
             }
+
+            // اگر از کات‌سین یا بازی به منو برگشته‌ایم، با فید نرم از سیاهی به منو وارد شویم
+            if (SceneTransitionBridge.IsCurtainActive)
+            {
+                SceneTransitionBridge.DismissPersistentBlackCurtain();
+                StartCoroutine(FadeInFromBlackRoutine());
+            }
+        }
+
+        private IEnumerator FadeInFromBlackRoutine()
+        {
+            if (fadeOverlay != null)
+            {
+                fadeOverlay.color = Color.black;
+                fadeOverlay.raycastTarget = true;
+                float elapsed = 0f;
+                float duration = 1.2f;
+
+                while (elapsed < duration)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.Clamp01(elapsed / duration);
+                    float smoothT = Mathf.SmoothStep(0f, 1f, t);
+                    fadeOverlay.color = new Color(0f, 0f, 0f, 1f - smoothT);
+                    yield return null;
+                }
+
+                fadeOverlay.color = new Color(0f, 0f, 0f, 0f);
+                fadeOverlay.raycastTarget = false;
+            }
         }
 
         private void EnsureFadeOverlayExists()
@@ -163,6 +193,9 @@ namespace HollowHost.UI
 
             Debug.Log("<color=green>[MainMenu]</color> صدا کامل پخش شد. در حال بارگذاری صحنه: " + gameSceneName);
 
+            // ایجاد پرده سیاه پایدار جهت تضمین عدم وجود حتی یک فریم خالی یا نمایش هازارد در حین تعویض سین
+            SceneTransitionBridge.ShowPersistentBlackCurtain();
+
             // ۳. لود صحنه بازی
             if (Application.CanStreamedLevelBeLoaded(gameSceneName))
             {
@@ -171,6 +204,7 @@ namespace HollowHost.UI
             else
             {
                 Debug.LogWarning($"[MainMenu] صحنه ای با نام '{gameSceneName}' پیدا نشد یا در Build Settings اد نشده است. (در File > Build Settings ادش کنید)");
+                SceneTransitionBridge.DismissPersistentBlackCurtain();
                 isStartingGame = false;
                 if (fadeOverlay != null)
                 {
