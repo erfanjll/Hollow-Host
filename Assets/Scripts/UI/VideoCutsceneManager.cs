@@ -149,6 +149,7 @@ namespace HollowHost.UI
         private RenderTexture runtimeRenderTexture;
         private bool isCutsceneRunning = false;
         private bool isSkipping = false;
+        private float cutsceneActiveTimer = 0f;
         private Coroutine cutsceneCoroutine;
 
         // متغیرهای استاتیک جهت رهگیری سشن و جلوگیری از پخش مجدد با مرگ یا ترپ
@@ -411,12 +412,18 @@ namespace HollowHost.UI
         {
             if (!isCutsceneRunning || !allowSkip || isSkipping) return;
 
-            for (int i = 0; i < skipKeys.Length; i++)
+            cutsceneActiveTimer += Time.unscaledDeltaTime;
+            if (cutsceneActiveTimer < 0.5f) return;
+
+            if (skipKeys != null)
             {
-                if (Input.GetKeyDown(skipKeys[i]))
+                for (int i = 0; i < skipKeys.Length; i++)
                 {
-                    SkipCutscene();
-                    break;
+                    if (Input.GetKeyDown(skipKeys[i]))
+                    {
+                        SkipCutscene();
+                        break;
+                    }
                 }
             }
         }
@@ -633,7 +640,7 @@ namespace HollowHost.UI
 
             videoPlayer.playOnAwake = false;
             videoPlayer.waitForFirstFrame = true;
-            videoPlayer.skipOnDrop = true;
+            videoPlayer.skipOnDrop = false;
             videoPlayer.renderMode = VideoRenderMode.RenderTexture;
             videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
 
@@ -705,14 +712,13 @@ namespace HollowHost.UI
             // به‌روزرسانی ابعاد و Aspect Ratio دقیق پس از آماده‌سازی ویدیو
             UpdateAspectRatio();
 
-            // ۴. آغاز فوری پخش فیلم و ثبت سیو برای عدم تکرار در دفعات بعدی
+            // ۴. آغاز فوری پخش فیلم
+            cutsceneActiveTimer = 0f;
             videoPlayer.Play();
-            MarkIntroCutsceneSeen();
 
             if (playAudio && audioSource != null)
             {
-                audioSource.volume = volume;
-                audioSource.Play();
+                audioSource.volume = fadeAudioWithVideo ? 0f : volume;
             }
 
             onCutsceneStart?.Invoke();
@@ -746,19 +752,89 @@ namespace HollowHost.UI
                 blackOverlay.color = new Color(0f, 0f, 0f, 0f);
             }
 
-            // ۷. منتظر ماندن برای پایان ویدیو یا فشردن کلید اسکیپ
-            double videoLength = videoPlayer.length;
-            while (videoPlayer.isPlaying && !isSkipping)
+            if (playAudio && audioSource != null)
             {
-                // بررسی نزدیک شدن به انتهای فیلم
-                if (videoLength > 0 && videoPlayer.time >= videoLength - (fadeOutDuration + 0.05f))
+                audioSource.volume = volume;
+            }
+
+            // ۶. محاسبه مدت زمان دقیق فیلم
+            double targetVideoDuration = 0;
+            if (videoClip != null && videoClip.length > 0)
+            {
+                targetVideoDuration = videoClip.length;
+            }
+            else if (videoPlayer.length > 0)
+            {
+                targetVideoDuration = videoPlayer.length;
+            }
+
+            if (targetVideoDuration <= 0)
+            {
+                targetVideoDuration = 56.768; // طول ویدیو Cutscene(1).mp4
+            }
+
+            // ۷. اشتراک در رویدادهای رسیدن به انتها و خطای ویدیو
+            bool videoReachedEnd = false;
+            VideoPlayer.EventHandler onLoopPoint = (vp) =>
+            {
+                videoReachedEnd = true;
+                Debug.Log("<color=green>[VideoCutsceneManager]</color> رویداد loopPointReached ویدیو با موفقیت دریافت شد.");
+            };
+
+            VideoPlayer.ErrorEventHandler onError = (vp, msg) =>
+            {
+                Debug.LogWarning($"[VideoCutsceneManager] هشدار از VideoPlayer: {msg}");
+            };
+
+            videoPlayer.loopPointReached += onLoopPoint;
+            videoPlayer.errorReceived += onError;
+
+            // ۸. انتظار کامل و پایدار تا اتمام طبیعی فیلم یا زدن کلید اسکیپ
+            float fadeOutLeadTime = Mathf.Max(0.2f, fadeOutDuration + 0.05f);
+            float maxSafetyTimeout = (float)targetVideoDuration + 6.0f;
+            float elapsedRealtime = 0f;
+            float stallDuration = 0f;
+
+            while (!videoReachedEnd && !isSkipping && elapsedRealtime < maxSafetyTimeout)
+            {
+                elapsedRealtime += Time.unscaledDeltaTime;
+
+                // الف: رسیدن زمان پخش به نزدیکی انتهای ویدیو جهت شروع فید خروج نرم
+                if (targetVideoDuration > 0 && videoPlayer.time >= targetVideoDuration - fadeOutLeadTime)
                 {
+                    Debug.Log($"<color=green>[VideoCutsceneManager]</color> پایان زمان پخش ({videoPlayer.time:F2}s / {targetVideoDuration:F2}s) - آغاز محو شدن خروج...");
                     break;
                 }
+
+                // ب: رسیدن شماره فریم به انتهای ویدیو
+                if (videoPlayer.frameCount > 0 && videoPlayer.frame >= (long)videoPlayer.frameCount - 2)
+                {
+                    Debug.Log($"<color=green>[VideoCutsceneManager]</color> پایان فریم‌های ویدیو ({videoPlayer.frame}/{videoPlayer.frameCount}) - آغاز محو شدن خروج...");
+                    break;
+                }
+
+                // پ: توقف طولانی و غیرعادی (بیش از ۵ ثانیه سکون پیوسته بعد از شروع پخش)
+                if (!videoPlayer.isPlaying && elapsedRealtime > 3.0f && videoPlayer.time > 0.1f)
+                {
+                    stallDuration += Time.unscaledDeltaTime;
+                    if (stallDuration > 5.0f)
+                    {
+                        Debug.LogWarning("[VideoCutsceneManager] پخش ویدیو بیش از ۵ ثانیه متوقف ماند. خروج خودکار...");
+                        break;
+                    }
+                }
+                else
+                {
+                    stallDuration = 0f;
+                }
+
                 yield return null;
             }
 
-            // ۸. خاتمه کات‌سین با فید نرم
+            videoPlayer.loopPointReached -= onLoopPoint;
+            videoPlayer.errorReceived -= onError;
+
+            // ۹. خاتمه کات‌سین با فید نرم
             yield return StartCoroutine(FinishCutsceneRoutine());
         }
 
@@ -1002,6 +1078,7 @@ namespace HollowHost.UI
                     break;
             }
 
+            MarkIntroCutsceneSeen();
             isCutsceneRunning = false;
             onCutsceneFinished?.Invoke();
             Debug.Log("<color=green>[VideoCutsceneManager]</color> کات‌سین با موفقیت به پایان رسید و بازی آغاز شد.");

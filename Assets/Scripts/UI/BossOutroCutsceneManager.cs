@@ -177,12 +177,15 @@ namespace HollowHost.UI
             // چک کردن اسکیپ در حین پخش ویدیو
             if (isCutscenePlaying && allowSkip && !isSkipping)
             {
-                for (int i = 0; i < skipKeys.Length; i++)
+                if (skipKeys != null)
                 {
-                    if (Input.GetKeyDown(skipKeys[i]))
+                    for (int i = 0; i < skipKeys.Length; i++)
                     {
-                        SkipCutscene();
-                        break;
+                        if (Input.GetKeyDown(skipKeys[i]))
+                        {
+                            SkipCutscene();
+                            break;
+                        }
                     }
                 }
             }
@@ -355,7 +358,6 @@ namespace HollowHost.UI
             if (playAudio && audioSource != null)
             {
                 audioSource.volume = fadeAudioWithVideo ? 0f : volume;
-                audioSource.Play();
             }
 
             isCutscenePlaying = true;
@@ -389,16 +391,74 @@ namespace HollowHost.UI
                 blackOverlay.color = new Color(0f, 0f, 0f, 0f);
             }
 
-            // ۸. انتظار برای پایان ویدیو یا اسکیپ
-            double videoLength = videoPlayer.length;
-            while (videoPlayer.isPlaying && !isSkipping)
+            if (playAudio && audioSource != null)
             {
-                if (videoLength > 0 && videoPlayer.time >= videoLength - (videoFadeOutDuration + 0.05f))
+                audioSource.volume = volume;
+            }
+
+            // ۸. انتظار کامل برای پایان واقعی ویدیو یا اسکیپ
+            double targetVideoDuration = 0;
+            if (videoClip != null && videoClip.length > 0)
+            {
+                targetVideoDuration = videoClip.length;
+            }
+            else if (videoPlayer.length > 0)
+            {
+                targetVideoDuration = videoPlayer.length;
+            }
+
+            bool videoReachedEnd = false;
+            VideoPlayer.EventHandler onLoopPoint = (vp) =>
+            {
+                videoReachedEnd = true;
+            };
+
+            VideoPlayer.ErrorEventHandler onError = (vp, msg) =>
+            {
+                Debug.LogWarning($"[BossOutroCutscene] هشدار از VideoPlayer: {msg}");
+            };
+
+            videoPlayer.loopPointReached += onLoopPoint;
+            videoPlayer.errorReceived += onError;
+
+            float fadeOutLeadTime = Mathf.Max(0.2f, videoFadeOutDuration + 0.05f);
+            float maxSafetyTimeout = (float)targetVideoDuration > 0 ? (float)targetVideoDuration + 6.0f : 120.0f;
+            float elapsedRealtime = 0f;
+            float stallDuration = 0f;
+
+            while (!videoReachedEnd && !isSkipping && elapsedRealtime < maxSafetyTimeout)
+            {
+                elapsedRealtime += Time.unscaledDeltaTime;
+
+                if (targetVideoDuration > 0 && videoPlayer.time >= targetVideoDuration - fadeOutLeadTime)
                 {
                     break;
                 }
+
+                if (videoPlayer.frameCount > 0 && videoPlayer.frame >= (long)videoPlayer.frameCount - 2)
+                {
+                    break;
+                }
+
+                if (!videoPlayer.isPlaying && elapsedRealtime > 3.0f && videoPlayer.time > 0.1f)
+                {
+                    stallDuration += Time.unscaledDeltaTime;
+                    if (stallDuration > 5.0f)
+                    {
+                        Debug.LogWarning("[BossOutroCutscene] پخش ویدیو بیش از ۵ ثانیه متوقف ماند. خروج خودکار...");
+                        break;
+                    }
+                }
+                else
+                {
+                    stallDuration = 0f;
+                }
+
                 yield return null;
             }
+
+            videoPlayer.loopPointReached -= onLoopPoint;
+            videoPlayer.errorReceived -= onError;
 
             // ۹. محو شدن ویدیو به رنگ مشکی (Fade Out to Black)
             float videoFadeOutElapsed = 0f;
@@ -791,7 +851,7 @@ namespace HollowHost.UI
 
             videoPlayer.playOnAwake = false;
             videoPlayer.waitForFirstFrame = true;
-            videoPlayer.skipOnDrop = true;
+            videoPlayer.skipOnDrop = false;
             videoPlayer.renderMode = VideoRenderMode.RenderTexture;
             videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
 
