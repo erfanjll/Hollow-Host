@@ -459,7 +459,7 @@ namespace HollowHost.Soul
         /// </summary>
         public void TakeDamage(float damage)
         {
-            if (HollowHost.UI.PauseMenuController.IsPaused || isPossessing || isTransitioning) return;
+            if (HollowHost.UI.PauseMenuController.IsPaused || HollowHost.UI.VideoCutsceneManager.IsCutsceneActive || isPossessing || isTransitioning) return;
 
             Debug.Log($"[SoulController] Soul took {damage} damage!");
             if (spriteRenderer != null)

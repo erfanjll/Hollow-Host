@@ -109,7 +109,7 @@ namespace HollowHost.UI
 
         [Header("امکان رد کردن ویدیو (Skip Cutscene)")]
         [Tooltip("آیا بازیکن بتواند با فشردن کلید کات‌سین را رد کند؟")]
-        [SerializeField] private bool allowSkip = true;
+        [SerializeField] private bool allowSkip = false;
 
         [Tooltip("کلیدهای مجاز برای اسکیپ کردن کات‌سین")]
         [SerializeField] private KeyCode[] skipKeys = new KeyCode[] { KeyCode.Space, KeyCode.Escape, KeyCode.Return };
@@ -146,9 +146,12 @@ namespace HollowHost.UI
         [SerializeField] private Text skipPromptText;
         [SerializeField] private RenderTexture customRenderTexture;
 
+        public static bool IsCutsceneActive { get; private set; } = false;
+
         private RenderTexture runtimeRenderTexture;
         private bool isCutsceneRunning = false;
         private bool isSkipping = false;
+        private float cutsceneActiveTimer = 0f;
         private Coroutine cutsceneCoroutine;
 
         // متغیرهای استاتیک جهت رهگیری سشن و جلوگیری از پخش مجدد با مرگ یا ترپ
@@ -183,13 +186,11 @@ namespace HollowHost.UI
         public const string IntroCutsceneSaveKey = "HasPlayedIntroCutscene";
 
         /// <summary>
-        /// آیا کات‌سین شروع قبلاً پخش شده است؟ (بررسی PlayerPrefs و فایل سیو بازی)
+        /// آیا کات‌سین شروع قبلاً پخش شده است؟ (فقط در صورتی بله است که به چک‌پوینت اول رسیده و بازی سیو شده باشد)
         /// </summary>
         public static bool HasSeenIntroCutscene()
         {
-            if (PlayerPrefs.GetInt(IntroCutsceneSaveKey, 0) == 1) return true;
-            if (File.Exists(SaveManager.SaveFilePath)) return true;
-            return false;
+            return SaveManager.HasSavedCheckpoint();
         }
 
         public static void MarkIntroCutsceneSeen()
@@ -212,38 +213,34 @@ namespace HollowHost.UI
         /// </summary>
         private bool ShouldSkipCutscene()
         {
-            // ۱. بررسی سیستم ذخیره: فقط برای اولین بار پس از شروع بازی از منو کات‌سین پخش می‌شود
-            if (HasSeenIntroCutscene())
+            // قانون طلایی و قطعی: اگر بازیکن هنوز به چک‌پوینت اول نرسیده و هیچ سیوی ندارد،
+            // کات‌سین شروع بازی تحت هیچ شرایطی (حتی لود یا ریسپاون) نباید رد (skip) شود!
+            if (!SaveManager.HasSavedCheckpoint())
             {
-                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن قبلاً کات‌سین شروع را دیده است (سیو وجود دارد).");
+                Debug.Log("<color=green>[VideoCutsceneManager]</color> ورود اولیه بدون سیو چک‌پوینت: پخش کامل کات‌سین شروع الزامی است و تحت هیچ شرایطی رد نمی‌شود.");
+                return false;
+            }
+
+            // فقط در صورتی که سیو معتبر از چک‌پوینت وجود دارد:
+            if (bypassOnCheckpointRespawn && SaveManager.Instance != null && SaveManager.Instance.IsRespawning)
+            {
+                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن در حال ریسپاون از چک‌پوینت است.");
                 return true;
             }
 
-            // ۲. بررسی مرگ و ریسپاون از چک‌پوینت (مثلاً برخورد به ترپ، سقوط، هازارد)
-            if (bypassOnCheckpointRespawn)
+            if (isComingFromMainMenu)
             {
-                if (SaveManager.Instance != null && SaveManager.Instance.IsRespawning)
-                {
-                    Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن در حال ریسپاون از چک‌پوینت بعد از مرگ/ترپ است.");
-                    return true;
-                }
+                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن دارای سیو معتبر چک‌پوینت است و از چک‌پوینت ادامه می‌دهد.");
+                return true;
             }
 
-            // ۳. بررسی تکرار: کات‌سین در این سشن کلاً یک بار پخش می‌شود
             if (playOnlyOncePerSession && (hasPlayedAnyCutsceneInSession || playedCutsceneIds.Contains(EffectiveCutsceneId)))
             {
                 Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: این کات‌سین قبلاً در این سشن پخش شده است.");
                 return true;
             }
 
-            // ۴. اگر قبلاً فایل ذخیره‌ای از چک‌پوینت وجود دارد
-            if (File.Exists(SaveManager.SaveFilePath))
-            {
-                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: لود بازی با ذخیره چک‌پوینت قبلی.");
-                return true;
-            }
-
-            return false;
+            return true;
         }
 
         /// <summary>
@@ -251,7 +248,9 @@ namespace HollowHost.UI
         /// </summary>
         private void BypassCutsceneCompletely()
         {
+            IsCutsceneActive = false;
             isCutsceneRunning = false;
+            isComingFromMainMenu = false;
 
             // فعال کردن تمام آبجکت‌های گیم‌پلی در صورت غیرفعال بودن
             EnableGameplayObjects();
@@ -342,9 +341,12 @@ namespace HollowHost.UI
             // در صورتی که قرار است کات‌سین رد شود (ریسپاون ترپ / لود چک‌پوینت / پخش مجدد)، فوراً همه چیز غیرفعال شود
             if (ShouldSkipCutscene())
             {
+                IsCutsceneActive = false;
                 BypassCutsceneCompletely();
                 return;
             }
+
+            IsCutsceneActive = true;
 
             // تضمین مسدودسازی آبجکت‌های مزاحم در فریم اول لود
             DisableGameplayObjectsImmediately();
@@ -373,9 +375,12 @@ namespace HollowHost.UI
 
             if (ShouldSkipCutscene())
             {
+                IsCutsceneActive = false;
                 BypassCutsceneCompletely();
                 return;
             }
+
+            IsCutsceneActive = true;
 
             // ثبت اینکه کات‌سین شروع به پخش شد تا بعد از مرگ روی ترپ یا لود چک‌پوینت دیگر تکرار نشود
             if (playOnlyOncePerSession)
@@ -400,17 +405,55 @@ namespace HollowHost.UI
             cutsceneCoroutine = StartCoroutine(PlayCutsceneRoutine());
         }
 
+        private bool IsSkipKeyPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            try
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                if (kb != null)
+                {
+                    if (kb.spaceKey.wasPressedThisFrame ||
+                        kb.escapeKey.wasPressedThisFrame ||
+                        kb.enterKey.wasPressedThisFrame ||
+                        kb.numpadEnterKey.wasPressedThisFrame)
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch { }
+#else
+            try
+            {
+                if (skipKeys != null)
+                {
+                    for (int i = 0; i < skipKeys.Length; i++)
+                    {
+                        if (Input.GetKeyDown(skipKeys[i]))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch { }
+#endif
+            return false;
+        }
+
         private void Update()
         {
-            if (!isCutsceneRunning || !allowSkip || isSkipping) return;
+            // طبق دستور کاربر، کات‌سین شروع تحت هیچ شرایطی اسکیپ نمی‌شود
+            if (!allowSkip) return;
+            if (!isCutsceneRunning || isSkipping) return;
 
-            for (int i = 0; i < skipKeys.Length; i++)
+            cutsceneActiveTimer += Time.unscaledDeltaTime;
+            if (cutsceneActiveTimer < 0.5f) return;
+
+            if (IsSkipKeyPressed())
             {
-                if (Input.GetKeyDown(skipKeys[i]))
-                {
-                    SkipCutscene();
-                    break;
-                }
+                SkipCutscene();
             }
         }
 
@@ -626,7 +669,7 @@ namespace HollowHost.UI
 
             videoPlayer.playOnAwake = false;
             videoPlayer.waitForFirstFrame = true;
-            videoPlayer.skipOnDrop = true;
+            videoPlayer.skipOnDrop = false;
             videoPlayer.renderMode = VideoRenderMode.RenderTexture;
             videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
 
@@ -698,14 +741,13 @@ namespace HollowHost.UI
             // به‌روزرسانی ابعاد و Aspect Ratio دقیق پس از آماده‌سازی ویدیو
             UpdateAspectRatio();
 
-            // ۴. آغاز فوری پخش فیلم و ثبت سیو برای عدم تکرار در دفعات بعدی
+            // ۴. آغاز فوری پخش فیلم
+            cutsceneActiveTimer = 0f;
             videoPlayer.Play();
-            MarkIntroCutsceneSeen();
 
             if (playAudio && audioSource != null)
             {
-                audioSource.volume = volume;
-                audioSource.Play();
+                audioSource.volume = fadeAudioWithVideo ? 0f : volume;
             }
 
             onCutsceneStart?.Invoke();
@@ -739,19 +781,82 @@ namespace HollowHost.UI
                 blackOverlay.color = new Color(0f, 0f, 0f, 0f);
             }
 
-            // ۷. منتظر ماندن برای پایان ویدیو یا فشردن کلید اسکیپ
-            double videoLength = videoPlayer.length;
-            while (videoPlayer.isPlaying && !isSkipping)
+            if (playAudio && audioSource != null)
             {
-                // بررسی نزدیک شدن به انتهای فیلم
-                if (videoLength > 0 && videoPlayer.time >= videoLength - (fadeOutDuration + 0.05f))
+                audioSource.volume = volume;
+            }
+
+            // ۶. محاسبه مدت زمان دقیق فیلم
+            double targetVideoDuration = 0;
+            if (videoClip != null && videoClip.length > 0)
+            {
+                targetVideoDuration = videoClip.length;
+            }
+            else if (videoPlayer.length > 0)
+            {
+                targetVideoDuration = videoPlayer.length;
+            }
+
+            if (targetVideoDuration <= 0)
+            {
+                targetVideoDuration = 56.768; // طول ویدیو Cutscene(1).mp4
+            }
+
+            // ۷. اشتراک در رویدادهای رسیدن به انتها و خطای ویدیو
+            bool videoReachedEnd = false;
+            VideoPlayer.EventHandler onLoopPoint = (vp) =>
+            {
+                videoReachedEnd = true;
+                Debug.Log("<color=green>[VideoCutsceneManager]</color> رویداد loopPointReached ویدیو با موفقیت دریافت شد.");
+            };
+
+            VideoPlayer.ErrorEventHandler onError = (vp, msg) =>
+            {
+                Debug.LogWarning($"[VideoCutsceneManager] هشدار از VideoPlayer: {msg}");
+            };
+
+            videoPlayer.loopPointReached += onLoopPoint;
+            videoPlayer.errorReceived += onError;
+
+            // ۸. انتظار کامل و پایدار تا اتمام طبیعی فیلم یا زدن کلید اسکیپ
+            float fadeOutLeadTime = Mathf.Max(0.2f, fadeOutDuration + 0.05f);
+            float maxSafetyTimeout = (float)targetVideoDuration + 6.0f;
+            float elapsedRealtime = 0f;
+            float stallDuration = 0f;
+
+            while (!videoReachedEnd && !isSkipping && elapsedRealtime < maxSafetyTimeout)
+            {
+                elapsedRealtime += Time.unscaledDeltaTime;
+
+                // رسیدن زمان پخش به نزدیکی انتهای ویدیو جهت شروع فید خروج نرم
+                if (targetVideoDuration > 5.0 && videoPlayer.time > 1.0 && videoPlayer.time >= targetVideoDuration - fadeOutLeadTime)
                 {
+                    Debug.Log($"<color=green>[VideoCutsceneManager]</color> پایان زمان پخش ({videoPlayer.time:F2}s / {targetVideoDuration:F2}s) - آغاز محو شدن خروج...");
                     break;
                 }
+
+                // توقف طولانی و غیرعادی (بیش از ۵ ثانیه سکون پیوسته بعد از شروع پخش)
+                if (!videoPlayer.isPlaying && elapsedRealtime > 5.0f && videoPlayer.time > 1.0f)
+                {
+                    stallDuration += Time.unscaledDeltaTime;
+                    if (stallDuration > 5.0f)
+                    {
+                        Debug.LogWarning("[VideoCutsceneManager] پخش ویدیو بیش از ۵ ثانیه متوقف ماند. خروج خودکار...");
+                        break;
+                    }
+                }
+                else
+                {
+                    stallDuration = 0f;
+                }
+
                 yield return null;
             }
 
-            // ۸. خاتمه کات‌سین با فید نرم
+            videoPlayer.loopPointReached -= onLoopPoint;
+            videoPlayer.errorReceived -= onError;
+
+            // ۹. خاتمه کات‌سین با فید نرم
             yield return StartCoroutine(FinishCutsceneRoutine());
         }
 
@@ -856,6 +961,7 @@ namespace HollowHost.UI
         /// </summary>
         public void SkipCutscene()
         {
+            if (!allowSkip) return;
             if (!isCutsceneRunning || isSkipping) return;
             isSkipping = true;
             Debug.Log("<color=yellow>[VideoCutsceneManager]</color> کات‌سین توسط بازیکن اسکیپ شد.");
@@ -995,7 +1101,16 @@ namespace HollowHost.UI
                     break;
             }
 
+            IsCutsceneActive = false;
+            MarkIntroCutsceneSeen();
             isCutsceneRunning = false;
+
+            // بازنشانی کامل تایمر روح جهت شروع بدون تاخیر یا خطر مرگ پس از اتمام کات‌سین
+            if (HollowHost.Soul.PossessionManager.Instance != null)
+            {
+                HollowHost.Soul.PossessionManager.Instance.ResetSoulTimer();
+            }
+
             onCutsceneFinished?.Invoke();
             Debug.Log("<color=green>[VideoCutsceneManager]</color> کات‌سین با موفقیت به پایان رسید و بازی آغاز شد.");
         }
