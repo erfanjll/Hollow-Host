@@ -750,8 +750,8 @@ namespace HollowHost.Save
                     else if (needle != null)
                     {
                         rec.characterType = host != null ? host.HostName : "Needle";
-                        rec.currentHealth = (host != null && host.HasEverBeenPossessed) ? host.CurrentHealth : needle.CurrentHealth;
-                        rec.maxHealth = (host != null && host.HasEverBeenPossessed) ? host.MaxHealth : needle.MaxHealth;
+                        rec.currentHealth = (host != null && (host.HasEverBeenPossessed || host.StartKnockedDown)) ? host.CurrentHealth : needle.CurrentHealth;
+                        rec.maxHealth = (host != null) ? host.MaxHealth : needle.MaxHealth;
                         rec.isKnockedDown = needle.IsKnockedDown || (host != null && host.IsKnockedDown);
                         rec.isAIActive = needle.enabled && !rec.isKnockedDown;
                         rec.isPossessed = false;
@@ -761,8 +761,8 @@ namespace HollowHost.Save
                     {
                         rec.characterType = host != null ? host.HostName : "Giant";
                         rec.enemyLevel = (int)giant.Level;
-                        rec.currentHealth = (host != null && host.HasEverBeenPossessed) ? host.CurrentHealth : giant.CurrentHealth;
-                        rec.maxHealth = (host != null && host.HasEverBeenPossessed) ? host.MaxHealth : giant.MaxHealth;
+                        rec.currentHealth = (host != null && (host.HasEverBeenPossessed || host.StartKnockedDown)) ? host.CurrentHealth : giant.CurrentHealth;
+                        rec.maxHealth = (host != null) ? host.MaxHealth : giant.MaxHealth;
                         rec.isKnockedDown = giant.IsKnockedDown || (host != null && host.IsKnockedDown);
                         rec.isAIActive = giant.enabled && !rec.isKnockedDown;
                         rec.isPossessed = false;
@@ -771,8 +771,8 @@ namespace HollowHost.Save
                     else if (chime != null)
                     {
                         rec.characterType = host != null ? host.HostName : "Chime";
-                        rec.currentHealth = (host != null && host.HasEverBeenPossessed) ? host.CurrentHealth : chime.CurrentHealth;
-                        rec.maxHealth = (host != null && host.HasEverBeenPossessed) ? host.MaxHealth : chime.MaxHealth;
+                        rec.currentHealth = (host != null && (host.HasEverBeenPossessed || host.StartKnockedDown)) ? host.CurrentHealth : chime.CurrentHealth;
+                        rec.maxHealth = (host != null) ? host.MaxHealth : chime.MaxHealth;
                         rec.isKnockedDown = chime.IsKnockedDown || (host != null && host.IsKnockedDown);
                         rec.isAIActive = chime.enabled && !rec.isKnockedDown;
                         rec.isPossessed = false;
@@ -1026,8 +1026,8 @@ namespace HollowHost.Save
 
                     targetPossessedHost.transform.position = targetPos;
 
-                    float hpToRestore = (data.playerHealth > 0f) ? data.playerHealth : targetPossessedHost.MaxHealth;
-                    float maxHpToRestore = (data.playerMaxHealth > 0f) ? data.playerMaxHealth : targetPossessedHost.MaxHealth;
+                    float maxHpToRestore = (targetPossessedHost.MaxHealth > 0f) ? targetPossessedHost.MaxHealth : ((data.playerMaxHealth > 0f) ? data.playerMaxHealth : 300f);
+                    float hpToRestore = (data.playerHealth > 0f) ? Mathf.Min(data.playerHealth, maxHpToRestore) : maxHpToRestore;
 
                     targetPossessedHost.gameObject.tag = "Player";
                     targetPossessedHost.HasEverBeenPossessed = true;
@@ -1087,8 +1087,8 @@ namespace HollowHost.Save
                         {
                             // کالبد رها شده / ناک‌داون شده با همان اچ‌پی و وضعیت
                             obj.tag = "Untagged";
-                            float vesselMaxHp = record.maxHealth > 0f ? record.maxHealth : (host != null ? host.MaxHealth : 300f);
-                            float vesselHp = Mathf.Clamp(record.currentHealth, 0f, vesselMaxHp);
+                            float vesselMaxHp = (host != null && host.MaxHealth > 0f) ? host.MaxHealth : (record.maxHealth > 0f ? record.maxHealth : 300f);
+                            float vesselHp = (record.currentHealth > 0f) ? Mathf.Min(record.currentHealth, vesselMaxHp) : vesselMaxHp;
 
                             if (host != null)
                             {

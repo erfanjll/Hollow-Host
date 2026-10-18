@@ -357,16 +357,6 @@ namespace HollowHost.UI
                 blackOverlay.color = Color.black;
                 blackOverlay.gameObject.SetActive(true);
             }
-
-            // آماده‌سازی موازی و سریع ویدیو در فریم اول لود صحنه جهت به حداقل رساندن زمان انتظار
-            if (SetupVideoSource())
-            {
-                SetupRenderTexture();
-                if (videoPlayer != null)
-                {
-                    videoPlayer.Prepare();
-                }
-            }
         }
 
         private void Start()
