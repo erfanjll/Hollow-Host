@@ -54,6 +54,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   telegraphDuration: 1.25
   lockInitialPosition: 1
+  animatedTelegraph: 1
   animationFps: 22
   drainSkillOnHit: 0
   skillDrainDuration: 3.5

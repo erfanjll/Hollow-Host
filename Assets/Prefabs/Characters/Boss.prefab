@@ -243,6 +243,10 @@ MonoBehaviour:
   lightningRadius: 2.2
   swordLowerDuration: 0.7
   lightningCooldown: 1.5
+  animatedLightningTelegraph: 1
+  onlyGiantHeavyKnocksBack: 1
+  giantHeavyKnockbackDistance: 2.4
+  giantHeavyKnockbackDuration: 0.35
   skillDrainDuration: 3.5
   phaseTransitionDuration: 1.4
   animator: {fileID: 8458397837565988185}

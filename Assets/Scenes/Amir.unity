@@ -439,6 +439,10 @@ PrefabInstance:
       value: 3.6
       objectReference: {fileID: 0}
     - target: {fileID: 6000000000000000007, guid: 292753ac7a823474e847111e2adab308, type: 3}
+      propertyPath: animatedLightningTelegraph
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6000000000000000007, guid: 292753ac7a823474e847111e2adab308, type: 3}
       propertyPath: lightningTelegraphDuration
       value: 1.25
       objectReference: {fileID: 0}
@@ -629,7 +633,7 @@ MonoBehaviour:
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 0
-  m_FillAmount: 0.389
+  m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0

@@ -33,7 +33,11 @@ namespace HollowHost.AI
         [SerializeField] private float telegraphDuration = 1.25f;
         [Tooltip("آیا نشانگر در پوزیشن اولیه قفل باشد و پلیر را تعقیب نکند؟ (همواره روشن جهت امکان فرار پلیر)")]
         [SerializeField] private bool lockInitialPosition = true;
+        [Tooltip("آیا نشانگر تلگراف دارای انیمیشن (تپش، پالس نوری، تغییر سایز و جرقه‌ها) باشد یا کاملاً بدون انیمیشن و استاتیک باشد؟")]
+        [SerializeField] private bool animatedTelegraph = true;
         [SerializeField] private float animationFps = 22f;
+
+        public bool AnimatedTelegraph { get => animatedTelegraph; set => animatedTelegraph = value; }
 
         [Header("Skill Drain (Phase 2)")]
         [SerializeField] private bool drainSkillOnHit = false;
@@ -55,7 +59,8 @@ namespace HollowHost.AI
             float telegraphDelay,
             LayerMask layers,
             bool drainSkill = false,
-            float drainDuration = 3.5f)
+            float drainDuration = 3.5f,
+            bool animated = true)
         {
             GameObject prefab = null;
 #if UNITY_EDITOR
@@ -82,6 +87,7 @@ namespace HollowHost.AI
             strike.targetLayers = layers;
             strike.drainSkillOnHit = drainSkill;
             strike.skillDrainDuration = drainDuration;
+            strike.animatedTelegraph = animated;
 
             return strike;
         }
@@ -93,9 +99,10 @@ namespace HollowHost.AI
             float telegraphDelay,
             LayerMask layers,
             bool drainSkill = false,
-            float drainDuration = 3.5f)
+            float drainDuration = 3.5f,
+            bool animated = true)
         {
-            return Create(null, groundPosition, damage, radius, telegraphDelay, layers, drainSkill, drainDuration);
+            return Create(null, groundPosition, damage, radius, telegraphDelay, layers, drainSkill, drainDuration, animated);
         }
 
         private void Awake()
@@ -243,20 +250,27 @@ namespace HollowHost.AI
                 // پوزیشن نشانگر همواره در پوزیشن اولیه ثابت و قفل می‌ماند و پلیر را تعقیب نمی‌کند
                 transform.position = lockedGroundPosition;
 
-                // سرعت تپش با نزدیک شدن به لحظه اصابت افزایش می‌یابد
-                float flashSpeed = Mathf.Lerp(12f, 36f, progress);
-                float flash = 0.5f + 0.5f * Mathf.Sin(elapsed * flashSpeed);
-                Color flashCol = Color.Lerp(new Color(1f, 0.15f, 0.2f, 0.85f), Color.white, flash * progress);
-                telegraphRune.color = flashCol;
-
-                // پالس جزئی اندازه نشانگر برای القای تمرکز انرژی
-                float pulseScale = 1f + 0.08f * Mathf.Sin(elapsed * flashSpeed);
-                runeObj.transform.localScale = baseScale * pulseScale;
-
-                // جرقه‌های سرخ هشدار روی زمین در نیمه دوم زمان فرار
-                if (progress > 0.45f && Random.value < 0.35f && CombatEffects.Instance != null)
+                if (animatedTelegraph)
                 {
-                    CombatEffects.Instance.SpawnImpactSparks(lockedGroundPosition + Vector3.up * 0.15f, 2);
+                    // حالت با انیمیشن: تپش فزاینده، تغییر رنگ متناوب به سفید، پالس سایز و جرقه‌های هشدار
+                    float flashSpeed = Mathf.Lerp(12f, 36f, progress);
+                    float flash = 0.5f + 0.5f * Mathf.Sin(elapsed * flashSpeed);
+                    Color flashCol = Color.Lerp(new Color(1f, 0.15f, 0.2f, 0.85f), Color.white, flash * progress);
+                    telegraphRune.color = flashCol;
+
+                    float pulseScale = 1f + 0.08f * Mathf.Sin(elapsed * flashSpeed);
+                    runeObj.transform.localScale = baseScale * pulseScale;
+
+                    if (progress > 0.45f && Random.value < 0.35f && CombatEffects.Instance != null)
+                    {
+                        CombatEffects.Instance.SpawnImpactSparks(lockedGroundPosition + Vector3.up * 0.15f, 2);
+                    }
+                }
+                else
+                {
+                    // حالت بدون انیمیشن: کاملاً ثابت، بدون تپش، بدون تغییر اندازه و بدون جرقه
+                    telegraphRune.color = new Color(1f, 0.15f, 0.2f, 0.90f);
+                    runeObj.transform.localScale = baseScale;
                 }
 
                 yield return null;
