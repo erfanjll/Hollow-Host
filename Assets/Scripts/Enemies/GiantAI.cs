@@ -53,6 +53,14 @@ namespace HollowHost.AI
         [SerializeField] private GiantState currentState = GiantState.Idle;
         [SerializeField] private bool startKnockedDown = false;
 
+        [Header("Health & Stats (سلامتی و جان جاینت - قابل تنظیم در اینسپکتور)")]
+        [Tooltip("حداکثر میزان جان جاینت در حالت انمی (پیش‌فرض: ۱۸۰)")]
+        [SerializeField] private float maxHealth = 180f;
+        [Tooltip("میزان جان لحظه‌ای جاینت")]
+        [SerializeField] private float currentHealth = 180f;
+        public float MaxHealth => maxHealth;
+        public float CurrentHealth => currentHealth;
+
         #region Level & Difficulty Settings (سیستم سطح‌بندی جاینت دشمن)
         [Header("--- تنظیمات لول انمی (Enemy Level System) ---")]
         [Tooltip("سطح دشواری این جاینت دشمن (فقط برای انمی، نه هاست). با تغییر لول، دمیج‌ها متناسب با پریست لول آپدیت می‌شوند.")]
@@ -261,6 +269,12 @@ namespace HollowHost.AI
 
         private void Awake()
         {
+            if (maxHealth <= 0f) maxHealth = 180f;
+            if (currentHealth <= 0f || currentHealth > maxHealth)
+            {
+                currentHealth = maxHealth;
+            }
+
             if (autoSyncDamageWithLevel)
             {
                 ApplyLevelConfig();
@@ -328,6 +342,12 @@ namespace HollowHost.AI
 
         private void OnValidate()
         {
+            if (maxHealth <= 0f) maxHealth = 180f;
+            if (!Application.isPlaying)
+            {
+                currentHealth = maxHealth;
+            }
+
             if (autoSyncDamageWithLevel)
             {
                 ApplyLevelConfig();
@@ -390,6 +410,10 @@ namespace HollowHost.AI
 
             // Spawn overhead health bar (positioned cleanly right above head)
             healthBar = UI.EnemyHealthBar.Create(transform, 0.45f, "Giant", maxHealth);
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+            }
 
             // Auto-locate player if not assigned in Inspector
             if (playerTransform == null)
@@ -475,8 +499,8 @@ namespace HollowHost.AI
 
             float distToPlayer = GetDistance(transform.position, playerTransform.position);
 
-            // If player enters detection threshold (<= 10 units), evaluate combat action
-            if (distToPlayer <= detectionRange)
+            // If player enters detection threshold (<= 10 units), evaluate combat action (unless in sanctuary)
+            if (distToPlayer <= detectionRange && !Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
             {
                 EvaluateCombatDecision(distToPlayer);
             }
@@ -500,8 +524,8 @@ namespace HollowHost.AI
 
             float distToPlayer = GetDistance(transform.position, playerTransform.position);
 
-            // Player lost or retreated beyond detection range (> 10 units) -> Return to Idle
-            if (distToPlayer > detectionRange)
+            // Player lost or retreated beyond detection range (> 10 units) or in sanctuary -> Return to Idle
+            if (distToPlayer > detectionRange || Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
             {
                 TransitionToState(GiantState.Idle);
                 return;
@@ -1100,7 +1124,7 @@ namespace HollowHost.AI
                 host.SetKnockedDown(true);
             }
 
-            // Graceful transition: Idle first, then KnockedDown
+            // Graceful transition: if startKnockedDown go directly to rest, else play KnockedDown animation
             if (startKnockedDown)
             {
                 // Started knocked down - go directly and permanently to rest pose
@@ -1115,17 +1139,17 @@ namespace HollowHost.AI
             }
             else
             {
-                StartCoroutine(GiantIdleToKnockDownRoutine());
+                StartCoroutine(GiantKnockDownRoutine());
             }
         }
 
         /// <summary>
-        /// Graceful knockdown: briefly show Idle animation before triggering KnockedDown.
+        /// Plays full knockdown falling animation upon defeat, then transitions to resting pose.
         /// </summary>
-        private IEnumerator GiantIdleToKnockDownRoutine()
+        private IEnumerator GiantKnockDownRoutine()
         {
             var host = GetComponent<HollowHost.Host.GiantHostController>();
-            if (host != null && (host.IsKnockedDown || host.IsPossessed))
+            if (host != null && host.IsPossessed)
             {
                 yield break;
             }
@@ -1133,30 +1157,34 @@ namespace HollowHost.AI
             if (animator != null)
             {
                 animator.SetBool(IsWalkingHash, false);
-                animator.SetInteger(StateHash, (int)GiantState.Idle);
-                animator.Play("Idle", 0, 0f);
-            }
-
-            yield return new WaitForSecondsRealtime(0.15f);
-
-            if (host != null && (host.IsKnockedDown || host.IsPossessed))
-            {
-                yield break;
-            }
-
-            if (animator != null)
-            {
-                animator.Play("KnockedDown", 0, 0f);
+                animator.ResetTrigger(KnockDownHash);
                 animator.SetInteger(StateHash, (int)GiantState.KnockedDown);
+                animator.Play("KnockedDown", 0, 0f);
+            }
+
+            // Giant_KnockedDown clip is ~1.71s long. Allow complete collapse animation to play.
+            float duration = 1.71f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                if (host != null && host.IsPossessed)
+                {
+                    yield break;
+                }
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            if (host == null || !host.IsPossessed)
+            {
+                if (animator != null)
+                {
+                    animator.Play("KnockedDown_Rest", 0, 0f);
+                }
             }
         }
 
         #region Health & Damage
-        [Header("Health & Damage")]
-        [SerializeField] private float maxHealth = 250f;
-        [SerializeField] private float currentHealth = 250f;
-        public float MaxHealth => maxHealth;
-        public float CurrentHealth => currentHealth;
         public bool IsKnockedDown => currentState == GiantState.KnockedDown;
 
         public void RestoreHealth(float hp, float maxHp = -1f)

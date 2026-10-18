@@ -119,7 +119,11 @@ MonoBehaviour:
   manualSpeedMultiplier: 5.37
   manualHorizontalOffset: 3.72
   triggerOnce: 1
-  saveCheckpointAtDestination: 1
+  biomeMusic: {fileID: 0}
+  keepPreviousMusic: 0
+  musicFadeDuration: 2
+  musicVolume: 0.8
+  playMusicOnStartIfInitialBiome: 0
 --- !u!1 &5106237684341057765
 GameObject:
   m_ObjectHideFlags: 0

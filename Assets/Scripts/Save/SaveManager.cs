@@ -56,6 +56,15 @@ namespace HollowHost.Save
             }
         }
 
+        public void RegisterTriggeredTransition(string transitionId)
+        {
+            if (!string.IsNullOrEmpty(transitionId))
+            {
+                sessionActiveLevelTransitionId = transitionId;
+                sessionTriggeredTransitions.Add(transitionId);
+            }
+        }
+
         public void SaveWithBiome(string checkpointId, Vector3 checkpointPosition, string transitionId, Vector2 minBounds, Vector2 maxBounds)
         {
             if (!string.IsNullOrEmpty(transitionId))
@@ -165,9 +174,13 @@ namespace HollowHost.Save
             return false;
         }
 
+        /// <summary>
+        /// هنگام تسخیر هاست در طول بازی، وضعیت چک‌پوینت روی دیسک نباید بازنویسی شود تا در صورت ریست، بازیکن با هاست چک‌پوینت بازگردد.
+        /// ذخیره‌سازی روی دیسک فقط و فقط زمانی انجام می‌شود که بازیکن واقعاً به یک چک‌پوینت جدید برسد.
+        /// </summary>
         public void EnsureSavedHostUpdated(HostController host)
         {
-            UpdateSavedPossessedHost(host);
+            // ذخیره روی دیسک در اینجا انجام نمی‌شود؛ فقط هنگام رسیدن به Checkpoint ذخیره انجام می‌گیرد.
         }
 
         public void UpdateSavedPossessedHost(HostController host, Vector3? checkpointPos = null)
@@ -369,6 +382,7 @@ namespace HollowHost.Save
             InvalidateSaveCache();
             EnsureSaveCacheLoaded();
             EnsureEnemyFolderExists();
+            if (HollowHost.Audio.MusicManager.Instance != null) HollowHost.Audio.MusicManager.Instance.CheckAndPlaySceneMusic();
             yield return null;
             if (autoLoadOnStart && File.Exists(SaveFilePath))
             {
@@ -404,6 +418,7 @@ namespace HollowHost.Save
 
             CleanupDuplicateObjects();
             EnsureEnemyFolderExists();
+            if (HollowHost.Audio.MusicManager.Instance != null) HollowHost.Audio.MusicManager.Instance.CheckAndPlaySceneMusic();
 
             if (autoLoadOnStart && File.Exists(SaveFilePath))
             {
@@ -411,6 +426,24 @@ namespace HollowHost.Save
                 yield return null;
                 Load();
                 CleanupDuplicateObjects();
+            }
+            else if (!File.Exists(SaveFilePath))
+            {
+                // در اولین ورود به بازی (در صورت نبود فایل سیو)، یک فریم صبر کرده و وضعیت پایه انمی‌ها و چک‌پوینت اول را ذخیره کن
+                yield return null;
+                Checkpoint firstCp = null;
+                var allCps = FindObjectsByType<Checkpoint>();
+                foreach (var cp in allCps)
+                {
+                    if (cp != null && (firstCp == null || cp.transform.position.x < firstCp.transform.position.x))
+                    {
+                        firstCp = cp;
+                    }
+                }
+                string initCpId = firstCp != null ? firstCp.CheckpointId : "Checkpoint_Ground_1";
+                Vector3 initCpPos = firstCp != null ? firstCp.GetGroundPosition() : Vector3.zero;
+                Save(initCpId, initCpPos);
+                Debug.Log("<color=cyan>[SaveManager] Initial scene baseline saved on fresh start!</color>");
             }
 
             // فیکس دقیق موقعیت پلیر روی زمین قبل از باز شدن تصویر (فقط در صورتی که هاست تسخیر شده باشد و نه در حالت روح)
@@ -638,13 +671,16 @@ namespace HollowHost.Save
                         hostPos = GetGroundedPositionFor(hostPos, host.GetComponent<Collider2D>());
                     }
 
+                    float hostHp = host.CurrentHealth;
+                    float hostMaxHp = host.MaxHealth;
+
                     HostSaveRecord record = new HostSaveRecord
                     {
                         hostGameObjectName = host.gameObject.name,
                         hostName = host.HostName,
                         position = hostPos,
-                        currentHealth = host.CurrentHealth,
-                        maxHealth = host.MaxHealth,
+                        currentHealth = hostHp,
+                        maxHealth = hostMaxHp,
                         isKnockedDown = host.IsKnockedDown,
                         isPossessed = host.IsPossessed,
                         hasEverBeenPossessed = host.HasEverBeenPossessed
@@ -678,44 +714,45 @@ namespace HollowHost.Save
                     var boss = enemyObj.GetComponent<BossAI>();
                     var host = enemyObj.GetComponent<HostController>();
 
-                    if (host != null)
+                    if (host != null && host.IsPossessed)
                     {
                         rec.characterType = host.HostName;
-                        rec.isPossessed = host.IsPossessed;
-                        rec.isKnockedDown = host.IsKnockedDown;
+                        rec.isPossessed = true;
+                        rec.isKnockedDown = false;
                         rec.currentHealth = host.CurrentHealth;
                         rec.maxHealth = host.MaxHealth;
-                        rec.hasEverBeenPossessed = host.HasEverBeenPossessed;
-                        rec.isAIActive = (needle != null && needle.enabled) ||
-                                         (giant != null && giant.enabled) ||
-                                         (chime != null && chime.enabled);
+                        rec.hasEverBeenPossessed = true;
+                        rec.isAIActive = false;
                     }
                     else if (needle != null)
                     {
-                        rec.characterType = "Needle";
+                        rec.characterType = host != null ? host.HostName : "Needle";
                         rec.currentHealth = needle.CurrentHealth;
                         rec.maxHealth = needle.MaxHealth;
-                        rec.isKnockedDown = needle.IsKnockedDown;
+                        rec.isKnockedDown = needle.IsKnockedDown || (host != null && host.IsKnockedDown);
                         rec.isAIActive = needle.enabled;
                         rec.isPossessed = false;
+                        rec.hasEverBeenPossessed = host != null && host.HasEverBeenPossessed;
                     }
                     else if (giant != null)
                     {
-                        rec.characterType = "Giant";
+                        rec.characterType = host != null ? host.HostName : "Giant";
                         rec.currentHealth = giant.CurrentHealth;
                         rec.maxHealth = giant.MaxHealth;
-                        rec.isKnockedDown = giant.IsKnockedDown;
+                        rec.isKnockedDown = giant.IsKnockedDown || (host != null && host.IsKnockedDown);
                         rec.isAIActive = giant.enabled;
                         rec.isPossessed = false;
+                        rec.hasEverBeenPossessed = host != null && host.HasEverBeenPossessed;
                     }
                     else if (chime != null)
                     {
-                        rec.characterType = "Chime";
+                        rec.characterType = host != null ? host.HostName : "Chime";
                         rec.currentHealth = chime.CurrentHealth;
                         rec.maxHealth = chime.MaxHealth;
-                        rec.isKnockedDown = chime.IsKnockedDown;
+                        rec.isKnockedDown = chime.IsKnockedDown || (host != null && host.IsKnockedDown);
                         rec.isAIActive = chime.enabled;
                         rec.isPossessed = false;
+                        rec.hasEverBeenPossessed = host != null && host.HasEverBeenPossessed;
                     }
                     else if (boss != null)
                     {
@@ -725,6 +762,17 @@ namespace HollowHost.Save
                         rec.isKnockedDown = boss.IsKnockedDown;
                         rec.isAIActive = boss.enabled;
                         rec.isPossessed = false;
+                        rec.hasEverBeenPossessed = false;
+                    }
+                    else if (host != null)
+                    {
+                        rec.characterType = host.HostName;
+                        rec.isPossessed = host.IsPossessed;
+                        rec.isKnockedDown = host.IsKnockedDown;
+                        rec.currentHealth = host.CurrentHealth;
+                        rec.maxHealth = host.MaxHealth;
+                        rec.hasEverBeenPossessed = host.HasEverBeenPossessed;
+                        rec.isAIActive = false;
                     }
 
                     data.enemies.Add(rec);
@@ -825,7 +873,7 @@ namespace HollowHost.Save
                     }
                 }
 
-                // ۱. بازگردانی وضعیت هاست‌ها
+                // ۱. تعیین قطعی هاست هدف تسخیر شده (targetPossessedHost) پیش از دستکاری هاست‌ها
                 HostController[] allHosts = FindObjectsByType<HostController>(FindObjectsInactive.Include);
                 Dictionary<string, HostController> hostDict = new Dictionary<string, HostController>();
                 foreach (var h in allHosts)
@@ -838,60 +886,18 @@ namespace HollowHost.Save
 
                 HostController targetPossessedHost = null;
 
-                foreach (var record in data.hosts)
+                if (!data.isSoulForm && !string.IsNullOrEmpty(data.currentPossessedHostName))
                 {
-                    if (hostDict.TryGetValue(record.hostGameObjectName, out HostController host))
+                    // الف: جستجو بر اساس نام دقیق
+                    if (hostDict.TryGetValue(data.currentPossessedHostName, out HostController exactHost))
                     {
-                        Vector3 targetPos = record.position;
-                        if (record.isPossessed || host.gameObject.name == data.currentPossessedHostName)
-                        {
-                            targetPossessedHost = host;
-                            if (data.checkpointPosition != Vector3.zero)
-                            {
-                                targetPos = GetGroundedPositionFor(data.checkpointPosition, host.GetComponent<Collider2D>());
-                                targetPos.x = data.checkpointPosition.x;
-                            }
-                            else
-                            {
-                                targetPos = GetGroundedPositionFor(record.position, host.GetComponent<Collider2D>());
-                            }
-                        }
-
-                        host.transform.position = targetPos;
-                        host.SetHealthDirect(record.currentHealth, record.maxHealth);
-                        host.HasEverBeenPossessed = record.hasEverBeenPossessed || (record.currentHealth < record.maxHealth) || record.isPossessed;
-
-                        var sr = host.GetComponentInChildren<SpriteRenderer>();
-                        if (sr != null && record.sortingOrder > 0)
-                        {
-                            sr.sortingOrder = record.sortingOrder;
-                        }
-
-                        if (record.isKnockedDown && !record.isPossessed && host != targetPossessedHost)
-                        {
-                            host.ForceKnockDownRestDirect();
-                        }
-                        else if (!record.isKnockedDown && !record.isPossessed && host != targetPossessedHost)
-                        {
-                            host.ResetToAliveState(record.currentHealth, record.maxHealth);
-                        }
-
-                        if (record.isPossessed || host.gameObject.name == data.currentPossessedHostName)
-                        {
-                            targetPossessedHost = host;
-                        }
+                        targetPossessedHost = exactHost;
                     }
-                }
 
-                // اگر targetPossessedHost بر اساس نام دقیق پیدا نشد، اما داده‌ها می‌گویند بازی در حالت هاست ذخیره شده بود:
-                if (targetPossessedHost == null && !data.isSoulForm && allHosts.Length > 0)
-                {
-                    // الف: جستجو بر اساس نام تمیز (بدون کلون و پیشوند)
-                    string cleanSavedName = !string.IsNullOrEmpty(data.currentPossessedHostName)
-                        ? data.currentPossessedHostName.Replace("(Clone)", "").Trim()
-                        : "";
-                    if (!string.IsNullOrEmpty(cleanSavedName))
+                    // ب: جستجو بر اساس نام تمیز (بدون کلون و پیشوند)
+                    if (targetPossessedHost == null)
                     {
+                        string cleanSavedName = data.currentPossessedHostName.Replace("(Clone)", "").Trim();
                         foreach (var h in allHosts)
                         {
                             if (h != null && h.gameObject.name.Replace("(Clone)", "").Trim().Equals(cleanSavedName, StringComparison.OrdinalIgnoreCase))
@@ -902,8 +908,8 @@ namespace HollowHost.Save
                         }
                     }
 
-                    // ب: جستجو بر اساس نوع هاست (HostName)
-                    if (targetPossessedHost == null && !string.IsNullOrEmpty(data.currentPossessedHostName))
+                    // ج: جستجو بر اساس نوع هاست (HostName)
+                    if (targetPossessedHost == null)
                     {
                         foreach (var h in allHosts)
                         {
@@ -917,8 +923,21 @@ namespace HollowHost.Save
                         }
                     }
 
-                    // ج: پیدا کردن نزدیک‌ترین هاست به چک‌پوینت یا موقعیت بازیکن
-                    if (targetPossessedHost == null)
+                    // د: جستجو بر اساس فلگ isPossessed در لیست هاست‌های سیو
+                    if (targetPossessedHost == null && data.hosts != null)
+                    {
+                        foreach (var rec in data.hosts)
+                        {
+                            if (rec != null && rec.isPossessed && hostDict.TryGetValue(rec.hostGameObjectName, out HostController ph))
+                            {
+                                targetPossessedHost = ph;
+                                break;
+                            }
+                        }
+                    }
+
+                    // ه: پیدا کردن نزدیک‌ترین هاست به چک‌پوینت در صورت عدم تطابق نام
+                    if (targetPossessedHost == null && allHosts.Length > 0)
                     {
                         float minDst = float.MaxValue;
                         Vector3 refPos = data.checkpointPosition != Vector3.zero ? data.checkpointPosition : data.playerPosition;
@@ -935,7 +954,66 @@ namespace HollowHost.Save
                     }
                 }
 
-                // ۲. بازگردانی وضعیت دقیق انمی‌ها
+                // ۲. بازگردانی وضعیت هاست‌ها
+                foreach (var record in data.hosts)
+                {
+                    if (hostDict.TryGetValue(record.hostGameObjectName, out HostController host))
+                    {
+                        bool isTarget = (host == targetPossessedHost);
+                        Vector3 targetPos = record.position;
+                        if (isTarget)
+                        {
+                            if (data.checkpointPosition != Vector3.zero)
+                            {
+                                targetPos = GetGroundedPositionFor(data.checkpointPosition, host.GetComponent<Collider2D>());
+                                targetPos.x = data.checkpointPosition.x;
+                            }
+                            else
+                            {
+                                targetPos = GetGroundedPositionFor(record.position, host.GetComponent<Collider2D>());
+                            }
+                        }
+
+                        float targetMaxHp = record.maxHealth > 0f ? record.maxHealth : host.MaxHealth;
+                        float targetHp = Mathf.Clamp(record.currentHealth, 0f, targetMaxHp);
+
+                        host.transform.position = targetPos;
+                        if (record.hasEverBeenPossessed || isTarget)
+                        {
+                            host.SetHealthDirect(targetHp, targetMaxHp);
+                        }
+                        host.HasEverBeenPossessed = record.hasEverBeenPossessed || record.isPossessed || isTarget;
+
+                        var sr = host.GetComponentInChildren<SpriteRenderer>();
+                        if (sr != null && record.sortingOrder > 0)
+                        {
+                            sr.sortingOrder = record.sortingOrder;
+                        }
+
+                        if (!isTarget)
+                        {
+                            // قانون بنیادین: هر هاستی که قبلاً تسخیر شده یا ناک‌داون است، یک کالبد توخالی است و هرگز نباید به انمی زنده تبدیل شود!
+                            if (record.hasEverBeenPossessed || host.HasEverBeenPossessed || record.isKnockedDown)
+                            {
+                                host.ForceKnockDownRestDirect();
+                                host.gameObject.tag = "Untagged";
+                                var n = host.GetComponent<NeedleAI>();
+                                if (n != null) { n.enabled = false; n.KnockDownDirectRest(); }
+                                var g = host.GetComponent<GiantAI>();
+                                if (g != null) { g.enabled = false; g.KnockDownDirectRest(); }
+                                var c = host.GetComponent<ChimeAI>();
+                                if (c != null) { c.enabled = false; c.KnockDownDirectRest(); }
+                                UI.EnemyHealthBar.DestroyOrHideBarFor(host.transform);
+                            }
+                            else
+                            {
+                                host.ResetToAliveState(targetHp, targetMaxHp);
+                            }
+                        }
+                    }
+                }
+
+                // ۳. بازگردانی وضعیت دقیق انمی‌ها
                 Dictionary<string, GameObject> sceneEnemyMap = new Dictionary<string, GameObject>();
                 foreach (var enemyObj in GetAllEnemyGameObjects())
                 {
@@ -949,7 +1027,7 @@ namespace HollowHost.Save
                 {
                     if (sceneEnemyMap.TryGetValue(record.enemyGameObjectName, out GameObject enemyObj))
                     {
-                        // اگر این انمی همان هاست تسخیر شده بازیکن است، هرگز آن را ناک‌داون یا غیرفعال نکن!
+                        // اگر این انمی همان هاست تسخیر شده بازیکن است، از آن عبور کن
                         if (targetPossessedHost != null && enemyObj == targetPossessedHost.gameObject)
                         {
                             continue;
@@ -965,51 +1043,61 @@ namespace HollowHost.Save
 
                         if (host != null)
                         {
-                            host.SetHealthDirect(record.currentHealth, record.maxHealth);
-                            host.HasEverBeenPossessed = record.hasEverBeenPossessed || (record.currentHealth < record.maxHealth) || record.isPossessed;
-                            if (record.isKnockedDown && !record.isPossessed)
+                            float enemyMaxHp = record.maxHealth;
+                            if (needle != null && (enemyMaxHp == 300f || enemyMaxHp <= 0f)) enemyMaxHp = needle.MaxHealth;
+                            else if (giant != null && (enemyMaxHp == 300f || enemyMaxHp <= 0f)) enemyMaxHp = giant.MaxHealth;
+                            else if (chime != null && (enemyMaxHp == 300f || enemyMaxHp <= 0f)) enemyMaxHp = chime.MaxHealth;
+
+                            float enemyHp = Mathf.Clamp(record.currentHealth, 0f, enemyMaxHp);
+                            host.HasEverBeenPossessed = record.hasEverBeenPossessed || record.isPossessed;
+
+                            // اگر این هاست قبلاً تسخیر شده یا ناک‌داون است، هرگز نباید هوش مصنوعی داشته باشد
+                            if (host.HasEverBeenPossessed || record.hasEverBeenPossessed || record.isKnockedDown)
                             {
                                 host.ForceKnockDownRestDirect();
+                                host.gameObject.tag = "Untagged";
+                                if (needle != null) { needle.enabled = false; needle.KnockDownDirectRest(); }
+                                if (giant != null) { giant.enabled = false; giant.KnockDownDirectRest(); }
+                                if (chime != null) { chime.enabled = false; chime.KnockDownDirectRest(); }
                                 UI.EnemyHealthBar.DestroyOrHideBarFor(enemyObj.transform);
                             }
-                            else if (!record.isKnockedDown && !record.isPossessed)
+                            else
                             {
-                                host.ResetToAliveState(record.currentHealth, record.maxHealth);
-                                if (needle != null) needle.ResetToAliveState(record.currentHealth, record.maxHealth);
-                                if (giant != null) giant.ResetToAliveState(record.currentHealth, record.maxHealth);
-                                if (chime != null) chime.ResetToAliveState(record.currentHealth, record.maxHealth);
+                                if (needle != null) { needle.ResetToAliveState(enemyHp, enemyMaxHp); needle.enabled = record.isAIActive; }
+                                if (giant != null) { giant.ResetToAliveState(enemyHp, enemyMaxHp); giant.enabled = record.isAIActive; }
+                                if (chime != null) { chime.ResetToAliveState(enemyHp, enemyMaxHp); chime.enabled = record.isAIActive; }
                             }
-                            if (record.isPossessed || enemyObj.name == data.currentPossessedHostName)
-                            {
-                                targetPossessedHost = host;
-                                UI.EnemyHealthBar.DestroyOrHideBarFor(enemyObj.transform);
-                            }
-                            if (needle != null) needle.enabled = record.isAIActive && !record.isPossessed && !record.isKnockedDown;
-                            if (giant != null) giant.enabled = record.isAIActive && !record.isPossessed && !record.isKnockedDown;
-                            if (chime != null) chime.enabled = record.isAIActive && !record.isPossessed && !record.isKnockedDown;
                         }
                         else if (needle != null)
                         {
+                            float enemyMaxHp = (record.maxHealth == 300f || record.maxHealth <= 0f) ? needle.MaxHealth : record.maxHealth;
+                            float enemyHp = Mathf.Clamp(record.currentHealth, 0f, enemyMaxHp);
                             if (record.isKnockedDown) needle.KnockDownDirectRest();
-                            else needle.ResetToAliveState(record.currentHealth, record.maxHealth);
+                            else needle.ResetToAliveState(enemyHp, enemyMaxHp);
                             needle.enabled = record.isAIActive && !record.isKnockedDown;
                         }
                         else if (giant != null)
                         {
+                            float enemyMaxHp = (record.maxHealth == 300f || record.maxHealth <= 0f) ? giant.MaxHealth : record.maxHealth;
+                            float enemyHp = Mathf.Clamp(record.currentHealth, 0f, enemyMaxHp);
                             if (record.isKnockedDown) giant.KnockDownDirectRest();
-                            else giant.ResetToAliveState(record.currentHealth, record.maxHealth);
+                            else giant.ResetToAliveState(enemyHp, enemyMaxHp);
                             giant.enabled = record.isAIActive && !record.isKnockedDown;
                         }
                         else if (chime != null)
                         {
+                            float enemyMaxHp = (record.maxHealth == 300f || record.maxHealth <= 0f) ? chime.MaxHealth : record.maxHealth;
+                            float enemyHp = Mathf.Clamp(record.currentHealth, 0f, enemyMaxHp);
                             if (record.isKnockedDown) chime.KnockDownDirectRest();
-                            else chime.ResetToAliveState(record.currentHealth, record.maxHealth);
+                            else chime.ResetToAliveState(enemyHp, enemyMaxHp);
                             chime.enabled = record.isAIActive && !record.isKnockedDown;
                         }
                         else if (boss != null)
                         {
+                            float enemyMaxHp = record.maxHealth > 0f ? record.maxHealth : boss.MaxHealth;
+                            float enemyHp = Mathf.Clamp(record.currentHealth, 0f, enemyMaxHp);
                             if (record.isKnockedDown) boss.KnockDownDirectRest();
-                            else boss.ResetToAliveState(record.currentHealth, record.maxHealth);
+                            else boss.ResetToAliveState(enemyHp, enemyMaxHp);
                             boss.enabled = record.isAIActive && !record.isKnockedDown;
                         }
                     }
@@ -1018,7 +1106,20 @@ namespace HollowHost.Save
                 // ۳. بازگردانی هاست فعال یا روح (بدون قفل حرکت و با باز بودن کامل کنترل‌ها)
                 if (PossessionManager.Instance != null)
                 {
-                    if (data.isSoulForm || targetPossessedHost == null)
+                    if (targetPossessedHost != null)
+                    {
+                        float hpToRestore = (data.playerHealth > 0f) ? data.playerHealth : targetPossessedHost.MaxHealth;
+                        float maxHpToRestore = (data.playerMaxHealth > 0f) ? data.playerMaxHealth : targetPossessedHost.MaxHealth;
+                        targetPossessedHost.gameObject.tag = "Player";
+                        targetPossessedHost.HasEverBeenPossessed = true;
+                        targetPossessedHost.SetHealthDirect(hpToRestore, maxHpToRestore);
+                        PossessionManager.Instance.PossessHostInstant(targetPossessedHost, hpToRestore, maxHpToRestore);
+                        PossessionManager.Instance.ClearAllHostHighlights();
+                        targetPossessedHost.ForceGroundedState();
+                        UI.EnemyHealthBar.DestroyOrHideBarFor(targetPossessedHost.transform);
+                        Time.timeScale = 1.0f;
+                    }
+                    else
                     {
                         PossessionManager.Instance.EnterSoulAstralMode();
                         if (PossessionManager.Instance.Soul != null)
@@ -1031,19 +1132,6 @@ namespace HollowHost.Save
                             soulPos.y = soulPos.y > -1.0f ? -0.09f : -1.9f;
                             PossessionManager.Instance.Soul.transform.position = soulPos;
                         }
-                    }
-                    else
-                    {
-                        float hpToRestore = isRespawning ? targetPossessedHost.MaxHealth : (data.playerHealth > 0f ? data.playerHealth : targetPossessedHost.MaxHealth);
-                        float maxHpToRestore = targetPossessedHost.MaxHealth;
-                        targetPossessedHost.gameObject.tag = "Player";
-                        targetPossessedHost.HasEverBeenPossessed = true;
-                        targetPossessedHost.SetHealthDirect(hpToRestore, maxHpToRestore);
-                        PossessionManager.Instance.PossessHostInstant(targetPossessedHost, hpToRestore, maxHpToRestore);
-                        PossessionManager.Instance.ClearAllHostHighlights();
-                        targetPossessedHost.ForceGroundedState();
-                        UI.EnemyHealthBar.DestroyOrHideBarFor(targetPossessedHost.transform);
-                        Time.timeScale = 1.0f;
                     }
                 }
 
@@ -1667,11 +1755,13 @@ namespace HollowHost.Save
         public void TriggerPlayerDeathAndRespawn()
         {
             if (isRespawning) return;
+            Time.timeScale = 1.0f;
             StartCoroutine(PlayerDeathAndRespawnRoutine());
         }
 
         private IEnumerator PlayerDeathAndRespawnRoutine()
         {
+            Time.timeScale = 1.0f;
             isRespawning = true;
             EnsureDeathFadeOverlayExists();
 
@@ -1730,6 +1820,7 @@ namespace HollowHost.Save
             InvalidateSaveCache();
             EnsureSaveCacheLoaded();
             EnsureEnemyFolderExists();
+            if (HollowHost.Audio.MusicManager.Instance != null) HollowHost.Audio.MusicManager.Instance.CheckAndPlaySceneMusic();
             yield return null;
 
             // فاز ۶: بازگردانی جامع وضعیت آخرین چک‌پوینت (هاست، انمی‌ها، اچ‌پی، ابیلیتی‌ها، بایوم و دوربین)

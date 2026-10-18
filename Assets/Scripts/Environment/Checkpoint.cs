@@ -7,6 +7,7 @@ using HollowHost.Soul;
 using HollowHost.Host;
 using HollowHost.AI;
 using HollowHost.Audio;
+using HollowHost.UI;
 
 namespace HollowHost.Environment
 {
@@ -50,6 +51,43 @@ namespace HollowHost.Environment
         private AudioSource audioSource;
         private Transform cachedPlayerTransform;
         private bool isTransitioning = false;
+        private static readonly List<Checkpoint> s_ActiveCheckpoints = new List<Checkpoint>();
+
+        public static bool IsPositionInCheckpointSafeZone(Vector3 position, float safeRadius = 7.0f)
+        {
+            for (int i = s_ActiveCheckpoints.Count - 1; i >= 0; i--)
+            {
+                var cp = s_ActiveCheckpoints[i];
+                if (cp == null)
+                {
+                    s_ActiveCheckpoints.RemoveAt(i);
+                    continue;
+                }
+                if (cp.isActivated)
+                {
+                    if (Mathf.Abs(cp.transform.position.x - position.x) <= safeRadius &&
+                        Mathf.Abs(cp.transform.position.y - position.y) <= 4.0f)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private void RegisterActiveCheckpoint()
+        {
+            if (isActivated && !s_ActiveCheckpoints.Contains(this))
+            {
+                s_ActiveCheckpoints.Add(this);
+            }
+        }
+
+        private void UnregisterActiveCheckpoint()
+        {
+            s_ActiveCheckpoints.Remove(this);
+        }
+
 
         public float BaseVolume { get => baseVolume; set => baseVolume = Mathf.Clamp01(value); }
         public AudioClip CheckpointClip { get => checkpointClip; set => checkpointClip = value; }
@@ -69,6 +107,14 @@ namespace HollowHost.Environment
         }
         public bool IsActivated => isActivated;
 
+        
+        private void OnEnable()
+        {
+            if (isActivated)
+            {
+                RegisterActiveCheckpoint();
+            }
+        }
         private void Awake()
         {
             if (spriteRenderer == null)
@@ -140,6 +186,7 @@ namespace HollowHost.Environment
 
         private void OnDisable()
         {
+            UnregisterActiveCheckpoint();
             if (audioSource != null && audioSource.isPlaying)
             {
                 audioSource.Stop();
@@ -161,14 +208,19 @@ namespace HollowHost.Environment
             // ۱. اگر قبلاً فعال شده، در حال ترنزیشن است، یا در سیستم ذخیره ثبت شده:
             if (isActivated || isTransitioning)
             {
-                // اگر فایل سیو در حالت روح است، اما اکنون بازیکن با یک هاست تسخیر شده وارد شده، سیو را به این هاست به‌روز کن
-                if (SaveManager.Instance != null && SaveManager.Instance.IsCurrentSaveInSoulForm())
+                HostController ph = collision.GetComponentInParent<HostController>();
+                if (ph != null && ph.IsPossessed && !ph.IsKnockedDown)
                 {
-                    HostController ph = collision.GetComponentInParent<HostController>();
-                    if (ph != null && ph.IsPossessed && !ph.IsKnockedDown)
+                    RegisterActiveCheckpoint();
+
+                    if (SaveManager.Instance != null)
                     {
-                        SaveManager.Instance.UpdateSavedPossessedHost(ph, GetGroundPosition());
-                        Debug.Log($"<color=cyan>[Checkpoint] Updated active checkpoint with possessed host '{ph.HostName}'!</color>");
+                        if (SaveManager.CurrentActiveCheckpointPosition != GetGroundPosition() || SaveManager.Instance.IsCurrentSaveInSoulForm())
+                        {
+                            SaveManager.Instance.UpdateSavedPossessedHost(ph, GetGroundPosition());
+                            SaveManager.Instance.Save(CheckpointId, GetGroundPosition());
+                            Debug.Log($"<color=cyan>[Checkpoint] Updated active checkpoint with possessed host '{ph.HostName}' (Preserved HP: {ph.CurrentHealth}/{ph.MaxHealth})!</color>");
+                        }
                     }
                 }
                 return;
@@ -219,6 +271,9 @@ namespace HollowHost.Environment
         {
             isTransitioning = true;
             isActivated = true;
+            RegisterActiveCheckpoint();
+
+            // توجه: سلامتی پلیر تغییر نمی‌کند و همان مقدار واقعی که دارد در فایل سیو ذخیره می‌شود (بدون پر شدن خودکار)
 
             // افکت‌های فعال‌سازی (جرقه‌های آسمانی، دود و شیک ملایم)
             if (CombatEffects.Instance != null)
@@ -309,6 +364,7 @@ namespace HollowHost.Environment
             if (active)
             {
                 isActivated = true;
+                RegisterActiveCheckpoint();
                 SetFrame(GetLastFrameIndex());
             }
             else
@@ -332,6 +388,7 @@ namespace HollowHost.Environment
         public void ForceResetState()
         {
             isActivated = false;
+            UnregisterActiveCheckpoint();
             isTransitioning = false;
             SetFrame(0);
         }

@@ -239,8 +239,8 @@ MonoBehaviour:
   isPlatformer2D: 1
   animator: {fileID: 4000000000000000004}
   spriteRenderer: {fileID: 0}
-  maxHealth: 250
-  currentHealth: 250
+  maxHealth: 180
+  currentHealth: 180
 --- !u!114 &4000000000000000008
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -237,6 +237,8 @@ MonoBehaviour:
     meleeDamage: 65
     slamDamage: 75
     shockwaveDamage: 75
+  maxHealth: 180
+  currentHealth: 180
 --- !u!114 &4000000000000000008
 MonoBehaviour:
   m_ObjectHideFlags: 0

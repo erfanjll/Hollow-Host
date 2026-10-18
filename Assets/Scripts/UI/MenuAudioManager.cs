@@ -59,6 +59,10 @@ namespace HollowHost.UI
                 {
                     musicSource.volume = musicVolume;
                 }
+                if (Audio.MusicManager.Instance != null)
+                {
+                    Audio.MusicManager.Instance.MasterVolume = musicVolume;
+                }
                 PlayerPrefs.SetFloat("HH_MusicVol", musicVolume);
             }
         }
@@ -98,6 +102,12 @@ namespace HollowHost.UI
 
         private void SetupMusicSource()
         {
+            if (Audio.MusicManager.Instance != null)
+            {
+                Audio.MusicManager.Instance.PlayMenuMusic(1.5f);
+                return;
+            }
+
             if (musicSource == null)
             {
                 // ساخت یک AudioSource مجزا مخصوص موزیک تا با افکت‌های صوتی تداخل نکند

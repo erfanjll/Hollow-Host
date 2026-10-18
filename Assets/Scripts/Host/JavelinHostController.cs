@@ -171,6 +171,11 @@ namespace HollowHost.Host
             }
 
             base.Awake();
+            if (maxHealth <= 0f || maxHealth == 300f)
+            {
+                maxHealth = 250f;
+                if (currentHealth <= 0f || currentHealth == 300f) currentHealth = 250f;
+            }
         }
 
         protected override void OnValidate()
@@ -183,6 +188,11 @@ namespace HollowHost.Host
             jumpForce = javelinJumpForce;
             jumpForwardSpeed = javelinJumpForwardSpeed;
             SyncHitboxesFromEnemy();
+            if (maxHealth <= 0f || maxHealth == 300f)
+            {
+                maxHealth = 250f;
+                if (currentHealth <= 0f || currentHealth == 300f) currentHealth = 250f;
+            }
         }
 
         #region Ground Detection & Jump Routine
@@ -718,13 +728,11 @@ namespace HollowHost.Host
             bool isFirstPossession = !hasEverBeenPossessed;
             if (isFirstPossession || currentHealth <= 0f)
             {
-                if (maxHealth <= 0f) maxHealth = 300f;
+                if (maxHealth <= 0f || maxHealth == 300f) maxHealth = 250f;
                 currentHealth = maxHealth;
                 hasEverBeenPossessed = true;
                 isFirstPossession = true;
             }
-
-            SyncAIHealth();
 
             if (UI.PlayerHUD.Instance != null)
             {
@@ -872,7 +880,10 @@ namespace HollowHost.Host
                 {
                     chimeAI.KnockDown();
                 }
-                SetKnockedDownRestVisual();
+                else
+                {
+                    SetKnockedDownRestVisual();
+                }
 
                 rb.linearVelocity = Vector2.zero;
                 rb.gravityScale = playerGravityScale;
@@ -881,12 +892,28 @@ namespace HollowHost.Host
             }
         }
 
+        public override void SetHealthDirect(float hp, float maxHp = -1f)
+        {
+            if (maxHp > 0f)
+            {
+                maxHealth = maxHp;
+            }
+            else if (maxHealth <= 0f)
+            {
+                maxHealth = 250f;
+            }
+
+            currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
+        }
+
+        public override void SyncHealthFromAI()
+        {
+            // عمداً خالی است: سلامت هاست ژاولین (۲۵۰) مستقل از سلامت هوش مصنوعی دشمن است.
+        }
+
         public override void SyncAIHealth()
         {
-            if (chimeAI != null)
-            {
-                chimeAI.RestoreHealth(currentHealth, maxHealth);
-            }
+            // عمداً خالی است.
         }
 
         public override void ForceKnockDownInstant()
@@ -958,7 +985,10 @@ namespace HollowHost.Host
                 }
             }
 
-            SetHealthDirect(hp, maxHp);
+            if (currentHealth <= 0f)
+            {
+                currentHealth = maxHealth;
+            }
             SetHighlight(false);
 
             if (chimeAI != null)

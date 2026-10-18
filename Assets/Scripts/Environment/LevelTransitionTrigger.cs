@@ -103,15 +103,34 @@ namespace HollowHost.Environment
         [SerializeField] private float manualSpeedMultiplier = 5.37f;
         [SerializeField] private float manualHorizontalOffset = 3.72f;
 
-        [Header("تنظیمات تریگر و ذخیره‌سازی (Trigger & Save Settings)")]
+        [Header("تنظیمات تریگر انتقال (Trigger Settings)")]
         [Tooltip("شناسه یکتای تریگر انتقال (در صورت خالی بودن نام گیم‌آبجکت استفاده می‌شود)")]
         [SerializeField] private string triggerId = "";
 
         [Tooltip("آیا تریگر فقط یک‌بار کار کند؟")]
         [SerializeField] private bool triggerOnce = true;
 
-        [Tooltip("آیا هنگام رسیدن به مرحله جدید، چک‌پوینت بازی در مقصد ذخیره شود؟")]
-        [SerializeField] private bool saveCheckpointAtDestination = true;
+        [Header("تنظیمات موسیقی بایوم (Biome Music Settings)")]
+        [Tooltip("موزیک اختصاصی این بایوم (در صورت خالی بودن یا تیک زدن گزینه حفظ موزیک، موزیک قبلی ادامه می‌یابد)")]
+        [SerializeField] private AudioClip biomeMusic;
+
+        [Tooltip("تیک حفظ موزیک قبلی: اگر این گزینه فعال باشد، موزیک جدید پخش نمی‌شود و همان موزیک قبلی بدون وقفه ادامه می‌یابد")]
+        [SerializeField] private bool keepPreviousMusic = false;
+
+        [Tooltip("مدت زمان فید تدریجی بین دو قطعه موسیقی هنگام عبور از تریگر (Crossfade به ثانیه)")]
+        [Range(0.2f, 8f)]
+        [SerializeField] private float musicFadeDuration = 2.0f;
+
+        [Tooltip("ولوم پخش این موسیقی")]
+        [Range(0f, 1f)]
+        [SerializeField] private float musicVolume = 0.8f;
+
+        [Tooltip("آیا این تریگر بایوم اولیه شروع بازی است و موسیقی آن در زمان شروع بازی لود و پخش شود؟")]
+        [SerializeField] private bool playMusicOnStartIfInitialBiome = false;
+
+        [Header("تست سریع بایوم (Quick Test & Debug)")]
+        [Tooltip("تیک بزنید تا بدون نیاز به کشتن انمی‌ها، تریگر فوراً با ورود باز شود (مخصوص تست سریع).")]
+        [SerializeField] private bool bypassEnemyRequirement = false;
 
         [Header("Enemy Requirements (شرط ناک‌داون انمی‌های مرحله قبل برای ورود به مرحله بعد)")]
         [Tooltip("آیا قبل از ورود به مرحله بعدی، تمام انمی‌های پیش‌نیاز باید ناک‌داون یا نابود شده باشند؟")]
@@ -149,6 +168,7 @@ namespace HollowHost.Environment
         private float lastWarningTime = -10f;
         private float lastLogTime = -10f;
 
+        public bool BypassEnemyRequirement { get => bypassEnemyRequirement; set => bypassEnemyRequirement = value; }
         public bool RequireEnemiesCleared { get => requireEnemiesCleared; set => requireEnemiesCleared = value; }
         public bool CleanupPreviousEntitiesEnabled { get => cleanupPreviousEntities; set => cleanupPreviousEntities = value; }
         public List<GameObject> RequiredEnemies => requiredEnemies;
@@ -175,6 +195,12 @@ namespace HollowHost.Environment
         public float ManualSpeedMultiplier { get => manualSpeedMultiplier; set => manualSpeedMultiplier = value; }
         public float ManualHorizontalOffset { get => manualHorizontalOffset; set => manualHorizontalOffset = value; }
 
+        public AudioClip BiomeMusic { get => biomeMusic; set => biomeMusic = value; }
+        public bool KeepPreviousMusic { get => keepPreviousMusic; set => keepPreviousMusic = value; }
+        public float MusicFadeDuration { get => musicFadeDuration; set => musicFadeDuration = value; }
+        public float MusicVolume { get => musicVolume; set => musicVolume = value; }
+        public bool PlayMusicOnStartIfInitialBiome { get => playMusicOnStartIfInitialBiome; set => playMusicOnStartIfInitialBiome = value; }
+
         private void Reset()
         {
             Collider2D col = GetComponent<Collider2D>();
@@ -195,6 +221,11 @@ namespace HollowHost.Environment
 
         private void Start()
         {
+            if (playMusicOnStartIfInitialBiome && !keepPreviousMusic && biomeMusic != null && Audio.MusicManager.Instance != null)
+            {
+                Audio.MusicManager.Instance.PlayMusic(biomeMusic, loop: true, fadeDuration: musicFadeDuration, volume: musicVolume);
+            }
+
             // اگر قبلاً از این تریگر رد شده‌ایم و در سیو ذخیره شده است، ترنزیشن را بدون فید سیاه فوری اعمال کن
             if (Save.SaveManager.Instance != null && Save.SaveManager.Instance.IsTransitionSavedAsActive(TriggerId))
             {
@@ -284,8 +315,8 @@ namespace HollowHost.Environment
         {
             if (hasTriggered && triggerOnce) return;
 
-            // بررسی شرط ناک بودن تمام انمی‌های پیش‌نیاز قبل از فعال‌سازی تریگر
-            if (requireEnemiesCleared && !AreAllRequiredEnemiesCleared(out int remaining))
+            // بررسی شرط ناک بودن تمام انمی‌های پیش‌نیاز قبل از فعال‌سازی تریگر (در صورت فعال بودن تیک تست سریع، بررسی انمی‌ها نادیده گرفته می‌شود)
+            if (!bypassEnemyRequirement && requireEnemiesCleared && !AreAllRequiredEnemiesCleared(out int remaining))
             {
                 if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                 {
@@ -451,14 +482,19 @@ namespace HollowHost.Environment
             // ۳. غیرفعال کردن بک‌گراند قبلی و فعال‌سازی/اسپاون بک‌گراند جدید پریفب شما
             SwitchBackground(destination);
 
-            // ۴. ذخیره چک‌پوینت جدید (در صورت فعال بودن) به همراه باند دوربین و بایوم
-            if (saveCheckpointAtDestination && Save.SaveManager.Instance != null)
+            // ۴. مدیریت موسیقی بایوم با فید نرم
+            if (!keepPreviousMusic && biomeMusic != null && Audio.MusicManager.Instance != null)
             {
-                string checkpointId = $"BiomeTransition_{TriggerId}_{Mathf.RoundToInt(destination.x)}";
-                Save.SaveManager.Instance.SaveWithBiome(checkpointId, destination, TriggerId, newMinBounds, newMaxBounds);
+                Audio.MusicManager.Instance.PlayMusic(biomeMusic, loop: true, fadeDuration: musicFadeDuration, volume: musicVolume);
             }
 
-            // ۵. پاک‌سازی انمی‌ها و هاست‌های مرحله قبلی در صورت فعال بودن گزینه پاک‌سازی
+            // ۵. ثبت عبور از ترنزیشن در سشن بدون ساخت هیچ چک‌پوینت یا ذخیره موقعیت بازیکن
+            if (Save.SaveManager.Instance != null)
+            {
+                Save.SaveManager.Instance.RegisterTriggeredTransition(TriggerId);
+            }
+
+            // ۶. پاک‌سازی انمی‌ها و هاست‌های مرحله قبلی در صورت فعال بودن گزینه پاک‌سازی
             if (cleanupPreviousEntities)
             {
                 CleanupPreviousEntities();
@@ -467,7 +503,7 @@ namespace HollowHost.Environment
 
         private void SwitchBackground(Vector3 destination)
         {
-            // ۱. غیرفعال کردن بک‌گراند مرحله قبلی
+            // ۱. غیرفعال کردن تمامی بک‌گراندهای فعال مراحل قبلی
             if (oldBackgroundToDisable != null)
             {
                 oldBackgroundToDisable.SetActive(false);
@@ -476,29 +512,96 @@ namespace HollowHost.Environment
                     Save.SaveManager.Instance.RegisterDisabledBackground(oldBackgroundToDisable.name);
                 }
             }
-            else
+
+            GameObject defaultOld = GameObject.Find("Scene-1_0");
+            if (defaultOld != null && defaultOld != newBackgroundObject)
             {
-                GameObject defaultOld = GameObject.Find("Scene-1_0");
-                if (defaultOld != null)
+                defaultOld.SetActive(false);
+                if (Save.SaveManager.Instance != null)
                 {
-                    defaultOld.SetActive(false);
-                    if (Save.SaveManager.Instance != null)
-                    {
-                        Save.SaveManager.Instance.RegisterDisabledBackground("Scene-1_0");
-                    }
-                }
-                else if (ParallaxBackground.Instance != null && ParallaxBackground.Instance.gameObject != newBackgroundObject)
-                {
-                    ParallaxBackground.Instance.gameObject.SetActive(false);
-                    if (Save.SaveManager.Instance != null)
-                    {
-                        Save.SaveManager.Instance.RegisterDisabledBackground(ParallaxBackground.Instance.gameObject.name);
-                    }
+                    Save.SaveManager.Instance.RegisterDisabledBackground("Scene-1_0");
                 }
             }
 
-            // ۲. فعال‌سازی یا اسپاون پریفب بک‌گراند مرحله جدید
-            if (newBackgroundObject != null)
+            GameObject scene2Clone = GameObject.Find("Scene-2(Clone)");
+            if (scene2Clone != null && scene2Clone != newBackgroundObject)
+            {
+                scene2Clone.SetActive(false);
+                if (Save.SaveManager.Instance != null)
+                {
+                    Save.SaveManager.Instance.RegisterDisabledBackground(scene2Clone.name);
+                }
+            }
+
+            GameObject scene2 = GameObject.Find("Scene-2");
+            if (scene2 != null && scene2 != newBackgroundObject)
+            {
+                scene2.SetActive(false);
+                if (Save.SaveManager.Instance != null)
+                {
+                    Save.SaveManager.Instance.RegisterDisabledBackground(scene2.name);
+                }
+            }
+
+            // ۲. اگر برای این بایوم اسپرایت اختصاصی داده شده باشد (مانند مرحله باس)، آن را فعال و کادربندی کن
+            if (newBackgroundSprite != null)
+            {
+                string bgName = "BiomeBackground_" + TriggerId;
+                GameObject activeNewBg = spawnedBackgroundInstance;
+                if (activeNewBg == null)
+                {
+                    activeNewBg = GameObject.Find(bgName);
+                    if (activeNewBg == null)
+                    {
+                        activeNewBg = new GameObject(bgName);
+                    }
+                    spawnedBackgroundInstance = activeNewBg;
+                }
+
+                activeNewBg.SetActive(true);
+
+                var sr = activeNewBg.GetComponent<SpriteRenderer>();
+                if (sr == null) sr = activeNewBg.AddComponent<SpriteRenderer>();
+                sr.sprite = newBackgroundSprite;
+                sr.sortingOrder = backgroundSortingOrder;
+
+                var pb = activeNewBg.GetComponent<ParallaxBackground>();
+                if (pb == null) pb = activeNewBg.AddComponent<ParallaxBackground>();
+                pb.enabled = true;
+
+                if (autoFitParallaxToBounds && !manualSpeedOverride)
+                {
+                    pb.ConfigureBoundFitting(
+                        newMinBounds.x,
+                        newMaxBounds.x,
+                        customBackgroundWidth,
+                        horizontalFineTuneOffset,
+                        verticalOffset,
+                        verticalDriftSpeed,
+                        backgroundDepthZ,
+                        backgroundSortingOrder
+                    );
+                }
+                else if (manualSpeedOverride)
+                {
+                    pb.ConfigureManual(
+                        manualHorizontalOffset,
+                        verticalOffset,
+                        manualHorizontalDriftSpeed,
+                        verticalDriftSpeed,
+                        manualSpeedMultiplier,
+                        backgroundDepthZ,
+                        backgroundSortingOrder
+                    );
+                    Vector3 camPos = CameraFollow.Instance != null ? CameraFollow.Instance.transform.position : destination;
+                    pb.ResetParallaxOrigin(new Vector3(newMinBounds.x, camPos.y, camPos.z));
+                }
+
+                Vector3 currentCam = CameraFollow.Instance != null ? CameraFollow.Instance.transform.position : destination;
+                pb.UpdatePositionFromCamera(currentCam);
+            }
+            // ۳. در غیر این صورت اگر آبجکت/پریفب پس‌زمینه داده شده باشد
+            else if (newBackgroundObject != null)
             {
                 GameObject activeNewBg = null;
                 // بررسی اینکه آیا یک فایل پریفب از پنجره پروژه است یا یک گیم‌آبجکت از داخل صحنه
@@ -582,30 +685,6 @@ namespace HollowHost.Environment
                         Vector3 currentCam = CameraFollow.Instance != null ? CameraFollow.Instance.transform.position : destination;
                         pb.UpdatePositionFromCamera(currentCam);
                     }
-                }
-            }
-            else if (newBackgroundSprite != null)
-            {
-                // فالبک در صورتی که فقط یک عکس اسپریت تکی داده شده باشد
-                ParallaxBackground parallax = ParallaxBackground.Instance;
-                if (parallax != null)
-                {
-                    parallax.SetBackgroundSprite(newBackgroundSprite);
-                    if (autoFitParallaxToBounds && !manualSpeedOverride)
-                    {
-                        parallax.ConfigureBoundFitting(
-                            newMinBounds.x,
-                            newMaxBounds.x,
-                            customBackgroundWidth,
-                            horizontalFineTuneOffset,
-                            verticalOffset,
-                            verticalDriftSpeed,
-                            backgroundDepthZ,
-                            backgroundSortingOrder
-                        );
-                    }
-                    Vector3 currentCamPos = CameraFollow.Instance != null ? CameraFollow.Instance.transform.position : destination;
-                    parallax.UpdatePositionFromCamera(currentCamPos);
                 }
             }
         }
@@ -923,6 +1002,10 @@ namespace HollowHost.Environment
         public bool AreAllRequiredEnemiesCleared(out int remainingActiveCount)
         {
             remainingActiveCount = 0;
+            if (bypassEnemyRequirement || !requireEnemiesCleared)
+            {
+                return true;
+            }
             Transform playerT = GetCurrentPlayerTransform();
 
             List<GameObject> enemiesToCheck = new List<GameObject>();
@@ -1095,6 +1178,20 @@ namespace HollowHost.Environment
         }
 
         [ContextMenu("Debug: Check Biome Transition Enemies Cleared")]
+
+        [ContextMenu("⚡ فعال/غیرفعال کردن تیک تست سریع (Toggle Bypass Enemies)")]
+        public void ToggleBypassRequirement()
+        {
+            bypassEnemyRequirement = !bypassEnemyRequirement;
+            Debug.Log($"<color=cyan>[LevelTransitionTrigger] '{TriggerId}' bypassEnemyRequirement is now: {bypassEnemyRequirement}</color>");
+        }
+
+        [ContextMenu("⚡ تست فوری: فعال‌سازی ترنزیشن این بایوم همین حالا (Trigger Now)")]
+        public void ForceTriggerTransitionNow()
+        {
+            StartTransition();
+        }
+
         public void DebugCheckTransitionEnemies()
         {
             bool cleared = AreAllRequiredEnemiesCleared(out int remaining);

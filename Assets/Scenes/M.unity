@@ -2265,7 +2265,7 @@ MonoBehaviour:
   sfxVolume: 1
   musicVolume: 0.8
   musicSource: {fileID: 0}
-  backgroundMusic: {fileID: 0}
+  backgroundMusic: {fileID: 8300000, guid: b0ba6197c53307a4aaf0c12366301063, type: 3}
 --- !u!1 &592858040
 GameObject:
   m_ObjectHideFlags: 0

@@ -27,6 +27,14 @@ namespace HollowHost.AI
         [Tooltip("اگر تیک خورده باشد، از همان شروع بازی ناک‌اوت است")]
         [SerializeField] private bool startKnockedDown = false;
 
+        [Header("Health & Stats (سلامتی و جان دشمن ران - قابل تنظیم در اینسپکتور)")]
+        [Tooltip("حداکثر میزان جان ران در حالت انمی (پیش‌فرض: ۱۰۰)")]
+        [SerializeField] private float maxHealth = 100f;
+        [Tooltip("میزان جان لحظه‌ای ران")]
+        [SerializeField] private float currentHealth = 100f;
+        public float MaxHealth => maxHealth;
+        public float CurrentHealth => currentHealth;
+
         [Header("Patrol Settings (گشت‌زنی پیوسته بین دو نقطه با توقف چند ثانیه‌ای)")]
         [SerializeField] private Transform patrolPointA;
         [SerializeField] private Transform patrolPointB;
@@ -161,6 +169,12 @@ namespace HollowHost.AI
 
         private void Awake()
         {
+            if (maxHealth <= 0f) maxHealth = 100f;
+            if (currentHealth <= 0f || currentHealth > maxHealth)
+            {
+                currentHealth = maxHealth;
+            }
+
             rb = GetComponent<Rigidbody2D>();
             if (animator == null) animator = GetComponent<Animator>();
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
@@ -222,6 +236,12 @@ namespace HollowHost.AI
 
         private void OnValidate()
         {
+            if (maxHealth <= 0f) maxHealth = 100f;
+            if (!Application.isPlaying)
+            {
+                currentHealth = maxHealth;
+            }
+
             var host = GetComponent<HollowHost.Host.HostController>();
             if (host != null)
             {
@@ -301,6 +321,10 @@ namespace HollowHost.AI
                 isUsingAutoPoints = true;
                 autoPointA = new Vector2(transform.position.x - autoPatrolDistance, transform.position.y);
                 autoPointB = new Vector2(transform.position.x + autoPatrolDistance, transform.position.y);
+                if (Checkpoint.IsPositionInCheckpointSafeZone(new Vector3(autoPointA.x, autoPointA.y, 0f), 7.0f))
+                {
+                    autoPointA.x = transform.position.x - 1.0f;
+                }
                 currentAutoTargetPos = autoPointB;
             }
         }
@@ -462,8 +486,8 @@ namespace HollowHost.AI
 
             float distToPlayer = GetDistance(transform.position, playerTransform.position);
 
-            // Return to Patrol if player escaped detection range
-            if (distToPlayer > detectionRange * 1.4f)
+            // Return to Patrol if player escaped detection range or reached checkpoint sanctuary
+            if (distToPlayer > detectionRange * 1.4f || Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
             {
                 TransitionToState(NeedleState.Patrol);
                 return;
@@ -1209,38 +1233,48 @@ namespace HollowHost.AI
                 host.SetKnockedDown(true);
             }
 
-            // Play resting knocked-down frame if starting knocked down, else graceful transition: Idle → KnockedDown
+            // Play resting knocked-down frame if starting knocked down, else play complete KnockedDown animation then rest
             if (startKnockedDown)
             {
                 PlayAnimation(AnimKnockedDownRest, true);
             }
             else
             {
-                StartCoroutine(NeedleIdleToKnockDownRoutine());
+                StartCoroutine(NeedleKnockDownRoutine());
             }
             Debug.Log("[Ran / NeedleAI] Ran has been knocked down! Ready for Soul Possession (Press E).");
         }
 
         /// <summary>
-        /// Graceful knockdown: briefly show Idle animation before collapsing into KnockedDown.
+        /// Plays full knockdown falling animation upon defeat, then settles into resting pose.
         /// </summary>
-        private IEnumerator NeedleIdleToKnockDownRoutine()
+        private IEnumerator NeedleKnockDownRoutine()
         {
             var host = GetComponent<HollowHost.Host.HostController>();
-            if (host != null && (host.IsKnockedDown || host.IsPossessed))
-            {
-                yield break;
-            }
-
-            PlayAnimation(AnimIdle, true);
-            yield return new WaitForSecondsRealtime(0.15f);
-
-            if (host != null && (host.IsKnockedDown || host.IsPossessed))
+            if (host != null && host.IsPossessed)
             {
                 yield break;
             }
 
             PlayAnimation(AnimKnockedDown, true);
+
+            // Ran_KnockedDown clip is ~2.0s long. Allow complete collapse animation to play.
+            float duration = 2.0f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                if (host != null && host.IsPossessed)
+                {
+                    yield break;
+                }
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            if (host == null || !host.IsPossessed)
+            {
+                PlayAnimation(AnimKnockedDownRest, true);
+            }
         }
         #endregion
 
@@ -1340,6 +1374,11 @@ namespace HollowHost.AI
                 return false;
             }
 
+            if (Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
+            {
+                return false;
+            }
+
             return GetDistance(transform.position, playerTransform.position) <= detectionRange;
         }
 
@@ -1363,12 +1402,6 @@ namespace HollowHost.AI
         }
 
         #region Health & Damage
-        [Header("Health & Damage")]
-        [SerializeField] private float maxHealth = 100f;
-        [SerializeField] private float currentHealth = 100f;
-        public float MaxHealth => maxHealth;
-        public float CurrentHealth => currentHealth;
-
         public void RestoreHealth(float hp, float maxHp = -1f)
         {
             if (maxHp > 0f) maxHealth = maxHp;

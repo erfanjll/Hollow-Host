@@ -244,6 +244,28 @@ namespace HollowHost.Soul
             return host.transform.position.x;
         }
 
+        private float GetHostCenterY(HostController host)
+        {
+            if (host == null) return -1.9f;
+
+            bool isUpperLevel = false;
+            var hostCol = host.GetComponent<Collider2D>();
+            if (hostCol != null && hostCol.bounds.min.y > -1.8f)
+            {
+                isUpperLevel = true;
+            }
+            else if (host is GiantHostController)
+            {
+                isUpperLevel = host.transform.position.y > -0.2f;
+            }
+            else
+            {
+                isUpperLevel = host.transform.position.y > -1.8f;
+            }
+
+            return isUpperLevel ? -0.09f : -1.9f;
+        }
+
         private void StartPossessionSequence(HostController targetHost)
         {
             Debug.Log($"[PossessionManager] Starting possession into {targetHost.HostName}...");
@@ -251,11 +273,11 @@ namespace HollowHost.Soul
             // Hide candidate highlight immediately upon pressing E
             targetHost.SetHighlight(false);
 
-            // Compute target position at host's visual center, matching host's exact Y
+            // ورود دقیقاً به مرکز کالبد (ارتفاع مرکز به جای کف پا)
             float hostCenterX = GetHostCenterX(targetHost);
-            float hostY = targetHost.transform.position.y;
-            Vector3 targetPos = new Vector3(hostCenterX, hostY, soulController != null ? soulController.transform.position.z : 0f);
-            soulBaselineFloatingY = hostY;
+            float hostCenterY = GetHostCenterY(targetHost);
+            Vector3 targetPos = new Vector3(hostCenterX, hostCenterY, soulController != null ? soulController.transform.position.z : 0f);
+            soulBaselineFloatingY = hostCenterY;
 
             // Trigger Soul EnterHost state with smooth convergence target (no instant teleportation!)
             if (soulController != null)
@@ -383,27 +405,9 @@ namespace HollowHost.Soul
 
             Debug.Log($"[PossessionManager] Ejecting Soul from {currentHost.HostName}...");
 
-            // خروج در مرکز X هاست و انتخاب دقیق ارتفاع Y روح بر اساس دو سطح بازی:
-            // سطح پایینی (اول بازی): -1.9f
-            // سطح بالاتر: -0.09f
+            // خروج در مرکز بصری کالبد (ارتفاع سطح پایین -1.9f یا سطح بالا -0.09f)
             float hostCenterX = GetHostCenterX(currentHost);
-
-            bool isUpperLevel = false;
-            var hostCol = currentHost.GetComponent<Collider2D>();
-            if (hostCol != null && hostCol.bounds.min.y > -1.8f)
-            {
-                isUpperLevel = true;
-            }
-            else if (currentHost is GiantHostController)
-            {
-                isUpperLevel = currentHost.transform.position.y > -0.2f;
-            }
-            else
-            {
-                isUpperLevel = currentHost.transform.position.y > -1.8f;
-            }
-
-            float targetSoulY = isUpperLevel ? -0.09f : -1.9f;
+            float targetSoulY = GetHostCenterY(currentHost);
             Vector3 emergePos = new Vector3(hostCenterX, targetSoulY, soulController.transform.position.z);
             soulBaselineFloatingY = targetSoulY;
 

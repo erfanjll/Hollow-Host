@@ -145,6 +145,12 @@ namespace HollowHost.UI
                 MenuAudioManager.Instance.PlayEnterGame();
             }
 
+            // محو شدن تدریجی موزیک منو همگام با تاریک شدن صفحه
+            if (Audio.MusicManager.Instance != null)
+            {
+                Audio.MusicManager.Instance.FadeOutMusic(fadeDuration);
+            }
+
             StartCoroutine(FadeToBlackAndStartGameRoutine());
         }
 

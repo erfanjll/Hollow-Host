@@ -106,6 +106,7 @@ namespace HollowHost.Environment
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
             if (spriteRenderer != null) spriteRenderer.sortingOrder = sortingOrder;
 
+            EnsureCoverageAndScale();
             CalculateCenterOffset();
 
             // محاسبه مقادیر کلاسیک برای هماهنگی با اینسپکتور
@@ -127,6 +128,34 @@ namespace HollowHost.Environment
             isInitialized = true;
 
             UpdatePosition(camPos);
+        }
+
+        /// <summary>
+        /// اطمینان از اینکه اسکیل بک‌گراند حداقل تمام کادر عمودی و افقی دوربین را به طور کامل پوشش می‌دهد
+        /// </summary>
+        public void EnsureCoverageAndScale()
+        {
+            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer != null && spriteRenderer.sprite != null)
+            {
+                float nativeW = spriteRenderer.sprite.rect.width / spriteRenderer.sprite.pixelsPerUnit;
+                float nativeH = spriteRenderer.sprite.rect.height / spriteRenderer.sprite.pixelsPerUnit;
+                float camW = GetCameraViewportWidth();
+                float camH = GetCameraViewportHeight();
+
+                if (nativeW > 0.001f && nativeH > 0.001f)
+                {
+                    // در حالت باند فیتینگ، عرض باید حداقل 1.05 برابر عرض کادر دوربین باشد تا اسلک برای حرکت از اول تا آخر فراهم شود
+                    float minScaleX = (camW * 1.05f) / nativeW;
+                    float minScaleY = (camH * 1.05f) / nativeH;
+                    float fitScale = Mathf.Max(1.0f, Mathf.Max(minScaleX, minScaleY));
+
+                    if (transform.localScale.x < fitScale || transform.localScale.y < fitScale)
+                    {
+                        transform.localScale = new Vector3(fitScale, fitScale, 1f);
+                    }
+                }
+            }
         }
 
         /// <summary>
@@ -190,6 +219,24 @@ namespace HollowHost.Environment
                 return 2f * cfCam.orthographicSize * cfCam.aspect;
             }
             return 2f * 3.42f * (16f / 9f);
+        }
+
+        /// <summary>
+        /// محاسبه ارتفاع کادر قابل رویت دوربین در مختصات جهانی
+        /// </summary>
+        public float GetCameraViewportHeight()
+        {
+            Camera cam = targetCamera != null ? targetCamera.GetComponent<Camera>() : (Camera.main != null ? Camera.main : null);
+            if (cam != null && cam.orthographic)
+            {
+                return 2f * cam.orthographicSize;
+            }
+            if (HollowHost.CameraSystem.CameraFollow.Instance != null && HollowHost.CameraSystem.CameraFollow.Instance.MainCam != null)
+            {
+                var cfCam = HollowHost.CameraSystem.CameraFollow.Instance.MainCam;
+                return 2f * cfCam.orthographicSize;
+            }
+            return 2f * 3.82f;
         }
 
         /// <summary>

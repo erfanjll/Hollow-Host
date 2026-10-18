@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using HollowHost.Host;
+using HollowHost.Environment;
 using HollowHost.Audio;
 
 namespace HollowHost.AI
@@ -35,8 +36,10 @@ namespace HollowHost.AI
         [SerializeField] private bool hasPerformedPanicDash = false;
         [SerializeField] private bool isSurrendered = false;
 
-        [Header("Health & Combat Stats")]
+        [Header("Health & Stats (سلامتی و جان نیزه‌دار / ژاولین - قابل تنظیم در اینسپکتور)")]
+        [Tooltip("حداکثر میزان جان ژاولین در حالت انمی (پیش‌فرض: ۱۱۰)")]
         [SerializeField] private float maxHealth = 110f;
+        [Tooltip("میزان جان لحظه‌ای ژاولین")]
         [SerializeField] private float currentHealth = 110f;
         public float MaxHealth => maxHealth;
         public float CurrentHealth => currentHealth;
@@ -151,6 +154,12 @@ namespace HollowHost.AI
 
         private void Awake()
         {
+            if (maxHealth <= 0f) maxHealth = 110f;
+            if (currentHealth <= 0f || currentHealth > maxHealth)
+            {
+                currentHealth = maxHealth;
+            }
+
             var javelinHost = GetComponent<HollowHost.Host.JavelinHostController>();
             if (javelinHost != null)
             {
@@ -223,6 +232,12 @@ namespace HollowHost.AI
 
         private void OnValidate()
         {
+            if (maxHealth <= 0f) maxHealth = 110f;
+            if (!Application.isPlaying)
+            {
+                currentHealth = maxHealth;
+            }
+
             var host = GetComponent<HollowHost.Host.JavelinHostController>();
             if (host != null)
             {
@@ -277,6 +292,10 @@ namespace HollowHost.AI
 
             // Spawn overhead health bar (positioned cleanly right above head)
             healthBar = UI.EnemyHealthBar.Create(transform, 0.35f, "Javelin", maxHealth);
+            if (healthBar != null)
+            {
+                healthBar.SetHealth(currentHealth, maxHealth);
+            }
 
             // Auto-locate player if not assigned in Inspector
             if (playerTransform == null)
@@ -804,7 +823,7 @@ namespace HollowHost.AI
             }
             else
             {
-                StartCoroutine(IdleToKnockDownRoutine());
+                StartCoroutine(JavelinKnockDownRoutine());
             }
 
             Debug.Log($"[ChimeAI] {gameObject.name} has been defeated and entered KnockedDown / Vulnerable state!");
@@ -969,12 +988,12 @@ namespace HollowHost.AI
         }
 
         /// <summary>
-        /// Graceful knockdown: briefly show Idle animation before collapsing into KnockedDown.
+        /// Plays full knockdown falling animation upon defeat, then transitions to resting pose.
         /// </summary>
-        private IEnumerator IdleToKnockDownRoutine()
+        private IEnumerator JavelinKnockDownRoutine()
         {
             var host = GetComponent<HollowHost.Host.JavelinHostController>();
-            if (host != null && (host.IsKnockedDown || host.IsPossessed))
+            if (host != null && host.IsPossessed)
             {
                 yield break;
             }
@@ -983,20 +1002,28 @@ namespace HollowHost.AI
             {
                 animator.SetBool(IsPatrollingHash, false);
                 animator.SetBool(IsWalkingHash, false);
-                animator.SetInteger(StateHash, 0);
-                animator.Play("Idle", 0, 0f);
-            }
-
-            yield return new WaitForSecondsRealtime(0.15f);
-
-            if (host != null && (host.IsKnockedDown || host.IsPossessed))
-            {
-                yield break;
-            }
-
-            if (animator != null)
-            {
                 animator.Play("KnockedDown", 0, 0f);
+            }
+
+            // Javelin_KnockedDown clip is ~1.92s long. Allow complete collapse animation to play.
+            float duration = 1.92f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                if (host != null && host.IsPossessed)
+                {
+                    yield break;
+                }
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            if (host == null || !host.IsPossessed)
+            {
+                if (animator != null)
+                {
+                    animator.Play("KnockedDown_Rest", 0, 0f);
+                }
             }
         }
         #endregion
@@ -1132,6 +1159,11 @@ namespace HollowHost.AI
         private bool IsPlayerDetected()
         {
             if (playerTransform == null || IsTargetSoul(playerTransform)) return false;
+            if (Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
+            {
+                return false;
+            }
+
             return GetDistance(transform.position, playerTransform.position) <= detectionRange;
         }
 

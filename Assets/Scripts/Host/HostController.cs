@@ -1533,27 +1533,34 @@ namespace HollowHost.Host
             Debug.Log($"[HostController] Soul ejected. Host {hostName} playing knockdown collapse animation.");
         }
 
+        public virtual void SyncHealthFromAI()
+        {
+            // عمداً دستکاری نمی‌شود: سلامت هاست (Host Stats) از تنظیمات اینسپکتور خوانده می‌شود
+            // و کاملاً مستقل و مجزا از هوش مصنوعی دشمن (Enemy AI Stats) می‌باشد.
+        }
+
         public virtual void SetHealthDirect(float hp, float maxHp = -1f)
         {
-            if (maxHp > 0f) maxHealth = maxHp;
-            else if (maxHealth <= 0f) maxHealth = 300f;
+            if (maxHp > 0f)
+            {
+                maxHealth = maxHp;
+            }
+            else if (maxHealth <= 0f)
+            {
+                maxHealth = 300f;
+            }
 
             currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
-            SyncAIHealth();
         }
 
         public virtual void SyncAIHealth()
         {
-            if (needleAI != null)
-            {
-                needleAI.RestoreHealth(currentHealth, maxHealth);
-            }
+            // عمداً خالی است: تغییر سلامت هاست نباید سلامت انمی را تغییر دهد.
         }
 
         public virtual void RestoreHealth(float hp)
         {
             currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
-            SyncAIHealth();
         }
 
         public virtual void ForceKnockDownInstant()
@@ -1625,7 +1632,10 @@ namespace HollowHost.Host
                 }
             }
 
-            SetHealthDirect(hp, maxHp);
+            if (currentHealth <= 0f)
+            {
+                currentHealth = maxHealth;
+            }
             SetHighlight(false);
 
             if (needleAI != null)
