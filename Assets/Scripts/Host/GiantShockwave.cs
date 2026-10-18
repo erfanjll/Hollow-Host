@@ -180,6 +180,8 @@ namespace HollowHost.Host
 
         private void Update()
         {
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
+
             // Maintain anchor to hammer position (or Giant transform if moved)
             if (anchorTransform != null)
             {

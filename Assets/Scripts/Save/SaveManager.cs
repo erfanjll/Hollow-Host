@@ -219,8 +219,14 @@ namespace HollowHost.Save
                 data.currentPossessedHostName = host.gameObject.name;
                 Vector3 groundPos = GetGroundedPositionFor(host.transform.position, host.GetComponent<Collider2D>());
                 data.playerPosition = groundPos;
-                data.playerHealth = host.CurrentHealth > 0f ? host.CurrentHealth : host.MaxHealth;
+                data.playerHealth = host.MaxHealth; // همیشه با سلامتی کامل مطابق اینسپکتور هاست
                 data.playerMaxHealth = host.MaxHealth;
+
+                if (data.destroyedEntityNames != null)
+                {
+                    data.destroyedEntityNames.Remove(host.gameObject.name);
+                }
+                sessionDestroyedEntities.Remove(host.gameObject.name);
 
                 if (checkpointPos.HasValue && checkpointPos.Value != Vector3.zero)
                 {
@@ -383,6 +389,20 @@ namespace HollowHost.Save
 
         private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
         {
+            string sName = scene.name.ToLower();
+            if (sName == "m" || sName.Contains("menu"))
+            {
+                // در صورتی که وارد منوی اصلی شده‌ایم، پرده مرگ و کنواس ترنزیشن را کاملاً حذف کن تا مانع کلیک نشود
+                if (deathFadeOverlay != null)
+                {
+                    Destroy(deathFadeOverlay.gameObject);
+                    deathFadeOverlay = null;
+                }
+                GameObject dc = GameObject.Find("DeathFadeCanvas");
+                if (dc != null) Destroy(dc);
+                return;
+            }
+
             if (isRespawning)
             {
                 // پروسه مرگ و ریسپاون ترپ توسط کوروتین PlayerDeathAndRespawnRoutine مدیریت می‌شود
@@ -1050,6 +1070,10 @@ namespace HollowHost.Save
                         if (targetPossessedHost != null && obj == targetPossessedHost.gameObject) continue;
 
                         obj.transform.position = record.position;
+                        if (targetPossessedHost != null && Vector2.Distance(obj.transform.position, targetPossessedHost.transform.position) < 1.8f)
+                        {
+                            obj.transform.position = new Vector3(targetPossessedHost.transform.position.x - 2.5f, obj.transform.position.y, obj.transform.position.z);
+                        }
 
                         var needle = obj.GetComponent<NeedleAI>();
                         var giant = obj.GetComponent<GiantAI>();
@@ -1240,6 +1264,16 @@ namespace HollowHost.Save
                 {
                     if (tr == null) continue;
 
+                    // تریگرهایی که جلوتر از چک‌پوینت قرار دارند (مانند تریگر ورود به باس وقتی در چک‌پوینت قبل از باس اسپاون شده‌ایم)،
+                    // هرگز نباید در حالت Triggered یا Active قرار گیرند؛ بازیکن باید بتواند همواره مجدداً از آن‌ها عبور کند!
+                    bool isAheadOfCheckpoint = data.checkpointPosition != Vector3.zero && tr.transform.position.x > data.checkpointPosition.x + 0.5f;
+
+                    if (isAheadOfCheckpoint)
+                    {
+                        tr.ResetTriggerState();
+                        continue;
+                    }
+
                     bool isMatch = false;
                     if (!string.IsNullOrEmpty(data.activeLevelTransitionId) && tr.TriggerId == data.activeLevelTransitionId)
                     {
@@ -1253,7 +1287,7 @@ namespace HollowHost.Save
                     {
                         isMatch = true;
                     }
-                    else if (data.checkpointPosition.x > tr.transform.position.x || data.playerPosition.x > tr.transform.position.x)
+                    else if (data.checkpointPosition.x > tr.transform.position.x)
                     {
                         isMatch = true;
                     }
@@ -1761,18 +1795,34 @@ namespace HollowHost.Save
         /// فراخوانی مرگ بازیکن: صفحه کاملاً سیاه شده، صحنه از نو لود می‌شود (دقیقاً مانند خروج از بازی و ورود مجدد)،
         /// موارد تکراری پاک‌سازی شده و بازی بدون باگ از آخرین چک‌پوینت لود می‌گردد.
         /// </summary>
-        public void TriggerPlayerDeathAndRespawn()
+        public void TriggerPlayerDeathAndRespawn(HostController hostOverride = null)
         {
             if (isRespawning) return;
             Time.timeScale = 1.0f;
-            StartCoroutine(PlayerDeathAndRespawnRoutine());
+            StartCoroutine(PlayerDeathAndRespawnRoutine(hostOverride));
         }
 
-        private IEnumerator PlayerDeathAndRespawnRoutine()
+        private IEnumerator PlayerDeathAndRespawnRoutine(HostController hostOverride = null)
         {
             Time.timeScale = 1.0f;
             isRespawning = true;
             EnsureDeathFadeOverlayExists();
+
+            HostController fightingHost = hostOverride;
+            if (fightingHost == null && Soul.PossessionManager.Instance != null)
+            {
+                fightingHost = Soul.PossessionManager.Instance.CurrentHost;
+                if (fightingHost == null)
+                {
+                    fightingHost = Soul.PossessionManager.Instance.LastPossessedHost;
+                }
+            }
+
+            if (fightingHost != null)
+            {
+                // ذخیره هاستی که با آن فایت داده‌ایم با سلامت کامل برای بازگشت به چک‌پوینت با همان کالبد
+                UpdateSavedPossessedHost(fightingHost);
+            }
 
             if (deathFadeOverlay != null)
             {

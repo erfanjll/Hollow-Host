@@ -124,6 +124,18 @@ namespace HollowHost.UI
 
         private void AutoLoadSpritesIfEmpty()
         {
+            if (smokeSprites == null || smokeSprites.Length == 0)
+            {
+                var s1 = Resources.Load<Sprite>("Sprites/Menu/Elements/Smoke_Puff_1");
+                var s2 = Resources.Load<Sprite>("Sprites/Menu/Elements/Smoke_Puff_2");
+                var s3 = Resources.Load<Sprite>("Sprites/Menu/Elements/Smoke_Puff_3");
+                var list = new List<Sprite>();
+                if (s1 != null) list.Add(s1);
+                if (s2 != null) list.Add(s2);
+                if (s3 != null) list.Add(s3);
+                if (list.Count > 0) smokeSprites = list.ToArray();
+            }
+
             #if UNITY_EDITOR
             if (smokeSprites == null || smokeSprites.Length == 0)
             {

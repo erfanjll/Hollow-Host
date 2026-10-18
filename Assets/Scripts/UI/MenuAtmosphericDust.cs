@@ -97,6 +97,26 @@ namespace HollowHost.UI
 
         private void AutoLoadSpritesIfEmpty()
         {
+            if (redSprites == null || redSprites.Length == 0)
+            {
+                var r1 = Resources.Load<Sprite>("Sprites/Menu/Elements/Ember_Red");
+                var r2 = Resources.Load<Sprite>("Sprites/Menu/Elements/Cinder_Red");
+                var list = new List<Sprite>();
+                if (r1 != null) list.Add(r1);
+                if (r2 != null) list.Add(r2);
+                if (list.Count > 0) redSprites = list.ToArray();
+            }
+
+            if (blueSprites == null || blueSprites.Length == 0)
+            {
+                var b1 = Resources.Load<Sprite>("Sprites/Menu/Elements/Ember_Blue");
+                var b2 = Resources.Load<Sprite>("Sprites/Menu/Elements/Cinder_Blue");
+                var list = new List<Sprite>();
+                if (b1 != null) list.Add(b1);
+                if (b2 != null) list.Add(b2);
+                if (list.Count > 0) blueSprites = list.ToArray();
+            }
+
             // بارگذاری خودکار اسپرایت‌ها از مسیر معتبر پروژه در صورتی که در اینسپکتور خالی باشند
             #if UNITY_EDITOR
             if (redSprites == null || redSprites.Length == 0)

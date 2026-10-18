@@ -304,13 +304,10 @@ namespace HollowHost.Environment
 
             GameObject rootObj = col.transform.root.gameObject;
 
-            // ۱. فرم روح پلیر (Soul)
-            if (allowSoul)
+            // ۱. فرم روح پلیر (Soul) هرگز نباید دکمه‌های فشاری را فعال کند
+            if (col.GetComponentInParent<SoulController>() != null || rootObj.GetComponentInChildren<SoulController>() != null)
             {
-                if (col.GetComponentInParent<SoulController>() != null || rootObj.GetComponentInChildren<SoulController>() != null)
-                {
-                    return true;
-                }
+                return false;
             }
 
             // ۲. بررسی HostController (هاست تحت تسخیر پلیر یا بدنه ناک‌داون)

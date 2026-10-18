@@ -76,6 +76,19 @@ namespace HollowHost.UI
                 curtainCanvas = null;
                 curtainImage = null;
             }
+
+            try
+            {
+                Canvas[] allCanvases = Resources.FindObjectsOfTypeAll<Canvas>();
+                foreach (var c in allCanvases)
+                {
+                    if (c != null && c.name == "[SceneTransition_BlackCurtain]")
+                    {
+                        Object.Destroy(c.gameObject);
+                    }
+                }
+            }
+            catch { }
         }
     }
 }

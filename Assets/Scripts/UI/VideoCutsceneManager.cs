@@ -180,6 +180,31 @@ namespace HollowHost.UI
             }
         }
 
+        public const string IntroCutsceneSaveKey = "HasPlayedIntroCutscene";
+
+        /// <summary>
+        /// آیا کات‌سین شروع قبلاً پخش شده است؟ (بررسی PlayerPrefs و فایل سیو بازی)
+        /// </summary>
+        public static bool HasSeenIntroCutscene()
+        {
+            if (PlayerPrefs.GetInt(IntroCutsceneSaveKey, 0) == 1) return true;
+            if (File.Exists(SaveManager.SaveFilePath)) return true;
+            return false;
+        }
+
+        public static void MarkIntroCutsceneSeen()
+        {
+            PlayerPrefs.SetInt(IntroCutsceneSaveKey, 1);
+            PlayerPrefs.Save();
+        }
+
+        public static void ClearIntroCutsceneSave()
+        {
+            PlayerPrefs.DeleteKey(IntroCutsceneSaveKey);
+            PlayerPrefs.Save();
+            ResetCutsceneHistory();
+        }
+
         private string EffectiveCutsceneId => !string.IsNullOrEmpty(cutsceneId) ? cutsceneId : SceneManager.GetActiveScene().name;
 
         /// <summary>
@@ -187,7 +212,14 @@ namespace HollowHost.UI
         /// </summary>
         private bool ShouldSkipCutscene()
         {
-            // ۱. بررسی مرگ و ریسپاون از چک‌پوینت (مثلاً برخورد به ترپ، سقوط، هازارد)
+            // ۱. بررسی سیستم ذخیره: فقط برای اولین بار پس از شروع بازی از منو کات‌سین پخش می‌شود
+            if (HasSeenIntroCutscene())
+            {
+                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن قبلاً کات‌سین شروع را دیده است (سیو وجود دارد).");
+                return true;
+            }
+
+            // ۲. بررسی مرگ و ریسپاون از چک‌پوینت (مثلاً برخورد به ترپ، سقوط، هازارد)
             if (bypassOnCheckpointRespawn)
             {
                 if (SaveManager.Instance != null && SaveManager.Instance.IsRespawning)
@@ -197,17 +229,17 @@ namespace HollowHost.UI
                 }
             }
 
-            // ۲. بررسی تکرار: کات‌سین در این سشن کلاً یک بار پخش می‌شود
+            // ۳. بررسی تکرار: کات‌سین در این سشن کلاً یک بار پخش می‌شود
             if (playOnlyOncePerSession && (hasPlayedAnyCutsceneInSession || playedCutsceneIds.Contains(EffectiveCutsceneId)))
             {
                 Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: این کات‌سین قبلاً در این سشن پخش شده است.");
                 return true;
             }
 
-            // ۳. اگر از منوی اصلی نیامده‌ایم و قبلاً فایل ذخیره‌ای از چک‌پوینت وجود دارد
-            if (bypassOnCheckpointRespawn && !isComingFromMainMenu && File.Exists(SaveManager.SaveFilePath))
+            // ۴. اگر قبلاً فایل ذخیره‌ای از چک‌پوینت وجود دارد
+            if (File.Exists(SaveManager.SaveFilePath))
             {
-                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: لود بازی با ذخیره چک‌پوینت قبلی بدون بازگشت به منو.");
+                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: لود بازی با ذخیره چک‌پوینت قبلی.");
                 return true;
             }
 
@@ -324,6 +356,16 @@ namespace HollowHost.UI
             {
                 blackOverlay.color = Color.black;
                 blackOverlay.gameObject.SetActive(true);
+            }
+
+            // آماده‌سازی موازی و سریع ویدیو در فریم اول لود صحنه جهت به حداقل رساندن زمان انتظار
+            if (SetupVideoSource())
+            {
+                SetupRenderTexture();
+                if (videoPlayer != null)
+                {
+                    videoPlayer.Prepare();
+                }
             }
         }
 
@@ -641,10 +683,13 @@ namespace HollowHost.UI
             // ۲. ایجاد یا اختصاص RenderTexture با ابعاد دقیق
             SetupRenderTexture();
 
-            // ۳. آغاز فرآیند آماده‌سازی ویدیو (Decode First Frame) در پس‌زمینه مشکی
-            videoPlayer.Prepare();
+            // ۳. آغاز یا تکمیل فرآیند آماده‌سازی ویدیو
+            if (!videoPlayer.isPrepared)
+            {
+                videoPlayer.Prepare();
+            }
 
-            float prepareTimeout = 6.0f;
+            float prepareTimeout = 5.0f;
             float prepareElapsed = 0f;
 
             while (!videoPlayer.isPrepared && prepareElapsed < prepareTimeout)
@@ -663,30 +708,27 @@ namespace HollowHost.UI
             // به‌روزرسانی ابعاد و Aspect Ratio دقیق پس از آماده‌سازی ویدیو
             UpdateAspectRatio();
 
-            // ۴. ماندن در تاریکی جهت استقرار چشم بازیکن
-            if (blackHoldBeforeFadeIn > 0f)
-            {
-                yield return new WaitForSecondsRealtime(blackHoldBeforeFadeIn);
-            }
-
-            // ۵. آغاز پخش فیلم در تاریکی
+            // ۴. آغاز فوری پخش فیلم و ثبت سیو برای عدم تکرار در دفعات بعدی
             videoPlayer.Play();
+            MarkIntroCutsceneSeen();
+
             if (playAudio && audioSource != null)
             {
-                audioSource.volume = fadeAudioWithVideo ? 0f : volume;
+                audioSource.volume = volume;
                 audioSource.Play();
             }
 
             onCutsceneStart?.Invoke();
 
-            // ۶. فید نرم از سیاهی به تصویر ویدیو (Fade In)
+            // ۵. فید سریع و نرم از سیاهی به تصویر ویدیو (Fade In سریع ~0.35s)
+            float actualFadeIn = Mathf.Min(fadeInDuration, 0.35f);
             float fadeElapsed = 0f;
-            while (fadeElapsed < fadeInDuration)
+            while (fadeElapsed < actualFadeIn)
             {
                 if (isSkipping) break;
 
                 fadeElapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(fadeElapsed / fadeInDuration);
+                float t = Mathf.Clamp01(fadeElapsed / actualFadeIn);
                 float smoothT = Mathf.SmoothStep(0f, 1f, t);
 
                 if (blackOverlay != null)

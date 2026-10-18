@@ -107,8 +107,8 @@ namespace HollowHost.Environment
         [Tooltip("شناسه یکتای تریگر انتقال (در صورت خالی بودن نام گیم‌آبجکت استفاده می‌شود)")]
         [SerializeField] private string triggerId = "";
 
-        [Tooltip("آیا تریگر فقط یک‌بار کار کند؟")]
-        [SerializeField] private bool triggerOnce = true;
+        [Tooltip("آیا تریگر فقط یک‌بار کار کند؟ (برای تریگرهای بایوم خاموش است تا با ریست چک‌پوینت یا بازگشت همیشه فعال بمانند)")]
+        [SerializeField] private bool triggerOnce = false;
 
         [Header("تنظیمات موسیقی بایوم (Biome Music Settings)")]
         [Tooltip("موزیک اختصاصی این بایوم (در صورت خالی بودن یا تیک زدن گزینه حفظ موزیک، موزیک قبلی ادامه می‌یابد)")]
@@ -154,16 +154,18 @@ namespace HollowHost.Environment
         [SerializeField] private float warningCooldown = 2.2f;
 
         [Header("Post-Transition Cleanup (حذف انمی‌های قبل از تریگر پس از انتقال)")]
-        [Tooltip("آیا پس از ورود به بایوم بعدی، انمی‌های مرحله قبلی حذف شوند؟ (می‌توانید تیک را بردارید تا کاراکترها و انمی‌های قبل حفظ شوند)")]
-        [SerializeField] private bool cleanupPreviousEntities = true;
+        [Tooltip("آیا پس از ورود به بایوم بعدی، انمی‌های مرحله قبلی حذف شوند؟ (پیش‌فرض خاموش تا کاراکترها و هاست‌ها حذف نشوند)")]
+        [SerializeField] private bool cleanupPreviousEntities = false;
 
-        [Tooltip("آیا هاست‌های تسخیرنشده قبل از این تریگر هم حذف شوند؟ (هاست فعال پلیر هرگز حذف نمی‌شود)")]
-        [SerializeField] private bool cleanupUnpossessedHosts = true;
+        [Tooltip("آیا هاست‌های تسخیرنشده قبل از این تریگر هم حذف شوند؟ (پیش‌فرض خاموش تا هاست‌های ناک‌شده از بین نروند)")]
+        [SerializeField] private bool cleanupUnpossessedHosts = false;
 
         [Tooltip("لیست اختیاری آبجکت‌های دلخواه قبل از تریگر جهت حذف پس از انتقال")]
         [SerializeField] private List<GameObject> extraObjectsToCleanup = new List<GameObject>();
 
         private bool hasTriggered = false;
+        private bool isTransitioning = false;
+        private static bool s_IsAnyTransitionRunning = false;
         private GameObject spawnedBackgroundInstance;
         private static Canvas globalTransitionCanvas;
         private static CanvasGroup globalCanvasGroup;
@@ -315,8 +317,15 @@ namespace HollowHost.Environment
             }
         }
 
+        public void ResetTriggerState()
+        {
+            hasTriggered = false;
+            isTransitioning = false;
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
+            if (isTransitioning || s_IsAnyTransitionRunning) return;
             if (hasTriggered && triggerOnce) return;
 
             // تشخیص اینکه آیا ورودی متعلق به پلیر (هاست تحت کنترل یا فرم روح) است
@@ -328,6 +337,7 @@ namespace HollowHost.Environment
 
         private void OnTriggerStay2D(Collider2D other)
         {
+            if (isTransitioning || s_IsAnyTransitionRunning) return;
             if (hasTriggered && triggerOnce) return;
 
             if (IsPlayerCollider(other))
@@ -338,6 +348,7 @@ namespace HollowHost.Environment
 
         private void TryTriggerTransition()
         {
+            if (isTransitioning || s_IsAnyTransitionRunning) return;
             if (hasTriggered && triggerOnce) return;
 
             // بررسی شرط ناک بودن تمام انمی‌های پیش‌نیاز قبل از فعال‌سازی تریگر (در صورت فعال بودن تیک تست سریع، بررسی انمی‌ها نادیده گرفته می‌شود)
@@ -364,22 +375,21 @@ namespace HollowHost.Environment
         {
             if (col == null) return false;
 
-            // ۱. بررسی تگ Player
-            if (col.CompareTag("Player") || (col.transform.root != null && col.transform.root.CompareTag("Player")))
+            // فرم روح هرگز نباید ترنزیشن پایان مرحله را به تنهایی فعال کند
+            if (col.GetComponentInParent<SoulController>() != null || col.GetComponent<SoulController>() != null)
             {
-                return true;
+                return false;
             }
 
-            // ۲. بررسی هاست تسخیر شده
+            // ۱. بررسی هاست تسخیر شده
             var host = col.GetComponentInParent<HostController>();
-            if (host != null && host.IsPossessed)
+            if (host != null && host.IsPossessed && !host.IsKnockedDown)
             {
                 return true;
             }
 
-            // ۳. بررسی فرم روح
-            var soul = col.GetComponentInParent<SoulController>();
-            if (soul != null)
+            // ۲. بررسی تگ Player
+            if (col.CompareTag("Player") || (col.transform.root != null && col.transform.root.CompareTag("Player")))
             {
                 return true;
             }
@@ -389,6 +399,7 @@ namespace HollowHost.Environment
 
         public void StartTransition()
         {
+            if (isTransitioning || s_IsAnyTransitionRunning) return;
             if (hasTriggered && triggerOnce) return;
             hasTriggered = true;
 
@@ -397,6 +408,8 @@ namespace HollowHost.Environment
 
         private IEnumerator TransitionRoutine()
         {
+            isTransitioning = true;
+            s_IsAnyTransitionRunning = true;
             EnsureTransitionCanvasCreated();
 
             // تنظیم تصویر و رنگ پس‌زمینه
@@ -485,6 +498,9 @@ namespace HollowHost.Environment
             {
                 globalTransitionCanvas.gameObject.SetActive(false);
             }
+
+            isTransitioning = false;
+            s_IsAnyTransitionRunning = false;
         }
 
         /// <summary>
@@ -523,7 +539,8 @@ namespace HollowHost.Environment
                 Save.SaveManager.Instance.RegisterTriggeredTransition(TriggerId);
             }
 
-            // ۶. پاک‌سازی انمی‌ها و هاست‌های مرحله قبلی در صورت فعال بودن گزینه پاک‌سازی
+            // ۶. پاک‌سازی انمی‌ها و هاست‌ها کاملاً غیرفعال است تا هیچ انمی یا هاست ناک‌شده‌ای از بین نرود
+            // (مطابق درخواست: یکار کن دیلیت نکنه وقتی از بایوم رد میشیم)
             if (cleanupPreviousEntities)
             {
                 CleanupPreviousEntities();
@@ -537,6 +554,12 @@ namespace HollowHost.Environment
                 {
                     boss.gameObject.SetActive(true);
                     boss.WakeUpAndEngage();
+                }
+
+                // ثبت دقیق کالبد فعلی که بازیکن با آن وارد مپ باس شده است
+                if (Save.SaveManager.Instance != null && PossessionManager.Instance != null && !PossessionManager.Instance.IsSoulForm && PossessionManager.Instance.CurrentHost != null)
+                {
+                    Save.SaveManager.Instance.UpdateSavedPossessedHost(PossessionManager.Instance.CurrentHost);
                 }
             }
         }
@@ -1150,61 +1173,22 @@ namespace HollowHost.Environment
         /// </summary>
         public void CleanupPreviousEntities()
         {
+            if (!cleanupPreviousEntities)
+            {
+                return;
+            }
+
             Transform playerT = GetCurrentPlayerTransform();
             float triggerX = transform.position.x;
 
             HashSet<GameObject> objectsToDestroy = new HashSet<GameObject>();
 
-            // الف) افزودن موارد داخل لیست‌های دستی
-            if (requiredEnemies != null)
-            {
-                foreach (var e in requiredEnemies)
-                {
-                    if (e != null) objectsToDestroy.Add(e);
-                }
-            }
+            // فقط آبجکت‌های موجود در لیست دستی extraObjectsToCleanup (در صورت وجود)
             if (extraObjectsToCleanup != null)
             {
                 foreach (var obj in extraObjectsToCleanup)
                 {
                     if (obj != null) objectsToDestroy.Add(obj);
-                }
-            }
-
-            // ب) پویش خودکار در تمام انمی‌های صحنه قبل از این تریگر (X < triggerX)
-            foreach (var n in FindObjectsByType<NeedleAI>(FindObjectsInactive.Include))
-            {
-                if (n != null && n.transform.position.x < triggerX - 0.2f)
-                    objectsToDestroy.Add(n.gameObject);
-            }
-            foreach (var c in FindObjectsByType<ChimeAI>(FindObjectsInactive.Include))
-            {
-                if (c != null && c.transform.position.x < triggerX - 0.2f)
-                    objectsToDestroy.Add(c.gameObject);
-            }
-            foreach (var g in FindObjectsByType<GiantAI>(FindObjectsInactive.Include))
-            {
-                if (g != null && g.transform.position.x < triggerX - 0.2f)
-                    objectsToDestroy.Add(g.gameObject);
-            }
-            foreach (var b in FindObjectsByType<BossAI>(FindObjectsInactive.Include))
-            {
-                if (b != null && b.transform.position.x < triggerX - 0.2f)
-                    objectsToDestroy.Add(b.gameObject);
-            }
-            foreach (var t in GameObject.FindGameObjectsWithTag("Enemy"))
-            {
-                if (t != null && t.transform.position.x < triggerX - 0.2f)
-                    objectsToDestroy.Add(t);
-            }
-
-            // پ) پویش هاست‌های ناک‌شده یا تسخیرنشده قبل از تریگر در صورت تایید
-            if (cleanupUnpossessedHosts)
-            {
-                foreach (var h in FindObjectsByType<HostController>(FindObjectsInactive.Include))
-                {
-                    if (h != null && !h.IsPossessed && h.transform.position.x < triggerX - 0.2f)
-                        objectsToDestroy.Add(h.gameObject);
                 }
             }
 

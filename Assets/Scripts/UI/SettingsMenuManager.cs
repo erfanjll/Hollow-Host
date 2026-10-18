@@ -63,6 +63,15 @@ namespace HollowHost.UI
         public static bool IsPopupOpen { get; private set; } = false;
         public static SettingsMenuManager ActiveInstance { get; private set; }
 
+        public static void ResetPopupState()
+        {
+            IsPopupOpen = false;
+            if (ActiveInstance != null && ActiveInstance.gameObject != null && ActiveInstance.gameObject.activeInHierarchy)
+            {
+                ActiveInstance.gameObject.SetActive(false);
+            }
+        }
+
         private GameObject modalBlocker;
 
         private void Awake()
@@ -145,6 +154,18 @@ namespace HollowHost.UI
 
         private void AutoLoadSpritesIfEmpty()
         {
+            if (graphicsWhiteSprite == null)
+                graphicsWhiteSprite = Resources.Load<Sprite>("Sprites/Menu/Botton/Off/Graphics-White");
+
+            if (graphicsRedSprite == null)
+                graphicsRedSprite = Resources.Load<Sprite>("Sprites/Menu/Botton/On/Graphics-Red");
+
+            if (audioWhiteSprite == null)
+                audioWhiteSprite = Resources.Load<Sprite>("Sprites/Menu/Botton/Off/Audio-White");
+
+            if (audioRedSprite == null)
+                audioRedSprite = Resources.Load<Sprite>("Sprites/Menu/Botton/On/Audio-Red");
+
             #if UNITY_EDITOR
             if (graphicsWhiteSprite == null)
                 graphicsWhiteSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Menu/Botton/Off/Graphics-White.png");

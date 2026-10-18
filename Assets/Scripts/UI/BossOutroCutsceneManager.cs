@@ -466,26 +466,73 @@ namespace HollowHost.UI
             isCutscenePlaying = false;
             onCutsceneFinished?.Invoke();
 
-            // ۱۰. انتقال کاملاً پیوسته و ضد فلش به سین بعدی (سین M)
+            // پاک‌سازی کامل تمام اطلاعات سیو بازی و پیشرفت مرحله طبق درخواست کاربر
+            ClearAllGameSaveData();
+
+            // ۱۰. انتقال کاملاً پیوسته به سین منو (سین M)
             yield return StartCoroutine(TransitionToNextSceneRoutine());
+        }
+
+        /// <summary>
+        /// پاک‌سازی کلیه فایل‌های ذخیره، پیشرفت‌ها و رکوردها پس از اتمام بازی
+        /// </summary>
+        private void ClearAllGameSaveData()
+        {
+            Debug.Log("<color=yellow>[BossOutroCutscene] بازی به پایان رسید! در حال پاک‌سازی کامل کلیه سیوها و بازنشانی بازی...</color>");
+
+            try
+            {
+                if (HollowHost.Save.SaveManager.Instance != null)
+                {
+                    HollowHost.Save.SaveManager.Instance.DeleteSaveData();
+                }
+                else if (System.IO.File.Exists(HollowHost.Save.SaveManager.SaveFilePath))
+                {
+                    System.IO.File.Delete(HollowHost.Save.SaveManager.SaveFilePath);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[BossOutroCutscene] خطا در پاک کردن فایل سیو: " + ex.Message);
+            }
+
+            // پاک کردن کلید کات‌سین شروع بازی تا در شروع دور جدید کات‌سین اول دوباره پخش شود
+            VideoCutsceneManager.ClearIntroCutsceneSave();
+
+            PlayerPrefs.DeleteAll();
+            PlayerPrefs.Save();
         }
 
         private IEnumerator TransitionToNextSceneRoutine()
         {
-            Debug.Log("<color=green>[BossOutroCutscene]</color> کات‌سین پایان یافت. در حال انتقال پایدار به صحنه: " + nextSceneName);
+            string targetMenu = string.IsNullOrEmpty(nextSceneName) ? "M" : nextSceneName;
+            Debug.Log("<color=green>[BossOutroCutscene]</color> کات‌سین پایان یافت. در حال انتقال پایدار به منوی اصلی: " + targetMenu);
+
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
+
+            // پاک‌سازی کنواس‌های مزاحم بازی
+            string[] blockers = new string[] { "[SceneTransition_BlackCurtain]", "DeathFadeCanvas", "[LevelTransition_Canvas]", "ScreenPromptCanvas" };
+            foreach (var b in blockers)
+            {
+                GameObject obj = GameObject.Find(b);
+                if (obj != null) Destroy(obj);
+            }
 
             // ایجاد پرده سیاه سراسری تا هنگام لود سین M هیچ فریم خالی یا تصویری از گیم‌پلی دیده نشود
             SceneTransitionBridge.ShowPersistentBlackCurtain();
 
             yield return null;
 
-            if (Application.CanStreamedLevelBeLoaded(nextSceneName))
+            if (Application.CanStreamedLevelBeLoaded(targetMenu))
             {
-                SceneManager.LoadScene(nextSceneName);
+                SceneManager.LoadScene(targetMenu);
             }
             else
             {
-                Debug.LogWarning($"[BossOutroCutscene] صحنه مقصد '{nextSceneName}' در Build Settings ثبت نشده است!");
+                Debug.LogWarning($"[BossOutroCutscene] صحنه مقصد '{targetMenu}' در Build Settings ثبت نشده است!");
                 SceneTransitionBridge.DismissPersistentBlackCurtain();
                 if (blackOverlay != null)
                 {

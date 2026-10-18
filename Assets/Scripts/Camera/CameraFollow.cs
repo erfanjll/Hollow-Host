@@ -156,6 +156,28 @@ namespace HollowHost.CameraSystem
         public bool ClampMinCameraY { get => clampMinCameraY; set => clampMinCameraY = value; }
         public float MinCameraY { get => minCameraY; set => minCameraY = value; }
 
+        [Header("Boss Arena Camera Settings (تنظیمات اختصاصی دوربین مپ باس)")]
+        [Tooltip("آیا در مپ باس حرکت عمودی دوربین کاملاً قفل باشد تا هیچ بالا و پایینی نداشته باشد؟")]
+        [SerializeField] private bool lockBossCameraY = true;
+
+        [Tooltip("ارتفاع عمودی ثابت و بدون تغییر دوربین در مپ باس")]
+        [SerializeField] private float bossCameraFixedY = -0.5f;
+
+        [Tooltip("مختصات شروع مپ باس بر روی محور افقی X")]
+        [SerializeField] private float bossArenaStartX = 370f;
+
+        public bool LockBossCameraY { get => lockBossCameraY; set => lockBossCameraY = value; }
+        public float BossCameraFixedY { get => bossCameraFixedY; set => bossCameraFixedY = value; }
+        public float BossArenaStartX { get => bossArenaStartX; set => bossArenaStartX = value; }
+
+        public bool IsBossArena()
+        {
+            if (useBounds && minBounds.x >= bossArenaStartX) return true;
+            if (target != null && target.position.x >= bossArenaStartX) return true;
+            if (transform.position.x >= bossArenaStartX) return true;
+            return false;
+        }
+
         [Header("UpLimit Settings (محدودیت ارتفاعی با آبجکت UpLimit)")]
         [Tooltip("ترانسفورم آبجکت UpLimit در صحنه (اگر خالی باشد خودکار جستجو می‌شود)")]
         [SerializeField] private Transform upLimitTarget;
@@ -360,12 +382,19 @@ namespace HollowHost.CameraSystem
                 }
             }
 
+            bool isBossArena = lockBossCameraY && IsBossArena();
+
             // 2. Compute target position with ground anchoring & limits
             Vector3 desiredPosition = CalculateDesiredPosition();
 
             Vector3 smoothedPosition = Vector3.SmoothDamp(transform.position, desiredPosition, ref currentVelocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
 
-            if (clampMinCameraY && smoothedPosition.y < minCameraY)
+            if (isBossArena)
+            {
+                // در مپ باس، حرکت عمودی دوربین کاملاً قفل است و هیچ بالا و پایینی رخ نمی‌دهد
+                smoothedPosition.y = bossCameraFixedY;
+            }
+            else if (clampMinCameraY && smoothedPosition.y < minCameraY)
             {
                 smoothedPosition.y = minCameraY;
             }
@@ -375,6 +404,10 @@ namespace HollowHost.CameraSystem
             {
                 shakeOffset = Random.insideUnitCircle * shakeMagnitude;
                 shakeDuration -= Time.unscaledDeltaTime;
+                if (isBossArena)
+                {
+                    shakeOffset.y = 0f; // عدم لرزش یا پرش عمودی در مپ باس
+                }
             }
             else
             {
@@ -382,7 +415,14 @@ namespace HollowHost.CameraSystem
             }
 
             smoothedPosition.x += shakeOffset.x;
-            smoothedPosition.y += shakeOffset.y;
+            if (isBossArena)
+            {
+                smoothedPosition.y = bossCameraFixedY;
+            }
+            else
+            {
+                smoothedPosition.y += shakeOffset.y;
+            }
             transform.position = smoothedPosition;
 
             // 4. Direct zero-latency parallax background update
@@ -399,10 +439,23 @@ namespace HollowHost.CameraSystem
         {
             if (target == null) return transform.position;
 
+            bool isSoul = IsSoulTarget();
+
+            // در مپ باس حرکت عمودی کاملاً قفل و فقط در راستای X است
+            if (lockBossCameraY && IsBossArena())
+            {
+                float activeBossOffsetX = isSoul ? soulCameraOffsetX : hostCameraOffsetX;
+                float bossDesiredX = target.position.x + activeBossOffsetX;
+                Vector3 bossDesired = new Vector3(bossDesiredX, bossCameraFixedY, offset.z);
+                if (useBounds)
+                {
+                    bossDesired.x = Mathf.Clamp(bossDesired.x, minBounds.x, maxBounds.x);
+                }
+                return bossDesired;
+            }
+
             float currentOrtho = cam != null && cam.orthographic ? cam.orthographicSize : defaultOrthoSize;
             float targetY;
-
-            bool isSoul = IsSoulTarget();
 
             if (!isSoul && target != null)
             {

@@ -135,20 +135,20 @@ namespace HollowHost.Environment
         {
             if (col == null) return false;
 
-            // ۱. بررسی فرم روح
+            // فرم روح نباید تریگرهای پیام/پرامپت را فعال کند
             if (col.GetComponentInParent<SoulController>() != null || col.GetComponent<SoulController>() != null)
             {
-                return true;
+                return false;
             }
 
-            // ۲. بررسی هاست تسخیر شده توسط پلیر
+            // ۱. بررسی هاست تسخیر شده توسط پلیر
             var host = col.GetComponentInParent<Host.HostController>();
             if (host != null && host.IsPossessed && !host.IsKnockedDown)
             {
                 return true;
             }
 
-            // ۳. بررسی تگ Player
+            // ۲. بررسی تگ Player
             if (col.CompareTag("Player") || (col.attachedRigidbody != null && col.attachedRigidbody.CompareTag("Player")))
             {
                 return true;

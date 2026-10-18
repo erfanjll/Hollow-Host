@@ -84,11 +84,19 @@ namespace HollowHost.AI
             bool inFront = true,
             int orderFront = 50,
             string sortLayer = "Default",
-            bool telegraphFront = false)
+            bool telegraphFront = false,
+            GameObject customPrefab = null)
         {
-            GameObject prefab = null;
+            GameObject prefab = customPrefab;
+            if (prefab == null)
+            {
+                prefab = Resources.Load<GameObject>("Effects/BossLightningStrike");
+            }
 #if UNITY_EDITOR
-            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/BossLightningStrike.prefab");
+            if (prefab == null)
+            {
+                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/BossLightningStrike.prefab");
+            }
 #endif
             GameObject go;
             BossLightningStrike strike;
@@ -108,7 +116,7 @@ namespace HollowHost.AI
             strike.damage = damage;
             strike.strikeRadius = radius;
             strike.telegraphDuration = telegraphDelay;
-            strike.targetLayers = layers;
+            strike.targetLayers = (layers.value != 0) ? layers : (LayerMask)(~0);
             strike.drainSkillOnHit = drainSkill;
             strike.skillDrainDuration = drainDuration;
             strike.animatedTelegraph = animated;
@@ -132,9 +140,10 @@ namespace HollowHost.AI
             bool inFront = true,
             int orderFront = 50,
             string sortLayer = "Default",
-            bool telegraphFront = false)
+            bool telegraphFront = false,
+            GameObject customPrefab = null)
         {
-            return Create(null, groundPosition, damage, radius, telegraphDelay, layers, drainSkill, drainDuration, animated, inFront, orderFront, sortLayer, telegraphFront);
+            return Create(null, groundPosition, damage, radius, telegraphDelay, layers, drainSkill, drainDuration, animated, inFront, orderFront, sortLayer, telegraphFront, customPrefab);
         }
 
         private void Awake()
@@ -149,14 +158,17 @@ namespace HollowHost.AI
 
         private void LoadSpritesIfNeeded()
         {
-#if UNITY_EDITOR
             if (telegraphSprite == null)
             {
-                telegraphSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/BOSS/Lightning/BossLightningTelegraphRed.png");
+                telegraphSprite = Resources.Load<Sprite>("Sprites/BOSS/Lightning/BossLightningTelegraphRed") ??
+                                  Resources.Load<Sprite>("Sprites/BOSS/Lightning/BossLightningTelegraph");
+#if UNITY_EDITOR
                 if (telegraphSprite == null)
                 {
-                    telegraphSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png");
+                    telegraphSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/BOSS/Lightning/BossLightningTelegraphRed.png") ??
+                                      UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/HostSelectRune.png");
                 }
+#endif
             }
 
             if (animationFrames == null || animationFrames.Length < 16)
@@ -164,7 +176,7 @@ namespace HollowHost.AI
                 var framesList = new List<Sprite>();
                 for (int i = 0; i < 16; i++)
                 {
-                    var sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Sprites/BOSS/Lightning/BossLightning_{i}.png");
+                    var sp = Resources.Load<Sprite>($"Sprites/BOSS/Lightning/BossLightning_{i}");
                     if (sp != null)
                     {
                         framesList.Add(sp);
@@ -177,28 +189,72 @@ namespace HollowHost.AI
                 }
                 else
                 {
-                    // Fallback to sliced sheet
-                    var allAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/BOSS/Lightning/BossLightningSheet.png");
-                    framesList.Clear();
-                    for (int i = 0; i < 16; i++)
+                    // Fallback to Resources sheet
+                    var allSheetSprites = Resources.LoadAll<Sprite>("Sprites/BOSS/Lightning/BossLightningSheet");
+                    if (allSheetSprites != null && allSheetSprites.Length >= 16)
                     {
-                        string frameName = "BossLightning_" + i;
-                        foreach (var a in allAssets)
+                        framesList.Clear();
+                        for (int i = 0; i < 16; i++)
                         {
-                            if (a is Sprite sp && sp.name == frameName)
+                            string frameName = "BossLightning_" + i;
+                            foreach (var sp in allSheetSprites)
+                            {
+                                if (sp != null && sp.name == frameName)
+                                {
+                                    framesList.Add(sp);
+                                    break;
+                                }
+                            }
+                        }
+                        if (framesList.Count == 16)
+                        {
+                            animationFrames = framesList.ToArray();
+                        }
+                    }
+
+#if UNITY_EDITOR
+                    if (animationFrames == null || animationFrames.Length < 16)
+                    {
+                        framesList.Clear();
+                        for (int i = 0; i < 16; i++)
+                        {
+                            var sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Sprites/BOSS/Lightning/BossLightning_{i}.png");
+                            if (sp != null)
                             {
                                 framesList.Add(sp);
-                                break;
+                            }
+                        }
+
+                        if (framesList.Count == 16)
+                        {
+                            animationFrames = framesList.ToArray();
+                        }
+                        else
+                        {
+                            // Fallback to sliced sheet
+                            var allAssets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/BOSS/Lightning/BossLightningSheet.png");
+                            framesList.Clear();
+                            for (int i = 0; i < 16; i++)
+                            {
+                                string frameName = "BossLightning_" + i;
+                                foreach (var a in allAssets)
+                                {
+                                    if (a is Sprite sp && sp.name == frameName)
+                                    {
+                                        framesList.Add(sp);
+                                        break;
+                                    }
+                                }
+                            }
+                            if (framesList.Count == 16)
+                            {
+                                animationFrames = framesList.ToArray();
                             }
                         }
                     }
-                    if (framesList.Count == 16)
-                    {
-                        animationFrames = framesList.ToArray();
-                    }
+#endif
                 }
             }
-#endif
         }
 
         /// <summary>
@@ -359,6 +415,7 @@ namespace HollowHost.AI
                     {
                         damageApplied = true;
                         TriggerStrikeImpact(strikePos);
+                        HollowHost.Audio.GameAudioManager.PlayBossLightningStrike(strikePos);
                     }
 
                     yield return new WaitForSeconds(frameInterval);
@@ -368,6 +425,7 @@ namespace HollowHost.AI
             {
                 // حالت فال‌بک
                 TriggerStrikeImpact(strikePos);
+                HollowHost.Audio.GameAudioManager.PlayBossLightningStrike(strikePos);
                 yield return new WaitForSeconds(0.4f);
             }
 
@@ -392,19 +450,52 @@ namespace HollowHost.AI
                 CombatEffects.Instance.TriggerHitStop(0.10f);
             }
 
-            // ۳. اعمال دمیج و تخلیه اسکیل در شعاع مشخص
-            Collider2D[] hits = Physics2D.OverlapCircleAll(strikePos, strikeRadius, targetLayers);
-            bool playerHit = false;
+            // ۳. اعمال دمیج و تخلیه اسکیل در شعاع مشخص و ستون عمودی صاعقه
+            if (targetLayers.value == 0)
+            {
+                targetLayers = ~0;
+            }
 
-            foreach (var col in hits)
+            HashSet<Collider2D> uniqueHits = new HashSet<Collider2D>();
+
+            // الف) بررسی دایره‌ای روی زمین
+            Collider2D[] circleHits = Physics2D.OverlapCircleAll(strikePos, strikeRadius, targetLayers);
+            if (circleHits != null)
+            {
+                foreach (var c in circleHits)
+                {
+                    if (c != null) uniqueHits.Add(c);
+                }
+            }
+
+            // ب) ستون عمودی صاعقه آسمانی (ارتفاع ۸ متر جهت برخورد به کاراکترهای بلند مثل جاینت یا در حال پرش)
+            Vector2 boxCenter = new Vector2(strikePos.x, strikePos.y + 4.0f);
+            Vector2 boxSize = new Vector2(strikeRadius * 2.0f, 8.5f);
+            Collider2D[] boxHits = Physics2D.OverlapBoxAll(boxCenter, boxSize, 0f, targetLayers);
+            if (boxHits != null)
+            {
+                foreach (var b in boxHits)
+                {
+                    if (b != null) uniqueHits.Add(b);
+                }
+            }
+
+            bool playerHit = false;
+            HashSet<GameObject> processedRoots = new HashSet<GameObject>();
+
+            foreach (var col in uniqueHits)
             {
                 if (col == null) continue;
 
                 var host = col.GetComponentInParent<HostController>() ?? col.GetComponent<HostController>();
                 var soul = col.GetComponentInParent<SoulController>() ?? col.GetComponent<SoulController>();
 
+                GameObject rootObj = host != null ? host.gameObject : (soul != null ? soul.gameObject : (col.transform.root != null ? col.transform.root.gameObject : col.gameObject));
+                if (processedRoots.Contains(rootObj)) continue;
+
                 if (host != null && host.IsPossessed && !host.IsKnockedDown)
                 {
+                    processedRoots.Add(rootObj);
                     playerHit = true;
                     host.TakeDamage(damage);
                     if (drainSkillOnHit)
@@ -415,12 +506,14 @@ namespace HollowHost.AI
                 }
                 else if (soul != null)
                 {
+                    processedRoots.Add(rootObj);
                     playerHit = true;
                     soul.TakeDamage(damage);
                     Debug.Log($"<color=red>[BossLightning] 16-Frame RED Lightning STRUCK soul for {damage} damage!</color>");
                 }
                 else if (col.CompareTag("Player") || (col.attachedRigidbody != null && col.attachedRigidbody.CompareTag("Player")))
                 {
+                    processedRoots.Add(rootObj);
                     playerHit = true;
                     col.SendMessageUpwards("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
                     if (drainSkillOnHit)
@@ -428,6 +521,32 @@ namespace HollowHost.AI
                         col.SendMessageUpwards("DrainSkill", skillDrainDuration, SendMessageOptions.DontRequireReceiver);
                     }
                     Debug.Log($"<color=red>[BossLightning] 16-Frame RED Lightning STRUCK Player tag object {col.name} for {damage} damage!</color>");
+                }
+            }
+
+            // ۴. فال‌بک تکمیلی مستقیم برای ترنسفورم تارگت (در صورتی که در ستون صاعقه باشد)
+            if (!playerHit && targetTransform != null)
+            {
+                float dx = Mathf.Abs(targetTransform.position.x - strikePos.x);
+                float dy = targetTransform.position.y - strikePos.y;
+                if (dx <= strikeRadius && dy >= -1.0f && dy <= 8.0f)
+                {
+                    var host = targetTransform.GetComponentInParent<HostController>() ?? targetTransform.GetComponent<HostController>();
+                    var soul = targetTransform.GetComponentInParent<SoulController>() ?? targetTransform.GetComponent<SoulController>();
+
+                    if (host != null && host.IsPossessed && !host.IsKnockedDown)
+                    {
+                        playerHit = true;
+                        host.TakeDamage(damage);
+                        if (drainSkillOnHit) host.DrainSkill(skillDrainDuration);
+                        Debug.Log($"<color=red>[BossLightning] Direct column proximity STRUCK host {host.HostName} for {damage} damage!</color>");
+                    }
+                    else if (soul != null)
+                    {
+                        playerHit = true;
+                        soul.TakeDamage(damage);
+                        Debug.Log($"<color=red>[BossLightning] Direct column proximity STRUCK soul for {damage} damage!</color>");
+                    }
                 }
             }
 

@@ -79,6 +79,36 @@ namespace HollowHost.Audio
         [SerializeField] private bool playDefaultOnStart = true;
         [SerializeField] private float defaultMusicFadeDuration = 2.0f;
 
+        [Header("حالت موسیقی روح (Soul Astral Music FX)")]
+        [Tooltip("سرعت و پیچ پخش موزیک در حالت روح (کمی اسلو و شناور: مثلاً 0.91 یعنی ۹ درصد آرام‌تر)")]
+        [Range(0.80f, 1.0f)]
+        [SerializeField] private float soulMusicPitch = 0.91f;
+
+        [Tooltip("فرکانس فیلتر زیر آب (فرکانس‌های بالای این مقدار فیلتر می‌شوند؛ ۲۸۰۰ تا ۳۲۰۰ حس زیر آب ملایم و دلنشین ایجاد می‌کند)")]
+        [Range(1500f, 6000f)]
+        [SerializeField] private float soulLowPassCutoff = 2900f;
+
+        [Tooltip("میزان رزونانس فیلتر زیر آب")]
+        [Range(1.0f, 3.0f)]
+        [SerializeField] private float soulLowPassResonanceQ = 1.25f;
+
+        [Tooltip("میزان ریورب در حالت روح (بر حسب mB، مثلاً -1600 ریورب بسیار لطیف و پس‌زمینه است)")]
+        [Range(-4000f, -500f)]
+        [SerializeField] private float soulReverbRoomLevel = -1600f;
+
+        [Tooltip("مدت زمان ترنزیشن نرم ورود و خروج به حالت صوتی روح (ثانیه)")]
+        [Range(0.2f, 2.0f)]
+        [SerializeField] private float soulFilterTransitionDuration = 0.65f;
+
+        private AudioLowPassFilter lowPassFilter;
+        private AudioReverbFilter reverbFilter;
+        private Coroutine soulFilterCoroutine;
+        private bool isSoulFilterActive = false;
+        private float currentSoulPitch = 1.0f;
+        private float currentCutoff = 22000f;
+
+        public bool IsSoulFilterActive => isSoulFilterActive;
+
         // دو AudioSource مجزا برای امکان کراس‌فید یکپارچه A و B
         private AudioSource sourceA;
         private AudioSource sourceB;
@@ -224,6 +254,7 @@ namespace HollowHost.Audio
 
             if (sName == "m" || sName.Contains("menu"))
             {
+                SetSoulMusicFilter(false, 0f);
                 if (menuMusicClip != null && (currentClip != menuMusicClip || !IsPlaying))
                 {
                     PlayMusic(menuMusicClip, loop: true, fadeDuration: 1.2f, volume: masterVolume);
@@ -288,6 +319,7 @@ namespace HollowHost.Audio
                 sourceA.playOnAwake = false;
                 sourceA.spatialBlend = 0f; // 2D Stereo
                 sourceA.loop = true;
+                sourceA.pitch = currentSoulPitch;
                 sourceA.ignoreListenerPause = true;
             }
 
@@ -297,8 +329,11 @@ namespace HollowHost.Audio
                 sourceB.playOnAwake = false;
                 sourceB.spatialBlend = 0f; // 2D Stereo
                 sourceB.loop = true;
+                sourceB.pitch = currentSoulPitch;
                 sourceB.ignoreListenerPause = true;
             }
+
+            SetupFilters();
         }
 
         private AudioSource ActiveSource => isSourceAActive ? sourceA : sourceB;
@@ -349,6 +384,7 @@ namespace HollowHost.Audio
             incomingSource.time = 0f;
             incomingSource.volume = 0f;
             incomingSource.loop = (loopMode == MusicLoopMode.Standard && loop);
+            incomingSource.pitch = currentSoulPitch;
             incomingSource.Play();
 
             float startOutVol = outgoingSource.isPlaying ? outgoingSource.volume : 0f;
@@ -433,6 +469,7 @@ namespace HollowHost.Audio
             incoming.time = 0f;
             incoming.volume = 0f;
             incoming.loop = false;
+            incoming.pitch = currentSoulPitch;
             incoming.Play();
 
             float startOutVol = outgoing.volume;
@@ -540,5 +577,122 @@ namespace HollowHost.Audio
             if (sourceA != null && sourceA.isPlaying && !isLoopTransitioning) sourceA.volume = target;
             if (sourceB != null && sourceB.isPlaying && !isLoopTransitioning) sourceB.volume = target;
         }
+
+        #region Soul Astral Underwater & Slowdown FX
+        private void SetupFilters()
+        {
+            if (lowPassFilter == null)
+            {
+                lowPassFilter = GetComponent<AudioLowPassFilter>();
+                if (lowPassFilter == null)
+                {
+                    lowPassFilter = gameObject.AddComponent<AudioLowPassFilter>();
+                }
+                lowPassFilter.cutoffFrequency = currentCutoff;
+                lowPassFilter.lowpassResonanceQ = soulLowPassResonanceQ;
+                lowPassFilter.enabled = isSoulFilterActive;
+            }
+
+            if (reverbFilter == null)
+            {
+                reverbFilter = GetComponent<AudioReverbFilter>();
+                if (reverbFilter == null)
+                {
+                    reverbFilter = gameObject.AddComponent<AudioReverbFilter>();
+                }
+                ConfigureSoulReverbParameters(reverbFilter);
+                reverbFilter.enabled = isSoulFilterActive;
+            }
+        }
+
+        private void ConfigureSoulReverbParameters(AudioReverbFilter rf)
+        {
+            if (rf == null) return;
+            rf.reverbPreset = AudioReverbPreset.User;
+            rf.dryLevel = 0f; // صدای اصلی موزیک ۱۰۰٪ شفاف باقی می‌ماند
+            rf.room = soulReverbRoomLevel;
+            rf.roomHF = soulReverbRoomLevel - 200f;
+            rf.decayTime = 1.6f;
+            rf.decayHFRatio = 0.6f;
+            rf.reflectionsLevel = -1800f;
+            rf.reverbLevel = -1500f;
+        }
+
+        /// <summary>
+        /// فعال یا غیرفعال‌سازی افکت رویایی/زیر آب و اسلو شدن بسیار ملایم موزیک متن در حالت روح
+        /// </summary>
+        public void SetSoulMusicFilter(bool enable, float transitionDuration = -1f)
+        {
+            if (transitionDuration < 0f) transitionDuration = soulFilterTransitionDuration;
+            isSoulFilterActive = enable;
+
+            SetupFilters();
+
+            if (soulFilterCoroutine != null)
+            {
+                StopCoroutine(soulFilterCoroutine);
+            }
+            soulFilterCoroutine = StartCoroutine(SoulFilterTransitionRoutine(enable, transitionDuration));
+        }
+
+        private IEnumerator SoulFilterTransitionRoutine(bool targetSoulState, float duration)
+        {
+            SetupFilters();
+
+            if (targetSoulState)
+            {
+                ConfigureSoulReverbParameters(reverbFilter);
+                if (lowPassFilter != null)
+                {
+                    lowPassFilter.lowpassResonanceQ = soulLowPassResonanceQ;
+                    lowPassFilter.enabled = true;
+                }
+                if (reverbFilter != null)
+                {
+                    reverbFilter.enabled = true;
+                }
+            }
+
+            float startPitch = sourceA != null ? sourceA.pitch : currentSoulPitch;
+            float targetPitch = targetSoulState ? soulMusicPitch : 1.0f;
+
+            float startCutoff = (lowPassFilter != null && lowPassFilter.enabled) ? lowPassFilter.cutoffFrequency : (targetSoulState ? 22000f : soulLowPassCutoff);
+            float targetCutoff = targetSoulState ? soulLowPassCutoff : 22000f;
+
+            float elapsed = 0f;
+            duration = Mathf.Max(0.05f, duration);
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float smoothT = Mathf.SmoothStep(0f, 1f, t);
+
+                currentSoulPitch = Mathf.Lerp(startPitch, targetPitch, smoothT);
+                currentCutoff = Mathf.Lerp(startCutoff, targetCutoff, smoothT);
+
+                if (sourceA != null) sourceA.pitch = currentSoulPitch;
+                if (sourceB != null) sourceB.pitch = currentSoulPitch;
+                if (lowPassFilter != null) lowPassFilter.cutoffFrequency = currentCutoff;
+
+                yield return null;
+            }
+
+            currentSoulPitch = targetPitch;
+            currentCutoff = targetCutoff;
+
+            if (sourceA != null) sourceA.pitch = targetPitch;
+            if (sourceB != null) sourceB.pitch = targetPitch;
+            if (lowPassFilter != null) lowPassFilter.cutoffFrequency = targetCutoff;
+
+            if (!targetSoulState)
+            {
+                if (lowPassFilter != null) lowPassFilter.enabled = false;
+                if (reverbFilter != null) reverbFilter.enabled = false;
+            }
+
+            soulFilterCoroutine = null;
+        }
+        #endregion
     }
 }

@@ -59,15 +59,32 @@ namespace HollowHost.Combat
         {
             if (smokeSprites == null || smokeSprites.Length < 5)
             {
-#if UNITY_EDITOR
-                var all = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Effects/Explosion_5Frames.png");
-                var list = new List<Sprite>();
-                foreach (var obj in all)
+                var resSprites = Resources.LoadAll<Sprite>("Effects/Explosion_5Frames");
+                if (resSprites != null && resSprites.Length >= 5)
                 {
-                    if (obj is Sprite sp) list.Add(sp);
+                    var list = new List<Sprite>(resSprites);
+                    list.Sort((a, b) => string.Compare(a.name, b.name));
+                    smokeSprites = list.ToArray();
                 }
-                list.Sort((a, b) => string.Compare(a.name, b.name));
-                smokeSprites = list.ToArray();
+
+#if UNITY_EDITOR
+                if (smokeSprites == null || smokeSprites.Length < 5)
+                {
+                    var all = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Effects/Explosion_5Frames.png");
+                    var list = new List<Sprite>();
+                    if (all != null)
+                    {
+                        foreach (var obj in all)
+                        {
+                            if (obj is Sprite sp) list.Add(sp);
+                        }
+                    }
+                    list.Sort((a, b) => string.Compare(a.name, b.name));
+                    if (list.Count >= 5)
+                    {
+                        smokeSprites = list.ToArray();
+                    }
+                }
 #endif
             }
             return smokeSprites;

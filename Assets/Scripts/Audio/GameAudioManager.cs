@@ -126,6 +126,11 @@ namespace HollowHost.Audio
         private List<AudioSource> audioSourcePool = new List<AudioSource>();
         private int currentSourceIndex = 0;
 
+        [Header("--- Boss SFX ---")]
+        [Tooltip("صدای مهیب برخورد صاعقه آسمانی باس")]
+        [SerializeField] private AudioClip bossLightningClip;
+        [Range(0f, 1f)] [SerializeField] private float bossLightningVolume = 0.50f;
+
         private void Awake()
         {
             if (instance == null)
@@ -141,10 +146,7 @@ namespace HollowHost.Audio
 
             InitializeAudioSourcePool();
             LoadCustomVolumes();
-
-#if UNITY_EDITOR
             LoadDefaultClips();
-#endif
         }
 
         private void InitializeAudioSourcePool()
@@ -176,9 +178,28 @@ namespace HollowHost.Audio
                 LoadDefaultClips();
             }
         }
+#endif
 
         public void LoadDefaultClips()
         {
+            if (katanaLightClip == null) katanaLightClip = Resources.Load<AudioClip>("Sound/SFX/Katana-Atack1");
+            if (katanaHeavyClip == null) katanaHeavyClip = Resources.Load<AudioClip>("Sound/SFX/Katana-Atack2");
+            if (hammerLightClip == null) hammerLightClip = Resources.Load<AudioClip>("Sound/SFX/Hammer-Attack1");
+            if (hammerHeavyClip == null) hammerHeavyClip = Resources.Load<AudioClip>("Sound/SFX/Hammer-Attack2");
+            if (spearThrowLightClip == null) spearThrowLightClip = Resources.Load<AudioClip>("Sound/SFX/Spear-Throw1");
+            if (spearThrowHeavyClip == null) spearThrowHeavyClip = Resources.Load<AudioClip>("Sound/SFX/Spear-Throw2");
+            if (bombSpearExplosionClip == null) bombSpearExplosionClip = Resources.Load<AudioClip>("Sound/SFX/Bomb-Spear");
+            if (spearHitClip == null) spearHitClip = Resources.Load<AudioClip>("Sound/SFX/Hit-Spear1");
+            if (jumpClip == null) jumpClip = Resources.Load<AudioClip>("Sound/SFX/Jump");
+            if (landClip == null) landClip = Resources.Load<AudioClip>("Sound/SFX/Land");
+            if (dashClip == null) dashClip = Resources.Load<AudioClip>("Sound/SFX/Woosh");
+            if (walkRanClip == null) walkRanClip = Resources.Load<AudioClip>("Sound/SFX/Walk-Ran-Javelin");
+            if (walkJavelinClip == null) walkJavelinClip = Resources.Load<AudioClip>("Sound/SFX/Walk-Ran-Javelin");
+            if (walkRanJavelinClip == null) walkRanJavelinClip = Resources.Load<AudioClip>("Sound/SFX/Walk-Ran-Javelin");
+            if (giantFootstepClip == null) giantFootstepClip = Resources.Load<AudioClip>("Sound/SFX/Giant-FootStep");
+            if (bossLightningClip == null) bossLightningClip = Resources.Load<AudioClip>("Sound/SFX/Explosive-Lightning");
+
+#if UNITY_EDITOR
             if (katanaLightClip == null)
                 katanaLightClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sound/SFX/Katana-Atack1.mp3");
             if (katanaHeavyClip == null)
@@ -209,8 +230,10 @@ namespace HollowHost.Audio
                 walkRanJavelinClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sound/SFX/Walk-Ran-Javelin.mp3");
             if (giantFootstepClip == null)
                 giantFootstepClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sound/SFX/Giant-FootStep.mp3");
-        }
+            if (bossLightningClip == null)
+                bossLightningClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sound/SFX/Explosive-Lightning.mp3");
 #endif
+        }
 
         private float GetEffectiveVolume(float baseVolume)
         {
@@ -294,6 +317,16 @@ namespace HollowHost.Audio
         {
             if (Instance == null) return;
             Instance.PlayClipInternal(Instance.bombSpearExplosionClip, Instance.bombSpearVolume, pos);
+        }
+
+        public static void PlayBossLightningStrike(Vector3 pos = default)
+        {
+            if (Instance == null) return;
+            if (Instance.bossLightningClip == null)
+            {
+                Instance.bossLightningClip = Resources.Load<AudioClip>("Sound/SFX/Explosive-Lightning");
+            }
+            Instance.PlayClipInternal(Instance.bossLightningClip, Instance.bossLightningVolume, pos);
         }
 
         public static void PlayJump(Vector3 pos = default)

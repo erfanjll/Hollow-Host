@@ -186,13 +186,11 @@ namespace HollowHost.Environment
         {
             if (collision == null) return;
 
-            // فقط بدنه فیزیکی اصلی هاست در حال تسخیر یا فرم روح بازیکن مجاز به فعال‌سازی چک‌پوینت است
+            // فقط بدنه فیزیکی اصلی هاست در حال تسخیر مجاز به فعال‌سازی چک‌پوینت است (فرم روح نباید چک‌پوینت را فعال کند)
             HostController host = collision.GetComponentInParent<HostController>();
             bool isHost = (host != null && host.IsPossessed && !host.IsKnockedDown && (PossessionManager.Instance != null && PossessionManager.Instance.CurrentHost == host));
-            SoulController soul = isHost ? null : (collision.GetComponentInParent<SoulController>() ?? collision.GetComponent<SoulController>());
-            bool isSoul = soul != null && (PossessionManager.Instance != null && PossessionManager.Instance.IsSoulForm);
 
-            if (!isHost && !isSoul) return;
+            if (!isHost) return;
 
             // ۱. اگر چک‌پوینت قبلاً فعال شده یا در حال انیمیشن است
             if (isActivated || isTransitioning)
@@ -209,28 +207,17 @@ namespace HollowHost.Environment
                         needSave = true;
                     }
                     // یا اگر با هاست دیگری که تسخیر کرده‌ایم وارد این چک‌پوینت شده‌ایم
-                    else if (isHost && SaveManager.Instance.CurrentPossessedHostName != host.gameObject.name)
-                    {
-                        needSave = true;
-                    }
-                    else if (isHost && SaveManager.Instance.IsCurrentSaveInSoulForm())
-                    {
-                        needSave = true;
-                    }
-                    else if (isSoul && !SaveManager.Instance.IsCurrentSaveInSoulForm())
+                    else if (SaveManager.Instance.CurrentPossessedHostName != host.gameObject.name)
                     {
                         needSave = true;
                     }
 
                     if (needSave)
                     {
-                        if (isHost)
-                        {
-                            SaveManager.Instance.UpdateSavedPossessedHost(host, GetGroundPosition());
-                        }
+                        SaveManager.Instance.UpdateSavedPossessedHost(host, GetGroundPosition());
                         SaveManager.Instance.Save(CheckpointId, GetGroundPosition());
                         UI.GameSavedUI.ShowSavedNotification();
-                        Debug.Log($"<color=cyan>[Checkpoint] State updated at active checkpoint '{CheckpointId}'! Host: {(isHost ? host.HostName : "Soul")}</color>");
+                        Debug.Log($"<color=cyan>[Checkpoint] State updated at active checkpoint '{CheckpointId}'! Host: {host.HostName}</color>");
                     }
                 }
                 return;

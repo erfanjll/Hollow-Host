@@ -116,9 +116,9 @@ namespace HollowHost.UI
         private bool IsInteractionBlocked()
         {
             // اگر پنجره ستینگ باز باشد و این دکمه متعلق به درون پنجره ستینگ نباشد، مسدود است
-            if (SettingsMenuManager.IsPopupOpen)
+            if (SettingsMenuManager.IsPopupOpen && SettingsMenuManager.ActiveInstance != null && SettingsMenuManager.ActiveInstance.gameObject.activeInHierarchy)
             {
-                if (SettingsMenuManager.ActiveInstance != null && !transform.IsChildOf(SettingsMenuManager.ActiveInstance.transform))
+                if (!transform.IsChildOf(SettingsMenuManager.ActiveInstance.transform))
                 {
                     return true;
                 }

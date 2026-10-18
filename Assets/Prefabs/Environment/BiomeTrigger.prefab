@@ -118,7 +118,7 @@ MonoBehaviour:
   manualHorizontalDriftSpeed: 0.0108
   manualSpeedMultiplier: 5.37
   manualHorizontalOffset: 3.72
-  triggerOnce: 1
+  triggerOnce: 0
   biomeMusic: {fileID: 0}
   keepPreviousMusic: 0
   musicFadeDuration: 2

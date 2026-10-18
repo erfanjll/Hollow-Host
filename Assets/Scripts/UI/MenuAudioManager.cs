@@ -89,12 +89,15 @@ namespace HollowHost.UI
             if (_instance == null)
             {
                 _instance = this;
-                DontDestroyOnLoad(gameObject); // تضمین عدم قطع شدن صدا در حین لود شدن صحنه‌ها
             }
             else if (_instance != this)
             {
-                Destroy(gameObject);
-                return;
+                // اگر نمونه قدیمی از صحنه‌های قبل مانده باشد، شیء قدیمی را حذف کرده و این نمونه صحنه را فعال می‌کنیم
+                if (_instance.gameObject != this.gameObject)
+                {
+                    Destroy(_instance.gameObject);
+                }
+                _instance = this;
             }
 
             // لود مقادیر ذخیره شده ولوم از قبل
@@ -185,15 +188,15 @@ namespace HollowHost.UI
         {
             if (hoverSound == null)
             {
-                hoverSound = Resources.Load<AudioClip>("Audio/Hover");
+                hoverSound = Resources.Load<AudioClip>("Sound/SFX/Hover") ?? Resources.Load<AudioClip>("Audio/Hover");
             }
             if (clickSound == null)
             {
-                clickSound = Resources.Load<AudioClip>("Audio/Click");
+                clickSound = Resources.Load<AudioClip>("Sound/SFX/Click") ?? Resources.Load<AudioClip>("Audio/Click");
             }
             if (enterPlaySound == null)
             {
-                enterPlaySound = Resources.Load<AudioClip>("Audio/Enter-Play");
+                enterPlaySound = Resources.Load<AudioClip>("Sound/SFX/Enter-Play") ?? Resources.Load<AudioClip>("Audio/Enter-Play");
             }
 
             #if UNITY_EDITOR
@@ -236,11 +239,33 @@ namespace HollowHost.UI
         }
 
         /// <summary>
-        /// پخش صدای دراماتیک ورود به بازی (Play)
+        /// پخش صدای دراماتیک ورود به بازی (Play) با آبجکت موقت جهت ادامه پخش در حین تغییر صحنه
         /// </summary>
         public void PlayEnterGame()
         {
-            PlayClip(enterPlaySound);
+            if (enterPlaySound != null)
+            {
+                try
+                {
+                    GameObject tempAudio = new GameObject("[TempEnterPlayAudio]");
+                    AudioSource src = tempAudio.AddComponent<AudioSource>();
+                    src.clip = enterPlaySound;
+                    src.volume = sfxVolume;
+                    src.spatialBlend = 0f;
+                    src.ignoreListenerPause = true;
+                    src.Play();
+                    DontDestroyOnLoad(tempAudio);
+                    Destroy(tempAudio, enterPlaySound.length + 0.5f);
+                }
+                catch
+                {
+                    PlayClip(enterPlaySound);
+                }
+            }
+            else
+            {
+                PlayClip(enterPlaySound);
+            }
         }
 
         /// <summary>
@@ -256,6 +281,14 @@ namespace HollowHost.UI
             if (clip != null && sfxAudioSource != null)
             {
                 sfxAudioSource.PlayOneShot(clip, sfxVolume);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance == this)
+            {
+                _instance = null;
             }
         }
     }

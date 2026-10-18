@@ -23,7 +23,13 @@ namespace HollowHost.UI
         /// آیا بازی هم‌اکنون در وضعیت توقف (Pause) قرار دارد؟
         /// سایر سیستم‌ها (مانند کنترل بازیکن، روح و هوش مصنوعی) با این فلگ از دریافت ورودی متوقف می‌شوند.
         /// </summary>
-        public static bool IsPaused { get; private set; }
+        public static bool IsPaused { get; set; }
+
+        public static void ResetPauseState()
+        {
+            IsPaused = false;
+            OnPauseStateChanged?.Invoke(false);
+        }
 
         public static event Action<bool> OnPauseStateChanged;
 
@@ -190,6 +196,19 @@ namespace HollowHost.UI
             }
 
             // لود اسپرایت‌های On از Resources یا دایرکتوری در ادیتور
+            if (resumeOnSprite == null)
+            {
+                resumeOnSprite = Resources.Load<Sprite>("Sprites/UI/Resume-on");
+            }
+            if (restartOnSprite == null)
+            {
+                restartOnSprite = Resources.Load<Sprite>("Sprites/UI/Restart-on");
+            }
+            if (mainMenuOnSprite == null)
+            {
+                mainMenuOnSprite = Resources.Load<Sprite>("Sprites/UI/MainMenu-On");
+            }
+
 #if UNITY_EDITOR
             if (resumeOnSprite == null)
             {
@@ -211,11 +230,11 @@ namespace HollowHost.UI
         {
             if (hoverSound == null)
             {
-                hoverSound = Resources.Load<AudioClip>("Audio/Hover");
+                hoverSound = Resources.Load<AudioClip>("Sound/SFX/Hover") ?? Resources.Load<AudioClip>("Audio/Hover");
             }
             if (clickSound == null)
             {
-                clickSound = Resources.Load<AudioClip>("Audio/Click");
+                clickSound = Resources.Load<AudioClip>("Sound/SFX/Click") ?? Resources.Load<AudioClip>("Audio/Click");
             }
 
 #if UNITY_EDITOR
@@ -315,12 +334,6 @@ namespace HollowHost.UI
         public void PauseGame()
         {
             if (IsPaused) return;
-
-            // اگر صحنه در حال ریسپاون/مرگ است توقف نمی‌کنیم
-            if (HollowHost.Save.SaveManager.Instance != null && HollowHost.Save.SaveManager.Instance.IsRespawning)
-            {
-                return;
-            }
 
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0f;
@@ -434,6 +447,54 @@ namespace HollowHost.UI
             SetPanelVisible(false);
             Time.timeScale = 1f;
 
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
+
+            // پاک‌سازی پرده‌ها و تمامی کنواس‌های موقت قبل از لود صحنه منو
+            SceneTransitionBridge.DismissPersistentBlackCurtain();
+
+            try
+            {
+                Canvas[] allCanvases = Resources.FindObjectsOfTypeAll<Canvas>();
+                foreach (var c in allCanvases)
+                {
+                    if (c != null && c.gameObject.scene.name == "DontDestroyOnLoad")
+                    {
+                        Destroy(c.gameObject);
+                    }
+                }
+            }
+            catch { }
+
+            string[] blockers = new string[]
+            {
+                "[SceneTransition_BlackCurtain]",
+                "DeathFadeCanvas",
+                "[LevelTransition_Canvas]",
+                "ScreenPromptCanvas",
+                "GothicWarningCanvas",
+                "[GothicWarningCanvas]",
+                "SettingsModalBlocker",
+                "CreditsModalBlocker"
+            };
+
+            foreach (var b in blockers)
+            {
+                GameObject obj = GameObject.Find(b);
+                if (obj != null) Destroy(obj);
+            }
+
+            try
+            {
+                if (MenuAudioManager.Instance != null && MenuAudioManager.Instance.gameObject.scene.name == "DontDestroyOnLoad")
+                {
+                    Destroy(MenuAudioManager.Instance.gameObject);
+                }
+            }
+            catch { }
+
+            SettingsMenuManager.ResetPopupState();
+
             SceneManager.LoadScene("M");
         }
 
@@ -456,8 +517,18 @@ namespace HollowHost.UI
 
                 if (!visible)
                 {
-                    panelRoot.SetActive(false);
+                    // اگر panelRoot شیء دیگری جز این آبجکت است، غیرفعالش کن؛ در غیر اینصورت با CanvasGroup کنترل می‌شود تا کامپوننت زنده بماند
+                    if (panelRoot != this.gameObject)
+                    {
+                        panelRoot.SetActive(false);
+                    }
                 }
+            }
+
+            // اطمینان از فعال ماندن همیشگی خود کامپوننت کنترلر
+            if (!this.gameObject.activeSelf)
+            {
+                this.gameObject.SetActive(true);
             }
         }
 
@@ -492,20 +563,29 @@ namespace HollowHost.UI
             }
         }
 
-        private static void EnsureInputWatcher()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void InitBeforeSceneLoad()
         {
-            if (FindAnyObjectByType<PauseInputWatcher>() == null)
+            EnsureInputWatcher();
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void InitAfterSceneLoad()
+        {
+            EnsureInputWatcher();
+        }
+
+        public static void EnsureInputWatcher()
+        {
+            PauseInputWatcher existing = FindAnyObjectByType<PauseInputWatcher>(FindObjectsInactive.Include);
+            if (existing == null)
             {
                 GameObject watcherObj = new GameObject("[PauseInputWatcher]");
                 watcherObj.AddComponent<PauseInputWatcher>();
+                DontDestroyOnLoad(watcherObj);
             }
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void RegisterSceneLoadCallback()
-        {
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -523,6 +603,10 @@ namespace HollowHost.UI
 
             if (controller != null)
             {
+                if (!controller.gameObject.activeInHierarchy)
+                {
+                    controller.gameObject.SetActive(true);
+                }
                 controller.InitializePauseMenu();
             }
         }
@@ -539,6 +623,10 @@ namespace HollowHost.UI
                 Transform found = FindChildRecursive(root.transform, "pausePanel");
                 if (found != null)
                 {
+                    if (!found.gameObject.activeSelf)
+                    {
+                        found.gameObject.SetActive(true);
+                    }
                     var comp = found.GetComponent<PauseMenuController>();
                     if (comp == null) comp = found.gameObject.AddComponent<PauseMenuController>();
                     return comp;
@@ -603,24 +691,24 @@ namespace HollowHost.UI
                 if (Time.unscaledTime - lastToggleTime < 0.25f) return;
                 lastToggleTime = Time.unscaledTime;
 
-                if (PauseMenuController.Instance != null)
+                PauseMenuController controller = PauseMenuController.Instance;
+                if (controller == null)
                 {
-                    PauseMenuController.Instance.TogglePause();
-                }
-                else
-                {
-                    // جستجو و اتصال اضطراری در صورت عدم ایجاد اولیه
-                    var controller = FindAnyObjectByType<PauseMenuController>(FindObjectsInactive.Include);
+                    controller = FindAnyObjectByType<PauseMenuController>(FindObjectsInactive.Include);
                     if (controller == null)
                     {
                         controller = PauseMenuController.LocateAndAttachToPausePanel();
                     }
+                }
 
-                    if (controller != null)
+                if (controller != null)
+                {
+                    if (!controller.gameObject.activeInHierarchy)
                     {
-                        controller.InitializePauseMenu();
-                        controller.TogglePause();
+                        controller.gameObject.SetActive(true);
                     }
+                    controller.InitializePauseMenu();
+                    controller.TogglePause();
                 }
             }
         }

@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 #endif
 using HollowHost.Core.StateMachine;
 using HollowHost.Soul.States;
+using HollowHost.Environment;
 
 namespace HollowHost.Soul
 {
@@ -117,7 +118,8 @@ namespace HollowHost.Soul
             if (soulCollider == null) soulCollider = GetComponent<Collider2D>();
             if (soulCollider != null)
             {
-                Combat.CharacterCollisionManager.RegisterCharacter(gameObject);
+                // روح حالت اترنال/غیرمادی دارد و نباید با هیچ تریگری (مانند چک‌پوینت‌ها، تله‌ها یا پرامپت‌ها) تعامل داشته باشد
+                soulCollider.enabled = false;
             }
 
             if (spriteRenderer != null)
@@ -160,6 +162,10 @@ namespace HollowHost.Soul
         {
             if (HollowHost.UI.PauseMenuController.IsPaused)
             {
+                if (animator != null && animator.speed != 0f)
+                {
+                    animator.speed = 0f;
+                }
                 return;
             }
 
@@ -210,7 +216,9 @@ namespace HollowHost.Soul
 
             if (Mathf.Abs(unscaledVelocityX) > 0.001f)
             {
-                transform.position += new Vector3(unscaledVelocityX * dt, 0f, 0f);
+                Vector3 newPos = transform.position + new Vector3(unscaledVelocityX * dt, 0f, 0f);
+                GothicGateSoulBarrier.ClampSoulMovement(this, ref newPos, ref unscaledVelocityX);
+                transform.position = newPos;
                 currentSpeedX = Mathf.Abs(unscaledVelocityX);
             }
             else
@@ -220,9 +228,27 @@ namespace HollowHost.Soul
             }
         }
 
+        private void LateUpdate()
+        {
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
+
+            if (!isPossessing && !isTransitioning)
+            {
+                Vector3 curPos = transform.position;
+                if (GothicGateSoulBarrier.ClampSoulMovement(this, ref curPos, ref unscaledVelocityX))
+                {
+                    transform.position = curPos;
+                    if (rb != null && rb.linearVelocity.x < 0f)
+                    {
+                        rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                    }
+                }
+            }
+        }
+
         private void UpdateFloating()
         {
-            if (visualTransform == null) return;
+            if (visualTransform == null || HollowHost.UI.PauseMenuController.IsPaused) return;
 
             // Smooth floating using unscaled delta time so it floats even in Time-Freeze mode
             if (enableFloating && !isPossessing && !isTransitioning)
@@ -242,12 +268,20 @@ namespace HollowHost.Soul
 
         private void FixedUpdate()
         {
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
             StateMachine.FixedUpdate();
         }
 
         private void ApplyAnimationSpeed()
         {
-            if (animator != null && !Mathf.Approximately(animator.speed, animationSpeed))
+            if (animator == null) return;
+            if (HollowHost.UI.PauseMenuController.IsPaused)
+            {
+                if (animator.speed != 0f) animator.speed = 0f;
+                return;
+            }
+
+            if (!Mathf.Approximately(animator.speed, animationSpeed))
             {
                 animator.speed = animationSpeed;
             }
@@ -259,7 +293,7 @@ namespace HollowHost.Soul
         /// </summary>
         public Vector2 GetMovementInput()
         {
-            if (!IsInputEnabled || isTransitioning || isPossessing) return Vector2.zero;
+            if (HollowHost.UI.PauseMenuController.IsPaused || !IsInputEnabled || isTransitioning || isPossessing) return Vector2.zero;
 
             float horizontal = 0f;
 

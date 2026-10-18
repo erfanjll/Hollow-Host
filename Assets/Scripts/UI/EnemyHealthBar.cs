@@ -60,6 +60,15 @@ namespace HollowHost.UI
             if (host != null && host.IsPossessed) return null;
             if (target.CompareTag("Player")) return null;
 
+            // باس دارای UI نوار سلامت اختصاصی بالای صفحه است و نباید هلث‌بار معلق بالای سر داشته باشد
+            if (characterName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                target.GetComponent<HollowHost.AI.BossAI>() != null ||
+                target.GetComponentInParent<HollowHost.AI.BossAI>() != null)
+            {
+                DestroyOrHideBarFor(target);
+                return null;
+            }
+
             // نابودسازی هرگونه نوار سلامت قبلی یا تکراری برای این هدف
             DestroyOrHideBarFor(target);
 
@@ -68,6 +77,33 @@ namespace HollowHost.UI
             Collider2D col = target.GetComponent<Collider2D>();
             bar.Initialize(target, col, maxHp, maxHp, customYOffset);
             return bar;
+        }
+
+        /// <summary>
+        /// نابودسازی تمام نوارهای سلامت معلق بالای سر باس در صحنه
+        /// </summary>
+        public static void DestroyAllBossOverheadBars()
+        {
+            var bars = FindObjectsByType<EnemyHealthBar>(FindObjectsInactive.Include);
+            foreach (var bar in bars)
+            {
+                if (bar != null)
+                {
+                    bool isBossBar = bar.gameObject.name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (!isBossBar && bar.targetTransform != null)
+                    {
+                        isBossBar = bar.targetTransform.GetComponent<HollowHost.AI.BossAI>() != null ||
+                                    bar.targetTransform.name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    }
+                    if (isBossBar)
+                    {
+                        bar.SetVisible(false);
+                        Destroy(bar.gameObject);
+                    }
+                }
+            }
+            var rootBar = GameObject.Find("HealthBar_Boss");
+            if (rootBar != null) Destroy(rootBar);
         }
 
         /// <summary>

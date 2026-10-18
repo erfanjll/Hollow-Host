@@ -146,8 +146,12 @@ namespace HollowHost.UI
                     rt.localScale = new Vector3(0.52f, 0.52f, 0.52f);
 
                     Image img = newObj.GetComponent<Image>();
+                    img.sprite = Resources.Load<Sprite>("Sprites/UI/GameSaved! Gothic Hellfire Emblem");
 #if UNITY_EDITOR
-                    img.sprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/GameSaved! Gothic Hellfire Emblem.png");
+                    if (img.sprite == null)
+                    {
+                        img.sprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/GameSaved! Gothic Hellfire Emblem.png");
+                    }
 #endif
                     saveGameObj = newObj;
                 }

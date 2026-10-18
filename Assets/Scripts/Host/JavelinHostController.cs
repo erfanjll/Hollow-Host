@@ -159,14 +159,22 @@ namespace HollowHost.Host
 
             if (spearPrefabTypeA == null)
             {
+                spearPrefabTypeA = Resources.Load<GameObject>("Javelin/Spear");
 #if UNITY_EDITOR
-                spearPrefabTypeA = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear.prefab");
+                if (spearPrefabTypeA == null)
+                {
+                    spearPrefabTypeA = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear.prefab");
+                }
 #endif
             }
             if (spearPrefabTypeB == null)
             {
+                spearPrefabTypeB = Resources.Load<GameObject>("Javelin/Spear1");
 #if UNITY_EDITOR
-                spearPrefabTypeB = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear1.prefab");
+                if (spearPrefabTypeB == null)
+                {
+                    spearPrefabTypeB = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear1.prefab");
+                }
 #endif
             }
 
@@ -630,14 +638,22 @@ namespace HollowHost.Host
         {
             if (spearPrefabTypeA == null)
             {
+                spearPrefabTypeA = Resources.Load<GameObject>("Javelin/Spear");
 #if UNITY_EDITOR
-                spearPrefabTypeA = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear.prefab");
+                if (spearPrefabTypeA == null)
+                {
+                    spearPrefabTypeA = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear.prefab");
+                }
 #endif
             }
             if (spearPrefabTypeB == null)
             {
+                spearPrefabTypeB = Resources.Load<GameObject>("Javelin/Spear1");
 #if UNITY_EDITOR
-                spearPrefabTypeB = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear1.prefab");
+                if (spearPrefabTypeB == null)
+                {
+                    spearPrefabTypeB = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Javelin/Spear1.prefab");
+                }
 #endif
             }
         }

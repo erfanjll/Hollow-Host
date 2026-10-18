@@ -3,6 +3,7 @@ using UnityEngine;
 using HollowHost.CameraSystem;
 using HollowHost.Host;
 using HollowHost.AI;
+using HollowHost.Environment;
 
 namespace HollowHost.Soul
 {
@@ -28,14 +29,24 @@ namespace HollowHost.Soul
         [SerializeField] private SoulController soulController;
         [SerializeField] private HostController currentHost;
         [SerializeField] private HostController candidateHost;
+        [SerializeField] private HostController lastPossessedHost;
 
         private readonly List<HostController> registeredHosts = new List<HostController>();
         private float soulBaselineFloatingY = 0.03f;
 
+        [Header("Soul Lifetime in Free/Astral Form (محدودیت زمان روح بدون کالبد)")]
+        [Tooltip("حداکثر مدت زمان مجاز برای ماندن در حالت روح بدون هاست (پیش‌فرض ۷ ثانیه)")]
+        [SerializeField] private float maxSoulDuration = 7f;
+        private float soulFormTimer = 0f;
+        private bool isSoulDying = false;
+
         public bool IsSoulForm => isSoulForm;
         public HostController CurrentHost => currentHost;
         public HostController CandidateHost => candidateHost;
+        public HostController LastPossessedHost => lastPossessedHost != null ? lastPossessedHost : currentHost;
         public SoulController Soul => soulController;
+        public float SoulFormTimer => soulFormTimer;
+        public float MaxSoulDuration => maxSoulDuration;
         public float HostNormalZoom => CameraFollow.Instance != null ? CameraFollow.Instance.HostCameraSize : hostNormalZoom;
         public float SoulAstralZoom => CameraFollow.Instance != null ? CameraFollow.Instance.SoulCameraSize : soulAstralZoom;
 
@@ -54,6 +65,18 @@ namespace HollowHost.Soul
             }
         }
 
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+                if (Audio.MusicManager.Instance != null)
+                {
+                    Audio.MusicManager.Instance.SetSoulMusicFilter(false, 0f);
+                }
+            }
+        }
+
         private void Start()
         {
             if (soulController != null)
@@ -65,14 +88,36 @@ namespace HollowHost.Soul
             {
                 EnterSoulAstralMode();
             }
+
+            // اطمینان از آماده‌باش سدهای دروازه‌های گوتیک ورودی مراحل
+            GothicGateSoulBarrier.EnsureSceneBarriers();
         }
 
         private float soulInteractBufferTimer = 0f;
 
         private void Update()
         {
+            if (UI.PauseMenuController.IsPaused)
+            {
+                return;
+            }
+
             if (isSoulForm)
             {
+                // بررسی مدت زمان ماندن در حالت روح (حداکثر ۷ ثانیه بدون هاست)
+                if (!isSoulDying && (Save.SaveManager.Instance == null || !Save.SaveManager.Instance.IsRespawning))
+                {
+                    bool isTransitioningIntoHost = soulController != null && (soulController.IsPossessing || soulController.IsTransitioning);
+                    if (!isTransitioningIntoHost)
+                    {
+                        soulFormTimer += Time.unscaledDeltaTime;
+                        if (soulFormTimer >= maxSoulDuration)
+                        {
+                            TriggerSoulDeathByTimeout();
+                        }
+                    }
+                }
+
                 if (soulController != null && soulController.WasInteractPressed())
                 {
                     soulInteractBufferTimer = 0.40f;
@@ -92,11 +137,42 @@ namespace HollowHost.Soul
             }
         }
 
+        private void TriggerSoulDeathByTimeout()
+        {
+            if (isSoulDying) return;
+            if (Save.SaveManager.Instance != null && Save.SaveManager.Instance.IsRespawning) return;
+
+            isSoulDying = true;
+            Debug.Log($"<color=red>[PossessionManager] زمان مجاز روح بدون کالبد ({maxSoulDuration}s) سپری شد! مرگ روح و ریسپاون از آخرین چک‌پوینت...</color>");
+
+            if (soulController != null)
+            {
+                soulController.SetInputEnabled(false);
+                if (soulController.DieState != null && soulController.StateMachine != null)
+                {
+                    soulController.StateMachine.ChangeState(soulController.DieState);
+                }
+            }
+
+            if (Audio.MusicManager.Instance != null)
+            {
+                Audio.MusicManager.Instance.SetSoulMusicFilter(false);
+            }
+
+            if (Save.SaveManager.Instance != null)
+            {
+                Save.SaveManager.Instance.TriggerPlayerDeathAndRespawn();
+            }
+        }
+
         #region Astral Soul Mode (دکتر استرنج: زمان دنیا صفر، زوم دوربین روی روح و افکت اضطراب)
         public void EnterSoulAstralMode()
         {
             isSoulForm = true;
+            if (currentHost != null) lastPossessedHost = currentHost;
             currentHost = null;
+            soulFormTimer = 0f;
+            isSoulDying = false;
 
             // 1. Freeze World Time
             Time.timeScale = astralTimeScale;
@@ -121,6 +197,12 @@ namespace HollowHost.Soul
             if (CameraSystem.AstralAtmosphere.Instance != null)
             {
                 CameraSystem.AstralAtmosphere.Instance.SetAstralActive(true);
+            }
+
+            // 4.5. Activate subtle underwater & slow ethereal music FX
+            if (Audio.MusicManager.Instance != null)
+            {
+                Audio.MusicManager.Instance.SetSoulMusicFilter(true);
             }
 
             // 5. Update HUD visibility for Soul Mode
@@ -298,6 +380,9 @@ namespace HollowHost.Soul
 
             isSoulForm = false;
             currentHost = hostToPossess;
+            lastPossessedHost = hostToPossess;
+            soulFormTimer = 0f;
+            isSoulDying = false;
             ClearAllHostHighlights();
 
             // 1. Hide Soul
@@ -324,6 +409,12 @@ namespace HollowHost.Soul
                 CameraSystem.AstralAtmosphere.Instance.SetAstralActive(false);
             }
 
+            // 4.5. Restore normal music pitch & clear underwater FX
+            if (Audio.MusicManager.Instance != null)
+            {
+                Audio.MusicManager.Instance.SetSoulMusicFilter(false);
+            }
+
             // 5. Awaken Host and trigger reverse knockdown standup routine
             UI.EnemyHealthBar.DestroyOrHideBarFor(hostToPossess.transform);
             hostToPossess.OnPossessedByPlayer();
@@ -346,6 +437,9 @@ namespace HollowHost.Soul
             candidateHost = null;
             isSoulForm = false;
             currentHost = host;
+            lastPossessedHost = host;
+            soulFormTimer = 0f;
+            isSoulDying = false;
             ClearAllHostHighlights();
 
             // 1. Hide Soul completely
@@ -371,6 +465,12 @@ namespace HollowHost.Soul
             if (CameraSystem.AstralAtmosphere.Instance != null)
             {
                 CameraSystem.AstralAtmosphere.Instance.SetAstralActive(false);
+            }
+
+            // 4.5. Restore normal music pitch & clear underwater FX
+            if (Audio.MusicManager.Instance != null)
+            {
+                Audio.MusicManager.Instance.SetSoulMusicFilter(false, 0.2f);
             }
 
             // 5. Initialize Host Instant (no stand-up lock, free movement)
@@ -403,6 +503,7 @@ namespace HollowHost.Soul
         {
             if (currentHost == null || soulController == null) return;
 
+            lastPossessedHost = currentHost;
             Debug.Log($"[PossessionManager] Ejecting Soul from {currentHost.HostName}...");
 
             // خروج در مرکز بصری کالبد (ارتفاع سطح پایین -1.9f یا سطح بالا -0.09f)
@@ -414,6 +515,8 @@ namespace HollowHost.Soul
             currentHost.OnEjectedByPlayer();
 
             // 1. Position and trigger Soul ExitHost
+            soulFormTimer = 0f;
+            isSoulDying = false;
             soulController.EjectFromHost(emergePos);
 
             // 2. Re-enter Astral Time Freeze Mode

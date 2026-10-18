@@ -154,6 +154,8 @@ namespace HollowHost.AI
         [SerializeField] private string lightningSortingLayer = "Default";
         [Tooltip("آیا نشانگر تلگراف روی زمین هم در جلوی کاراکترها رندر شود؟")]
         [SerializeField] private bool telegraphInFrontOfCharacters = false;
+        [Tooltip("پریفب صاعقه آسمانی باس (در صورت خالی بودن خودکار از Resources بارگذاری می‌شود)")]
+        [SerializeField] private GameObject lightningStrikePrefab;
 
         public bool LightningInFrontOfCharacters { get => lightningInFrontOfCharacters; set => lightningInFrontOfCharacters = value; }
         public int LightningSortingOrderFront { get => lightningSortingOrderFront; set => lightningSortingOrderFront = value; }
@@ -197,7 +199,6 @@ namespace HollowHost.AI
         private Coroutine activeActionRoutine = null;
         private float attackCooldownTimer = 0f;
         private bool hasEnteredPhase2 = false;
-        private UI.EnemyHealthBar healthBar;
         private float prevHealth = -1f;
         private float prevMaxHealth = -1f;
 
@@ -279,6 +280,11 @@ namespace HollowHost.AI
                 targetLayers = ~0;
             }
 
+            if (lightningStrikePrefab == null)
+            {
+                lightningStrikePrefab = Resources.Load<GameObject>("Effects/BossLightningStrike");
+            }
+
             var colAdapter = GetComponent<CharacterColliderAdapter>();
             if (colAdapter == null)
             {
@@ -306,12 +312,9 @@ namespace HollowHost.AI
                 FaceTarget(playerTransform.position);
             }
 
-            // هلث‌بار بالای سر باس حذف شد (مطابق درخواست کاربر جهت انتقال به UI بالای صحنه)
-            var oldOverheadBars = GetComponentsInChildren<UI.EnemyHealthBar>(true);
-            foreach (var b in oldOverheadBars)
-            {
-                if (b != null) Destroy(b.gameObject);
-            }
+            // هلث‌بار بالای سر باس حذف شد (باس منحصراً از رابط کاربری بالای صفحه BossHealthBarUI استفاده می‌کند)
+            UI.EnemyHealthBar.DestroyAllBossOverheadBars();
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
             var rootBar = GameObject.Find("HealthBar_Boss");
             if (rootBar != null) Destroy(rootBar);
 
@@ -881,7 +884,8 @@ namespace HollowHost.AI
                 lightningInFrontOfCharacters,
                 lightningSortingOrderFront,
                 lightningSortingLayer,
-                telegraphInFrontOfCharacters
+                telegraphInFrontOfCharacters,
+                lightningStrikePrefab
             );
 
             // شمشیر در هوا بالا می‌ماند تا تلگراف تمام شود و صاعقه ۱۶ فریمی سرخ از آسمان فرود بیاید
@@ -910,11 +914,6 @@ namespace HollowHost.AI
             currentHealth -= damage;
             if (currentHealth < 0f) currentHealth = 0f;
             prevHealth = currentHealth;
-
-            if (healthBar != null)
-            {
-                healthBar.SetHealth(currentHealth, maxHealth);
-            }
 
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
             if (UI.BossHealthBarUI.Instance != null)
@@ -1000,10 +999,6 @@ namespace HollowHost.AI
             currentHealth = Mathf.Clamp(hp, 0f, maxHealth);
             prevHealth = currentHealth;
             prevMaxHealth = maxHealth;
-            if (healthBar != null)
-            {
-                healthBar.SetHealth(currentHealth, maxHealth);
-            }
 
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
             if (UI.BossHealthBarUI.Instance != null)
@@ -1061,15 +1056,8 @@ namespace HollowHost.AI
             currentSwordAttackCount = 0;
             attackCooldownTimer = 0f;
             isInvulnerable = false;
-            if (healthBar != null)
-            {
-                healthBar.SetHealth(currentHealth, maxHealth);
-                healthBar.SetVisible(true);
-            }
-            else
-            {
-                healthBar = UI.EnemyHealthBar.Create(transform, 0.45f, "Boss", maxHealth);
-            }
+            UI.EnemyHealthBar.DestroyAllBossOverheadBars();
+            UI.EnemyHealthBar.DestroyOrHideBarFor(transform);
             StopMovement();
             TransitionToState(BossState.Idle);
             playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();

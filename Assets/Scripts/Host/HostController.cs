@@ -350,7 +350,12 @@ namespace HollowHost.Host
             if (HollowHost.UI.PauseMenuController.IsPaused)
             {
                 if (footstepAudioSource != null && footstepAudioSource.isPlaying) footstepAudioSource.Stop();
+                if (animator != null && animator.speed != 0f) animator.speed = 0f;
                 return;
+            }
+            else
+            {
+                if (animator != null && animator.speed == 0f) animator.speed = 1f;
             }
 
             if (!isPossessed || isStandingUp || currentHealth <= 0f)
@@ -1319,7 +1324,7 @@ namespace HollowHost.Host
                 // وقتی پلیر داخل هاست می‌میرد: صفحه سیاه می‌شود برای ۱ ثانیه و بازی از چک‌پوینت آخر لود می‌شود
                 if (Save.SaveManager.Instance != null)
                 {
-                    Save.SaveManager.Instance.TriggerPlayerDeathAndRespawn();
+                    Save.SaveManager.Instance.TriggerPlayerDeathAndRespawn(this);
                 }
                 else if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost == this)
                 {

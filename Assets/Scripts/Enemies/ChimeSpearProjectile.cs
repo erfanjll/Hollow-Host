@@ -475,8 +475,12 @@ namespace HollowHost.AI
         {
             if (explosionPrefab == null)
             {
+                explosionPrefab = Resources.Load<GameObject>("Effects/ExplosionEffect");
 #if UNITY_EDITOR
-                explosionPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/ExplosionEffect.prefab");
+                if (explosionPrefab == null)
+                {
+                    explosionPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/ExplosionEffect.prefab");
+                }
 #endif
             }
 
