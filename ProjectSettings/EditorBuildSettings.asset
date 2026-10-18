@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/M.unity
+    guid: ac13541ac1ab1e145942eda37c658558
+  - enabled: 1
+    path: Assets/Scenes/SampleScene.unity
+    guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
     path: Assets/Scenes/Erfan.unity
     guid: 743cc2a200a1f444bafb47487a38421b
   m_configObjects:

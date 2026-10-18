@@ -19,8 +19,15 @@ namespace HollowHost.UI
         [SerializeField] private Image fadeOverlay;
 
         [Tooltip("مدت زمان محو شدن آرام صفحه به رنگ سیاه (بر حسب ثانیه)")]
-        [Range(1f, 6f)]
-        [SerializeField] private float fadeDuration = 3.0f;
+        [Range(0.5f, 5f)]
+        [SerializeField] private float fadeDuration = 1.5f;
+
+        [Tooltip("آیا تا پایان کامل صدای ورود به بازی در تاریکی صبر کند؟ (اگر تیک برداشته شود، بلافاصله پس از سیاه شدن صفحه صحنه لود می‌شود)")]
+        [SerializeField] private bool waitForAudioToEnd = false;
+
+        [Tooltip("مکث کوتاه در سیاهی پس از پایان فید قبل از لود صحنه (ثانیه)")]
+        [Range(0f, 2f)]
+        [SerializeField] private float blackHoldDuration = 0.2f;
 
         [Header("پنل‌های منو (اختیاری در این مرحله)")]
         [SerializeField] private GameObject settingsPanel;
@@ -49,6 +56,36 @@ namespace HollowHost.UI
             if (credits != null && credits.activeSelf)
             {
                 credits.SetActive(false);
+            }
+
+            // اگر از کات‌سین یا بازی به منو برگشته‌ایم، با فید نرم از سیاهی به منو وارد شویم
+            if (SceneTransitionBridge.IsCurtainActive)
+            {
+                SceneTransitionBridge.DismissPersistentBlackCurtain();
+                StartCoroutine(FadeInFromBlackRoutine());
+            }
+        }
+
+        private IEnumerator FadeInFromBlackRoutine()
+        {
+            if (fadeOverlay != null)
+            {
+                fadeOverlay.color = Color.black;
+                fadeOverlay.raycastTarget = true;
+                float elapsed = 0f;
+                float duration = 1.2f;
+
+                while (elapsed < duration)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.Clamp01(elapsed / duration);
+                    float smoothT = Mathf.SmoothStep(0f, 1f, t);
+                    fadeOverlay.color = new Color(0f, 0f, 0f, 1f - smoothT);
+                    yield return null;
+                }
+
+                fadeOverlay.color = new Color(0f, 0f, 0f, 0f);
+                fadeOverlay.raycastTarget = false;
             }
         }
 
@@ -128,7 +165,7 @@ namespace HollowHost.UI
 
             // ۱. محو شدن آرام صفحه به رنگ مشکی (Fade to Black)
             float elapsed = 0f;
-            float actualFadeTime = Mathf.Min(fadeDuration, totalAudioDuration);
+            float actualFadeTime = fadeDuration;
 
             while (elapsed < actualFadeTime)
             {
@@ -150,18 +187,27 @@ namespace HollowHost.UI
                 fadeOverlay.color = Color.black;
             }
 
-            // ۲. ماندن در تاریکی تا زمانی که ویس و صدای Enter-Play تا ثانیه آخر کامل تمام شود
-            float remainingAudioTime = totalAudioDuration - actualFadeTime;
-            if (remainingAudioTime > 0f)
+            // ۲. بررسی نیاز به انتظار برای صدا یا لود سریع صحنه بدون معطلی در سیاهی
+            if (waitForAudioToEnd)
             {
-                yield return new WaitForSecondsRealtime(remainingAudioTime + 0.3f);
+                float remainingAudioTime = totalAudioDuration - actualFadeTime;
+                if (remainingAudioTime > 0f)
+                {
+                    yield return new WaitForSecondsRealtime(remainingAudioTime + 0.1f);
+                }
             }
             else
             {
-                yield return new WaitForSecondsRealtime(0.5f);
+                if (blackHoldDuration > 0f)
+                {
+                    yield return new WaitForSecondsRealtime(blackHoldDuration);
+                }
             }
 
-            Debug.Log("<color=green>[MainMenu]</color> صدا کامل پخش شد. در حال بارگذاری صحنه: " + gameSceneName);
+            Debug.Log("<color=green>[MainMenu]</color> صفحه کاملاً سیاه شد. در حال بارگذاری صحنه: " + gameSceneName);
+
+            // ایجاد پرده سیاه پایدار جهت تضمین عدم وجود حتی یک فریم خالی یا نمایش هازارد در حین تعویض سین
+            SceneTransitionBridge.ShowPersistentBlackCurtain();
 
             // ۳. لود صحنه بازی
             if (Application.CanStreamedLevelBeLoaded(gameSceneName))
@@ -171,6 +217,7 @@ namespace HollowHost.UI
             else
             {
                 Debug.LogWarning($"[MainMenu] صحنه ای با نام '{gameSceneName}' پیدا نشد یا در Build Settings اد نشده است. (در File > Build Settings ادش کنید)");
+                SceneTransitionBridge.DismissPersistentBlackCurtain();
                 isStartingGame = false;
                 if (fadeOverlay != null)
                 {
