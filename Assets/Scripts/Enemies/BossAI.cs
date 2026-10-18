@@ -140,6 +140,44 @@ namespace HollowHost.AI
         [SerializeField] private float swordLowerDuration = 0.70f;
         [Tooltip("کول‌داون بعد از پایان رفتار دوم به ثانیه")]
         [SerializeField] private float lightningCooldown = 1.5f;
+        [Tooltip("آیا نشانگر تلگراف صاعقه انیمیشن (تپش، پالس نوری و جرقه‌های هشدار) داشته باشد یا استاتیک/بدون انیمیشن باشد؟")]
+        [SerializeField] private bool animatedLightningTelegraph = true;
+
+        [Header("--- تنظیمات لایه و رندر صاعقه (Lightning Layer & Sorting) ---")]
+        [Tooltip("آیا رعد و برق در جلوی کاراکترها و باس رندر شود یا پشت آن‌ها؟ (دکمه/چک‌باکس آوردن صاعقه به جلو)")]
+        [SerializeField] private bool lightningInFrontOfCharacters = true;
+        [Tooltip("ترتیب رندر (Sorting Order) صاعقه وقتی جلوی کاراکترهاست (پیش‌فرض ۵۰ - بالاتر از همه کاراکترها و باس)")]
+        [SerializeField] private int lightningSortingOrderFront = 50;
+        [Tooltip("ترتیب رندر (Sorting Order) صاعقه وقتی پشت کاراکترهاست (پیش‌فرض ۸ - پشت کاراکترها)")]
+        [SerializeField] private int lightningSortingOrderBehind = 8;
+        [Tooltip("نام Sorting Layer رعد و برق")]
+        [SerializeField] private string lightningSortingLayer = "Default";
+        [Tooltip("آیا نشانگر تلگراف روی زمین هم در جلوی کاراکترها رندر شود؟")]
+        [SerializeField] private bool telegraphInFrontOfCharacters = false;
+
+        public bool LightningInFrontOfCharacters { get => lightningInFrontOfCharacters; set => lightningInFrontOfCharacters = value; }
+        public int LightningSortingOrderFront { get => lightningSortingOrderFront; set => lightningSortingOrderFront = value; }
+        public int LightningSortingOrderBehind { get => lightningSortingOrderBehind; set => lightningSortingOrderBehind = value; }
+        public string LightningSortingLayer { get => lightningSortingLayer; set => lightningSortingLayer = value; }
+        public bool TelegraphInFrontOfCharacters { get => telegraphInFrontOfCharacters; set => telegraphInFrontOfCharacters = value; }
+
+        [ContextMenu("تغییر وضعیت رندر رعد و برق (جلو / پشت کاراکترها)")]
+        public void ToggleLightningInFront()
+        {
+            lightningInFrontOfCharacters = !lightningInFrontOfCharacters;
+            Debug.Log($"<color=cyan>[BossAI] Lightning In Front Of Characters is now: {lightningInFrontOfCharacters} (Order: {(lightningInFrontOfCharacters ? lightningSortingOrderFront : lightningSortingOrderBehind)})</color>");
+        }
+
+        [Header("--- مقاومت در برابر عقب رانده شدن (Knockback & Poise) ---")]
+        [Tooltip("آیا عقب رانده شدن باس فقط با حمله سنگین جاینت فعال شود؟ (برای سایر کاراکترها و حملات عادی باس عقب نمی‌رود)")]
+        [SerializeField] private bool onlyGiantHeavyKnocksBack = true;
+        [Tooltip("میزان مسافت عقب رانده شدن باس هنگام اصابت ضربه سنگین پتک جاینت")]
+        [SerializeField] private float giantHeavyKnockbackDistance = 2.4f;
+        [Tooltip("مدت زمان عقب رانده شدن باس هنگام اصابت ضربه سنگین جاینت")]
+        [SerializeField] private float giantHeavyKnockbackDuration = 0.35f;
+
+        public bool AnimatedLightningTelegraph { get => animatedLightningTelegraph; set => animatedLightningTelegraph = value; }
+        public bool OnlyGiantHeavyKnocksBack { get => onlyGiantHeavyKnocksBack; set => onlyGiantHeavyKnocksBack = value; }
 
         [Header("--- فاز دوم: تخلیه استامینا و قابلیت‌های پلیر (Phase 2 Skill Drain) ---")]
         [Tooltip("مدت زمان قفل شدن قابلیت‌ها و مهارت‌های پلیر با ضربه شمشیر در فاز ۲ (فقط راه رفتن)")]
@@ -821,7 +859,12 @@ namespace HollowHost.AI
                 lightningTelegraphDuration,
                 targetLayers,
                 isDrainActive,
-                skillDrainDuration
+                skillDrainDuration,
+                animatedLightningTelegraph,
+                lightningInFrontOfCharacters,
+                lightningSortingOrderFront,
+                lightningSortingLayer,
+                telegraphInFrontOfCharacters
             );
 
             // شمشیر در هوا بالا می‌ماند تا تلگراف تمام شود و صاعقه ۱۶ فریمی سرخ از آسمان فرود بیاید
@@ -862,6 +905,17 @@ namespace HollowHost.AI
                 UI.BossHealthBarUI.Instance.UpdateHealth(currentHealth, maxHealth);
             }
             UpdateBossHealthBar(instant: false);
+
+            // بررسی اصابت حمله سنگین جاینت: عقب راندن باس تنها با این حمله رخ می‌دهد
+            if (onlyGiantHeavyKnocksBack)
+            {
+                if (IsPlayerGiantHeavyAttack() || (damage >= 75f && IsCurrentPlayerGiant()))
+                {
+                    float pushDirX = (playerTransform != null) ? Mathf.Sign(transform.position.x - playerTransform.position.x) : -facingDirection;
+                    if (pushDirX == 0) pushDirX = -facingDirection;
+                    ExecuteKnockback(giantHeavyKnockbackDistance, pushDirX, giantHeavyKnockbackDuration);
+                }
+            }
 
             Debug.Log($"[BossAI] Took {damage} damage! Remaining Health: {currentHealth}/{maxHealth} ({(currentHealth / maxHealth) * 100f:F1}%)");
 
@@ -1150,21 +1204,90 @@ namespace HollowHost.AI
         public void ApplyKnockback(float distance, float directionX, float duration = 0.35f)
         {
             if (currentState == BossState.KnockedDown) return;
-            if (activeKnockbackRoutine != null)
+
+            if (onlyGiantHeavyKnocksBack)
             {
-                StopCoroutine(activeKnockbackRoutine);
+                // اگر گزینه فعال باشد، عقب رانده شدن باس تنها برای حمله سنگین جاینت مجاز است
+                if (!IsPlayerGiantHeavyAttack())
+                {
+                    return;
+                }
             }
-            activeKnockbackRoutine = StartCoroutine(KnockbackRoutine(distance, Mathf.Sign(directionX), duration));
+
+            ExecuteKnockback(distance, Mathf.Sign(directionX), duration);
         }
 
         public void ApplyRecoil(float distance, float directionX, float duration = 0.15f)
         {
             if (currentState == BossState.KnockedDown) return;
+
+            if (onlyGiantHeavyKnocksBack)
+            {
+                if (!IsPlayerGiantHeavyAttack())
+                {
+                    return;
+                }
+            }
+
+            ExecuteKnockback(distance, Mathf.Sign(directionX), duration);
+        }
+
+        private void ExecuteKnockback(float distance, float dirX, float duration)
+        {
             if (activeKnockbackRoutine != null)
             {
                 StopCoroutine(activeKnockbackRoutine);
             }
-            activeKnockbackRoutine = StartCoroutine(KnockbackRoutine(distance, Mathf.Sign(directionX), duration));
+            activeKnockbackRoutine = StartCoroutine(KnockbackRoutine(distance, Mathf.Sign(dirX), duration));
+        }
+
+        /// <summary>
+        /// تشخیص این‌که آیا حمله فعلی پلیر، حمله سنگین جاینت (Hammer Slam) است یا خیر
+        /// </summary>
+        public bool IsPlayerGiantHeavyAttack()
+        {
+            var currentHost = HollowHost.Soul.PossessionManager.Instance != null 
+                ? HollowHost.Soul.PossessionManager.Instance.CurrentHost 
+                : null;
+
+            if (currentHost == null && playerTransform != null)
+            {
+                currentHost = playerTransform.GetComponentInParent<HollowHost.Host.HostController>();
+            }
+
+            if (currentHost is HollowHost.Host.GiantHostController giantHost)
+            {
+                var anim = giantHost.GetComponent<Animator>();
+                if (anim != null)
+                {
+                    int state = anim.GetInteger("State");
+                    var stateInfo = anim.GetCurrentAnimatorStateInfo(0);
+                    // در انیماتور جاینت: State == 2 مربوط به GiantSlam (حمله سنگین پتک) است
+                    if (state == 2 || stateInfo.IsName("GiantSlam") || stateInfo.IsName("Slam") || stateInfo.IsName("GiantSlamReturn"))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// بررسی این‌که آیا هاست تسخیر شده فعلی پلیر جاینت است یا خیر
+        /// </summary>
+        public bool IsCurrentPlayerGiant()
+        {
+            var currentHost = HollowHost.Soul.PossessionManager.Instance != null 
+                ? HollowHost.Soul.PossessionManager.Instance.CurrentHost 
+                : null;
+
+            if (currentHost == null && playerTransform != null)
+            {
+                currentHost = playerTransform.GetComponentInParent<HollowHost.Host.HostController>();
+            }
+
+            return currentHost is HollowHost.Host.GiantHostController;
         }
 
         private IEnumerator KnockbackRoutine(float distance, float dirX, float duration)

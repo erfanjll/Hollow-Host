@@ -33,7 +33,31 @@ namespace HollowHost.AI
         [SerializeField] private float telegraphDuration = 1.25f;
         [Tooltip("آیا نشانگر در پوزیشن اولیه قفل باشد و پلیر را تعقیب نکند؟ (همواره روشن جهت امکان فرار پلیر)")]
         [SerializeField] private bool lockInitialPosition = true;
+        [Tooltip("آیا نشانگر تلگراف دارای انیمیشن (تپش، پالس نوری، تغییر سایز و جرقه‌ها) باشد یا کاملاً بدون انیمیشن و استاتیک باشد؟")]
+        [SerializeField] private bool animatedTelegraph = true;
         [SerializeField] private float animationFps = 22f;
+
+        [Header("Render Order & Layers (لایه و ترتیب رندر)")]
+        [Tooltip("آیا رعد و برق در جلوی کاراکترها رندر شود؟ (اگر تیک بخورد، صاعقه با Sorting Order بالاتر، جلوتر از همه کاراکترها و باس رندر می‌شود)")]
+        [SerializeField] private bool renderInFrontOfCharacters = true;
+        [Tooltip("ترتیب رندر (Sorting Order) صاعقه هنگام نمایش در جلوی کاراکترها (پیش‌فرض ۵۰ - بالاتر از باس و هاست‌ها)")]
+        [SerializeField] private int sortingOrderInFront = 50;
+        [Tooltip("ترتیب رندر (Sorting Order) صاعقه هنگام نمایش در پشت کاراکترها (پیش‌فرض ۸ - پشت کاراکترها)")]
+        [SerializeField] private int sortingOrderBehind = 8;
+        [Tooltip("نام Sorting Layer رعد و برق")]
+        [SerializeField] private string sortingLayerName = "Default";
+        [Tooltip("آیا نشانگر تلگراف روی زمین هم در جلوی کاراکترها رندر شود؟")]
+        [SerializeField] private bool telegraphInFront = false;
+        [Tooltip("ترتیب رندر نشانگر تلگراف روی زمین وقتی جلو است")]
+        [SerializeField] private int telegraphSortingOrderFront = 35;
+        [Tooltip("ترتیب رندر نشانگر تلگراف روی زمین وقتی پشت است")]
+        [SerializeField] private int telegraphSortingOrderBehind = 6;
+
+        public bool RenderInFrontOfCharacters { get => renderInFrontOfCharacters; set => renderInFrontOfCharacters = value; }
+        public int SortingOrderInFront { get => sortingOrderInFront; set => sortingOrderInFront = value; }
+        public int SortingOrderBehind { get => sortingOrderBehind; set => sortingOrderBehind = value; }
+        public string SortingLayerName { get => sortingLayerName; set => sortingLayerName = value; }
+        public bool TelegraphInFront { get => telegraphInFront; set => telegraphInFront = value; }
 
         [Header("Skill Drain (Phase 2)")]
         [SerializeField] private bool drainSkillOnHit = false;
@@ -55,7 +79,12 @@ namespace HollowHost.AI
             float telegraphDelay,
             LayerMask layers,
             bool drainSkill = false,
-            float drainDuration = 3.5f)
+            float drainDuration = 3.5f,
+            bool animated = true,
+            bool inFront = true,
+            int orderFront = 50,
+            string sortLayer = "Default",
+            bool telegraphFront = false)
         {
             GameObject prefab = null;
 #if UNITY_EDITOR
@@ -82,6 +111,11 @@ namespace HollowHost.AI
             strike.targetLayers = layers;
             strike.drainSkillOnHit = drainSkill;
             strike.skillDrainDuration = drainDuration;
+            strike.animatedTelegraph = animated;
+            strike.renderInFrontOfCharacters = inFront;
+            strike.sortingOrderInFront = orderFront;
+            if (!string.IsNullOrEmpty(sortLayer)) strike.sortingLayerName = sortLayer;
+            strike.telegraphInFront = telegraphFront;
 
             return strike;
         }
@@ -93,9 +127,14 @@ namespace HollowHost.AI
             float telegraphDelay,
             LayerMask layers,
             bool drainSkill = false,
-            float drainDuration = 3.5f)
+            float drainDuration = 3.5f,
+            bool animated = true,
+            bool inFront = true,
+            int orderFront = 50,
+            string sortLayer = "Default",
+            bool telegraphFront = false)
         {
-            return Create(null, groundPosition, damage, radius, telegraphDelay, layers, drainSkill, drainDuration);
+            return Create(null, groundPosition, damage, radius, telegraphDelay, layers, drainSkill, drainDuration, animated, inFront, orderFront, sortLayer, telegraphFront);
         }
 
         private void Awake()
@@ -223,7 +262,12 @@ namespace HollowHost.AI
             runeObj.transform.localScale = baseScale;
 
             SpriteRenderer telegraphRune = runeObj.AddComponent<SpriteRenderer>();
-            telegraphRune.sortingOrder = 6;
+            int telegraphOrder = telegraphInFront ? telegraphSortingOrderFront : telegraphSortingOrderBehind;
+            telegraphRune.sortingOrder = telegraphOrder;
+            if (!string.IsNullOrEmpty(sortingLayerName))
+            {
+                telegraphRune.sortingLayerName = sortingLayerName;
+            }
             // رنگ سرخ آتشین/زرشکی درخشان
             telegraphRune.color = new Color(1f, 0.15f, 0.2f, 0.90f);
 
@@ -243,20 +287,27 @@ namespace HollowHost.AI
                 // پوزیشن نشانگر همواره در پوزیشن اولیه ثابت و قفل می‌ماند و پلیر را تعقیب نمی‌کند
                 transform.position = lockedGroundPosition;
 
-                // سرعت تپش با نزدیک شدن به لحظه اصابت افزایش می‌یابد
-                float flashSpeed = Mathf.Lerp(12f, 36f, progress);
-                float flash = 0.5f + 0.5f * Mathf.Sin(elapsed * flashSpeed);
-                Color flashCol = Color.Lerp(new Color(1f, 0.15f, 0.2f, 0.85f), Color.white, flash * progress);
-                telegraphRune.color = flashCol;
-
-                // پالس جزئی اندازه نشانگر برای القای تمرکز انرژی
-                float pulseScale = 1f + 0.08f * Mathf.Sin(elapsed * flashSpeed);
-                runeObj.transform.localScale = baseScale * pulseScale;
-
-                // جرقه‌های سرخ هشدار روی زمین در نیمه دوم زمان فرار
-                if (progress > 0.45f && Random.value < 0.35f && CombatEffects.Instance != null)
+                if (animatedTelegraph)
                 {
-                    CombatEffects.Instance.SpawnImpactSparks(lockedGroundPosition + Vector3.up * 0.15f, 2);
+                    // حالت با انیمیشن: تپش فزاینده، تغییر رنگ متناوب به سفید، پالس سایز و جرقه‌های هشدار
+                    float flashSpeed = Mathf.Lerp(12f, 36f, progress);
+                    float flash = 0.5f + 0.5f * Mathf.Sin(elapsed * flashSpeed);
+                    Color flashCol = Color.Lerp(new Color(1f, 0.15f, 0.2f, 0.85f), Color.white, flash * progress);
+                    telegraphRune.color = flashCol;
+
+                    float pulseScale = 1f + 0.08f * Mathf.Sin(elapsed * flashSpeed);
+                    runeObj.transform.localScale = baseScale * pulseScale;
+
+                    if (progress > 0.45f && Random.value < 0.35f && CombatEffects.Instance != null)
+                    {
+                        CombatEffects.Instance.SpawnImpactSparks(lockedGroundPosition + Vector3.up * 0.15f, 2);
+                    }
+                }
+                else
+                {
+                    // حالت بدون انیمیشن: کاملاً ثابت، بدون تپش، بدون تغییر اندازه و بدون جرقه
+                    telegraphRune.color = new Color(1f, 0.15f, 0.2f, 0.90f);
+                    runeObj.transform.localScale = baseScale;
                 }
 
                 yield return null;
@@ -284,11 +335,13 @@ namespace HollowHost.AI
             boltObj.transform.position = strikePos;
 
             SpriteRenderer boltSr = boltObj.AddComponent<SpriteRenderer>();
-            boltSr.sortingOrder = 24; // رندر بالاتر از همه کاراکترها و افکت‌ها
+            int boltOrder = renderInFrontOfCharacters ? sortingOrderInFront : sortingOrderBehind;
+            boltSr.sortingOrder = boltOrder;
+            if (!string.IsNullOrEmpty(sortingLayerName))
+            {
+                boltSr.sortingLayerName = sortingLayerName;
+            }
             boltSr.color = Color.white;
-
-            Material defaultMat = new Material(Shader.Find("Sprites/Default"));
-            boltSr.material = defaultMat;
 
             int frameCount = (animationFrames != null) ? animationFrames.Length : 0;
             float frameInterval = 1f / Mathf.Max(5f, animationFps);

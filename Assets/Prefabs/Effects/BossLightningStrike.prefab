@@ -54,7 +54,15 @@ MonoBehaviour:
     m_Bits: 4294967295
   telegraphDuration: 1.25
   lockInitialPosition: 1
+  animatedTelegraph: 1
   animationFps: 22
+  renderInFrontOfCharacters: 1
+  sortingOrderInFront: 50
+  sortingOrderBehind: 8
+  sortingLayerName: Default
+  telegraphInFront: 0
+  telegraphSortingOrderFront: 35
+  telegraphSortingOrderBehind: 6
   drainSkillOnHit: 0
   skillDrainDuration: 3.5
   telegraphSprite: {fileID: 21300000, guid: 6931e2de0e244a5abe96854fcc69d484, type: 3}
