@@ -85,6 +85,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 10
+  m_MaskInteraction: 0
   m_Sprite: {fileID: -5364180584991016598, guid: f39cb56ef8edcb74b8288262114d6408, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -196,6 +197,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.AI.GiantAI
   currentState: 0
   startKnockedDown: 0
+  maxHealth: 180
+  currentHealth: 180
+  giantLevel: 3
+  autoSyncDamageWithLevel: 1
+  level1Config:
+    meleeDamage: 35
+    slamDamage: 45
+    shockwaveDamage: 45
+  level2Config:
+    meleeDamage: 50
+    slamDamage: 60
+    shockwaveDamage: 60
+  level3Config:
+    meleeDamage: 65
+    slamDamage: 75
+    shockwaveDamage: 75
   playerTransform: {fileID: 0}
   playerTag: Player
   detectionRange: 10
@@ -211,34 +228,19 @@ MonoBehaviour:
   slamCooldown: 7
   slamWindupTime: 0.7
   slamRecoveryTime: 1.26
-  slamImpactPoint: {fileID: 0}
-  slamPointOffset: {x: 2.35, y: 1.7}
+  shockwavePrefab: {fileID: 0}
+  meleeHitboxOffset: {x: 1.7, y: 1.45}
+  meleeHitboxSize: {x: 3.3, y: 2.4}
+  allowHeavyAbility: 1
+  heavyAbilityCooldown: 7
   meleeSmashRange: 1.95
   meleeDamage: 65
   meleeCooldown: 3.5
   meleeWindupTime: 0.6
-  meleeActiveTime: 0.25
   meleeRecoveryTime: 1.033
-  meleeHitboxSize: {x: 3.3, y: 2.4}
-  meleeHitboxOffset: {x: 1.7, y: 1.45}
   isPlatformer2D: 1
   animator: {fileID: 4000000000000000004}
-  giantLevel: 3
-  autoSyncDamageWithLevel: 1
-  level1Config:
-    meleeDamage: 35
-    slamDamage: 45
-    shockwaveDamage: 45
-  level2Config:
-    meleeDamage: 50
-    slamDamage: 60
-    shockwaveDamage: 60
-  level3Config:
-    meleeDamage: 65
-    slamDamage: 75
-    shockwaveDamage: 75
-  maxHealth: 180
-  currentHealth: 180
+  spriteRenderer: {fileID: 0}
 --- !u!114 &4000000000000000008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -258,27 +260,62 @@ MonoBehaviour:
   moveSpeed: 1.9
   groundAcceleration: 13
   groundDeceleration: 17
+  airAcceleration: 16
+  airMoveSpeed: 2.6
   playerGravityScale: 2.4
-  promptYOffset: 3.6
-  runeScale: {x: 2.1, y: 0.65, z: 1}
+  coyoteTimeDuration: 0.12
+  jumpBufferDuration: 0.12
   groundCheckPoint: {fileID: 0}
   groundCheckRadius: 0.25
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  dashSpeed: 14
+  dashDuration: 0.96
+  maxComboStrikes: 3
+  allowHeavyAbility: 1
+  heavyAbilityCooldown: 4.8
+  jumpForce: 11
+  jumpForwardSpeed: 4.8
+  lightDamage1: 25
+  lightDamage2: 30
+  lightDamage3: 45
+  heavyDamage: 65
+  lightHitboxOffset: {x: 0.95, y: 0.95}
+  lightHitboxSize: {x: 1.65, y: 1.55}
+  heavyHitboxOffset: {x: 1.15, y: 0.9}
+  heavyHitboxSize: {x: 1.95, y: 1.65}
   attackTargetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  giantAI: {fileID: 4000000000000000007}
-  shockwavePrefab: {fileID: 1000000000000000001, guid: d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7, type: 3}
-  slamDirectDamage: 110
-  slamDirectHitOffset: {x: 2.35, y: 1.7}
-  slamDirectHitSize: {x: 1.8, y: 3.2}
-  shockwaveDamage: 50
-  groundSlamYOffset: 0
-  meleeSmashDamage: 60
-  meleeHitboxOffset: {x: 1.7, y: 1.45}
-  meleeHitboxSize: {x: 2.6, y: 2.1}
+  highlightVisual: {fileID: 0}
+  runeSpriteRenderer: {fileID: 0}
+  promptSpriteRenderer: {fileID: 0}
+  pulseSpeed: 3
+  promptYOffset: 3.6
+  runeScale: {x: 2.1, y: 0.65, z: 1}
   isKnockedDown: 0
   isPossessed: 0
+  isStandingUp: 0
+  isJumping: 0
+  isAttacking: 0
+  isDashing: 0
   isGrounded: 1
+  maxHealth: 400
+  currentHealth: 400
+  hasEverBeenPossessed: 0
+  giantAI: {fileID: 4000000000000000007}
+  shockwavePrefab: {fileID: 1000000000000000001, guid: d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7, type: 3}
+  meleeSmashDamage: 60
+  slamDirectDamage: 110
+  shockwaveDamage: 50
+  giantMoveSpeed: 2.45
+  giantAttackSpeed: 1.22
+  damageResistancePercent: 0.2
+  giantAllowHeavyAbility: 1
+  giantHeavyAbilityCooldown: 4.8
+  groundSlamYOffset: 0
+  meleeHitboxOffset: {x: 1.7, y: 1.45}
+  meleeHitboxSize: {x: 3.3, y: 2.4}
+  slamDirectHitOffset: {x: 2.35, y: 1.7}
+  slamDirectHitSize: {x: 1.8, y: 3.2}

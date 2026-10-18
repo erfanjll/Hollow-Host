@@ -139,6 +139,10 @@ namespace HollowHost.UI
 
             Debug.Log("<color=green>[MainMenu]</color> دکمه Play فشرده شد! آغاز پخش کامل صدا و محو شدن صفحه به رنگ سیاه...");
 
+            // علامت‌گذاری اینکه ورود به بازی از منوی اصلی انجام می‌شود و کات‌سین برای اولین بار در صحنه مجاز به پخش است
+            VideoCutsceneManager.SetComingFromMainMenu(true);
+            VideoCutsceneManager.ResetCutsceneHistory();
+
             // پخش صدای دراماتیک ورود به بازی
             if (MenuAudioManager.Instance != null)
             {

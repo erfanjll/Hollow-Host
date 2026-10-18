@@ -1,15 +1,20 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Video;
+using HollowHost.Save;
+using HollowHost.Audio;
 
 namespace HollowHost.UI
 {
     /// <summary>
     /// مدیریت و پخش کات‌سین ویدیویی در ابتدای صحنه با ترنزیشن فید مشکی کاملاً پیوسته و یکپارچه.
     /// مانع از هرگونه فلش، افت فریم، یا دیده شدن موقت هازاردها، باس و آبجکت‌های بازی حین تعویض سین می‌شود.
+    /// همچنین با سیستم چک‌پوینت و ترپ‌ها هماهنگ است و مانع از پخش مجدد کات‌سین با مرگ یا ریسپاون می‌شود.
     /// </summary>
     public class VideoCutsceneManager : MonoBehaviour
     {
@@ -43,6 +48,23 @@ namespace HollowHost.UI
 
         [Tooltip("اگر تیک خورده باشد، فقط در صورتی که نام صحنه با targetSceneName یکی باشد کات‌سین اجرا می‌شود")]
         [SerializeField] private bool matchSceneNameOnly = false;
+
+        [Header("تنظیمات تکرار کات‌سین (Play Once & Respawn Protection)")]
+        [Tooltip("کات‌سین فقط یک‌بار در طول بازی یا سشن پخش شود و با مرگ روی ترپ یا لود چک‌پوینت تکرار نشود")]
+        [SerializeField] private bool playOnlyOncePerSession = true;
+
+        [Tooltip("اگر بازیکن در حال لود مجدد از چک‌پوینت یا مرگ (مثل ترپ) باشد، کات‌سین اجرا نشود")]
+        [SerializeField] private bool bypassOnCheckpointRespawn = true;
+
+        [Tooltip("شناسه اختیاری برای این کات‌سین (خالی = نام صحنه فعال استفاده می‌شود)")]
+        [SerializeField] private string cutsceneId = "";
+
+        [Header("مدیریت موزیک و صداهای صحنه در حین کات‌سین")]
+        [Tooltip("آیا موزیک متن پس‌زمینه (MusicManager) در حین پخش کات‌سین قطع شود؟")]
+        [SerializeField] private bool pauseSceneMusicDuringCutscene = true;
+
+        [Tooltip("آیا سایر AudioSourceهای متفرقه صحنه حین کات‌سین میوت شوند؟")]
+        [SerializeField] private bool muteOtherAudioSourcesDuringCutscene = true;
 
         [Header("منبع ویدیو (Video Source)")]
         [Tooltip("نحوه انتخاب و آدرس‌دهی فیلم کات‌سین")]
@@ -129,6 +151,148 @@ namespace HollowHost.UI
         private bool isSkipping = false;
         private Coroutine cutsceneCoroutine;
 
+        // متغیرهای استاتیک جهت رهگیری سشن و جلوگیری از پخش مجدد با مرگ یا ترپ
+        private static readonly HashSet<string> playedCutsceneIds = new HashSet<string>();
+        private static bool hasPlayedAnyCutsceneInSession = false;
+        private static bool isComingFromMainMenu = false;
+
+        private readonly List<AudioSource> mutedAudioSources = new List<AudioSource>();
+
+        public static void SetComingFromMainMenu(bool value)
+        {
+            isComingFromMainMenu = value;
+        }
+
+        public static void ResetCutsceneHistory(string id = null)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                playedCutsceneIds.Clear();
+                hasPlayedAnyCutsceneInSession = false;
+            }
+            else
+            {
+                playedCutsceneIds.Remove(id);
+                if (playedCutsceneIds.Count == 0)
+                {
+                    hasPlayedAnyCutsceneInSession = false;
+                }
+            }
+        }
+
+        private string EffectiveCutsceneId => !string.IsNullOrEmpty(cutsceneId) ? cutsceneId : SceneManager.GetActiveScene().name;
+
+        /// <summary>
+        /// بررسی شرایط رد کردن کات‌سین (مرگ توسط ترپ، لود چک‌پوینت، یا پخش مجدد)
+        /// </summary>
+        private bool ShouldSkipCutscene()
+        {
+            // ۱. بررسی مرگ و ریسپاون از چک‌پوینت (مثلاً برخورد به ترپ، سقوط، هازارد)
+            if (bypassOnCheckpointRespawn)
+            {
+                if (SaveManager.Instance != null && SaveManager.Instance.IsRespawning)
+                {
+                    Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن در حال ریسپاون از چک‌پوینت بعد از مرگ/ترپ است.");
+                    return true;
+                }
+            }
+
+            // ۲. بررسی تکرار: کات‌سین در این سشن کلاً یک بار پخش می‌شود
+            if (playOnlyOncePerSession && (hasPlayedAnyCutsceneInSession || playedCutsceneIds.Contains(EffectiveCutsceneId)))
+            {
+                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: این کات‌سین قبلاً در این سشن پخش شده است.");
+                return true;
+            }
+
+            // ۳. اگر از منوی اصلی نیامده‌ایم و قبلاً فایل ذخیره‌ای از چک‌پوینت وجود دارد
+            if (bypassOnCheckpointRespawn && !isComingFromMainMenu && File.Exists(SaveManager.SaveFilePath))
+            {
+                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: لود بازی با ذخیره چک‌پوینت قبلی بدون بازگشت به منو.");
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// دور زدن کامل کات‌سین و پاک‌سازی هرگونه پرده سیاه یا تأخیر جهت ادامه فوری گیم‌پلی
+        /// </summary>
+        private void BypassCutsceneCompletely()
+        {
+            isCutsceneRunning = false;
+
+            // فعال کردن تمام آبجکت‌های گیم‌پلی در صورت غیرفعال بودن
+            EnableGameplayObjects();
+
+            // بستن و پنهان کردن تمام المان‌های UI کات‌سین
+            if (videoDisplay != null)
+            {
+                videoDisplay.texture = null;
+                videoDisplay.gameObject.SetActive(false);
+            }
+
+            if (cutsceneCanvas == null)
+            {
+                cutsceneCanvas = GetComponentInChildren<Canvas>(true);
+            }
+
+            if (blackOverlay == null && cutsceneCanvas != null)
+            {
+                Transform overlayT = cutsceneCanvas.transform.Find("BlackFadeOverlay");
+                if (overlayT != null) blackOverlay = overlayT.GetComponent<Image>();
+            }
+
+            if (blackOverlay != null)
+            {
+                blackOverlay.color = new Color(0f, 0f, 0f, 0f);
+                blackOverlay.raycastTarget = false;
+                blackOverlay.gameObject.SetActive(false);
+            }
+
+            if (cutsceneCanvas != null)
+            {
+                cutsceneCanvas.gameObject.SetActive(false);
+            }
+
+            // برچیدن پرده سیاه مشترک ترنزیشن
+            SceneTransitionBridge.DismissPersistentBlackCurtain();
+
+            UnmuteOtherAudioSources();
+
+            // غیرفعال کردن اسکریپت تا مانع یا تداخلی ایجاد نکند
+            this.enabled = false;
+        }
+
+        private void MuteOtherAudioSources()
+        {
+            if (!muteOtherAudioSourcesDuringCutscene) return;
+            mutedAudioSources.Clear();
+            var allSources = FindObjectsByType<AudioSource>(FindObjectsInactive.Exclude);
+            for (int i = 0; i < allSources.Length; i++)
+            {
+                var src = allSources[i];
+                if (src == null || src == audioSource) continue;
+                if (MusicManager.Instance != null && (src.gameObject == MusicManager.Instance.gameObject || src.transform.IsChildOf(MusicManager.Instance.transform))) continue;
+                if (src.isPlaying && !src.mute)
+                {
+                    src.mute = true;
+                    mutedAudioSources.Add(src);
+                }
+            }
+        }
+
+        private void UnmuteOtherAudioSources()
+        {
+            for (int i = 0; i < mutedAudioSources.Count; i++)
+            {
+                if (mutedAudioSources[i] != null)
+                {
+                    mutedAudioSources[i].mute = false;
+                }
+            }
+            mutedAudioSources.Clear();
+        }
+
         private void Awake()
         {
             if (matchSceneNameOnly && !string.IsNullOrEmpty(targetSceneName))
@@ -137,6 +301,13 @@ namespace HollowHost.UI
                 {
                     return;
                 }
+            }
+
+            // در صورتی که قرار است کات‌سین رد شود (ریسپاون ترپ / لود چک‌پوینت / پخش مجدد)، فوراً همه چیز غیرفعال شود
+            if (ShouldSkipCutscene())
+            {
+                BypassCutsceneCompletely();
+                return;
             }
 
             // تضمین مسدودسازی آبجکت‌های مزاحم در فریم اول لود
@@ -163,6 +334,29 @@ namespace HollowHost.UI
                     return;
                 }
             }
+
+            if (ShouldSkipCutscene())
+            {
+                BypassCutsceneCompletely();
+                return;
+            }
+
+            // ثبت اینکه کات‌سین شروع به پخش شد تا بعد از مرگ روی ترپ یا لود چک‌پوینت دیگر تکرار نشود
+            if (playOnlyOncePerSession)
+            {
+                playedCutsceneIds.Add(EffectiveCutsceneId);
+                hasPlayedAnyCutsceneInSession = true;
+            }
+            isComingFromMainMenu = false;
+
+            // قطع موقت موزیک متن تا کات‌سین با صدای اختصاصی پخش شود
+            if (pauseSceneMusicDuringCutscene && MusicManager.Instance != null)
+            {
+                MusicManager.Instance.StopMusic(0f);
+            }
+
+            // میوت موقت سایر منابع صدای محیط
+            MuteOtherAudioSources();
 
             // اکنون که پرده سیاه خود صحنه با آلفای ۱ فعال است، می‌توان پرده سیاه پل را با خیالی آسوده برچید
             SceneTransitionBridge.DismissPersistentBlackCurtain();
@@ -705,6 +899,13 @@ namespace HollowHost.UI
             // فعال‌سازی المان‌های بازی
             EnableGameplayObjects();
 
+            // بازگرداندن صداهای محیط و پخش موزیک گیم‌پلی
+            UnmuteOtherAudioSources();
+            if (pauseSceneMusicDuringCutscene && MusicManager.Instance != null)
+            {
+                MusicManager.Instance.CheckAndPlaySceneMusic();
+            }
+
             // اجرای عملیات نهایی بر اساس تنظیمات اینسپکتور
             switch (postCutsceneAction)
             {
@@ -766,6 +967,11 @@ namespace HollowHost.UI
         private IEnumerator RevealGameplayDirectlyRoutine()
         {
             EnableGameplayObjects();
+            UnmuteOtherAudioSources();
+            if (pauseSceneMusicDuringCutscene && MusicManager.Instance != null)
+            {
+                MusicManager.Instance.CheckAndPlaySceneMusic();
+            }
 
             if (videoDisplay != null)
             {

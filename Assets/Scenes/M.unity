@@ -2226,7 +2226,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.UI.MainMenuManager
   gameSceneName: Erfan
   fadeOverlay: {fileID: 0}
-  fadeDuration: 3
+  fadeDuration: 1
   waitForAudioToEnd: 0
   blackHoldDuration: 0.2
   settingsPanel: {fileID: 1910547303}
