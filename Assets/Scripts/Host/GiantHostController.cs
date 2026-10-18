@@ -25,14 +25,14 @@ namespace HollowHost.Host
         [SerializeField] private GameObject shockwavePrefab;
 
         [Header("کاستومایز شخصی هاست (Host Customization)")]
-        [Tooltip("میزان دمیج ضربه مشت و چرخش افقی پتک با کلیک چپ (۱۵ تا افزایش یافته)")]
-        [SerializeField] private float meleeSmashDamage = 67f;
+        [Tooltip("میزان دمیج ضربه مشت و چرخش افقی پتک با کلیک چپ")]
+        [SerializeField] private float meleeSmashDamage = 50f;
 
-        [Tooltip("میزان دمیج برخورد مستقیم و سنگین پتک به هدف در کوبش (۱۵ تا افزایش یافته)")]
-        [SerializeField] private float slamDirectDamage = 110f;
+        [Tooltip("میزان دمیج برخورد مستقیم و سنگین پتک به هدف در کوبش")]
+        [SerializeField] private float slamDirectDamage = 75f;
 
-        [Tooltip("میزان دمیج موج شوک زمینی حاصل از کوبیدن پتک به زمین (۱۵ تا افزایش یافته)")]
-        [SerializeField] private float shockwaveDamage = 65f;
+        [Tooltip("میزان دمیج موج شوک زمینی حاصل از کوبیدن پتک به زمین")]
+        [SerializeField] private float shockwaveDamage = 40f;
 
         [Tooltip("سرعت حرکت زمینی جاینت")]
         [SerializeField] private float giantMoveSpeed = 2.45f;
@@ -122,10 +122,13 @@ namespace HollowHost.Host
             }
 
             base.Awake();
-            if (maxHealth <= 0f || maxHealth == 300f)
+            if (maxHealth <= 0f)
             {
                 maxHealth = 400f;
-                if (currentHealth <= 0f || currentHealth == 300f) currentHealth = 400f;
+            }
+            if (!hasEverBeenPossessed && (currentHealth <= 0f || currentHealth > maxHealth))
+            {
+                currentHealth = maxHealth;
             }
         }
 
@@ -135,10 +138,13 @@ namespace HollowHost.Host
             allowHeavyAbility = giantAllowHeavyAbility;
             heavyAbilityCooldown = giantHeavyAbilityCooldown;
             SyncHitboxesFromEnemy();
-            if (maxHealth <= 0f || maxHealth == 300f)
+            if (maxHealth <= 0f)
             {
                 maxHealth = 400f;
-                if (currentHealth <= 0f || currentHealth == 300f) currentHealth = 400f;
+            }
+            if (!Application.isPlaying && !hasEverBeenPossessed)
+            {
+                currentHealth = maxHealth;
             }
         }
 
@@ -490,7 +496,7 @@ namespace HollowHost.Host
             bool isFirstPossession = !hasEverBeenPossessed;
             if (isFirstPossession || currentHealth <= 0f)
             {
-                if (maxHealth <= 0f || maxHealth == 300f) maxHealth = 400f;
+                if (maxHealth <= 0f) maxHealth = 400f;
                 currentHealth = maxHealth;
                 hasEverBeenPossessed = true;
                 isFirstPossession = true;

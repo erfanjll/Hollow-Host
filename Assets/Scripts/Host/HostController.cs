@@ -23,6 +23,7 @@ namespace HollowHost.Host
         [Header("Host Capabilities")]
         [SerializeField] protected bool allowJump = true;
         [SerializeField] protected bool allowDash = true;
+        public bool AllowDash => allowDash;
 
         [Header("Movement Settings (تنظیم دقیق سرعت‌ها و حس وزین نینجا)")]
         [SerializeField] protected float moveSpeed = 2.5f;
@@ -202,6 +203,14 @@ namespace HollowHost.Host
         protected virtual void OnValidate()
         {
             SyncHitboxesFromEnemy();
+            if (maxHealth <= 0f)
+            {
+                maxHealth = 300f;
+            }
+            if (!Application.isPlaying && !hasEverBeenPossessed)
+            {
+                currentHealth = maxHealth;
+            }
         }
 
         protected virtual void SyncHitboxesFromEnemy()
@@ -337,6 +346,12 @@ namespace HollowHost.Host
         protected virtual void Update()
         {
             UpdateHighlightVisual();
+
+            if (HollowHost.UI.PauseMenuController.IsPaused)
+            {
+                if (footstepAudioSource != null && footstepAudioSource.isPlaying) footstepAudioSource.Stop();
+                return;
+            }
 
             if (!isPossessed || isStandingUp || currentHealth <= 0f)
             {
@@ -1236,7 +1251,7 @@ namespace HollowHost.Host
         {
             // Knocked-down characters are invulnerable - no damage, no red flash.
             // Also only handle damage here when currently possessed by player (AI handles enemy damage).
-            if (isKnockedDown || !isPossessed) return;
+            if (HollowHost.UI.PauseMenuController.IsPaused || isKnockedDown || !isPossessed) return;
 
             currentHealth = Mathf.Max(0f, currentHealth - damage);
             SyncAIHealth();

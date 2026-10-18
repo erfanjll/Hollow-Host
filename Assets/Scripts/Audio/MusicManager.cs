@@ -112,6 +112,53 @@ namespace HollowHost.Audio
         public void PlayMenuMusic(float fade = 1.5f) => PlayMusic(menuMusicClip, loop: true, fadeDuration: fade, volume: masterVolume);
         public void FadeOutMusic(float duration = 1.5f) => StopMusic(duration);
 
+        /// <summary>
+        /// پخش یا تغییر نرم قطعه موسیقی با نام فایل یا نام کلیپ ذخیره‌شده
+        /// </summary>
+        public void PlayMusicByName(string clipName, float fade = 1.5f)
+        {
+            if (string.IsNullOrEmpty(clipName)) return;
+
+            if (currentClip != null && currentClip.name == clipName && IsPlaying)
+            {
+                return;
+            }
+
+            AutoLoadSoundtrackIfEmpty();
+
+            if (biome1And2Clip != null && biome1And2Clip.name == clipName)
+            {
+                PlayMusic(biome1And2Clip, loop: true, fadeDuration: fade, volume: masterVolume);
+                return;
+            }
+            if (bossFightClip != null && bossFightClip.name == clipName)
+            {
+                PlayMusic(bossFightClip, loop: true, fadeDuration: fade, volume: masterVolume);
+                return;
+            }
+            if (menuMusicClip != null && menuMusicClip.name == clipName)
+            {
+                PlayMusic(menuMusicClip, loop: true, fadeDuration: fade, volume: masterVolume);
+                return;
+            }
+
+            AudioClip clip = Resources.Load<AudioClip>("Music/" + clipName);
+            if (clip != null)
+            {
+                PlayMusic(clip, loop: true, fadeDuration: fade, volume: masterVolume);
+                return;
+            }
+
+#if UNITY_EDITOR
+            clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sound/" + clipName + ".mp3");
+            if (clip != null)
+            {
+                PlayMusic(clip, loop: true, fadeDuration: fade, volume: masterVolume);
+                return;
+            }
+#endif
+        }
+
         private void Awake()
         {
             if (instance != null && instance != this)
@@ -122,6 +169,11 @@ namespace HollowHost.Audio
 
             instance = this;
             DontDestroyOnLoad(gameObject);
+
+            if (PlayerPrefs.HasKey("HH_MasterVol"))
+            {
+                AudioListener.volume = PlayerPrefs.GetFloat("HH_MasterVol", 1f);
+            }
 
             if (PlayerPrefs.HasKey("HH_MusicVol"))
             {

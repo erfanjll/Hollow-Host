@@ -72,6 +72,7 @@ namespace HollowHost.Environment
         public void HandleKill(Collider2D col)
         {
             if (col == null) return;
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
 
             // بررسی لایه‌های هدف
             if (((1 << col.gameObject.layer) & targetLayers) == 0) return;

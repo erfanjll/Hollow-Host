@@ -9,6 +9,7 @@ namespace HollowHost.Save
     {
         public string saveVersion = "2.0";
         public string timestamp;
+        public bool hasActiveCheckpoint = false;
         public string activeCheckpointId;
         public List<string> activatedCheckpointIds = new List<string>();
         public Vector3 checkpointPosition;
@@ -44,6 +45,7 @@ namespace HollowHost.Save
         public List<string> triggeredTransitionIds = new List<string>();
         public string activeBackgroundName;
         public List<string> disabledBackgroundNames = new List<string>();
+        public string activeMusicClipName;
     }
 
     [Serializable]
@@ -73,5 +75,6 @@ namespace HollowHost.Save
         public bool isPossessed;
         public string tag;
         public bool hasEverBeenPossessed;
+        public int enemyLevel = 1;
     }
 }

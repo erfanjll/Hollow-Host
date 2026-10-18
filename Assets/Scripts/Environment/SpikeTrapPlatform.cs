@@ -165,6 +165,7 @@ namespace HollowHost.Environment
         private void HandleSpikeContact(Collider2D col, Vector2 contactPoint)
         {
             if (col == null) return;
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
 
             GameObject rootObj = col.transform.root.gameObject;
 

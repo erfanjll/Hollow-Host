@@ -7,7 +7,24 @@ namespace HollowHost.UI
     /// </summary>
     public class MenuAudioManager : MonoBehaviour
     {
-        public static MenuAudioManager Instance { get; private set; }
+        private static MenuAudioManager _instance;
+        public static MenuAudioManager Instance
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    _instance = FindAnyObjectByType<MenuAudioManager>();
+                    if (_instance == null)
+                    {
+                        GameObject go = new GameObject("MenuAudioManager");
+                        _instance = go.AddComponent<MenuAudioManager>();
+                    }
+                }
+                return _instance;
+            }
+            private set => _instance = value;
+        }
 
         [Header("فایل‌های صوتی منو")]
         [Tooltip("صدای حرکت موس روی دکمه‌ها (Hover.wav)")]
@@ -69,12 +86,12 @@ namespace HollowHost.UI
 
         private void Awake()
         {
-            if (Instance == null)
+            if (_instance == null)
             {
-                Instance = this;
+                _instance = this;
                 DontDestroyOnLoad(gameObject); // تضمین عدم قطع شدن صدا در حین لود شدن صحنه‌ها
             }
-            else
+            else if (_instance != this)
             {
                 Destroy(gameObject);
                 return;
@@ -93,6 +110,7 @@ namespace HollowHost.UI
 
             sfxAudioSource.playOnAwake = false;
             sfxAudioSource.spatialBlend = 0f; // صدای کاملاً دوبعدی (2D UI)
+            sfxAudioSource.ignoreListenerPause = true;
 
             // راه‌اندازی سورس موزیک در صورت وجود
             SetupMusicSource();

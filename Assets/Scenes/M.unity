@@ -3736,7 +3736,7 @@ GameObject:
   - component: {fileID: 935553706}
   - component: {fileID: 935553705}
   m_Layer: 5
-  m_Name: MusicSlider
+  m_Name: SFXSlider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5725,7 +5725,7 @@ GameObject:
   - component: {fileID: 1350605287}
   - component: {fileID: 1350605288}
   m_Layer: 5
-  m_Name: SFXSlider
+  m_Name: MusicSlider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7276,8 +7276,8 @@ MonoBehaviour:
   resolutionDropdown: {fileID: 53691372}
   qualityDropdown: {fileID: 1356121192}
   masterVolumeSlider: {fileID: 639584477}
-  sfxVolumeSlider: {fileID: 1350605288}
-  musicVolumeSlider: {fileID: 935553705}
+  sfxVolumeSlider: {fileID: 935553705}
+  musicVolumeSlider: {fileID: 1350605288}
   applyButton: {fileID: 780666068}
   closeButton: {fileID: 1098177117}
 --- !u!1 &2091692201

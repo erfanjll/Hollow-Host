@@ -348,8 +348,27 @@ namespace HollowHost.UI
             });
         }
 
+        private void ValidateAndOrderAudioSliders()
+        {
+            if (sfxVolumeSlider == null || musicVolumeSlider == null) return;
+
+            // در طراحی گرافیکی پنل صدا:
+            // سطر ۱: Master Volume (بالا)
+            // سطر ۲: SFX Volume (وسط)
+            // سطر ۳: Music Volume (پایین)
+            // اگر به هر دلیلی اسلایدرها برعکس متصل شده باشند، بر اساس موقعیت Y اصلاح می‌شوند
+            if (sfxVolumeSlider.transform.localPosition.y < musicVolumeSlider.transform.localPosition.y)
+            {
+                Slider temp = sfxVolumeSlider;
+                sfxVolumeSlider = musicVolumeSlider;
+                musicVolumeSlider = temp;
+            }
+        }
+
         private void SetupAudioSliders()
         {
+            ValidateAndOrderAudioSliders();
+
             float savedMaster = PlayerPrefs.GetFloat(PREF_VOL_MASTER, 1f);
             float savedMusic = PlayerPrefs.GetFloat(PREF_VOL_MUSIC, 0.8f);
             float savedSfx = PlayerPrefs.GetFloat(PREF_VOL_SFX, 1f);
@@ -363,25 +382,11 @@ namespace HollowHost.UI
                 masterVolumeSlider.onValueChanged.AddListener(val =>
                 {
                     AudioListener.volume = val;
+                    PlayerPrefs.SetFloat(PREF_VOL_MASTER, val);
                 });
             }
 
-            // ۲. اسلایدر Music Volume (ولوم موزیک متن)
-            if (musicVolumeSlider != null)
-            {
-                musicVolumeSlider.value = savedMusic;
-                if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.MusicVolume = savedMusic;
-                musicVolumeSlider.onValueChanged.RemoveAllListeners();
-                musicVolumeSlider.onValueChanged.AddListener(val =>
-                {
-                    if (MenuAudioManager.Instance != null)
-                    {
-                        MenuAudioManager.Instance.MusicVolume = val;
-                    }
-                });
-            }
-
-            // ۳. اسلایدر Sound Effects (SFX - ولوم افکت‌های صوتی مثل کلیک و هاور)
+            // ۲. اسلایدر Sound Effects (SFX - سطر دوم / وسط، ولوم افکت‌های صوتی)
             if (sfxVolumeSlider != null)
             {
                 sfxVolumeSlider.value = savedSfx;
@@ -389,9 +394,31 @@ namespace HollowHost.UI
                 sfxVolumeSlider.onValueChanged.RemoveAllListeners();
                 sfxVolumeSlider.onValueChanged.AddListener(val =>
                 {
+                    PlayerPrefs.SetFloat(PREF_VOL_SFX, val);
                     if (MenuAudioManager.Instance != null)
                     {
                         MenuAudioManager.Instance.SFXVolume = val;
+                    }
+                });
+            }
+
+            // ۳. اسلایدر Music Volume (سطر سوم / پایین، ولوم موسیقی متن)
+            if (musicVolumeSlider != null)
+            {
+                musicVolumeSlider.value = savedMusic;
+                if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.MusicVolume = savedMusic;
+                if (Audio.MusicManager.Instance != null) Audio.MusicManager.Instance.MasterVolume = savedMusic;
+                musicVolumeSlider.onValueChanged.RemoveAllListeners();
+                musicVolumeSlider.onValueChanged.AddListener(val =>
+                {
+                    PlayerPrefs.SetFloat(PREF_VOL_MUSIC, val);
+                    if (MenuAudioManager.Instance != null)
+                    {
+                        MenuAudioManager.Instance.MusicVolume = val;
+                    }
+                    if (Audio.MusicManager.Instance != null)
+                    {
+                        Audio.MusicManager.Instance.MasterVolume = val;
                     }
                 });
             }
@@ -452,6 +479,7 @@ namespace HollowHost.UI
             {
                 PlayerPrefs.SetFloat(PREF_VOL_MUSIC, musicVolumeSlider.value);
                 if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.MusicVolume = musicVolumeSlider.value;
+                if (Audio.MusicManager.Instance != null) Audio.MusicManager.Instance.MasterVolume = musicVolumeSlider.value;
             }
             if (sfxVolumeSlider != null)
             {
@@ -475,12 +503,15 @@ namespace HollowHost.UI
 
         private void LoadSavedSettings()
         {
+            ValidateAndOrderAudioSliders();
+
             float savedMaster = PlayerPrefs.GetFloat(PREF_VOL_MASTER, 1f);
             AudioListener.volume = savedMaster;
             if (masterVolumeSlider != null) masterVolumeSlider.value = savedMaster;
 
             float savedMusic = PlayerPrefs.GetFloat(PREF_VOL_MUSIC, 0.8f);
             if (MenuAudioManager.Instance != null) MenuAudioManager.Instance.MusicVolume = savedMusic;
+            if (Audio.MusicManager.Instance != null) Audio.MusicManager.Instance.MasterVolume = savedMusic;
             if (musicVolumeSlider != null) musicVolumeSlider.value = savedMusic;
 
             float savedSfx = PlayerPrefs.GetFloat(PREF_VOL_SFX, 1f);

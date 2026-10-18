@@ -139,12 +139,16 @@ namespace HollowHost.Environment
         [Tooltip("لیست دستی انمی‌های شرط ورود به مرحله بعد (در صورت خالی بودن، خودکار تمام انمی‌های قبل از تریگر بررسی می‌شوند)")]
         [SerializeField] private List<GameObject> requiredEnemies = new List<GameObject>();
 
-        [Tooltip("نمایش بنر ۳ ثانیه‌ای هشدار گوتیک در وسط صفحه در صورت تلاش برای عبور بدون ناک کردن تمام انمی‌ها")]
+        [Tooltip("نمایش بنر ۳ ثانیه‌ای هشدار گوتیک در صورت تلاش برای عبور بدون ناک کردن تمام انمی‌ها")]
         [SerializeField] private bool showWarningPanelOnBlocked = true;
 
         [Tooltip("مقیاس اندازه پنل هشدار گوتیک (تنظیم سایز در اینسپکتور)")]
-        [Range(0.1f, 1.5f)]
-        [SerializeField] private float warningPanelScale = 0.45f;
+        [Range(0.1f, 3.5f)]
+        [SerializeField] private float warningPanelScale = 0.55f;
+
+        [Tooltip("موقعیت عمودی (Y) پنل هشدار نسبت به مرکز صفحه (به پیکسل بر مبنای رزولوشن 1080p). مقادیر مثبت بنر را بالاتر می‌برند.")]
+        [Range(-600f, 600f)]
+        [SerializeField] private float warningPanelOffsetY = 240f;
 
         [Tooltip("فاصله زمانی بین تکرار نمایش هشدار برای جلوگیری از اسپم (به ثانیه)")]
         [SerializeField] private float warningCooldown = 3.5f;
@@ -244,6 +248,10 @@ namespace HollowHost.Environment
         public void ApplyTransitionInstant()
         {
             hasTriggered = true;
+            if (targetSpawnTransform == null)
+            {
+                targetSpawnTransform = transform.Find("SpawnPoint");
+            }
             Vector3 destination = targetSpawnTransform != null ? targetSpawnTransform.position : targetPosition;
 
             // ۱. تنظیم باند دوربین
@@ -259,6 +267,23 @@ namespace HollowHost.Environment
             if (CameraFollow.Instance != null)
             {
                 CameraFollow.Instance.SnapToTarget();
+            }
+
+            // ۴. مدیریت و به‌روزرسانی موسیقی بایوم در لود فوری
+            if (!keepPreviousMusic && biomeMusic != null && Audio.MusicManager.Instance != null)
+            {
+                Audio.MusicManager.Instance.PlayMusic(biomeMusic, loop: true, fadeDuration: 1.0f, volume: musicVolume);
+            }
+
+            // ۵. فعال‌سازی و آغاز مبارزه باس در صورت ورود به بخش باس
+            if (destination.x > 370f || newBackgroundSprite != null || TriggerId.ToLower().Contains("boss") || TriggerId.Contains("(1)"))
+            {
+                var boss = Object.FindAnyObjectByType<BossAI>(FindObjectsInactive.Include);
+                if (boss != null)
+                {
+                    boss.gameObject.SetActive(true);
+                    boss.WakeUpAndEngage();
+                }
             }
 
             Debug.Log($"<color=cyan>[LevelTransitionTrigger] ✓ Applied instant biome transition '{TriggerId}'! Camera bounds: Min={newMinBounds}, Max={newMaxBounds}</color>");
@@ -321,7 +346,7 @@ namespace HollowHost.Environment
                 if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                 {
                     lastWarningTime = Time.time;
-                    GothicWarningUI.ShowWarning(3.0f, warningPanelScale);
+                    GothicWarningUI.ShowWarning(3.0f, warningPanelScale, warningPanelOffsetY);
                 }
 
                 if (Time.time - lastLogTime > 3.0f)
@@ -467,6 +492,10 @@ namespace HollowHost.Environment
         /// </summary>
         private void ExecuteTransitionPayload()
         {
+            if (targetSpawnTransform == null)
+            {
+                targetSpawnTransform = transform.Find("SpawnPoint");
+            }
             Vector3 destination = targetSpawnTransform != null ? targetSpawnTransform.position : targetPosition;
 
             // ۱. انتقال هاست تحت کنترل یا فرم روح
@@ -498,6 +527,17 @@ namespace HollowHost.Environment
             if (cleanupPreviousEntities)
             {
                 CleanupPreviousEntities();
+            }
+
+            // ۷. فعال‌سازی و درگیری باس‌فایت در صورت ورود به بخش باس
+            if (destination.x > 370f || newBackgroundSprite != null || TriggerId.ToLower().Contains("boss") || TriggerId.Contains("(1)"))
+            {
+                var boss = Object.FindAnyObjectByType<BossAI>(FindObjectsInactive.Include);
+                if (boss != null)
+                {
+                    boss.gameObject.SetActive(true);
+                    boss.WakeUpAndEngage();
+                }
             }
         }
 
@@ -699,6 +739,7 @@ namespace HollowHost.Environment
                 var rb = host.GetComponent<Rigidbody2D>();
                 if (rb != null)
                 {
+                    rb.position = dest;
 #if UNITY_6000_0_OR_NEWER
                     rb.linearVelocity = Vector2.zero;
 #else
@@ -710,6 +751,21 @@ namespace HollowHost.Environment
                 if (PossessionManager.Instance.Soul != null)
                 {
                     PossessionManager.Instance.Soul.transform.position = dest;
+                    var soulRb = PossessionManager.Instance.Soul.GetComponent<Rigidbody2D>();
+                    if (soulRb != null)
+                    {
+                        soulRb.position = dest;
+#if UNITY_6000_0_OR_NEWER
+                        soulRb.linearVelocity = Vector2.zero;
+#else
+                        soulRb.velocity = Vector2.zero;
+#endif
+                    }
+                }
+
+                if (CameraFollow.Instance != null)
+                {
+                    CameraFollow.Instance.SetTarget(host.transform, true);
                 }
             }
             // اگر در فرم روح است
@@ -720,11 +776,17 @@ namespace HollowHost.Environment
                 var rb = soul.GetComponent<Rigidbody2D>();
                 if (rb != null)
                 {
+                    rb.position = dest;
 #if UNITY_6000_0_OR_NEWER
                     rb.linearVelocity = Vector2.zero;
 #else
                     rb.velocity = Vector2.zero;
 #endif
+                }
+
+                if (CameraFollow.Instance != null)
+                {
+                    CameraFollow.Instance.SetTarget(soul.transform, true);
                 }
             }
             // فالبک از تارگت فعلی
@@ -737,11 +799,17 @@ namespace HollowHost.Environment
                     var rb = target.GetComponent<Rigidbody2D>();
                     if (rb != null)
                     {
+                        rb.position = dest;
 #if UNITY_6000_0_OR_NEWER
                         rb.linearVelocity = Vector2.zero;
 #else
                         rb.velocity = Vector2.zero;
 #endif
+                    }
+
+                    if (CameraFollow.Instance != null)
+                    {
+                        CameraFollow.Instance.SetTarget(target, true);
                     }
                 }
             }
@@ -1201,7 +1269,7 @@ namespace HollowHost.Environment
         [ContextMenu("Debug: Show Gothic Warning Banner")]
         public void DebugShowWarning()
         {
-            GothicWarningUI.ShowWarning(3.0f, warningPanelScale);
+            GothicWarningUI.ShowWarning(3.0f, warningPanelScale, warningPanelOffsetY);
         }
         #endregion
     }

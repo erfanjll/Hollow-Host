@@ -91,6 +91,13 @@ namespace HollowHost.UI
         private Vector3 originalFrameScale = Vector3.one;
         private Color normalBloodColor = Color.white;
 
+        // ابعاد پایه خط خون و پس‌زمینه مشکی جهت ریست و اعمال تغییرات اختصاصی هاست‌ها
+        private Vector2 baseFillSizeDelta;
+        private Vector2 baseFillAnchoredPos;
+        private Vector2 baseBgSizeDelta;
+        private Vector2 baseBgAnchoredPos;
+        private bool hasCachedBaseHealthBarDimensions = false;
+
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public float WeaponAbilityCooldown { get => weaponAbilityCooldown; set => weaponAbilityCooldown = value; }
@@ -106,6 +113,7 @@ namespace HollowHost.UI
             Instance = this;
 
             ResolveMissingReferences();
+            CacheBaseHealthBarDimensions();
             ConfigureHealthFillImage();
             ConfigureAbilityFillImages();
 
@@ -255,11 +263,16 @@ namespace HollowHost.UI
         public bool CanUseDashAbility()
         {
             if (IsSkillDrained) return false;
-            // اگر اسلات دش مخفی یا غیرفعال است (مثلاً برای غول)، اجازه دش نده
-            if (dashAbilityFill != null && !dashAbilityFill.gameObject.activeInHierarchy)
+
+            // اگر هاست فعال دش ندارد (مانند غول)، ممانعت کن
+            if (Soul.PossessionManager.Instance != null && Soul.PossessionManager.Instance.CurrentHost != null)
             {
-                return false;
+                if (!Soul.PossessionManager.Instance.CurrentHost.AllowDash)
+                {
+                    return false;
+                }
             }
+
             return currentDashCharge >= (dashAbilityCooldown - 0.01f);
         }
 
@@ -331,6 +344,10 @@ namespace HollowHost.UI
             {
                 frameImage.sprite = targetSprite;
             }
+
+            // تنظیم ۳ درصدی عرض خط خون و پس‌زمینه از سمت راست منحصراً برای هاست غول (Giant)
+            bool isGiant = nameLower.Contains("giant");
+            ApplyGiantHealthBarAdjustment(isGiant);
 
             if (maxHp > 0f) maxHealth = maxHp;
             else if (maxHealth <= 0f) maxHealth = 300f;
@@ -412,6 +429,14 @@ namespace HollowHost.UI
 
         private void ApplyAbilitySprites(Sprite weaponSprite, Sprite dashSprite, bool hasDash)
         {
+            if (weaponSprite == null || (hasDash && dashSprite == null))
+            {
+                AutoLoadAbilitySprites();
+            }
+
+            if (weaponSprite == null) weaponSprite = ranWeaponSprite;
+            if (hasDash && dashSprite == null) dashSprite = ranDashSprite;
+
             if (weaponSprite != null)
             {
                 if (weaponAbilityBackground != null) weaponAbilityBackground.sprite = weaponSprite;
@@ -427,17 +452,17 @@ namespace HollowHost.UI
                 weaponAbilityBackground.gameObject.SetActive(true);
             }
 
-            if (hasDash && dashSprite != null)
+            if (hasDash)
             {
                 if (dashAbilityBackground != null)
                 {
                     dashAbilityBackground.gameObject.SetActive(true);
-                    dashAbilityBackground.sprite = dashSprite;
+                    if (dashSprite != null) dashAbilityBackground.sprite = dashSprite;
                 }
                 if (dashAbilityFill != null)
                 {
                     dashAbilityFill.gameObject.SetActive(true);
-                    dashAbilityFill.sprite = dashSprite;
+                    if (dashSprite != null) dashAbilityFill.sprite = dashSprite;
                 }
             }
             else
@@ -583,6 +608,70 @@ namespace HollowHost.UI
         #endregion
 
         #region UI Configurations & Setup
+        public void CacheBaseHealthBarDimensions()
+        {
+            if (hasCachedBaseHealthBarDimensions) return;
+            ResolveMissingReferences();
+
+            if (fillImage != null)
+            {
+                baseFillSizeDelta = fillImage.rectTransform.sizeDelta;
+                baseFillAnchoredPos = fillImage.rectTransform.anchoredPosition;
+            }
+            if (backgroundImage != null)
+            {
+                baseBgSizeDelta = backgroundImage.rectTransform.sizeDelta;
+                baseBgAnchoredPos = backgroundImage.rectTransform.anchoredPosition;
+            }
+
+            if (fillImage != null && backgroundImage != null)
+            {
+                hasCachedBaseHealthBarDimensions = true;
+            }
+        }
+
+        public void ApplyGiantHealthBarAdjustment(bool isGiant)
+        {
+            if (!hasCachedBaseHealthBarDimensions)
+            {
+                CacheBaseHealthBarDimensions();
+                if (!hasCachedBaseHealthBarDimensions) return;
+            }
+
+            if (isGiant)
+            {
+                // ۳ درصد افزایش عرض خط خون و پس‌زمینه مشکی منحصراً از سمت راست برای پوشش کامل فریم جاینت
+                if (fillImage != null)
+                {
+                    float fillDeltaX = baseFillSizeDelta.x * 0.03f;
+                    fillImage.rectTransform.sizeDelta = new Vector2(baseFillSizeDelta.x + fillDeltaX, baseFillSizeDelta.y);
+                    fillImage.rectTransform.anchoredPosition = new Vector2(baseFillAnchoredPos.x + (fillDeltaX * 0.5f), baseFillAnchoredPos.y);
+                }
+
+                if (backgroundImage != null)
+                {
+                    float bgDeltaX = baseBgSizeDelta.x * 0.03f;
+                    backgroundImage.rectTransform.sizeDelta = new Vector2(baseBgSizeDelta.x + bgDeltaX, baseBgSizeDelta.y);
+                    backgroundImage.rectTransform.anchoredPosition = new Vector2(baseBgAnchoredPos.x + (bgDeltaX * 0.5f), baseBgAnchoredPos.y);
+                }
+            }
+            else
+            {
+                // بازگردانی دقیق به ابعاد و موقعیت پایه برای سایر هاست‌ها
+                if (fillImage != null)
+                {
+                    fillImage.rectTransform.sizeDelta = baseFillSizeDelta;
+                    fillImage.rectTransform.anchoredPosition = baseFillAnchoredPos;
+                }
+
+                if (backgroundImage != null)
+                {
+                    backgroundImage.rectTransform.sizeDelta = baseBgSizeDelta;
+                    backgroundImage.rectTransform.anchoredPosition = baseBgAnchoredPos;
+                }
+            }
+        }
+
         private void ConfigureHealthFillImage()
         {
             if (fillImage != null)
@@ -691,6 +780,48 @@ namespace HollowHost.UI
                 }
             }
 
+            AutoLoadAbilitySprites();
+        }
+
+        public void AutoLoadAbilitySprites()
+        {
+            if (ranFrame == null) ranFrame = Resources.Load<Sprite>("Sprites/UI/Health-Ran");
+            if (giantFrame == null) giantFrame = Resources.Load<Sprite>("Sprites/UI/Health-Giant");
+            if (javelinFrame == null) javelinFrame = Resources.Load<Sprite>("Sprites/UI/Health-Javelin");
+            if (voidFrame == null) voidFrame = Resources.Load<Sprite>("Sprites/UI/Health-Void");
+            if (bossFrame == null) bossFrame = Resources.Load<Sprite>("Sprites/UI/Health-Boss");
+
+            if (ranWeaponSprite == null)
+            {
+                ranWeaponSprite = Resources.Load<Sprite>("UI/AbilityIcons/Katana") ??
+                                  Resources.Load<Sprite>("Sprites/UI/newUI/Katana") ??
+                                  Resources.Load<Sprite>("Sprites/UI/Low Katana");
+            }
+            if (ranDashSprite == null)
+            {
+                ranDashSprite = Resources.Load<Sprite>("UI/AbilityIcons/Dash-Ran") ??
+                                Resources.Load<Sprite>("Sprites/UI/newUI/Dash-Ran") ??
+                                Resources.Load<Sprite>("Sprites/UI/Ran-Dash");
+            }
+            if (giantWeaponSprite == null)
+            {
+                giantWeaponSprite = Resources.Load<Sprite>("UI/AbilityIcons/High Hammer") ??
+                                    Resources.Load<Sprite>("Sprites/UI/newUI/High Hammer") ??
+                                    Resources.Load<Sprite>("Sprites/UI/High Hammer");
+            }
+            if (javelinWeaponSprite == null)
+            {
+                javelinWeaponSprite = Resources.Load<Sprite>("UI/AbilityIcons/Spear") ??
+                                      Resources.Load<Sprite>("Sprites/UI/newUI/Spear") ??
+                                      Resources.Load<Sprite>("Sprites/UI/High-Spear");
+            }
+            if (javelinDashSprite == null)
+            {
+                javelinDashSprite = Resources.Load<Sprite>("UI/AbilityIcons/Dash-Javelin") ??
+                                    Resources.Load<Sprite>("Sprites/UI/newUI/Dash-Javelin") ??
+                                    Resources.Load<Sprite>("Sprites/UI/Javelin-Dash");
+            }
+
 #if UNITY_EDITOR
             if (ranFrame == null)
                 ranFrame = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Health-Ran.png");
@@ -703,16 +834,21 @@ namespace HollowHost.UI
             if (bossFrame == null)
                 bossFrame = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Health-Boss.png");
 
-            ranWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Katana.png") ??
-                              UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Low Katana.png");
-            ranDashSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Dash-Ran.png") ??
-                            UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Ran-Dash.png");
-            giantWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/High Hammer.png") ??
-                                UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/High Hammer.png");
-            javelinWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Spear.png") ??
-                                  UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/High-Spear.png");
-            javelinDashSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Dash-Javelin.png") ??
-                                UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Javelin-Dash.png");
+            if (ranWeaponSprite == null)
+                ranWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Katana.png") ??
+                                  UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Low Katana.png");
+            if (ranDashSprite == null)
+                ranDashSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Dash-Ran.png") ??
+                                UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Ran-Dash.png");
+            if (giantWeaponSprite == null)
+                giantWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/High Hammer.png") ??
+                                    UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/High Hammer.png");
+            if (javelinWeaponSprite == null)
+                javelinWeaponSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Spear.png") ??
+                                      UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/High-Spear.png");
+            if (javelinDashSprite == null)
+                javelinDashSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/newUI/Dash-Javelin.png") ??
+                                    UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Javelin-Dash.png");
 #endif
         }
         #endregion

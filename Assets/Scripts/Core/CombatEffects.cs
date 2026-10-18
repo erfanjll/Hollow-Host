@@ -48,10 +48,15 @@ namespace HollowHost.Combat
         /// </summary>
         public void TriggerHitStop(float duration = 0.05f)
         {
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
+
             if (activeHitStopRoutine != null)
             {
                 StopCoroutine(activeHitStopRoutine);
-                Time.timeScale = 1f;
+                if (!HollowHost.UI.PauseMenuController.IsPaused)
+                {
+                    Time.timeScale = 1f;
+                }
             }
             activeHitStopRoutine = StartCoroutine(HitStopRoutine(duration));
         }
@@ -60,7 +65,10 @@ namespace HollowHost.Combat
         {
             Time.timeScale = 0f;
             yield return new WaitForSecondsRealtime(duration);
-            Time.timeScale = 1f;
+            if (!HollowHost.UI.PauseMenuController.IsPaused)
+            {
+                Time.timeScale = 1f;
+            }
             activeHitStopRoutine = null;
         }
 

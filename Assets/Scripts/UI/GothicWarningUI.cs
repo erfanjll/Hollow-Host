@@ -22,8 +22,12 @@ namespace HollowHost.UI
         [SerializeField] private Vector2 panelSize = new Vector2(450f, 167f);
 
         [Tooltip("مقیاس کلی پنل در مرکز صفحه (تنظیم سایز در اینسپکتور)")]
-        [Range(0.1f, 2.0f)]
-        [SerializeField] private float panelScale = 0.45f;
+        [Range(0.1f, 3.5f)]
+        [SerializeField] private float panelScale = 0.55f;
+
+        [Tooltip("موقعیت عمودی (Y) پیش‌فرض پنل هشدار نسبت به مرکز صفحه (به پیکسل بر مبنای 1080p - مثبت یعنی بالاتر)")]
+        [Range(-600f, 600f)]
+        [SerializeField] private float panelOffsetY = 240f;
 
         [Header("Animation Settings (تنظیمات انیمیشن و زمان‌بندی)")]
         [Tooltip("مدت زمان پدیدار شدن نرم (Fade In به ثانیه)")]
@@ -44,7 +48,8 @@ namespace HollowHost.UI
         private Coroutine activeWarningRoutine;
         private float currentHoldTimer = 0f;
         private float lastTriggerTime = -10f;
-        private float currentActiveScale = 0.45f;
+        private float currentActiveScale = 0.55f;
+        private float currentActiveOffsetY = 240f;
 
         public static bool IsShowing => Instance != null && Instance.canvasGroup != null && Instance.canvasGroup.alpha > 0.01f;
 
@@ -54,6 +59,7 @@ namespace HollowHost.UI
             {
                 containerRect.sizeDelta = panelSize;
                 containerRect.localScale = Vector3.one * panelScale;
+                containerRect.anchoredPosition = new Vector2(0f, panelOffsetY);
             }
         }
 
@@ -150,7 +156,7 @@ namespace HollowHost.UI
                     containerRect.anchorMin = new Vector2(0.5f, 0.5f);
                     containerRect.anchorMax = new Vector2(0.5f, 0.5f);
                     containerRect.pivot = new Vector2(0.5f, 0.5f);
-                    containerRect.anchoredPosition = Vector2.zero; // وسط صفحه
+                    containerRect.anchoredPosition = new Vector2(0f, panelOffsetY); // یک‌چهارم صفحه بالاتر از مرکز
                     containerRect.sizeDelta = panelSize;
                     containerRect.localScale = Vector3.one * panelScale;
 
@@ -184,9 +190,9 @@ namespace HollowHost.UI
         }
 
         /// <summary>
-        /// متد ایستا برای نمایش اعلان پنل هشدار گوتیک در وسط صفحه با پشتیبانی از مقیاس اختصاصی اینسپکتور
+        /// متد ایستا برای نمایش اعلان پنل هشدار گوتیک در صفحه با پشتیبانی از مقیاس و موقعیت Y اختصاصی اینسپکتور
         /// </summary>
-        public static void ShowWarning(float duration = 3.0f, float? customScale = null)
+        public static void ShowWarning(float duration = 3.0f, float? customScale = null, float? customOffsetY = null)
         {
             if (Instance == null)
             {
@@ -195,13 +201,13 @@ namespace HollowHost.UI
                 DontDestroyOnLoad(obj);
             }
 
-            Instance.TriggerWarning(duration, customScale);
+            Instance.TriggerWarning(duration, customScale, customOffsetY);
         }
 
         /// <summary>
         /// اجرای انیمیشن هشدار با ریفرش زمان‌سنج در صورت باز بودن مجدد
         /// </summary>
-        public void TriggerWarning(float duration = 3.0f, float? customScale = null)
+        public void TriggerWarning(float duration = 3.0f, float? customScale = null, float? customOffsetY = null)
         {
             LoadWarningSpriteIfMissing();
             EnsureUIHierarchy();
@@ -210,8 +216,11 @@ namespace HollowHost.UI
 
             if (duration <= 0f) duration = displayDuration;
             currentActiveScale = customScale.HasValue ? customScale.Value : panelScale;
+            currentActiveOffsetY = customOffsetY.HasValue ? customOffsetY.Value : panelOffsetY;
+
             containerRect.sizeDelta = panelSize;
             containerRect.localScale = Vector3.one * currentActiveScale;
+            containerRect.anchoredPosition = new Vector2(0f, currentActiveOffsetY);
 
             // اگر هم‌اکنون در حال نمایش است، فقط زمان‌سنج ماندگاری را ریفرش کن
             if (activeWarningRoutine != null && canvasGroup.alpha > 0.4f)
@@ -226,16 +235,16 @@ namespace HollowHost.UI
             }
 
             lastTriggerTime = Time.unscaledTime;
-            activeWarningRoutine = StartCoroutine(WarningAnimationRoutine(duration, currentActiveScale));
+            activeWarningRoutine = StartCoroutine(WarningAnimationRoutine(duration, currentActiveScale, currentActiveOffsetY));
         }
 
-        private IEnumerator WarningAnimationRoutine(float holdTime, float targetScaleFactor)
+        private IEnumerator WarningAnimationRoutine(float holdTime, float targetScaleFactor, float targetOffsetY)
         {
             currentHoldTimer = holdTime;
 
             if (containerRect != null)
             {
-                containerRect.anchoredPosition = Vector2.zero; // وسط صفحه
+                containerRect.anchoredPosition = new Vector2(0f, targetOffsetY);
                 containerRect.sizeDelta = panelSize;
             }
 

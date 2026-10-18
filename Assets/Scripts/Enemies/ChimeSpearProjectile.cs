@@ -262,6 +262,8 @@ namespace HollowHost.AI
 
         private void FixedUpdate()
         {
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
+
             // Ensure constant straight velocity
             if (isInitialized)
             {
@@ -292,6 +294,7 @@ namespace HollowHost.AI
         private void HandleImpact(GameObject hitObject)
         {
             if (hitObject == null || hitObject == gameObject) return;
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
 
             // 0. Completely ignore the shooter and all of shooter's children/parents
             if (shooter != null)

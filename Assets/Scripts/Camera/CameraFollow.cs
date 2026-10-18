@@ -236,6 +236,8 @@ namespace HollowHost.CameraSystem
         {
             if (target != null)
             {
+                lastDetectedGroundY = GetPlatformY();
+                lastMainGroundY = lastDetectedGroundY;
                 transform.position = CalculateDesiredPosition();
                 currentVelocity = Vector3.zero;
             }
@@ -326,6 +328,11 @@ namespace HollowHost.CameraSystem
 
         private void LateUpdate()
         {
+            if (HollowHost.UI.PauseMenuController.IsPaused)
+            {
+                return;
+            }
+
             if (target == null)
             {
                 FindDefaultTarget();
@@ -433,7 +440,9 @@ namespace HollowHost.CameraSystem
             else
             {
                 // در حالت هاست:
-                if (useUpLimitThreshold)
+                // UpLimit تنها در بایوم اول (قبل از مختصات x = 130) معتبر است؛ در بایوم ۲ و میدان باس زمین و پلتفرم‌ها دوربین را کنترل می‌کنند
+                bool isUpLimitApplicable = useUpLimitThreshold && target.position.x < 130f;
+                if (isUpLimitApplicable)
                 {
                     if (upLimitTarget == null) FindUpLimitTarget();
                     float upThresholdY = (upLimitTarget != null) ? upLimitTarget.position.y : defaultUpLimitY;

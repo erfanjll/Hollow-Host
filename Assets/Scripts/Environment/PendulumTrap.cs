@@ -205,6 +205,8 @@ namespace HollowHost.Environment
 
         private void Update()
         {
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
+
             UpdatePendulumMotion(Time.deltaTime);
             UpdateBladeAnimation(Time.deltaTime);
         }
@@ -305,6 +307,7 @@ namespace HollowHost.Environment
         public void HandleBladeTrigger(Collider2D collision)
         {
             if (collision == null) return;
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
 
             // Check layer mask
             if (((1 << collision.gameObject.layer) & targetLayers) == 0) return;

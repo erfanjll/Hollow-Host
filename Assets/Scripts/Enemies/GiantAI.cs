@@ -437,8 +437,8 @@ namespace HollowHost.AI
             if (currentState == GiantState.KnockedDown)
                 return;
 
-            // In Astral / Soul mode or when world time is frozen, enemies must be completely frozen and never turn towards the Soul
-            if (Time.timeScale <= 0.001f || (HollowHost.Soul.PossessionManager.Instance != null && HollowHost.Soul.PossessionManager.Instance.IsSoulForm))
+            // In Astral / Soul mode, Pause, or when world time is frozen, enemies must be completely frozen and never turn towards the Soul
+            if (HollowHost.UI.PauseMenuController.IsPaused || Time.timeScale <= 0.001f || (HollowHost.Soul.PossessionManager.Instance != null && HollowHost.Soul.PossessionManager.Instance.IsSoulForm))
             {
                 StopMovement();
                 return;
@@ -499,8 +499,8 @@ namespace HollowHost.AI
 
             float distToPlayer = GetDistance(transform.position, playerTransform.position);
 
-            // If player enters detection threshold (<= 10 units), evaluate combat action (unless in sanctuary)
-            if (distToPlayer <= detectionRange && !Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
+            // If player enters detection threshold (<= 10 units), evaluate combat action
+            if (distToPlayer <= detectionRange)
             {
                 EvaluateCombatDecision(distToPlayer);
             }
@@ -524,8 +524,8 @@ namespace HollowHost.AI
 
             float distToPlayer = GetDistance(transform.position, playerTransform.position);
 
-            // Player lost or retreated beyond detection range (> 10 units) or in sanctuary -> Return to Idle
-            if (distToPlayer > detectionRange || Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
+            // Player lost or retreated beyond detection range (> 10 units) -> Return to Idle
+            if (distToPlayer > detectionRange)
             {
                 TransitionToState(GiantState.Idle);
                 return;
@@ -1082,6 +1082,10 @@ namespace HollowHost.AI
 
             playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
             currentState = GiantState.Idle;
+            if (autoSyncDamageWithLevel)
+            {
+                ApplyLevelConfig();
+            }
             if (animator != null)
             {
                 animator.SetBool(IsWalkingHash, false);

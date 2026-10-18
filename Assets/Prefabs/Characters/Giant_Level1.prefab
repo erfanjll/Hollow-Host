@@ -306,9 +306,9 @@ MonoBehaviour:
   hasEverBeenPossessed: 0
   giantAI: {fileID: 4000000000000000007}
   shockwavePrefab: {fileID: 1000000000000000001, guid: d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7, type: 3}
-  meleeSmashDamage: 60
-  slamDirectDamage: 110
-  shockwaveDamage: 50
+  meleeSmashDamage: 50
+  slamDirectDamage: 75
+  shockwaveDamage: 40
   giantMoveSpeed: 2.45
   giantAttackSpeed: 1.22
   damageResistancePercent: 0.2

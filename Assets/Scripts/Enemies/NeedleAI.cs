@@ -321,10 +321,6 @@ namespace HollowHost.AI
                 isUsingAutoPoints = true;
                 autoPointA = new Vector2(transform.position.x - autoPatrolDistance, transform.position.y);
                 autoPointB = new Vector2(transform.position.x + autoPatrolDistance, transform.position.y);
-                if (Checkpoint.IsPositionInCheckpointSafeZone(new Vector3(autoPointA.x, autoPointA.y, 0f), 7.0f))
-                {
-                    autoPointA.x = transform.position.x - 1.0f;
-                }
                 currentAutoTargetPos = autoPointB;
             }
         }
@@ -367,8 +363,8 @@ namespace HollowHost.AI
             if (currentState == NeedleState.KnockedDown)
                 return;
 
-            // In Astral / Soul mode or when world time is frozen, enemies must be completely frozen and never turn towards the Soul
-            if (Time.timeScale <= 0.001f || (HollowHost.Soul.PossessionManager.Instance != null && HollowHost.Soul.PossessionManager.Instance.IsSoulForm))
+            // In Astral / Soul mode, Pause, or when world time is frozen, enemies must be completely frozen and never turn towards the Soul
+            if (HollowHost.UI.PauseMenuController.IsPaused || Time.timeScale <= 0.001f || (HollowHost.Soul.PossessionManager.Instance != null && HollowHost.Soul.PossessionManager.Instance.IsSoulForm))
             {
                 StopMovement();
                 return;
@@ -486,8 +482,8 @@ namespace HollowHost.AI
 
             float distToPlayer = GetDistance(transform.position, playerTransform.position);
 
-            // Return to Patrol if player escaped detection range or reached checkpoint sanctuary
-            if (distToPlayer > detectionRange * 1.4f || Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
+            // Return to Patrol if player escaped detection range
+            if (distToPlayer > detectionRange * 1.4f)
             {
                 TransitionToState(NeedleState.Patrol);
                 return;
@@ -1193,6 +1189,13 @@ namespace HollowHost.AI
 
             playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
             currentState = NeedleState.Patrol;
+            if (isUsingAutoPoints || (patrolPointA == null && patrolPointB == null))
+            {
+                isUsingAutoPoints = true;
+                autoPointA = new Vector2(transform.position.x - autoPatrolDistance, transform.position.y);
+                autoPointB = new Vector2(transform.position.x + autoPatrolDistance, transform.position.y);
+                currentAutoTargetPos = autoPointB;
+            }
             PlayAnimation(AnimIdle, true);
             enabled = true;
         }
@@ -1370,11 +1373,6 @@ namespace HollowHost.AI
 
             // اگر گزینه ignoreSoul فعال باشد، به روح در فرم اثیری حمله نمی‌کند
             if (ignoreSoul && IsTargetSoul(playerTransform))
-            {
-                return false;
-            }
-
-            if (Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
             {
                 return false;
             }

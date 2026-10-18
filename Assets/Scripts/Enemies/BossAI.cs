@@ -326,6 +326,16 @@ namespace HollowHost.AI
             {
                 UI.BossHealthBarUI.Instance.UpdateHealth(currentHealth, maxHealth);
             }
+
+            // اگر پلیر در بخش باس قرار دارد، بیدار شو و مبارزه را آغاز کن؛ در غیر این صورت تا ورود پلیر UI خط خون را پنهان نگه دار
+            if (playerTransform != null && playerTransform.position.x > 380f && transform.position.x > 380f)
+            {
+                WakeUpAndEngage(playerTransform);
+            }
+            else
+            {
+                SetBossUIVisible(false);
+            }
         }
 
         private void Update()
@@ -345,7 +355,7 @@ namespace HollowHost.AI
             // انیمیشن نرم یا تغییر خط سلامت باس در کنواس متناسب با currentHealth
             UpdateBossHealthBar(instant: false);
 
-            if (currentState == BossState.KnockedDown || currentState == BossState.PhaseTransition)
+            if (HollowHost.UI.PauseMenuController.IsPaused || Time.timeScale <= 0.001f || currentState == BossState.KnockedDown || currentState == BossState.PhaseTransition)
                 return;
 
             // کاهش تایمر کول‌داون حمله
@@ -465,6 +475,13 @@ namespace HollowHost.AI
             Transform target = GetPlayerTarget();
             if (target == null) return;
 
+            // اگر پلیر وارد محدوده آرنای باس شد، بلافاصله باس بیدار شده و فایت را آغاز می‌کند
+            if (target.position.x > 380f && transform.position.x > 380f)
+            {
+                WakeUpAndEngage(target);
+                return;
+            }
+
             float distToPlayer = Vector2.Distance(transform.position, target.position);
             if (distToPlayer <= detectionRange)
             {
@@ -486,8 +503,8 @@ namespace HollowHost.AI
 
             float distToPlayer = Vector2.Distance(transform.position, target.position);
 
-            // اگر پلیر از شعاع دید خارج شد
-            if (distToPlayer > detectionRange)
+            // اگر پلیر از شعاع دید خارج شد (مگر آن‌که هر دو در داخل آرنای باس باشند)
+            if (distToPlayer > detectionRange && !(target.position.x > 380f && transform.position.x > 380f))
             {
                 TransitionToState(BossState.Idle);
                 return;
@@ -1086,14 +1103,26 @@ namespace HollowHost.AI
                     break;
 
                 case BossState.Chase:
+                    if (HollowHost.Audio.MusicManager.Instance != null && HollowHost.Audio.MusicManager.Instance.BossFightClip != null)
+                    {
+                        HollowHost.Audio.MusicManager.Instance.PlayBossMusic();
+                    }
                     PlayAnimation(AnimWalk);
                     break;
 
                 case BossState.EngageSequence:
+                    if (HollowHost.Audio.MusicManager.Instance != null && HollowHost.Audio.MusicManager.Instance.BossFightClip != null)
+                    {
+                        HollowHost.Audio.MusicManager.Instance.PlayBossMusic();
+                    }
                     activeActionRoutine = StartCoroutine(EngageSequenceRoutine());
                     break;
 
                 case BossState.LightningStrike:
+                    if (HollowHost.Audio.MusicManager.Instance != null && HollowHost.Audio.MusicManager.Instance.BossFightClip != null)
+                    {
+                        HollowHost.Audio.MusicManager.Instance.PlayBossMusic();
+                    }
                     activeActionRoutine = StartCoroutine(LightningStrikeRoutine());
                     break;
 
@@ -1311,28 +1340,90 @@ namespace HollowHost.AI
 
         #region رابط کاربری خط سلامت باس (Boss Screen Health Bar UI)
         /// <summary>
+        /// فعال یا غیرفعال‌سازی نمایش نوار سلامت باس بالای صفحه
+        /// </summary>
+        public void SetBossUIVisible(bool visible)
+        {
+            if (bossHealthBarFill == null)
+            {
+                FindBossHealthBarFill();
+            }
+
+            if (bossHealthBarFill != null)
+            {
+                Transform parent = bossHealthBarFill.transform.parent;
+                if (parent != null && (parent.name.Equals("Boss", System.StringComparison.OrdinalIgnoreCase) || parent.name.Contains("HealthBar")))
+                {
+                    parent.gameObject.SetActive(visible);
+                }
+                else
+                {
+                    bossHealthBarFill.gameObject.SetActive(visible);
+                }
+            }
+        }
+
+        /// <summary>
+        /// بیدار کردن باس و آغاز فایت هنگام ورود پلیر به محوطه باس
+        /// </summary>
+        public void WakeUpAndEngage(Transform target = null)
+        {
+            if (!gameObject.activeSelf)
+            {
+                gameObject.SetActive(true);
+            }
+
+            if (target != null)
+            {
+                playerTransform = target;
+            }
+            else
+            {
+                playerTransform = GetPlayerTarget();
+            }
+
+            // افزایش شعاع دید تا تمام آرنا را پوشش دهد
+            detectionRange = Mathf.Max(detectionRange, 60f);
+
+            // فعال کردن نوار سلامت بالای صفحه
+            SetBossUIVisible(true);
+            UpdateBossHealthBar(instant: true);
+
+            // چرخش به سمت پلیر و آغاز تعقیب
+            if (playerTransform != null)
+            {
+                FaceTarget(playerTransform.position);
+            }
+
+            if (currentState == BossState.Idle || currentState == BossState.KnockedDown)
+            {
+                TransitionToState(BossState.Chase);
+            }
+
+            Debug.Log("<color=red>[BossAI] ⚔ Boss Awakened & Engaged! Health UI Activated.</color>");
+        }
+
+        /// <summary>
         /// پیدا کردن خودکار نوار سلامت Boss و تصویر HealthBar_Fill در کنواس صحنه
         /// </summary>
         public void FindBossHealthBarFill()
         {
             if (bossHealthBarFill != null) return;
 
-            // جستجو در بین کنواس‌های فعال صحنه
-            var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+            // ۱. جستجو در بین کنواس‌های فعال و غیرفعال صحنه
+            var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var canvas in canvases)
             {
                 if (canvas == null) continue;
 
-                // گشتن به دنبال آبجکت Boss داخل کنواس (به عنوان فرزند یا نوه)
+                // گشتن به دنبال آبجکت Boss داخل کنواس
                 var allTransforms = canvas.GetComponentsInChildren<Transform>(true);
                 foreach (var t in allTransforms)
                 {
                     if (t == canvas.transform) continue;
 
-                    // بررسی این‌که این آبجکت UI است و نامش Boss می‌باشد
                     if (t.name.Equals("Boss", System.StringComparison.OrdinalIgnoreCase) && t is RectTransform)
                     {
-                        // ۱. جستجوی مستقیم برای چایلد HealthBar_Fill یا HealthBar_Fill (1)
                         foreach (Transform sub in t)
                         {
                             if (sub.name.StartsWith("HealthBar_Fill", System.StringComparison.OrdinalIgnoreCase))
@@ -1346,7 +1437,6 @@ namespace HollowHost.AI
                             }
                         }
 
-                        // ۲. اگر با نام دقیق یافت نشد، هر فرزندی با کامپوننت Image که fill دارد
                         if (bossHealthBarFill == null)
                         {
                             var images = t.GetComponentsInChildren<Image>(true);
@@ -1369,6 +1459,23 @@ namespace HollowHost.AI
                             Debug.Log($"<color=green>[BossAI] Linked Boss Health Bar to '{bossHealthBarFill.gameObject.name}' under Canvas/Boss</color>");
                             return;
                         }
+                    }
+                }
+            }
+
+            // ۲. فالبک: جستجوی سرتاسری برای هر Image با نام HealthBar_Fill
+            if (bossHealthBarFill == null)
+            {
+                var allImages = Object.FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                foreach (var img in allImages)
+                {
+                    if (img != null && (img.gameObject.name.Equals("HealthBar_Fill") || (img.transform.parent != null && img.transform.parent.name.Equals("Boss"))))
+                    {
+                        bossHealthBarFill = img;
+                        bossHealthBarFill.type = Image.Type.Filled;
+                        bossHealthBarFill.fillMethod = Image.FillMethod.Horizontal;
+                        Debug.Log($"<color=green>[BossAI] Linked Boss Health Bar to '{bossHealthBarFill.gameObject.name}' via global search</color>");
+                        return;
                     }
                 }
             }

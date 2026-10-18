@@ -55,23 +55,7 @@ namespace HollowHost.Environment
 
         public static bool IsPositionInCheckpointSafeZone(Vector3 position, float safeRadius = 7.0f)
         {
-            for (int i = s_ActiveCheckpoints.Count - 1; i >= 0; i--)
-            {
-                var cp = s_ActiveCheckpoints[i];
-                if (cp == null)
-                {
-                    s_ActiveCheckpoints.RemoveAt(i);
-                    continue;
-                }
-                if (cp.isActivated)
-                {
-                    if (Mathf.Abs(cp.transform.position.x - position.x) <= safeRadius &&
-                        Mathf.Abs(cp.transform.position.y - position.y) <= 4.0f)
-                    {
-                        return true;
-                    }
-                }
-            }
+            // غیرفعال‌سازی منطقه امن تا انمی‌ها پس از ریست چک‌پوینت یا هنگام نزدیک شدن بازیکن بی‌خیال و فریز نشوند
             return false;
         }
 
@@ -198,73 +182,62 @@ namespace HollowHost.Environment
             TryActivateCheckpoint(collision);
         }
 
-        private void OnTriggerStay2D(Collider2D collision)
-        {
-            TryActivateCheckpoint(collision);
-        }
-
         private void TryActivateCheckpoint(Collider2D collision)
         {
-            // ۱. اگر قبلاً فعال شده، در حال ترنزیشن است، یا در سیستم ذخیره ثبت شده:
+            if (collision == null) return;
+
+            // فقط بدنه فیزیکی اصلی هاست در حال تسخیر یا فرم روح بازیکن مجاز به فعال‌سازی چک‌پوینت است
+            HostController host = collision.GetComponentInParent<HostController>();
+            bool isHost = (host != null && host.IsPossessed && !host.IsKnockedDown && (PossessionManager.Instance != null && PossessionManager.Instance.CurrentHost == host));
+            SoulController soul = isHost ? null : (collision.GetComponentInParent<SoulController>() ?? collision.GetComponent<SoulController>());
+            bool isSoul = soul != null && (PossessionManager.Instance != null && PossessionManager.Instance.IsSoulForm);
+
+            if (!isHost && !isSoul) return;
+
+            // ۱. اگر چک‌پوینت قبلاً فعال شده یا در حال انیمیشن است
             if (isActivated || isTransitioning)
             {
-                HostController ph = collision.GetComponentInParent<HostController>();
-                if (ph != null && ph.IsPossessed && !ph.IsKnockedDown)
-                {
-                    RegisterActiveCheckpoint();
+                RegisterActiveCheckpoint();
 
-                    if (SaveManager.Instance != null)
+                if (SaveManager.Instance != null && !isTransitioning)
+                {
+                    bool needSave = false;
+
+                    // اگر از یک چک‌پوینت دیگر آمده‌ایم و به این چک‌پوینت رسیده‌ایم
+                    if (SaveManager.CurrentActiveCheckpointPosition != GetGroundPosition())
                     {
-                        if (SaveManager.CurrentActiveCheckpointPosition != GetGroundPosition() || SaveManager.Instance.IsCurrentSaveInSoulForm())
+                        needSave = true;
+                    }
+                    // یا اگر با هاست دیگری که تسخیر کرده‌ایم وارد این چک‌پوینت شده‌ایم
+                    else if (isHost && SaveManager.Instance.CurrentPossessedHostName != host.gameObject.name)
+                    {
+                        needSave = true;
+                    }
+                    else if (isHost && SaveManager.Instance.IsCurrentSaveInSoulForm())
+                    {
+                        needSave = true;
+                    }
+                    else if (isSoul && !SaveManager.Instance.IsCurrentSaveInSoulForm())
+                    {
+                        needSave = true;
+                    }
+
+                    if (needSave)
+                    {
+                        if (isHost)
                         {
-                            SaveManager.Instance.UpdateSavedPossessedHost(ph, GetGroundPosition());
-                            SaveManager.Instance.Save(CheckpointId, GetGroundPosition());
-                            Debug.Log($"<color=cyan>[Checkpoint] Updated active checkpoint with possessed host '{ph.HostName}' (Preserved HP: {ph.CurrentHealth}/{ph.MaxHealth})!</color>");
+                            SaveManager.Instance.UpdateSavedPossessedHost(host, GetGroundPosition());
                         }
+                        SaveManager.Instance.Save(CheckpointId, GetGroundPosition());
+                        UI.GameSavedUI.ShowSavedNotification();
+                        Debug.Log($"<color=cyan>[Checkpoint] State updated at active checkpoint '{CheckpointId}'! Host: {(isHost ? host.HostName : "Soul")}</color>");
                     }
                 }
                 return;
             }
 
-            if (SaveManager.Instance != null && SaveManager.Instance.IsCheckpointSavedAsActive(CheckpointId))
-            {
-                isActivated = true;
-                SetFrame(GetLastFrameIndex());
-                if (SaveManager.Instance.IsCurrentSaveInSoulForm())
-                {
-                    HostController ph = collision.GetComponentInParent<HostController>();
-                    if (ph != null && ph.IsPossessed && !ph.IsKnockedDown)
-                    {
-                        SaveManager.Instance.UpdateSavedPossessedHost(ph, GetGroundPosition());
-                        Debug.Log($"<color=cyan>[Checkpoint] Updated active checkpoint with possessed host '{ph.HostName}'!</color>");
-                    }
-                }
-                return;
-            }
-
-            // ۲. بررسی نفوذ هاست تسخیر شده توسط پلیر
-            HostController host = collision.GetComponentInParent<HostController>();
-            if (host != null && host.IsPossessed && !host.IsKnockedDown)
-            {
-                StartCoroutine(ActivationSequenceRoutine(host));
-                return;
-            }
-
-            // ۳. بررسی نفوذ پلیر در فرم روح (Soul)
-            SoulController soul = collision.GetComponentInParent<SoulController>() ?? collision.GetComponent<SoulController>();
-            if (soul != null)
-            {
-                StartCoroutine(ActivationSequenceRoutine(null));
-                return;
-            }
-
-            // ۴. بررسی تگ Player
-            if (collision.CompareTag("Player") || (collision.attachedRigidbody != null && collision.attachedRigidbody.CompareTag("Player")))
-            {
-                var curHost = PossessionManager.Instance != null ? PossessionManager.Instance.CurrentHost : null;
-                StartCoroutine(ActivationSequenceRoutine(curHost));
-                return;
-            }
+            // ۲. اگر برای بار اول است که بازیکن به این چک‌پوینت می‌رسد: شروع انیمیشن فعال‌سازی و ذخیره
+            StartCoroutine(ActivationSequenceRoutine(isHost ? host : null));
         }
 
         private IEnumerator ActivationSequenceRoutine(HostController host)
@@ -294,6 +267,7 @@ namespace HollowHost.Environment
                     SaveManager.Instance.UpdateSavedPossessedHost(host, GetGroundPosition());
                 }
                 SaveManager.Instance.Save(CheckpointId, GetGroundPosition());
+                UI.GameSavedUI.ShowSavedNotification();
             }
 
             // پخش انیمیشن ترنزیشن از فریم ۰ تا فریم ۴۸

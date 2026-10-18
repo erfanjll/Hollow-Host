@@ -264,5 +264,22 @@ namespace HollowHost.UI
                 buttonImage.sprite = offSprite;
             }
         }
+
+        /// <summary>
+        /// فعال یا غیرفعال کردن برش محدوده کلیک و تنظیم مقادیر حاشیه
+        /// </summary>
+        public void SetAutoTrimPadding(bool enable, Vector4 padding = default)
+        {
+            autoTrimPadding = enable;
+            raycastPadding = padding;
+            if (buttonImage == null)
+            {
+                buttonImage = GetComponent<Image>();
+            }
+            if (buttonImage != null)
+            {
+                buttonImage.raycastPadding = enable ? padding : Vector4.zero;
+            }
+        }
     }
 }

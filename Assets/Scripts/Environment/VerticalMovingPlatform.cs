@@ -208,6 +208,8 @@ namespace HollowHost.Environment
 
         private void FixedUpdate()
         {
+            if (HollowHost.UI.PauseMenuController.IsPaused) return;
+
             // ۱. بررسی شرط مرگ انمی
             bool enemyCleared = IsEnemyConditionMet();
 

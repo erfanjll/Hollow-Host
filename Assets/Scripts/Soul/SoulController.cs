@@ -158,6 +158,11 @@ namespace HollowHost.Soul
 
         private void Update()
         {
+            if (HollowHost.UI.PauseMenuController.IsPaused)
+            {
+                return;
+            }
+
             // If PossessionManager is not present, fallback to local test
             if (PossessionManager.Instance == null && !isTransitioning && WasInteractPressed())
             {
@@ -420,7 +425,7 @@ namespace HollowHost.Soul
         /// </summary>
         public void TakeDamage(float damage)
         {
-            if (isPossessing || isTransitioning) return;
+            if (HollowHost.UI.PauseMenuController.IsPaused || isPossessing || isTransitioning) return;
 
             Debug.Log($"[SoulController] Soul took {damage} damage!");
             if (spriteRenderer != null)

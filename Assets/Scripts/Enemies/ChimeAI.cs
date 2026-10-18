@@ -56,6 +56,12 @@ namespace HollowHost.AI
         [SerializeField] private float patrolSpeed = 2f;
         [SerializeField] private float waypointThreshold = 0.25f;
         [SerializeField] private float patrolWaitDuration = 1.5f;
+        [SerializeField] private float autoPatrolDistance = 3.5f;
+
+        private Vector2 autoPointA;
+        private Vector2 autoPointB;
+        private Vector2 currentAutoTargetPos;
+        private bool isUsingAutoPoints = false;
 
         [Header("Straight Spear Attack Settings (Range: 2 - 8 Units)")]
         [SerializeField] private float minAttackRange = 2f;
@@ -302,6 +308,19 @@ namespace HollowHost.AI
             {
                 playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
             }
+
+            // Patrol Target Initialization (Auto-patrol if no waypoints assigned)
+            if (patrolWaypoints != null && patrolWaypoints.Length > 0)
+            {
+                isUsingAutoPoints = false;
+            }
+            else
+            {
+                isUsingAutoPoints = true;
+                autoPointA = new Vector2(transform.position.x - autoPatrolDistance, transform.position.y);
+                autoPointB = new Vector2(transform.position.x + autoPatrolDistance, transform.position.y);
+                currentAutoTargetPos = autoPointB;
+            }
         }
 
         private void OnDisable()
@@ -329,8 +348,8 @@ namespace HollowHost.AI
                 return;
             }
 
-            // In Astral / Soul mode or when world time is frozen, enemies must be completely frozen and never turn towards the Soul
-            if (Time.timeScale <= 0.001f || (HollowHost.Soul.PossessionManager.Instance != null && HollowHost.Soul.PossessionManager.Instance.IsSoulForm))
+            // In Astral / Soul mode, Pause, or when world time is frozen, enemies must be completely frozen and never turn towards the Soul
+            if (HollowHost.UI.PauseMenuController.IsPaused || Time.timeScale <= 0.001f || (HollowHost.Soul.PossessionManager.Instance != null && HollowHost.Soul.PossessionManager.Instance.IsSoulForm))
             {
                 StopMovement();
                 return;
@@ -387,22 +406,36 @@ namespace HollowHost.AI
                 return;
             }
 
-            // Check if waypoints are properly configured
-            if (patrolWaypoints == null || patrolWaypoints.Length == 0 || isWaitingAtWaypoint)
+            if (isWaitingAtWaypoint)
             {
                 StopMovement();
                 return;
             }
 
-            Transform targetWaypoint = patrolWaypoints[currentWaypointIndex];
-            if (targetWaypoint == null)
+            Vector2 targetPos;
+            if (isUsingAutoPoints)
             {
-                StopMovement();
-                return;
+                targetPos = currentAutoTargetPos;
+            }
+            else
+            {
+                if (patrolWaypoints == null || patrolWaypoints.Length == 0)
+                {
+                    StopMovement();
+                    return;
+                }
+
+                Transform targetWaypoint = patrolWaypoints[currentWaypointIndex];
+                if (targetWaypoint == null)
+                {
+                    StopMovement();
+                    return;
+                }
+                targetPos = targetWaypoint.position;
             }
 
-            // Move towards the current waypoint
-            MoveTowardsTarget(targetWaypoint.position, patrolSpeed);
+            // Move towards the current waypoint/auto target
+            MoveTowardsTarget(targetPos, patrolSpeed);
 
             // Trigger Walk / Patrol Animation
             if (animator != null)
@@ -412,9 +445,9 @@ namespace HollowHost.AI
                 animator.SetInteger(StateHash, 1);
             }
 
-            // Check if reached current waypoint
-            float distanceToWaypoint = GetDistance(transform.position, targetWaypoint.position);
-            if (distanceToWaypoint <= waypointThreshold)
+            // Check if reached current target
+            float distanceToTarget = Mathf.Abs(transform.position.x - targetPos.x);
+            if (distanceToTarget <= waypointThreshold)
             {
                 StartCoroutine(PatrolWaitRoutine());
             }
@@ -432,12 +465,14 @@ namespace HollowHost.AI
                 animator.SetBool(IsWalkingHash, false);
                 animator.SetInteger(StateHash, 0);
             }
-            // // TODO: Play Footstep Stop SFX here
 
             yield return new WaitForSeconds(patrolWaitDuration);
 
-            // Advance to next waypoint (loops around)
-            if (patrolWaypoints != null && patrolWaypoints.Length > 0)
+            if (isUsingAutoPoints)
+            {
+                currentAutoTargetPos = (currentAutoTargetPos == autoPointB) ? autoPointA : autoPointB;
+            }
+            else if (patrolWaypoints != null && patrolWaypoints.Length > 0)
             {
                 currentWaypointIndex = (currentWaypointIndex + 1) % patrolWaypoints.Length;
             }
@@ -916,6 +951,13 @@ namespace HollowHost.AI
 
             playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
             currentState = ChimeState.Patrol;
+            if (isUsingAutoPoints || patrolWaypoints == null || patrolWaypoints.Length == 0)
+            {
+                isUsingAutoPoints = true;
+                autoPointA = new Vector2(transform.position.x - autoPatrolDistance, transform.position.y);
+                autoPointB = new Vector2(transform.position.x + autoPatrolDistance, transform.position.y);
+                currentAutoTargetPos = autoPointB;
+            }
             if (animator != null)
             {
                 animator.SetBool(IsPatrollingHash, false);
@@ -1159,10 +1201,6 @@ namespace HollowHost.AI
         private bool IsPlayerDetected()
         {
             if (playerTransform == null || IsTargetSoul(playerTransform)) return false;
-            if (Checkpoint.IsPositionInCheckpointSafeZone(playerTransform.position))
-            {
-                return false;
-            }
 
             return GetDistance(transform.position, playerTransform.position) <= detectionRange;
         }

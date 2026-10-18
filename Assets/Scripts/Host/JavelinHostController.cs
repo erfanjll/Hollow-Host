@@ -171,10 +171,13 @@ namespace HollowHost.Host
             }
 
             base.Awake();
-            if (maxHealth <= 0f || maxHealth == 300f)
+            if (maxHealth <= 0f)
             {
                 maxHealth = 250f;
-                if (currentHealth <= 0f || currentHealth == 300f) currentHealth = 250f;
+            }
+            if (!hasEverBeenPossessed && (currentHealth <= 0f || currentHealth > maxHealth))
+            {
+                currentHealth = maxHealth;
             }
         }
 
@@ -188,10 +191,13 @@ namespace HollowHost.Host
             jumpForce = javelinJumpForce;
             jumpForwardSpeed = javelinJumpForwardSpeed;
             SyncHitboxesFromEnemy();
-            if (maxHealth <= 0f || maxHealth == 300f)
+            if (maxHealth <= 0f)
             {
                 maxHealth = 250f;
-                if (currentHealth <= 0f || currentHealth == 300f) currentHealth = 250f;
+            }
+            if (!Application.isPlaying && !hasEverBeenPossessed)
+            {
+                currentHealth = maxHealth;
             }
         }
 
@@ -728,7 +734,7 @@ namespace HollowHost.Host
             bool isFirstPossession = !hasEverBeenPossessed;
             if (isFirstPossession || currentHealth <= 0f)
             {
-                if (maxHealth <= 0f || maxHealth == 300f) maxHealth = 250f;
+                if (maxHealth <= 0f) maxHealth = 250f;
                 currentHealth = maxHealth;
                 hasEverBeenPossessed = true;
                 isFirstPossession = true;
