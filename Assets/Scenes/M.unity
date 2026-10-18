@@ -2224,9 +2224,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2f1a771eb1005643bb0db5ad1f65381, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.UI.MainMenuManager
-  gameSceneName: SampleScene
+  gameSceneName: Erfan
   fadeOverlay: {fileID: 0}
   fadeDuration: 3
+  waitForAudioToEnd: 0
+  blackHoldDuration: 0.2
   settingsPanel: {fileID: 1910547303}
   creditsPanel: {fileID: 1757845014}
   exitDelay: 0.35
