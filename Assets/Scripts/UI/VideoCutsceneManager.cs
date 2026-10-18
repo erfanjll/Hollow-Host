@@ -183,13 +183,11 @@ namespace HollowHost.UI
         public const string IntroCutsceneSaveKey = "HasPlayedIntroCutscene";
 
         /// <summary>
-        /// آیا کات‌سین شروع قبلاً پخش شده است؟ (بررسی PlayerPrefs و فایل سیو بازی)
+        /// آیا کات‌سین شروع قبلاً پخش شده است؟ (فقط در صورتی بله است که به چک‌پوینت اول رسیده و بازی سیو شده باشد)
         /// </summary>
         public static bool HasSeenIntroCutscene()
         {
-            if (PlayerPrefs.GetInt(IntroCutsceneSaveKey, 0) == 1) return true;
-            if (File.Exists(SaveManager.SaveFilePath)) return true;
-            return false;
+            return SaveManager.HasSavedCheckpoint();
         }
 
         public static void MarkIntroCutsceneSeen()
@@ -212,14 +210,23 @@ namespace HollowHost.UI
         /// </summary>
         private bool ShouldSkipCutscene()
         {
-            // ۱. بررسی سیستم ذخیره: فقط برای اولین بار پس از شروع بازی از منو کات‌سین پخش می‌شود
-            if (HasSeenIntroCutscene())
+            // ۱. اگر بازیکن از منوی اصلی با کلیک روی Play وارد شده است:
+            if (isComingFromMainMenu)
             {
-                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن قبلاً کات‌سین شروع را دیده است (سیو وجود دارد).");
-                return true;
+                // تا زمانی که به چک‌پوینت اول نرسیده‌ایم و سیو خاصی صورت نگرفته، کات‌سین حتماً باید پخش شود
+                if (!SaveManager.HasSavedCheckpoint())
+                {
+                    Debug.Log("<color=green>[VideoCutsceneManager]</color> ورود از منوی اصلی بدون سیو چک‌پوینت: پخش کات‌سین شروع مجاز است.");
+                    return false;
+                }
+                else
+                {
+                    Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن دارای سیو معتبر چک‌پوینت است و از چک‌پوینت ادامه می‌دهد.");
+                    return true;
+                }
             }
 
-            // ۲. بررسی مرگ و ریسپاون از چک‌پوینت (مثلاً برخورد به ترپ، سقوط، هازارد)
+            // ۲. بررسی مرگ و ریسپاون از چک‌پوینت یا ترپ حین گیم‌پلی (نباید کات‌سین وسط بازی یا بعد از مرگ مجدداً پخش شود)
             if (bypassOnCheckpointRespawn)
             {
                 if (SaveManager.Instance != null && SaveManager.Instance.IsRespawning)
@@ -229,17 +236,16 @@ namespace HollowHost.UI
                 }
             }
 
-            // ۳. بررسی تکرار: کات‌سین در این سشن کلاً یک بار پخش می‌شود
+            // ۳. در صورتی که ورود از منوی اصلی نبوده و کات‌سین در این سشن قبلاً دیده شده
             if (playOnlyOncePerSession && (hasPlayedAnyCutsceneInSession || playedCutsceneIds.Contains(EffectiveCutsceneId)))
             {
                 Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: این کات‌سین قبلاً در این سشن پخش شده است.");
                 return true;
             }
 
-            // ۴. اگر قبلاً فایل ذخیره‌ای از چک‌پوینت وجود دارد
-            if (File.Exists(SaveManager.SaveFilePath))
+            // ۴. در صورتی که سیو معتبر چک‌پوینت وجود دارد
+            if (SaveManager.HasSavedCheckpoint())
             {
-                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: لود بازی با ذخیره چک‌پوینت قبلی.");
                 return true;
             }
 
@@ -252,6 +258,7 @@ namespace HollowHost.UI
         private void BypassCutsceneCompletely()
         {
             isCutsceneRunning = false;
+            isComingFromMainMenu = false;
 
             // فعال کردن تمام آبجکت‌های گیم‌پلی در صورت غیرفعال بودن
             EnableGameplayObjects();

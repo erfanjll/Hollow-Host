@@ -174,12 +174,17 @@ namespace HollowHost.Save
             }
         }
 
-        public bool HasActiveCheckpoint()
+        public static bool HasSavedCheckpoint()
         {
             if (!File.Exists(SaveFilePath)) return false;
             EnsureSaveCacheLoaded();
             if (s_CachedSaveData == null) return false;
             return s_CachedSaveData.hasActiveCheckpoint && !string.IsNullOrEmpty(s_CachedSaveData.activeCheckpointId);
+        }
+
+        public bool HasActiveCheckpoint()
+        {
+            return HasSavedCheckpoint();
         }
 
         public bool IsCurrentSaveInSoulForm()
