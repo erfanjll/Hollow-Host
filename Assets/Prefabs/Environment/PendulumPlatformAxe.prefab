@@ -108,7 +108,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HollowHost.Environment::PendulumTrap
   pivotTransform: {fileID: 2200001}
   bladeRenderer: {fileID: 2300002}
-  bladeCollider: {fileID: 2300003}
+  bladeCollider: {fileID: 0}
   maxSwingAngle: 61
   swingSpeed: 2.05
   phaseOffsetDegrees: 0
@@ -226,9 +226,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2300001}
   - component: {fileID: 2300002}
-  - component: {fileID: 2300003}
   - component: {fileID: 2300004}
   - component: {fileID: 2300005}
+  - component: {fileID: 7044092435510545831}
   m_Layer: 0
   m_Name: AxeBlade
   m_TagString: Untagged
@@ -311,52 +311,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!61 &2300003
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2300000}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -1.8}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.52, y: 6.36}
-    newSize: {x: 1.52, y: 6.36}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1.6, y: 3.6}
-  m_EdgeRadius: 0
 --- !u!50 &2300004
 Rigidbody2D:
   serializedVersion: 5
@@ -397,3 +351,70 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HollowHost.Environment::PendulumBladeHitbox
   parentTrap: {fileID: 2100003}
+--- !u!68 &7044092435510545831
+EdgeCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2300000}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_EdgeRadius: 0
+  m_Points:
+  - {x: -0.6627927, y: -0.8099797}
+  - {x: -0.73534644, y: -1.3462809}
+  - {x: -0.63516164, y: -1.8333169}
+  - {x: -0.4829661, y: -2.1390064}
+  - {x: -0.29724485, y: -2.5313046}
+  - {x: -0.21284194, y: -2.487949}
+  - {x: -0.057071492, y: -2.7596335}
+  - {x: -0.036145147, y: -3.0091507}
+  - {x: 0.00003995467, y: -3.049239}
+  - {x: 0.19666037, y: -2.9112976}
+  - {x: 0.63166666, y: -2.5334792}
+  - {x: 0.7612356, y: -2.2649736}
+  - {x: 0.7397426, y: -2.0364342}
+  - {x: 0.59068596, y: -2.1476507}
+  - {x: 0.36162972, y: -2.0162468}
+  - {x: 0.2899134, y: -1.8156773}
+  - {x: 0.2809325, y: -1.6940923}
+  - {x: 0.38225085, y: -1.6231718}
+  - {x: 0.42785284, y: -1.6263198}
+  - {x: 0.53313845, y: -1.7313535}
+  - {x: 0.55646265, y: -1.5318996}
+  - {x: 0.5939557, y: -1.4036303}
+  - {x: 0.5394164, y: -1.2651064}
+  - {x: 0.45427236, y: -1.3555565}
+  - {x: 0.31450185, y: -1.2527524}
+  - {x: 0.3105065, y: -1.0275564}
+  m_AdjacentStartPoint: {x: 0, y: 0}
+  m_AdjacentEndPoint: {x: 0, y: 0}
+  m_UseAdjacentStartPoint: 0
+  m_UseAdjacentEndPoint: 0

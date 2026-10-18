@@ -258,6 +258,10 @@ namespace HollowHost.UI
             SceneTransitionBridge.DismissPersistentBlackCurtain();
 
             UnmuteOtherAudioSources();
+            if (pauseSceneMusicDuringCutscene && MusicManager.Instance != null)
+            {
+                MusicManager.Instance.CheckAndPlaySceneMusic();
+            }
 
             // غیرفعال کردن اسکریپت تا مانع یا تداخلی ایجاد نکند
             this.enabled = false;

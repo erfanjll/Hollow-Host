@@ -151,7 +151,7 @@ namespace HollowHost.Environment
         [SerializeField] private float warningPanelOffsetY = 240f;
 
         [Tooltip("فاصله زمانی بین تکرار نمایش هشدار برای جلوگیری از اسپم (به ثانیه)")]
-        [SerializeField] private float warningCooldown = 3.5f;
+        [SerializeField] private float warningCooldown = 2.2f;
 
         [Header("Post-Transition Cleanup (حذف انمی‌های قبل از تریگر پس از انتقال)")]
         [Tooltip("آیا پس از ورود به بایوم بعدی، انمی‌های مرحله قبلی حذف شوند؟ (می‌توانید تیک را بردارید تا کاراکترها و انمی‌های قبل حفظ شوند)")]
@@ -346,7 +346,7 @@ namespace HollowHost.Environment
                 if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                 {
                     lastWarningTime = Time.time;
-                    GothicWarningUI.ShowWarning(3.0f, warningPanelScale, warningPanelOffsetY);
+                    HollowHost.UI.EnemyAlertUI.Show(2.0f);
                 }
 
                 if (Time.time - lastLogTime > 3.0f)
@@ -1266,10 +1266,10 @@ namespace HollowHost.Environment
             Debug.Log($"[LevelTransitionTrigger] '{TriggerId}' Enemies Cleared: {cleared}, Remaining: {remaining}");
         }
 
-        [ContextMenu("Debug: Show Gothic Warning Banner")]
+        [ContextMenu("Debug: Show Enemy Alert")]
         public void DebugShowWarning()
         {
-            GothicWarningUI.ShowWarning(3.0f, warningPanelScale, warningPanelOffsetY);
+            HollowHost.UI.EnemyAlertUI.Show(2.0f);
         }
         #endregion
     }

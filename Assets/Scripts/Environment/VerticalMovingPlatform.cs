@@ -300,6 +300,28 @@ namespace HollowHost.Environment
         }
 
         /// <summary>
+        /// فعال‌سازی پلتفرم توسط صفحه فشاری (Pressure Plate) یا تریگر خارجی به همراه شروع حرکت پیوسته
+        /// </summary>
+        /// <param name="bypassEnemyCondition">در صورت true بودن، شرط مرگ انمی نادیده گرفته شده و پلتفرم آنلاک می‌شود</param>
+        public void TriggerPlatform(bool bypassEnemyCondition = true)
+        {
+            if (bypassEnemyCondition)
+            {
+                activeIfNoEnemyAssigned = true;
+                targetEnemy = null;
+            }
+
+            hasTriggeredOnce = true;
+            mode1_ContinuousOnTrigger = true;
+            mode2_MoveOnlyWhileOccupied = false;
+
+            if (currentState == PlatformState.Locked || currentState == PlatformState.IdleAtStart || currentState == PlatformState.PausedMidWay)
+            {
+                currentState = PlatformState.MovingToEnd;
+            }
+        }
+
+        /// <summary>
         /// فراخوانی شده از PlatformTriggerZone هنگام ورود هر موجود مجاز
         /// </summary>
         public void OnTriggerZoneEnter(PlatformTriggerZone zone, Collider2D occupant)

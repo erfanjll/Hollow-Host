@@ -192,16 +192,9 @@ namespace HollowHost.UI
         /// <summary>
         /// متد ایستا برای نمایش اعلان پنل هشدار گوتیک در صفحه با پشتیبانی از مقیاس و موقعیت Y اختصاصی اینسپکتور
         /// </summary>
-        public static void ShowWarning(float duration = 3.0f, float? customScale = null, float? customOffsetY = null)
+        public static void ShowWarning(float duration = 2.0f, float? customScale = null, float? customOffsetY = null)
         {
-            if (Instance == null)
-            {
-                GameObject obj = new GameObject("[GothicWarningUI]");
-                Instance = obj.AddComponent<GothicWarningUI>();
-                DontDestroyOnLoad(obj);
-            }
-
-            Instance.TriggerWarning(duration, customScale, customOffsetY);
+            EnemyAlertUI.Show(duration > 0f ? duration : 2.0f);
         }
 
         /// <summary>

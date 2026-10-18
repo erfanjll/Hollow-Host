@@ -118,8 +118,45 @@ namespace HollowHost.UI
             AutoLoadAudioClipsIfEmpty();
         }
 
+        private void OnEnable()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            string sName = scene.name.ToLower();
+            if (sName != "m" && !sName.Contains("menu"))
+            {
+                StopMenuMusic();
+            }
+        }
+
+        /// <summary>
+        /// قطع قطعی موزیک منو در صورت فعال بودن
+        /// </summary>
+        public void StopMenuMusic()
+        {
+            if (musicSource != null && musicSource.isPlaying)
+            {
+                musicSource.Stop();
+            }
+        }
+
         private void SetupMusicSource()
         {
+            string sName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.ToLower();
+            if (sName != "m" && !sName.Contains("menu"))
+            {
+                StopMenuMusic();
+                return;
+            }
+
             if (Audio.MusicManager.Instance != null)
             {
                 Audio.MusicManager.Instance.PlayMenuMusic(1.5f);

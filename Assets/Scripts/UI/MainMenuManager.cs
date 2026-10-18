@@ -147,6 +147,7 @@ namespace HollowHost.UI
             if (MenuAudioManager.Instance != null)
             {
                 MenuAudioManager.Instance.PlayEnterGame();
+                MenuAudioManager.Instance.StopMenuMusic();
             }
 
             // محو شدن تدریجی موزیک منو همگام با تاریک شدن صفحه

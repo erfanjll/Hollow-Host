@@ -90,7 +90,7 @@ namespace HollowHost.Environment
         [SerializeField] private float warningPanelOffsetY = 240f;
 
         [Tooltip("فاصله زمانی بین تکرار نمایش هشدار به ثانیه برای جلوگیری از اسپم شدن")]
-        [SerializeField] private float warningCooldown = 3.5f;
+        [SerializeField] private float warningCooldown = 2.2f;
 
         // وضعیت داخلی
         private PillarState currentState = PillarState.Closed;
@@ -214,11 +214,11 @@ namespace HollowHost.Environment
                         }
                         else
                         {
-                            // اگر نشدن بالا نره و بنر ۳ ثانیه‌ای هشدار گوتیک در وسط صفحه ظاهر شود
+                            // اگر نشدن بالا نره و بنر ۲ ثانیه‌ای هشدار EnemyAlert در وسط صفحه ظاهر شود
                             if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                             {
                                 lastWarningTime = Time.time;
-                                HollowHost.UI.GothicWarningUI.ShowWarning(3.0f, warningPanelScale, warningPanelOffsetY);
+                                HollowHost.UI.EnemyAlertUI.Show(2.0f);
                             }
 
                             if (Time.time - lastLogTime > 4.0f)
@@ -635,7 +635,7 @@ namespace HollowHost.Environment
                         if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                         {
                             lastWarningTime = Time.time;
-                            HollowHost.UI.GothicWarningUI.ShowWarning(3.0f, warningPanelScale, warningPanelOffsetY);
+                            HollowHost.UI.EnemyAlertUI.Show(2.0f);
                         }
 
                         if (Time.time - lastLogTime > 3.0f)
@@ -664,7 +664,7 @@ namespace HollowHost.Environment
                         if (showWarningPanelOnBlocked && Time.time - lastWarningTime >= warningCooldown)
                         {
                             lastWarningTime = Time.time;
-                            HollowHost.UI.GothicWarningUI.ShowWarning(3.0f, warningPanelScale, warningPanelOffsetY);
+                            HollowHost.UI.EnemyAlertUI.Show(2.0f);
                         }
                     }
                 }

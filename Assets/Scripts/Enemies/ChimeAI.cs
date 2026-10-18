@@ -11,7 +11,8 @@ namespace HollowHost.AI
     /// </summary>
     public enum ChimeState
     {
-        Patrol,         // Distance > 10: Patrols between waypoints
+        Idle,           // Stationary in place - completely idle when player is far (> 10 units)
+        Patrol = Idle,  // Compatibility alias
         AlertStand,     // Distance <= 10: Stops and faces player (under NO condition chases)
         ThrowAttack,    // Distance 2 - 8: Stationary straight spear throw (alternating A/B)
         PanicDash,      // Distance < 2 (1st time only): Dashes backwards away from player
@@ -19,19 +20,19 @@ namespace HollowHost.AI
     }
 
     /// <summary>
-    /// Chime AI - Spear-wielding enemy AI.
+    /// Chime AI - Spear-wielding enemy AI (Javelin).
     /// Features:
-    /// - Waypoint patrol when player is far (> 10 units).
+    /// - Completely stationary idle in place when player is far (> 10 units). No patrolling.
     /// - Detect & Face player without chasing when within detection range (<= 10 units).
     /// - Straight horizontal projectile throwing with alternating spear types (Type A / Type B) between 2 and 8 units.
-    /// - Critical proximity panic dash on first close encounter (< 2 units).
+    /// - Critical proximity panic dash on first close encounter (< 2.2 units).
     /// - Surrender / Knocked-down vulnerable state on repeated close encounters.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class ChimeAI : MonoBehaviour
     {
         [Header("Current State Information")]
-        [SerializeField] private ChimeState currentState = ChimeState.Patrol;
+        [SerializeField] private ChimeState currentState = ChimeState.Idle;
         [SerializeField] private bool startKnockedDown = false;
         [SerializeField] private bool hasPerformedPanicDash = false;
         [SerializeField] private bool isSurrendered = false;
@@ -51,17 +52,9 @@ namespace HollowHost.AI
         [Tooltip("When player is closer than this distance (default 10 units), Chime stops patrolling and faces the player. DOES NOT CHASE.")]
         [SerializeField] private float detectionRange = 10f;
 
-        [Header("Patrol Settings (Player Distance > 10 Units)")]
-        [SerializeField] private Transform[] patrolWaypoints;
-        [SerializeField] private float patrolSpeed = 2f;
-        [SerializeField] private float waypointThreshold = 0.25f;
-        [SerializeField] private float patrolWaitDuration = 1.5f;
-        [SerializeField] private float autoPatrolDistance = 3.5f;
-
-        private Vector2 autoPointA;
-        private Vector2 autoPointB;
-        private Vector2 currentAutoTargetPos;
-        private bool isUsingAutoPoints = false;
+        [Header("Idle & Station Settings (ایستادن ثابت در سر جای خود بدون پاترول)")]
+        [Tooltip("آیا ژاولین به صورت ثابت در سر جای خود آیدل بماند؟ (پیش‌فرض: بله)")]
+        [SerializeField] private bool stationaryIdle = true;
 
         [Header("Straight Spear Attack Settings (Range: 2 - 8 Units)")]
         [SerializeField] private float minAttackRange = 2f;
@@ -137,8 +130,6 @@ namespace HollowHost.AI
 
         // References & Internal Variables
         private Rigidbody2D rb;
-        private int currentWaypointIndex = 0;
-        private bool isWaitingAtWaypoint = false;
         private float attackCooldownTimer = 0f;
         private float dashCooldownTimer = 0f;
         private Coroutine activeActionCoroutine = null;
@@ -309,18 +300,8 @@ namespace HollowHost.AI
                 playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
             }
 
-            // Patrol Target Initialization (Auto-patrol if no waypoints assigned)
-            if (patrolWaypoints != null && patrolWaypoints.Length > 0)
-            {
-                isUsingAutoPoints = false;
-            }
-            else
-            {
-                isUsingAutoPoints = true;
-                autoPointA = new Vector2(transform.position.x - autoPatrolDistance, transform.position.y);
-                autoPointB = new Vector2(transform.position.x + autoPatrolDistance, transform.position.y);
-                currentAutoTargetPos = autoPointB;
-            }
+            // Stationary setup: Javelin stands completely idle in place without moving
+            StopMovement();
         }
 
         private void OnDisable()
@@ -381,8 +362,8 @@ namespace HollowHost.AI
             // State Machine Tick
             switch (currentState)
             {
-                case ChimeState.Patrol:
-                    HandlePatrol();
+                case ChimeState.Idle:
+                    HandleIdle();
                     break;
 
                 case ChimeState.AlertStand:
@@ -396,69 +377,17 @@ namespace HollowHost.AI
             }
         }
 
-        #region Patrol Logic
-        private void HandlePatrol()
+        #region Idle & Stationary Logic (حذف کامل پاترول - ایستادن ثابت در سر جای خود)
+        /// <summary>
+        /// کاراکتر ژاولین در حالت عادی کاملاً ثابت در سر جای خود به صورت آیدل می‌ایستد و پاترول نمی‌کند.
+        /// با ورود بازیکن به محدوده دید (detectionRange)، به حالت AlertStand تغییر وضعیت می‌دهد.
+        /// </summary>
+        private void HandleIdle()
         {
-            // Check if player is detected within detection range
-            if (IsPlayerDetected())
-            {
-                TransitionToState(ChimeState.AlertStand);
-                return;
-            }
-
-            if (isWaitingAtWaypoint)
-            {
-                StopMovement();
-                return;
-            }
-
-            Vector2 targetPos;
-            if (isUsingAutoPoints)
-            {
-                targetPos = currentAutoTargetPos;
-            }
-            else
-            {
-                if (patrolWaypoints == null || patrolWaypoints.Length == 0)
-                {
-                    StopMovement();
-                    return;
-                }
-
-                Transform targetWaypoint = patrolWaypoints[currentWaypointIndex];
-                if (targetWaypoint == null)
-                {
-                    StopMovement();
-                    return;
-                }
-                targetPos = targetWaypoint.position;
-            }
-
-            // Move towards the current waypoint/auto target
-            MoveTowardsTarget(targetPos, patrolSpeed);
-
-            // Trigger Walk / Patrol Animation
-            if (animator != null)
-            {
-                animator.SetBool(IsPatrollingHash, true);
-                animator.SetBool(IsWalkingHash, true);
-                animator.SetInteger(StateHash, 1);
-            }
-
-            // Check if reached current target
-            float distanceToTarget = Mathf.Abs(transform.position.x - targetPos.x);
-            if (distanceToTarget <= waypointThreshold)
-            {
-                StartCoroutine(PatrolWaitRoutine());
-            }
-        }
-
-        private IEnumerator PatrolWaitRoutine()
-        {
-            isWaitingAtWaypoint = true;
+            // توقف کامل حرکتی - ایستادن ثابت در سر جای خود
             StopMovement();
 
-            // Trigger Patrol Idle / Pause Animation
+            // پخش انیمیشن آیدل و غیرفعال‌سازی وضعیت راه رفتن / پاترول
             if (animator != null)
             {
                 animator.SetBool(IsPatrollingHash, false);
@@ -466,37 +395,30 @@ namespace HollowHost.AI
                 animator.SetInteger(StateHash, 0);
             }
 
-            yield return new WaitForSeconds(patrolWaitDuration);
-
-            if (isUsingAutoPoints)
+            // بررسی ورود بازیکن به محدوده شناسایی
+            if (IsPlayerDetected())
             {
-                currentAutoTargetPos = (currentAutoTargetPos == autoPointB) ? autoPointA : autoPointB;
+                TransitionToState(ChimeState.AlertStand);
             }
-            else if (patrolWaypoints != null && patrolWaypoints.Length > 0)
-            {
-                currentWaypointIndex = (currentWaypointIndex + 1) % patrolWaypoints.Length;
-            }
-
-            isWaitingAtWaypoint = false;
         }
         #endregion
 
         #region Alert & Stand Logic (NO CHASE)
         private void HandleAlertStand()
         {
-            // If player reference is lost, return to patrol
+            // If player reference is lost, return to Idle
             if (playerTransform == null)
             {
-                TransitionToState(ChimeState.Patrol);
+                TransitionToState(ChimeState.Idle);
                 return;
             }
 
             float distToPlayer = GetDistance(transform.position, playerTransform.position);
 
-            // Player left detection range (> 10 units): Return to Patrol
+            // Player left detection range (> 10 units): Return to Idle
             if (distToPlayer > detectionRange)
             {
-                TransitionToState(ChimeState.Patrol);
+                TransitionToState(ChimeState.Idle);
                 return;
             }
 
@@ -927,7 +849,6 @@ namespace HollowHost.AI
         {
             StopAllCoroutines();
             activeActionCoroutine = null;
-            isWaitingAtWaypoint = false;
             startKnockedDown = false;
             RestoreHealth(hp, maxHp);
             gameObject.tag = "Enemy";
@@ -950,14 +871,8 @@ namespace HollowHost.AI
             }
 
             playerTransform = HollowHost.Host.HostController.GetCurrentPlayerTarget();
-            currentState = ChimeState.Patrol;
-            if (isUsingAutoPoints || patrolWaypoints == null || patrolWaypoints.Length == 0)
-            {
-                isUsingAutoPoints = true;
-                autoPointA = new Vector2(transform.position.x - autoPatrolDistance, transform.position.y);
-                autoPointB = new Vector2(transform.position.x + autoPatrolDistance, transform.position.y);
-                currentAutoTargetPos = autoPointB;
-            }
+            currentState = ChimeState.Idle;
+            StopMovement();
             if (animator != null)
             {
                 animator.SetBool(IsPatrollingHash, false);
@@ -1092,8 +1007,14 @@ namespace HollowHost.AI
 
             switch (currentState)
             {
-                case ChimeState.Patrol:
-                    isWaitingAtWaypoint = false;
+                case ChimeState.Idle:
+                    StopMovement();
+                    if (animator != null)
+                    {
+                        animator.SetBool(IsPatrollingHash, false);
+                        animator.SetBool(IsWalkingHash, false);
+                        animator.SetInteger(StateHash, 0);
+                    }
                     break;
 
                 case ChimeState.AlertStand:

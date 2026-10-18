@@ -86,6 +86,7 @@ namespace HollowHost.Audio
 
         private Coroutine crossfadeCoroutine;
         private Coroutine loopMonitorCoroutine;
+        private Coroutine stopMusicCoroutine;
         private AudioClip currentClip;
         private float currentTrackTargetVolume = 0.8f;
         private bool isLoopTransitioning = false;
@@ -159,10 +160,21 @@ namespace HollowHost.Audio
 #endif
         }
 
+        public void CopyClipsIfMissing(MusicManager other)
+        {
+            if (other == null) return;
+            if (biome1And2Clip == null && other.biome1And2Clip != null) biome1And2Clip = other.biome1And2Clip;
+            if (bossFightClip == null && other.bossFightClip != null) bossFightClip = other.bossFightClip;
+            if (menuMusicClip == null && other.menuMusicClip != null) menuMusicClip = other.menuMusicClip;
+            if (defaultMusicClip == null && other.defaultMusicClip != null) defaultMusicClip = other.defaultMusicClip;
+            playDefaultOnStart = other.playDefaultOnStart || playDefaultOnStart;
+        }
+
         private void Awake()
         {
             if (instance != null && instance != this)
             {
+                instance.CopyClipsIfMissing(this);
                 Destroy(gameObject);
                 return;
             }
@@ -220,13 +232,15 @@ namespace HollowHost.Audio
             else
             {
                 // در صحنه گیم‌پلی (مانند Erfan یا هر صحنه بازی)
-                if (playDefaultOnStart && (currentClip == null || currentClip == menuMusicClip || !IsPlaying))
+                // اگر هنوز موزیک منو روی سیستم مانده یا هیچ ترکی در حال پخش نیست
+                bool isMenuMusicActive = (currentClip == menuMusicClip) || (currentClip != null && currentClip.name.ToLower().Contains("menu"));
+                if (isMenuMusicActive || (playDefaultOnStart && (currentClip == null || !IsPlaying)))
                 {
                     AudioClip targetStart = biome1And2Clip != null ? biome1And2Clip : defaultMusicClip;
                     if (targetStart != null)
                     {
                         PlayMusic(targetStart, loop: true, fadeDuration: defaultMusicFadeDuration, volume: masterVolume);
-                        Debug.Log($"<color=green>[MusicManager] Automatically started soundtrack '{targetStart.name}' for gameplay scene '{sName}'.</color>");
+                        Debug.Log($"<color=green>[MusicManager] Switched from menu to gameplay soundtrack '{targetStart.name}' for scene '{sName}'.</color>");
                     }
                 }
             }
@@ -315,6 +329,11 @@ namespace HollowHost.Audio
             if (loopMonitorCoroutine != null)
             {
                 StopCoroutine(loopMonitorCoroutine);
+            }
+            if (stopMusicCoroutine != null)
+            {
+                StopCoroutine(stopMusicCoroutine);
+                stopMusicCoroutine = null;
             }
 
             crossfadeCoroutine = StartCoroutine(CrossfadeRoutine(newClip, loop, fadeDuration, volume));
@@ -486,7 +505,8 @@ namespace HollowHost.Audio
         {
             if (crossfadeCoroutine != null) StopCoroutine(crossfadeCoroutine);
             if (loopMonitorCoroutine != null) StopCoroutine(loopMonitorCoroutine);
-            StartCoroutine(StopMusicRoutine(fadeOutDuration));
+            if (stopMusicCoroutine != null) StopCoroutine(stopMusicCoroutine);
+            stopMusicCoroutine = StartCoroutine(StopMusicRoutine(fadeOutDuration));
         }
 
         private IEnumerator StopMusicRoutine(float fadeOutDuration)
@@ -511,6 +531,7 @@ namespace HollowHost.Audio
             if (srcA != null) { srcA.Stop(); srcA.volume = 0f; }
             if (srcB != null) { srcB.Stop(); srcB.volume = 0f; }
             currentClip = null;
+            stopMusicCoroutine = null;
         }
 
         private void UpdateActiveSourcesVolume()
