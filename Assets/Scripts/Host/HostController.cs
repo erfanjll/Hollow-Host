@@ -1266,7 +1266,7 @@ namespace HollowHost.Host
         {
             // Knocked-down characters are invulnerable - no damage, no red flash.
             // Also only handle damage here when currently possessed by player (AI handles enemy damage).
-            if (HollowHost.UI.PauseMenuController.IsPaused || isKnockedDown || !isPossessed) return;
+            if (HollowHost.UI.PauseMenuController.IsPaused || HollowHost.UI.VideoCutsceneManager.IsCutsceneActive || isKnockedDown || !isPossessed) return;
 
             currentHealth = Mathf.Max(0f, currentHealth - damage);
             SyncAIHealth();

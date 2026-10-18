@@ -109,7 +109,7 @@ namespace HollowHost.UI
 
         [Header("امکان رد کردن ویدیو (Skip Cutscene)")]
         [Tooltip("آیا بازیکن بتواند با فشردن کلید کات‌سین را رد کند؟")]
-        [SerializeField] private bool allowSkip = true;
+        [SerializeField] private bool allowSkip = false;
 
         [Tooltip("کلیدهای مجاز برای اسکیپ کردن کات‌سین")]
         [SerializeField] private KeyCode[] skipKeys = new KeyCode[] { KeyCode.Space, KeyCode.Escape, KeyCode.Return };
@@ -145,6 +145,8 @@ namespace HollowHost.UI
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private Text skipPromptText;
         [SerializeField] private RenderTexture customRenderTexture;
+
+        public static bool IsCutsceneActive { get; private set; } = false;
 
         private RenderTexture runtimeRenderTexture;
         private bool isCutsceneRunning = false;
@@ -211,46 +213,34 @@ namespace HollowHost.UI
         /// </summary>
         private bool ShouldSkipCutscene()
         {
-            // ۱. اگر بازیکن از منوی اصلی با کلیک روی Play وارد شده است:
+            // قانون طلایی و قطعی: اگر بازیکن هنوز به چک‌پوینت اول نرسیده و هیچ سیوی ندارد،
+            // کات‌سین شروع بازی تحت هیچ شرایطی (حتی لود یا ریسپاون) نباید رد (skip) شود!
+            if (!SaveManager.HasSavedCheckpoint())
+            {
+                Debug.Log("<color=green>[VideoCutsceneManager]</color> ورود اولیه بدون سیو چک‌پوینت: پخش کامل کات‌سین شروع الزامی است و تحت هیچ شرایطی رد نمی‌شود.");
+                return false;
+            }
+
+            // فقط در صورتی که سیو معتبر از چک‌پوینت وجود دارد:
+            if (bypassOnCheckpointRespawn && SaveManager.Instance != null && SaveManager.Instance.IsRespawning)
+            {
+                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن در حال ریسپاون از چک‌پوینت است.");
+                return true;
+            }
+
             if (isComingFromMainMenu)
             {
-                // تا زمانی که به چک‌پوینت اول نرسیده‌ایم و سیو خاصی صورت نگرفته، کات‌سین حتماً باید پخش شود
-                if (!SaveManager.HasSavedCheckpoint())
-                {
-                    Debug.Log("<color=green>[VideoCutsceneManager]</color> ورود از منوی اصلی بدون سیو چک‌پوینت: پخش کات‌سین شروع مجاز است.");
-                    return false;
-                }
-                else
-                {
-                    Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن دارای سیو معتبر چک‌پوینت است و از چک‌پوینت ادامه می‌دهد.");
-                    return true;
-                }
+                Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن دارای سیو معتبر چک‌پوینت است و از چک‌پوینت ادامه می‌دهد.");
+                return true;
             }
 
-            // ۲. بررسی مرگ و ریسپاون از چک‌پوینت یا ترپ حین گیم‌پلی (نباید کات‌سین وسط بازی یا بعد از مرگ مجدداً پخش شود)
-            if (bypassOnCheckpointRespawn)
-            {
-                if (SaveManager.Instance != null && SaveManager.Instance.IsRespawning)
-                {
-                    Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: بازیکن در حال ریسپاون از چک‌پوینت بعد از مرگ/ترپ است.");
-                    return true;
-                }
-            }
-
-            // ۳. در صورتی که ورود از منوی اصلی نبوده و کات‌سین در این سشن قبلاً دیده شده
             if (playOnlyOncePerSession && (hasPlayedAnyCutsceneInSession || playedCutsceneIds.Contains(EffectiveCutsceneId)))
             {
                 Debug.Log("<color=yellow>[VideoCutsceneManager]</color> دور زدن کات‌سین: این کات‌سین قبلاً در این سشن پخش شده است.");
                 return true;
             }
 
-            // ۴. در صورتی که سیو معتبر چک‌پوینت وجود دارد
-            if (SaveManager.HasSavedCheckpoint())
-            {
-                return true;
-            }
-
-            return false;
+            return true;
         }
 
         /// <summary>
@@ -258,6 +248,7 @@ namespace HollowHost.UI
         /// </summary>
         private void BypassCutsceneCompletely()
         {
+            IsCutsceneActive = false;
             isCutsceneRunning = false;
             isComingFromMainMenu = false;
 
@@ -350,9 +341,12 @@ namespace HollowHost.UI
             // در صورتی که قرار است کات‌سین رد شود (ریسپاون ترپ / لود چک‌پوینت / پخش مجدد)، فوراً همه چیز غیرفعال شود
             if (ShouldSkipCutscene())
             {
+                IsCutsceneActive = false;
                 BypassCutsceneCompletely();
                 return;
             }
+
+            IsCutsceneActive = true;
 
             // تضمین مسدودسازی آبجکت‌های مزاحم در فریم اول لود
             DisableGameplayObjectsImmediately();
@@ -381,9 +375,12 @@ namespace HollowHost.UI
 
             if (ShouldSkipCutscene())
             {
+                IsCutsceneActive = false;
                 BypassCutsceneCompletely();
                 return;
             }
+
+            IsCutsceneActive = true;
 
             // ثبت اینکه کات‌سین شروع به پخش شد تا بعد از مرگ روی ترپ یا لود چک‌پوینت دیگر تکرار نشود
             if (playOnlyOncePerSession)
@@ -447,7 +444,9 @@ namespace HollowHost.UI
 
         private void Update()
         {
-            if (!isCutsceneRunning || !allowSkip || isSkipping) return;
+            // طبق دستور کاربر، کات‌سین شروع تحت هیچ شرایطی اسکیپ نمی‌شود
+            if (!allowSkip) return;
+            if (!isCutsceneRunning || isSkipping) return;
 
             cutsceneActiveTimer += Time.unscaledDeltaTime;
             if (cutsceneActiveTimer < 0.5f) return;
@@ -962,6 +961,7 @@ namespace HollowHost.UI
         /// </summary>
         public void SkipCutscene()
         {
+            if (!allowSkip) return;
             if (!isCutsceneRunning || isSkipping) return;
             isSkipping = true;
             Debug.Log("<color=yellow>[VideoCutsceneManager]</color> کات‌سین توسط بازیکن اسکیپ شد.");
@@ -1101,8 +1101,16 @@ namespace HollowHost.UI
                     break;
             }
 
+            IsCutsceneActive = false;
             MarkIntroCutsceneSeen();
             isCutsceneRunning = false;
+
+            // بازنشانی کامل تایمر روح جهت شروع بدون تاخیر یا خطر مرگ پس از اتمام کات‌سین
+            if (HollowHost.Soul.PossessionManager.Instance != null)
+            {
+                HollowHost.Soul.PossessionManager.Instance.ResetSoulTimer();
+            }
+
             onCutsceneFinished?.Invoke();
             Debug.Log("<color=green>[VideoCutsceneManager]</color> کات‌سین با موفقیت به پایان رسید و بازی آغاز شد.");
         }

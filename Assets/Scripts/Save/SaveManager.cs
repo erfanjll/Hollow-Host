@@ -1774,6 +1774,7 @@ namespace HollowHost.Save
         /// </summary>
         public void TriggerPlayerDeathAndRespawn(HostController hostOverride = null)
         {
+            if (UI.VideoCutsceneManager.IsCutsceneActive) return;
             if (isRespawning) return;
             Time.timeScale = 1.0f;
             StartCoroutine(PlayerDeathAndRespawnRoutine(hostOverride));

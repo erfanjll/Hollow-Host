@@ -97,8 +97,9 @@ namespace HollowHost.Soul
 
         private void Update()
         {
-            if (UI.PauseMenuController.IsPaused)
+            if (UI.PauseMenuController.IsPaused || UI.VideoCutsceneManager.IsCutsceneActive)
             {
+                soulFormTimer = 0f;
                 return;
             }
 
@@ -137,8 +138,15 @@ namespace HollowHost.Soul
             }
         }
 
+        public void ResetSoulTimer()
+        {
+            soulFormTimer = 0f;
+            isSoulDying = false;
+        }
+
         private void TriggerSoulDeathByTimeout()
         {
+            if (UI.VideoCutsceneManager.IsCutsceneActive) return;
             if (isSoulDying) return;
             if (Save.SaveManager.Instance != null && Save.SaveManager.Instance.IsRespawning) return;
 
