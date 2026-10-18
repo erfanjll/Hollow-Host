@@ -380,7 +380,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6000000000000000007, guid: 292753ac7a823474e847111e2adab308, type: 3}
       propertyPath: currentHealth
-      value: 700
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 6000000000000000007, guid: 292753ac7a823474e847111e2adab308, type: 3}
       propertyPath: attackCooldown
@@ -575,6 +575,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &324857086 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6000000000000000007, guid: 292753ac7a823474e847111e2adab308, type: 3}
+  m_PrefabInstance: {fileID: 289800217}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 777f63bf999e1554dac9f6ebf6f801db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HollowHost.AI.BossAI
 --- !u!1 &407283643
 GameObject:
   m_ObjectHideFlags: 0
@@ -637,7 +648,7 @@ MonoBehaviour:
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 0
-  m_FillAmount: 1
+  m_FillAmount: 0.014285714
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
@@ -2083,6 +2094,85 @@ MonoBehaviour:
   soulController: {fileID: 0}
   currentHost: {fileID: 0}
   candidateHost: {fileID: 0}
+--- !u!1 &2100000010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2100000011}
+  - component: {fileID: 2100000012}
+  m_Layer: 0
+  m_Name: Boss_Outro_Cutscene
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2100000011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2100000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33c1c32d5df04265a4a4850421d6022b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HollowHost.UI::HollowHost.UI.BossOutroCutsceneManager
+  targetBoss: {fileID: 324857086}
+  delayAfterBossDefeated: 2
+  freezeGameplayOnDefeat: 1
+  nextSceneName: M
+  targetSceneName: Amir
+  matchSceneNameOnly: 0
+  sourceType: 0
+  videoClip: {fileID: 32900000, guid: 68332b6259c6c7547a3a19b7c6a5694b, type: 3}
+  streamingAssetsFileName: boss_outro.mp4
+  directUrl: 
+  gameplayFadeOutDuration: 1.2
+  blackHoldBeforeVideo: 0.5
+  videoFadeInDuration: 1
+  videoFadeOutDuration: 1.2
+  playAudio: 1
+  volume: 1
+  fadeAudioWithVideo: 1
+  allowSkip: 1
+  skipKeys: 200000001b0000000d000000i
+  showSkipPrompt: 1
+  skipPromptMessage: Press [Space] to Skip
+  objectsToHideOnDefeat: []
+  onCutsceneStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onCutsceneFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  cutsceneCanvas: {fileID: 0}
+  videoDisplay: {fileID: 0}
+  blackOverlay: {fileID: 0}
+  videoPlayer: {fileID: 0}
+  audioSource: {fileID: 0}
+  skipPromptText: {fileID: 0}
+  customRenderTexture: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2099,3 +2189,4 @@ SceneRoots:
   - {fileID: 407706082}
   - {fileID: 74013059}
   - {fileID: 1904194559}
+  - {fileID: 2100000011}
