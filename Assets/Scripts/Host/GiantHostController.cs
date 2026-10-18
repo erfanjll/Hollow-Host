@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using HollowHost.AI;
 using HollowHost.CameraSystem;
@@ -417,8 +417,17 @@ namespace HollowHost.Host
             GameObject prefabToSpawn = shockwavePrefab;
             if (prefabToSpawn == null)
             {
-                prefabToSpawn = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/GiantShockwave.prefab");
+                prefabToSpawn = Resources.Load<GameObject>("Effects/GiantShockwave");
             }
+
+#if UNITY_EDITOR
+            if (prefabToSpawn == null)
+            {
+                prefabToSpawn = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Effects/GiantShockwave.prefab")
+                             ?? UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/GiantShockwave.prefab");
+            }
+#endif
+
 
             if (prefabToSpawn != null)
             {
