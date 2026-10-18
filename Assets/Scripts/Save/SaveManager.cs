@@ -217,9 +217,15 @@ namespace HollowHost.Save
 
                 data.isSoulForm = false;
                 data.currentPossessedHostName = host.gameObject.name;
-                Vector3 groundPos = GetGroundedPositionFor(host.transform.position, host.GetComponent<Collider2D>());
+                Vector3 groundPos = checkpointPos.HasValue && checkpointPos.Value != Vector3.zero
+                    ? GetGroundedPositionFor(checkpointPos.Value, host.GetComponent<Collider2D>())
+                    : GetGroundedPositionFor(host.transform.position, host.GetComponent<Collider2D>());
+                if (checkpointPos.HasValue && checkpointPos.Value != Vector3.zero)
+                {
+                    groundPos.x = checkpointPos.Value.x;
+                }
                 data.playerPosition = groundPos;
-                data.playerHealth = host.MaxHealth; // همیشه با سلامتی کامل مطابق اینسپکتور هاست
+                data.playerHealth = host.CurrentHealth > 0f ? host.CurrentHealth : host.MaxHealth;
                 data.playerMaxHealth = host.MaxHealth;
 
                 if (data.destroyedEntityNames != null)
@@ -240,7 +246,7 @@ namespace HollowHost.Save
                 for (int i = 0; i < data.hosts.Count; i++)
                 {
                     var hr = data.hosts[i];
-                    if (hr != null && (hr.hostGameObjectName == host.gameObject.name || hr.hostName == host.HostName))
+                    if (hr != null && hr.hostGameObjectName == host.gameObject.name)
                     {
                         hr.isPossessed = true;
                         hr.isKnockedDown = false;
@@ -291,6 +297,7 @@ namespace HollowHost.Save
                 data.timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
                 string updatedJson = JsonUtility.ToJson(data, true);
                 File.WriteAllText(SaveFilePath, updatedJson);
+                InvalidateSaveCache();
                 Debug.Log($"<color=green>[SaveManager] ✓ Updated save file: Possessed Host '{host.HostName}' ({host.gameObject.name}), isSoulForm=false</color>");
             }
             catch (Exception ex)
@@ -682,7 +689,7 @@ namespace HollowHost.Save
                 }
 
                 // ۳. وضعیت تمام هاست‌های موجود در صحنه
-                HostController[] allHosts = FindObjectsByType<HostController>();
+                HostController[] allHosts = FindObjectsByType<HostController>(FindObjectsInactive.Include);
                 foreach (var host in allHosts)
                 {
                     if (host == null) continue;
@@ -951,20 +958,7 @@ namespace HollowHost.Save
                         }
                     }
 
-                    // ج: جستجو بر اساس نوع هاست (HostName)
-                    if (targetPossessedHost == null)
-                    {
-                        foreach (var h in allHosts)
-                        {
-                            if (h != null && !string.IsNullOrEmpty(h.HostName) &&
-                                (data.currentPossessedHostName.IndexOf(h.HostName, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                 h.HostName.IndexOf(data.currentPossessedHostName, StringComparison.OrdinalIgnoreCase) >= 0))
-                            {
-                                targetPossessedHost = h;
-                                break;
-                            }
-                        }
-                    }
+
 
                     // د: جستجو بر اساس فلگ isPossessed در لیست هاست‌های سیو
                     if (targetPossessedHost == null && data.hosts != null)
@@ -1761,29 +1755,7 @@ namespace HollowHost.Save
                     }
                 }
 
-                // ۶. پاک‌سازی انمی‌های تکراری با نام یکسان درون پوشه Enemy
-                GameObject enemyFolder = GameObject.Find("Enemy") ?? GameObject.Find("Enemies");
-                if (enemyFolder != null)
-                {
-                    HashSet<string> seenNames = new HashSet<string>();
-                    List<GameObject> duplicatesToDestroy = new List<GameObject>();
-                    foreach (Transform child in enemyFolder.transform)
-                    {
-                        if (child == null) continue;
-                        if (seenNames.Contains(child.gameObject.name))
-                        {
-                            duplicatesToDestroy.Add(child.gameObject);
-                        }
-                        else
-                        {
-                            seenNames.Add(child.gameObject.name);
-                        }
-                    }
-                    foreach (var dup in duplicatesToDestroy)
-                    {
-                        Destroy(dup);
-                    }
-                }
+
             }
             catch (Exception ex)
             {
@@ -1807,22 +1779,6 @@ namespace HollowHost.Save
             Time.timeScale = 1.0f;
             isRespawning = true;
             EnsureDeathFadeOverlayExists();
-
-            HostController fightingHost = hostOverride;
-            if (fightingHost == null && Soul.PossessionManager.Instance != null)
-            {
-                fightingHost = Soul.PossessionManager.Instance.CurrentHost;
-                if (fightingHost == null)
-                {
-                    fightingHost = Soul.PossessionManager.Instance.LastPossessedHost;
-                }
-            }
-
-            if (fightingHost != null)
-            {
-                // ذخیره هاستی که با آن فایت داده‌ایم با سلامت کامل برای بازگشت به چک‌پوینت با همان کالبد
-                UpdateSavedPossessedHost(fightingHost);
-            }
 
             if (deathFadeOverlay != null)
             {

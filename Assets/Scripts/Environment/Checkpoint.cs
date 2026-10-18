@@ -214,7 +214,6 @@ namespace HollowHost.Environment
 
                     if (needSave)
                     {
-                        SaveManager.Instance.UpdateSavedPossessedHost(host, GetGroundPosition());
                         SaveManager.Instance.Save(CheckpointId, GetGroundPosition());
                         UI.GameSavedUI.ShowSavedNotification();
                         Debug.Log($"<color=cyan>[Checkpoint] State updated at active checkpoint '{CheckpointId}'! Host: {host.HostName}</color>");
@@ -249,10 +248,6 @@ namespace HollowHost.Environment
             // ذخیره وضعیت در فایل JSON با موقعیت تراز شده روی سطح زمین
             if (SaveManager.Instance != null)
             {
-                if (host != null && host.IsPossessed)
-                {
-                    SaveManager.Instance.UpdateSavedPossessedHost(host, GetGroundPosition());
-                }
                 SaveManager.Instance.Save(CheckpointId, GetGroundPosition());
                 UI.GameSavedUI.ShowSavedNotification();
             }
