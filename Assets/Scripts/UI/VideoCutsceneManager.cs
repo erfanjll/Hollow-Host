@@ -408,6 +408,43 @@ namespace HollowHost.UI
             cutsceneCoroutine = StartCoroutine(PlayCutsceneRoutine());
         }
 
+        private bool IsSkipKeyPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            try
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                if (kb != null)
+                {
+                    if (kb.spaceKey.wasPressedThisFrame ||
+                        kb.escapeKey.wasPressedThisFrame ||
+                        kb.enterKey.wasPressedThisFrame ||
+                        kb.numpadEnterKey.wasPressedThisFrame)
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch { }
+#else
+            try
+            {
+                if (skipKeys != null)
+                {
+                    for (int i = 0; i < skipKeys.Length; i++)
+                    {
+                        if (Input.GetKeyDown(skipKeys[i]))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch { }
+#endif
+            return false;
+        }
+
         private void Update()
         {
             if (!isCutsceneRunning || !allowSkip || isSkipping) return;
@@ -415,16 +452,9 @@ namespace HollowHost.UI
             cutsceneActiveTimer += Time.unscaledDeltaTime;
             if (cutsceneActiveTimer < 0.5f) return;
 
-            if (skipKeys != null)
+            if (IsSkipKeyPressed())
             {
-                for (int i = 0; i < skipKeys.Length; i++)
-                {
-                    if (Input.GetKeyDown(skipKeys[i]))
-                    {
-                        SkipCutscene();
-                        break;
-                    }
-                }
+                SkipCutscene();
             }
         }
 
@@ -799,22 +829,15 @@ namespace HollowHost.UI
             {
                 elapsedRealtime += Time.unscaledDeltaTime;
 
-                // الف: رسیدن زمان پخش به نزدیکی انتهای ویدیو جهت شروع فید خروج نرم
-                if (targetVideoDuration > 0 && videoPlayer.time >= targetVideoDuration - fadeOutLeadTime)
+                // رسیدن زمان پخش به نزدیکی انتهای ویدیو جهت شروع فید خروج نرم
+                if (targetVideoDuration > 5.0 && videoPlayer.time > 1.0 && videoPlayer.time >= targetVideoDuration - fadeOutLeadTime)
                 {
                     Debug.Log($"<color=green>[VideoCutsceneManager]</color> پایان زمان پخش ({videoPlayer.time:F2}s / {targetVideoDuration:F2}s) - آغاز محو شدن خروج...");
                     break;
                 }
 
-                // ب: رسیدن شماره فریم به انتهای ویدیو
-                if (videoPlayer.frameCount > 0 && videoPlayer.frame >= (long)videoPlayer.frameCount - 2)
-                {
-                    Debug.Log($"<color=green>[VideoCutsceneManager]</color> پایان فریم‌های ویدیو ({videoPlayer.frame}/{videoPlayer.frameCount}) - آغاز محو شدن خروج...");
-                    break;
-                }
-
-                // پ: توقف طولانی و غیرعادی (بیش از ۵ ثانیه سکون پیوسته بعد از شروع پخش)
-                if (!videoPlayer.isPlaying && elapsedRealtime > 3.0f && videoPlayer.time > 0.1f)
+                // توقف طولانی و غیرعادی (بیش از ۵ ثانیه سکون پیوسته بعد از شروع پخش)
+                if (!videoPlayer.isPlaying && elapsedRealtime > 5.0f && videoPlayer.time > 1.0f)
                 {
                     stallDuration += Time.unscaledDeltaTime;
                     if (stallDuration > 5.0f)

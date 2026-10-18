@@ -162,6 +162,43 @@ namespace HollowHost.UI
             }
         }
 
+        private bool IsSkipKeyPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            try
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                if (kb != null)
+                {
+                    if (kb.spaceKey.wasPressedThisFrame ||
+                        kb.escapeKey.wasPressedThisFrame ||
+                        kb.enterKey.wasPressedThisFrame ||
+                        kb.numpadEnterKey.wasPressedThisFrame)
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch { }
+#else
+            try
+            {
+                if (skipKeys != null)
+                {
+                    for (int i = 0; i < skipKeys.Length; i++)
+                    {
+                        if (Input.GetKeyDown(skipKeys[i]))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch { }
+#endif
+            return false;
+        }
+
         private void Update()
         {
             // در صورتی که باس در طول بازی دیرتر اسپاون شد، به صورت خودکار شناسایی شود
@@ -177,16 +214,9 @@ namespace HollowHost.UI
             // چک کردن اسکیپ در حین پخش ویدیو
             if (isCutscenePlaying && allowSkip && !isSkipping)
             {
-                if (skipKeys != null)
+                if (IsSkipKeyPressed())
                 {
-                    for (int i = 0; i < skipKeys.Length; i++)
-                    {
-                        if (Input.GetKeyDown(skipKeys[i]))
-                        {
-                            SkipCutscene();
-                            break;
-                        }
-                    }
+                    SkipCutscene();
                 }
             }
         }
@@ -430,17 +460,12 @@ namespace HollowHost.UI
             {
                 elapsedRealtime += Time.unscaledDeltaTime;
 
-                if (targetVideoDuration > 0 && videoPlayer.time >= targetVideoDuration - fadeOutLeadTime)
+                if (targetVideoDuration > 5.0 && videoPlayer.time > 1.0 && videoPlayer.time >= targetVideoDuration - fadeOutLeadTime)
                 {
                     break;
                 }
 
-                if (videoPlayer.frameCount > 0 && videoPlayer.frame >= (long)videoPlayer.frameCount - 2)
-                {
-                    break;
-                }
-
-                if (!videoPlayer.isPlaying && elapsedRealtime > 3.0f && videoPlayer.time > 0.1f)
+                if (!videoPlayer.isPlaying && elapsedRealtime > 5.0f && videoPlayer.time > 1.0f)
                 {
                     stallDuration += Time.unscaledDeltaTime;
                     if (stallDuration > 5.0f)
