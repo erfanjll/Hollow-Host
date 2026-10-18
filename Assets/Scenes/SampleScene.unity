@@ -881,7 +881,7 @@ MonoBehaviour:
   playAudio: 1
   volume: 1
   fadeAudioWithVideo: 1
-  allowSkip: 1
+  allowSkip: 0
   skipKeys: 200000001b0000000d000000i
   showSkipPrompt: 1
   skipPromptMessage: Press [Space] to Skip
