@@ -244,6 +244,11 @@ MonoBehaviour:
   swordLowerDuration: 0.7
   lightningCooldown: 1.5
   animatedLightningTelegraph: 1
+  lightningInFrontOfCharacters: 1
+  lightningSortingOrderFront: 50
+  lightningSortingOrderBehind: 8
+  lightningSortingLayer: Default
+  telegraphInFrontOfCharacters: 0
   onlyGiantHeavyKnocksBack: 1
   giantHeavyKnockbackDistance: 2.4
   giantHeavyKnockbackDuration: 0.35

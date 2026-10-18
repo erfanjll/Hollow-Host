@@ -143,6 +143,31 @@ namespace HollowHost.AI
         [Tooltip("آیا نشانگر تلگراف صاعقه انیمیشن (تپش، پالس نوری و جرقه‌های هشدار) داشته باشد یا استاتیک/بدون انیمیشن باشد؟")]
         [SerializeField] private bool animatedLightningTelegraph = true;
 
+        [Header("--- تنظیمات لایه و رندر صاعقه (Lightning Layer & Sorting) ---")]
+        [Tooltip("آیا رعد و برق در جلوی کاراکترها و باس رندر شود یا پشت آن‌ها؟ (دکمه/چک‌باکس آوردن صاعقه به جلو)")]
+        [SerializeField] private bool lightningInFrontOfCharacters = true;
+        [Tooltip("ترتیب رندر (Sorting Order) صاعقه وقتی جلوی کاراکترهاست (پیش‌فرض ۵۰ - بالاتر از همه کاراکترها و باس)")]
+        [SerializeField] private int lightningSortingOrderFront = 50;
+        [Tooltip("ترتیب رندر (Sorting Order) صاعقه وقتی پشت کاراکترهاست (پیش‌فرض ۸ - پشت کاراکترها)")]
+        [SerializeField] private int lightningSortingOrderBehind = 8;
+        [Tooltip("نام Sorting Layer رعد و برق")]
+        [SerializeField] private string lightningSortingLayer = "Default";
+        [Tooltip("آیا نشانگر تلگراف روی زمین هم در جلوی کاراکترها رندر شود؟")]
+        [SerializeField] private bool telegraphInFrontOfCharacters = false;
+
+        public bool LightningInFrontOfCharacters { get => lightningInFrontOfCharacters; set => lightningInFrontOfCharacters = value; }
+        public int LightningSortingOrderFront { get => lightningSortingOrderFront; set => lightningSortingOrderFront = value; }
+        public int LightningSortingOrderBehind { get => lightningSortingOrderBehind; set => lightningSortingOrderBehind = value; }
+        public string LightningSortingLayer { get => lightningSortingLayer; set => lightningSortingLayer = value; }
+        public bool TelegraphInFrontOfCharacters { get => telegraphInFrontOfCharacters; set => telegraphInFrontOfCharacters = value; }
+
+        [ContextMenu("تغییر وضعیت رندر رعد و برق (جلو / پشت کاراکترها)")]
+        public void ToggleLightningInFront()
+        {
+            lightningInFrontOfCharacters = !lightningInFrontOfCharacters;
+            Debug.Log($"<color=cyan>[BossAI] Lightning In Front Of Characters is now: {lightningInFrontOfCharacters} (Order: {(lightningInFrontOfCharacters ? lightningSortingOrderFront : lightningSortingOrderBehind)})</color>");
+        }
+
         [Header("--- مقاومت در برابر عقب رانده شدن (Knockback & Poise) ---")]
         [Tooltip("آیا عقب رانده شدن باس فقط با حمله سنگین جاینت فعال شود؟ (برای سایر کاراکترها و حملات عادی باس عقب نمی‌رود)")]
         [SerializeField] private bool onlyGiantHeavyKnocksBack = true;
@@ -835,7 +860,11 @@ namespace HollowHost.AI
                 targetLayers,
                 isDrainActive,
                 skillDrainDuration,
-                animatedLightningTelegraph
+                animatedLightningTelegraph,
+                lightningInFrontOfCharacters,
+                lightningSortingOrderFront,
+                lightningSortingLayer,
+                telegraphInFrontOfCharacters
             );
 
             // شمشیر در هوا بالا می‌ماند تا تلگراف تمام شود و صاعقه ۱۶ فریمی سرخ از آسمان فرود بیاید

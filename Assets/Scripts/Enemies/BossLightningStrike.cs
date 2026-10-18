@@ -37,7 +37,27 @@ namespace HollowHost.AI
         [SerializeField] private bool animatedTelegraph = true;
         [SerializeField] private float animationFps = 22f;
 
-        public bool AnimatedTelegraph { get => animatedTelegraph; set => animatedTelegraph = value; }
+        [Header("Render Order & Layers (لایه و ترتیب رندر)")]
+        [Tooltip("آیا رعد و برق در جلوی کاراکترها رندر شود؟ (اگر تیک بخورد، صاعقه با Sorting Order بالاتر، جلوتر از همه کاراکترها و باس رندر می‌شود)")]
+        [SerializeField] private bool renderInFrontOfCharacters = true;
+        [Tooltip("ترتیب رندر (Sorting Order) صاعقه هنگام نمایش در جلوی کاراکترها (پیش‌فرض ۵۰ - بالاتر از باس و هاست‌ها)")]
+        [SerializeField] private int sortingOrderInFront = 50;
+        [Tooltip("ترتیب رندر (Sorting Order) صاعقه هنگام نمایش در پشت کاراکترها (پیش‌فرض ۸ - پشت کاراکترها)")]
+        [SerializeField] private int sortingOrderBehind = 8;
+        [Tooltip("نام Sorting Layer رعد و برق")]
+        [SerializeField] private string sortingLayerName = "Default";
+        [Tooltip("آیا نشانگر تلگراف روی زمین هم در جلوی کاراکترها رندر شود؟")]
+        [SerializeField] private bool telegraphInFront = false;
+        [Tooltip("ترتیب رندر نشانگر تلگراف روی زمین وقتی جلو است")]
+        [SerializeField] private int telegraphSortingOrderFront = 35;
+        [Tooltip("ترتیب رندر نشانگر تلگراف روی زمین وقتی پشت است")]
+        [SerializeField] private int telegraphSortingOrderBehind = 6;
+
+        public bool RenderInFrontOfCharacters { get => renderInFrontOfCharacters; set => renderInFrontOfCharacters = value; }
+        public int SortingOrderInFront { get => sortingOrderInFront; set => sortingOrderInFront = value; }
+        public int SortingOrderBehind { get => sortingOrderBehind; set => sortingOrderBehind = value; }
+        public string SortingLayerName { get => sortingLayerName; set => sortingLayerName = value; }
+        public bool TelegraphInFront { get => telegraphInFront; set => telegraphInFront = value; }
 
         [Header("Skill Drain (Phase 2)")]
         [SerializeField] private bool drainSkillOnHit = false;
@@ -60,7 +80,11 @@ namespace HollowHost.AI
             LayerMask layers,
             bool drainSkill = false,
             float drainDuration = 3.5f,
-            bool animated = true)
+            bool animated = true,
+            bool inFront = true,
+            int orderFront = 50,
+            string sortLayer = "Default",
+            bool telegraphFront = false)
         {
             GameObject prefab = null;
 #if UNITY_EDITOR
@@ -88,6 +112,10 @@ namespace HollowHost.AI
             strike.drainSkillOnHit = drainSkill;
             strike.skillDrainDuration = drainDuration;
             strike.animatedTelegraph = animated;
+            strike.renderInFrontOfCharacters = inFront;
+            strike.sortingOrderInFront = orderFront;
+            if (!string.IsNullOrEmpty(sortLayer)) strike.sortingLayerName = sortLayer;
+            strike.telegraphInFront = telegraphFront;
 
             return strike;
         }
@@ -100,9 +128,13 @@ namespace HollowHost.AI
             LayerMask layers,
             bool drainSkill = false,
             float drainDuration = 3.5f,
-            bool animated = true)
+            bool animated = true,
+            bool inFront = true,
+            int orderFront = 50,
+            string sortLayer = "Default",
+            bool telegraphFront = false)
         {
-            return Create(null, groundPosition, damage, radius, telegraphDelay, layers, drainSkill, drainDuration, animated);
+            return Create(null, groundPosition, damage, radius, telegraphDelay, layers, drainSkill, drainDuration, animated, inFront, orderFront, sortLayer, telegraphFront);
         }
 
         private void Awake()
@@ -230,7 +262,12 @@ namespace HollowHost.AI
             runeObj.transform.localScale = baseScale;
 
             SpriteRenderer telegraphRune = runeObj.AddComponent<SpriteRenderer>();
-            telegraphRune.sortingOrder = 6;
+            int telegraphOrder = telegraphInFront ? telegraphSortingOrderFront : telegraphSortingOrderBehind;
+            telegraphRune.sortingOrder = telegraphOrder;
+            if (!string.IsNullOrEmpty(sortingLayerName))
+            {
+                telegraphRune.sortingLayerName = sortingLayerName;
+            }
             // رنگ سرخ آتشین/زرشکی درخشان
             telegraphRune.color = new Color(1f, 0.15f, 0.2f, 0.90f);
 
@@ -298,11 +335,13 @@ namespace HollowHost.AI
             boltObj.transform.position = strikePos;
 
             SpriteRenderer boltSr = boltObj.AddComponent<SpriteRenderer>();
-            boltSr.sortingOrder = 24; // رندر بالاتر از همه کاراکترها و افکت‌ها
+            int boltOrder = renderInFrontOfCharacters ? sortingOrderInFront : sortingOrderBehind;
+            boltSr.sortingOrder = boltOrder;
+            if (!string.IsNullOrEmpty(sortingLayerName))
+            {
+                boltSr.sortingLayerName = sortingLayerName;
+            }
             boltSr.color = Color.white;
-
-            Material defaultMat = new Material(Shader.Find("Sprites/Default"));
-            boltSr.material = defaultMat;
 
             int frameCount = (animationFrames != null) ? animationFrames.Length : 0;
             float frameInterval = 1f / Mathf.Max(5f, animationFps);
