@@ -704,10 +704,15 @@ namespace HollowHost.AI
             GameObject prefabToSpawn = shockwavePrefab;
             if (prefabToSpawn == null)
             {
-#if UNITY_EDITOR
-                prefabToSpawn = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/GiantShockwave.prefab");
-#endif
+                prefabToSpawn = Resources.Load<GameObject>("Effects/GiantShockwave");
             }
+#if UNITY_EDITOR
+            if (prefabToSpawn == null)
+            {
+                prefabToSpawn = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Effects/GiantShockwave.prefab")
+                             ?? UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Effects/GiantShockwave.prefab");
+            }
+#endif
 
             if (prefabToSpawn != null)
             {
