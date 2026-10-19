@@ -29,88 +29,29 @@ namespace HollowHost.UI
         [Range(0f, 2f)]
         [SerializeField] private float blackHoldDuration = 0.2f;
 
-        [Header("دکمه‌های منو (در صورت خالی بودن به صورت خودکار شناسایی و متصل می‌شوند)")]
-        [SerializeField] private Button playButton;
-        [SerializeField] private Button settingsButton;
-        [SerializeField] private Button creditsButton;
-        [SerializeField] private Button exitButton;
-
         [Header("پنل‌های منو (اختیاری در این مرحله)")]
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private GameObject creditsPanel;
 
-        public static MainMenuManager Instance { get; private set; }
-
         private bool isStartingGame = false;
-        private bool isExiting = false;
 
         private void Awake()
         {
-            if (Instance != null && Instance != this)
-            {
-                if (Instance.gameObject != this.gameObject)
-                {
-                    Destroy(Instance.gameObject);
-                }
-            }
-            Instance = this;
+            // تضمین اجرای روان منو روی ۶۰ فریم بر ثانیه
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 1;
 
-            RestartAndCleanMenuState();
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
+
+            EnsureFadeOverlayExists();
         }
 
         private void Start()
         {
-            RestartAndCleanMenuState();
-        }
-
-        private void OnDestroy()
-        {
-            if (Instance == this)
-            {
-                Instance = null;
-            }
-        }
-
-        /// <summary>
-        /// ریستارت و تمیزکاری جامع تمام سیستم‌ها، متغیرها، ایونت سیستم و دکمه‌ها در لحظه لود شدن صحنه منو (M)
-        /// </summary>
-        public void RestartAndCleanMenuState()
-        {
-            // ۱. تضمین اجرای روان منو روی ۶۰ فریم بر ثانیه
-            Application.targetFrameRate = 60;
-            QualitySettings.vSyncCount = 1;
-
-            // ۲. ریست قطعی مقیاس زمان، شبیه‌سازی فیزیک، سکوت صدا و وضعیت نشانگر موس
-            Time.timeScale = 1f;
-            AudioListener.pause = false;
-            try
-            {
-                Physics2D.simulationMode = SimulationMode2D.FixedUpdate;
-            }
-            catch { }
-
-            Cursor.visible = true;
-            Cursor.lockState = CursorLockMode.None;
-
-            // ۳. ریست فلگ‌های داخلی اجرای بازی و خروج
-            isStartingGame = false;
-            isExiting = false;
-
-            // ۴. ریست فلگ‌های استاتیک سایر منوها و پاپ‌آپ‌ها
-            PauseMenuController.IsPaused = false;
-            SettingsMenuManager.ResetPopupState();
-
-            // ۵. پاک‌سازی کامل اشیاء اضافی و بارهای مزاحم DontDestroyOnLoad و صحنه
-            CleanupLeftoverPersistentCanvases();
-            CleanupDontDestroyOnLoadOrphans();
-
-            // ۶. تضمین سلامت، فعال بودن و عدم تداخل در EventSystem
-            EnsureHealthyEventSystem();
-
-            // ۷. آماده‌سازی و اتصال کد به دکمه‌های اصلی منو و تضمین کلیک‌پذیری
-            EnsureButtonsWiredAndInteractive();
-
-            // ۸. اطمینان از مخفی بودن پاپ‌آپ‌ها در ابتدای ورود به منو
+            // اطمینان از مخفی بودن پاپ‌آپ‌ها در ابتدای ورود به منو
             if (settingsPanel != null && settingsPanel.activeSelf)
             {
                 settingsPanel.SetActive(false);
@@ -122,228 +63,11 @@ namespace HollowHost.UI
                 credits.SetActive(false);
             }
 
-            // ۹. اطمینان از وجود و آماده‌سازی FadeOverlay و فید ملایم به منو
-            EnsureFadeOverlayExists();
-
+            // اگر از کات‌سین یا بازی به منو برگشته‌ایم، با فید نرم از سیاهی به منو وارد شویم
             if (SceneTransitionBridge.IsCurtainActive)
             {
                 SceneTransitionBridge.DismissPersistentBlackCurtain();
                 StartCoroutine(FadeInFromBlackRoutine());
-            }
-            else if (fadeOverlay != null)
-            {
-                fadeOverlay.color = new Color(0f, 0f, 0f, 0f);
-                fadeOverlay.raycastTarget = false;
-            }
-        }
-
-        private void EnsureHealthyEventSystem()
-        {
-            var allES = FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            UnityEngine.EventSystems.EventSystem activeSceneES = null;
-
-            foreach (var es in allES)
-            {
-                if (es == null) continue;
-                if (es.gameObject.scene.name == "DontDestroyOnLoad")
-                {
-                    Destroy(es.gameObject);
-                }
-                else if (activeSceneES == null && es.gameObject.scene == gameObject.scene)
-                {
-                    activeSceneES = es;
-                }
-                else if (es.gameObject.scene == gameObject.scene && es != activeSceneES)
-                {
-                    Destroy(es.gameObject);
-                }
-            }
-
-            if (activeSceneES == null)
-            {
-                GameObject esObj = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
-                activeSceneES = esObj.GetComponent<UnityEngine.EventSystems.EventSystem>();
-            }
-
-            if (activeSceneES != null)
-            {
-                activeSceneES.gameObject.SetActive(true);
-                activeSceneES.enabled = true;
-                UnityEngine.EventSystems.EventSystem.current = activeSceneES;
-
-                var inputModule = activeSceneES.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
-                if (inputModule != null)
-                {
-                    inputModule.enabled = true;
-                    if (inputModule.actionsAsset != null)
-                    {
-                        inputModule.actionsAsset.Enable();
-                    }
-                }
-            }
-        }
-
-        private void EnsureButtonsWiredAndInteractive()
-        {
-            if (playButton == null) playButton = FindButtonByNameOrTag("play");
-            if (playButton != null)
-            {
-                SetupMenuButton(playButton, OnPlayClicked);
-            }
-
-            if (settingsButton == null) settingsButton = FindButtonByNameOrTag("setting");
-            if (settingsButton != null)
-            {
-                SetupMenuButton(settingsButton, OnSettingsClicked);
-            }
-
-            if (creditsButton == null) creditsButton = FindButtonByNameOrTag("credit");
-            if (creditsButton != null)
-            {
-                SetupMenuButton(creditsButton, OnCreditsClicked);
-            }
-
-            if (exitButton == null) exitButton = FindButtonByNameOrTag("exit", "quit");
-            if (exitButton != null)
-            {
-                SetupMenuButton(exitButton, OnExitClicked);
-            }
-
-            ResetAllMenuButtons();
-        }
-
-        private Button FindButtonByNameOrTag(params string[] keywords)
-        {
-            Button[] allButtons = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            foreach (var btn in allButtons)
-            {
-                if (btn == null) continue;
-                string bName = btn.name.ToLower();
-                foreach (var kw in keywords)
-                {
-                    if (bName.Contains(kw.ToLower()))
-                    {
-                        return btn;
-                    }
-                }
-            }
-            return null;
-        }
-
-        private void SetupMenuButton(Button btn, UnityEngine.Events.UnityAction action)
-        {
-            if (btn == null) return;
-
-            btn.gameObject.SetActive(true);
-            btn.interactable = true;
-
-            Image img = btn.GetComponent<Image>();
-            if (img != null)
-            {
-                img.raycastTarget = true;
-            }
-
-            btn.onClick.RemoveListener(action);
-            btn.onClick.AddListener(action);
-
-            var hover = btn.GetComponent<MenuButtonHover>();
-            if (hover != null)
-            {
-                hover.ResetToNormalState();
-            }
-        }
-
-        private void CleanupDontDestroyOnLoadOrphans()
-        {
-            try
-            {
-                GameObject temp = new GameObject();
-                DontDestroyOnLoad(temp);
-                Scene ddolScene = temp.scene;
-                Destroy(temp);
-
-                if (ddolScene.isLoaded)
-                {
-                    GameObject[] roots = ddolScene.GetRootGameObjects();
-                    foreach (var root in roots)
-                    {
-                        if (root == null) continue;
-                        string lowerName = root.name.ToLower();
-
-                        if (lowerName.Contains("menu-manager") || root.GetComponent<MainMenuManager>() != null)
-                        {
-                            if (root != gameObject)
-                            {
-                                Destroy(root);
-                            }
-                            continue;
-                        }
-
-                        if (root.GetComponent<UnityEngine.EventSystems.EventSystem>() != null)
-                        {
-                            Destroy(root);
-                            continue;
-                        }
-
-                        if (lowerName.Contains("blocker") || lowerName.Contains("curtain") || lowerName.Contains("deathfade") || lowerName.Contains("leveltransition"))
-                        {
-                            Destroy(root);
-                            continue;
-                        }
-                    }
-                }
-            }
-            catch { }
-        }
-
-        private void CleanupLeftoverPersistentCanvases()
-        {
-            // ۱. پاک‌سازی کامل هرگونه Canvas پایدار در DontDestroyOnLoad
-            try
-            {
-                Canvas[] allCanvases = Resources.FindObjectsOfTypeAll<Canvas>();
-                foreach (var c in allCanvases)
-                {
-                    if (c != null && c.gameObject.scene.name == "DontDestroyOnLoad")
-                    {
-                        Destroy(c.gameObject);
-                    }
-                }
-            }
-            catch { }
-
-            // ۲. حذف صریح تمامی پرده‌ها و پاپ‌آپ‌های مسدودکننده احتمالی
-            string[] blockers = new string[]
-            {
-                "[SceneTransition_BlackCurtain]",
-                "DeathFadeCanvas",
-                "[LevelTransition_Canvas]",
-                "ScreenPromptCanvas",
-                "GothicWarningCanvas",
-                "[GothicWarningCanvas]",
-                "SettingsModalBlocker",
-                "CreditsModalBlocker"
-            };
-
-            foreach (var name in blockers)
-            {
-                GameObject obj = GameObject.Find(name);
-                if (obj != null)
-                {
-                    Destroy(obj);
-                }
-            }
-        }
-
-        private void ResetAllMenuButtons()
-        {
-            MenuButtonHover[] allHoverButtons = FindObjectsByType<MenuButtonHover>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            foreach (var h in allHoverButtons)
-            {
-                if (h != null)
-                {
-                    h.ResetToNormalState();
-                }
             }
         }
 
@@ -354,7 +78,7 @@ namespace HollowHost.UI
                 fadeOverlay.color = Color.black;
                 fadeOverlay.raycastTarget = true;
                 float elapsed = 0f;
-                float duration = 0.4f;
+                float duration = 1.2f;
 
                 while (elapsed < duration)
                 {
@@ -411,17 +135,18 @@ namespace HollowHost.UI
         }
 
         /// <summary>
-        /// عملکرد دکمه Play با افکت محو شدن و انتقال سریع به صحنه بازی
+        /// عملکرد دکمه Play با افکت محو شدن و پخش کامل ویس صوتی
         /// </summary>
         public void OnPlayClicked()
         {
             if (isStartingGame) return;
             isStartingGame = true;
 
-            Debug.Log("<color=green>[MainMenu]</color> دکمه Play فشرده شد! انتقال سریع به بازی...");
+            Debug.Log("<color=green>[MainMenu]</color> دکمه Play فشرده شد! آغاز پخش کامل صدا و محو شدن صفحه به رنگ سیاه...");
 
-            // علامت‌گذاری اینکه ورود به بازی از منوی اصلی انجام می‌شود
+            // علامت‌گذاری اینکه ورود به بازی از منوی اصلی انجام می‌شود و کات‌سین برای اولین بار در صحنه مجاز به پخش است
             VideoCutsceneManager.SetComingFromMainMenu(true);
+            VideoCutsceneManager.ResetCutsceneHistory();
 
             // پخش صدای دراماتیک ورود به بازی
             if (MenuAudioManager.Instance != null)
@@ -430,10 +155,10 @@ namespace HollowHost.UI
                 MenuAudioManager.Instance.StopMenuMusic();
             }
 
-            // محو شدن تدریجی موزیک منو همگام با تاریک شدن سریع صفحه
+            // محو شدن تدریجی موزیک منو همگام با تاریک شدن صفحه
             if (Audio.MusicManager.Instance != null)
             {
-                Audio.MusicManager.Instance.FadeOutMusic(0.35f);
+                Audio.MusicManager.Instance.FadeOutMusic(fadeDuration);
             }
 
             StartCoroutine(FadeToBlackAndStartGameRoutine());
@@ -441,16 +166,22 @@ namespace HollowHost.UI
 
         private IEnumerator FadeToBlackAndStartGameRoutine()
         {
+            float totalAudioDuration = 6.75f;
+            if (MenuAudioManager.Instance != null)
+            {
+                totalAudioDuration = MenuAudioManager.Instance.GetEnterPlayDuration();
+            }
+
             // مسدود کردن کلیک‌های کاربر هنگام ترنزیشن
             if (fadeOverlay != null)
             {
                 fadeOverlay.raycastTarget = true;
-                fadeOverlay.transform.SetAsLastSibling();
+                fadeOverlay.transform.SetAsLastSibling(); // اطمینان از بودن در بالاترین لایه
             }
 
-            // ۱. فید سریع و نرم به رنگ مشکی (حدود ۰.۳۵ ثانیه)
+            // ۱. محو شدن آرام صفحه به رنگ مشکی (Fade to Black)
             float elapsed = 0f;
-            float actualFadeTime = 0.35f;
+            float actualFadeTime = fadeDuration;
 
             while (elapsed < actualFadeTime)
             {
@@ -466,28 +197,42 @@ namespace HollowHost.UI
                 yield return null;
             }
 
+            // اطمینان از مشکی کامل
             if (fadeOverlay != null)
             {
                 fadeOverlay.color = Color.black;
             }
 
-            Debug.Log("<color=green>[MainMenu]</color> در حال بارگذاری سریع صحنه: " + gameSceneName);
-
-            // ایجاد پرده سیاه پایدار بین صحنه‌ای
-            SceneTransitionBridge.ShowPersistentBlackCurtain();
-
-            // ۲. لود صحنه بازی به صورت Async
-            if (Application.CanStreamedLevelBeLoaded(gameSceneName))
+            // ۲. بررسی نیاز به انتظار برای صدا یا لود سریع صحنه بدون معطلی در سیاهی
+            if (waitForAudioToEnd)
             {
-                var asyncOp = SceneManager.LoadSceneAsync(gameSceneName);
-                while (!asyncOp.isDone)
+                float remainingAudioTime = totalAudioDuration - actualFadeTime;
+                if (remainingAudioTime > 0f)
                 {
-                    yield return null;
+                    yield return new WaitForSecondsRealtime(remainingAudioTime + 0.1f);
                 }
             }
             else
             {
-                Debug.LogWarning($"[MainMenu] صحنه ای با نام '{gameSceneName}' پیدا نشد یا در Build Settings اد نشده است.");
+                if (blackHoldDuration > 0f)
+                {
+                    yield return new WaitForSecondsRealtime(blackHoldDuration);
+                }
+            }
+
+            Debug.Log("<color=green>[MainMenu]</color> صفحه کاملاً سیاه شد. در حال بارگذاری صحنه: " + gameSceneName);
+
+            // ایجاد پرده سیاه پایدار جهت تضمین عدم وجود حتی یک فریم خالی یا نمایش هازارد در حین تعویض سین
+            SceneTransitionBridge.ShowPersistentBlackCurtain();
+
+            // ۳. لود صحنه بازی
+            if (Application.CanStreamedLevelBeLoaded(gameSceneName))
+            {
+                SceneManager.LoadScene(gameSceneName);
+            }
+            else
+            {
+                Debug.LogWarning($"[MainMenu] صحنه ای با نام '{gameSceneName}' پیدا نشد یا در Build Settings اد نشده است. (در File > Build Settings ادش کنید)");
                 SceneTransitionBridge.DismissPersistentBlackCurtain();
                 isStartingGame = false;
                 if (fadeOverlay != null)
@@ -621,6 +366,8 @@ namespace HollowHost.UI
         [Header("تنظیمات خروج از بازی")]
         [Tooltip("تاخیر کوتاه جهت پخش کامل صدای کلیک قبل از بسته شدن بازی (ثانیه)")]
         [SerializeField] private float exitDelay = 0.35f;
+
+        private bool isExiting = false;
 
         /// <summary>
         /// عملکرد دکمه Exit همراه با پخش کامل صدای کلیک

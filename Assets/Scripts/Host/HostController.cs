@@ -119,6 +119,7 @@ namespace HollowHost.Host
         [SerializeField] protected float maxHealth = 300f;
         [SerializeField] protected float currentHealth = 300f;
         [SerializeField] protected bool hasEverBeenPossessed = false;
+        protected float inspectorConfiguredMaxHealth = -1f;
         public float MaxHealth => maxHealth;
         public float CurrentHealth => currentHealth;
         public bool HasEverBeenPossessed { get => hasEverBeenPossessed; set => hasEverBeenPossessed = value; }
@@ -227,6 +228,15 @@ namespace HollowHost.Host
 
         protected virtual void Awake()
         {
+            if (inspectorConfiguredMaxHealth <= 0f)
+            {
+                inspectorConfiguredMaxHealth = maxHealth;
+            }
+            if (currentHealth <= 0f || currentHealth > maxHealth)
+            {
+                currentHealth = maxHealth;
+            }
+
             rb = GetComponent<Rigidbody2D>();
             animator = GetComponent<Animator>();
             spriteRenderer = GetComponent<SpriteRenderer>();
@@ -1382,10 +1392,16 @@ namespace HollowHost.Host
             bool isFirstPossession = !hasEverBeenPossessed;
             if (isFirstPossession || currentHealth <= 0f)
             {
-                if (maxHealth <= 0f) maxHealth = 300f;
+                if (inspectorConfiguredMaxHealth > 0f) maxHealth = inspectorConfiguredMaxHealth;
+                else if (maxHealth <= 0f) maxHealth = 300f;
                 currentHealth = maxHealth;
                 hasEverBeenPossessed = true;
                 isFirstPossession = true;
+            }
+            else
+            {
+                if (inspectorConfiguredMaxHealth > 0f) maxHealth = inspectorConfiguredMaxHealth;
+                currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
             }
 
             SyncAIHealth();
@@ -1561,7 +1577,11 @@ namespace HollowHost.Host
 
         public virtual void SetHealthDirect(float hp, float maxHp = -1f)
         {
-            if (maxHp > 0f)
+            if (inspectorConfiguredMaxHealth > 0f)
+            {
+                maxHealth = inspectorConfiguredMaxHealth;
+            }
+            else if (maxHp > 0f)
             {
                 maxHealth = maxHp;
             }

@@ -750,10 +750,16 @@ namespace HollowHost.Host
             bool isFirstPossession = !hasEverBeenPossessed;
             if (isFirstPossession || currentHealth <= 0f)
             {
-                if (maxHealth <= 0f) maxHealth = 250f;
+                if (inspectorConfiguredMaxHealth > 0f) maxHealth = inspectorConfiguredMaxHealth;
+                else if (maxHealth <= 0f) maxHealth = 250f;
                 currentHealth = maxHealth;
                 hasEverBeenPossessed = true;
                 isFirstPossession = true;
+            }
+            else
+            {
+                if (inspectorConfiguredMaxHealth > 0f) maxHealth = inspectorConfiguredMaxHealth;
+                currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
             }
 
             if (UI.PlayerHUD.Instance != null)
