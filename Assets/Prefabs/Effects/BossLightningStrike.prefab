@@ -54,7 +54,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   telegraphDuration: 1.25
   lockInitialPosition: 1
-  animatedTelegraph: 1
+  animatedTelegraph: 0
   animationFps: 22
   renderInFrontOfCharacters: 1
   sortingOrderInFront: 50
