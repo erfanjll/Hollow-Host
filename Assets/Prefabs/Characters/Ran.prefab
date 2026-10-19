@@ -196,34 +196,51 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.AI.NeedleAI
   currentState: 0
+  startKnockedDown: 0
+  maxHealth: 100
+  currentHealth: 100
   patrolPointA: {fileID: 0}
   patrolPointB: {fileID: 0}
   patrolSpeed: 2.5
   waypointThreshold: 0.25
+  patrolWaitDuration: 2
   autoPatrolDistance: 3.5
   playerTransform: {fileID: 0}
   playerTag: Player
   detectionRange: 9
   ignoreSoul: 1
   chaseSpeed: 4.5
+  closeAttackRange: 2.2
+  lightDamage: 18
+  lightCooldown: 1.5
   heavyAttackRange: 3.2
   heavyDamage: 35
   heavyCooldown: 3.5
   heavyLungeDistance: 1
   heavyLungeDuration: 0.25
-  heavyAttackHitbox: {fileID: 0}
+  lightHitboxOffset: {x: 0.95, y: 0.95}
+  lightHitboxSize: {x: 1.65, y: 1.55}
   hitboxOffset: {x: 1.1, y: 0.85}
   hitboxSize: {x: 1.6, y: 1.5}
+  dashSpeed: 16
+  dashDuration: 0.5
+  maxComboStrikes: 3
+  allowHeavyAbility: 1
+  heavyAbilityCooldown: 4.5
+  jumpForce: 11
+  jumpForwardSpeed: 4.8
+  heavyAttackHitbox: {fileID: 0}
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
   dashMinRange: 4
   dashMaxRange: 6.5
-  dashSpeed: 16
-  dashSlashPauseTime: 0.2
-  dashDamage: 25
   dashCooldown: 5
-  startKnockedDown: 0
+  evasionDashSpeed: 14
+  evasionDashDuration: 0.96
+  evasionDashCooldown: 2.5
+  maxEvasionDashCount: 1
+  currentEvasionDashCount: 0
   isPlatformer2D: 1
   animator: {fileID: 2000000000000000004}
   spriteRenderer: {fileID: 2000000000000000003}
@@ -241,37 +258,52 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HollowHost.Host.HostController
   hostName: Ran (The Needle)
   startKnockedDown: 0
+  allowJump: 1
+  allowDash: 1
   moveSpeed: 2.5
   groundAcceleration: 18
   groundDeceleration: 22
   airAcceleration: 16
   airMoveSpeed: 2.6
-  jumpForce: 10.5
   playerGravityScale: 1.84
-  dashSpeed: 14
-  dashDuration: 0.96
+  coyoteTimeDuration: 0.12
+  jumpBufferDuration: 0.12
   groundCheckPoint: {fileID: 0}
   groundCheckRadius: 0.25
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  dashSpeed: 16
+  dashDuration: 0.5
+  maxComboStrikes: 3
+  allowHeavyAbility: 1
+  heavyAbilityCooldown: 4.5
+  jumpForce: 11
+  jumpForwardSpeed: 4.8
   lightDamage1: 25
   lightDamage2: 30
   lightDamage3: 45
-  lightHitboxOffset: {x: 0.85, y: 0.95}
-  lightHitboxSize: {x: 1.3, y: 1.4}
   heavyDamage: 65
+  lightHitboxOffset: {x: 0.95, y: 0.95}
+  lightHitboxSize: {x: 1.65, y: 1.55}
   heavyHitboxOffset: {x: 1.1, y: 0.85}
   heavyHitboxSize: {x: 1.6, y: 1.5}
   attackTargetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
   highlightVisual: {fileID: 0}
-  highlightSpriteRenderer: {fileID: 0}
-  auraNormalColor: {r: 1, g: 0.85, b: 0.2, a: 0.6}
-  auraPulseSpeed: 3.5
+  runeSpriteRenderer: {fileID: 0}
+  promptSpriteRenderer: {fileID: 0}
+  pulseSpeed: 3
+  promptYOffset: 2.25
+  runeScale: {x: 1.35, y: 0.45, z: 1}
   isKnockedDown: 0
   isPossessed: 0
+  isStandingUp: 0
+  isJumping: 0
   isAttacking: 0
   isDashing: 0
   isGrounded: 1
+  maxHealth: 300
+  currentHealth: 300
+  hasEverBeenPossessed: 0
