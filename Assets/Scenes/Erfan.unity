@@ -362,6 +362,8 @@ MonoBehaviour:
   playAudio: 1
   volume: 1
   fadeAudioWithVideo: 1
+  fadeOutGameMusic: 1
+  musicFadeOutDuration: 2
   allowSkip: 0
   skipKeys: 200000001b0000000d000000i
   showSkipPrompt: 0
@@ -14868,11 +14870,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2000000000000000008, guid: 8f9e0a1b2c3d4e5f6a7b8c9d0e1f2a3b, type: 3}
       propertyPath: dashSpeed
-      value: 10
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 2000000000000000008, guid: 8f9e0a1b2c3d4e5f6a7b8c9d0e1f2a3b, type: 3}
       propertyPath: maxHealth
       value: 300
+      objectReference: {fileID: 0}
+    - target: {fileID: 2000000000000000008, guid: 8f9e0a1b2c3d4e5f6a7b8c9d0e1f2a3b, type: 3}
+      propertyPath: dashDuration
+      value: 0.25
       objectReference: {fileID: 0}
     - target: {fileID: 2000000000000000008, guid: 8f9e0a1b2c3d4e5f6a7b8c9d0e1f2a3b, type: 3}
       propertyPath: startKnockedDown
@@ -15269,7 +15275,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2000000000000000008, guid: 8f9e0a1b2c3d4e5f6a7b8c9d0e1f2a3b, type: 3}
       propertyPath: dashSpeed
-      value: 12
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 2000000000000000008, guid: 8f9e0a1b2c3d4e5f6a7b8c9d0e1f2a3b, type: 3}
       propertyPath: maxHealth
