@@ -6,6 +6,14 @@
 
 ---
 
+## Play the Game
+
+You can download and play **HOLLOW HOST** on itch.io:
+
+- **itch.io:** [https://emvp-studio.itch.io/hollow-host](https://emvp-studio.itch.io/hollow-host)
+
+---
+
 ## About the Game
 
 In a world where every being is created for a purpose, soldiers fight without ever questioning why.
